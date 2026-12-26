@@ -42,7 +42,9 @@
  * <asp/space.h>: ja_space_init(), POK_PARTITION_MEMORY_MAX_SIZE,
  * POK_PARTITION_MEMORY_PHYS_START, PAGE_SIZE, TABLE_ENTRIES and TABLE_INDEX().
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * kernel/csps/x86_64/space.h; the comments name the files by their new places.
+ * kernel/csps/x86_64/space.h; the comments name the files by their new places;
+ * the package has documents of its own, so the definitions that arm64 has under
+ * the same names have a header in each package.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -67,14 +69,9 @@
  *
  * Should coincide with 'kshd' in the partition's ldscript.
  *
- * On x86_64 (0x40000000, 1 GiB), partitions are below 2 GiB, as required by
- * the default ('small') code model; lower virtual addresses are occupied by
- * the kernel's identity mapping of RAM, which is not accessible from user
- * space.
- *
- * On arm64 (0x100000000, 4 GiB, jetos/csps/arm64/include/private/space.h),
- * lower virtual addresses are occupied by the kernel's identity mapping
- * (devices and RAM), which is accessible only from EL1.
+ * With 0x40000000 (1 GiB), partitions are below 2 GiB, as required by the
+ * default ('small') code model; lower virtual addresses are occupied by the
+ * kernel's identity mapping of RAM, which is not accessible from user space.
  */
 #define POK_PARTITION_MEMORY_BASE 0x40000000ULL
 
@@ -90,15 +87,12 @@
  *
  * @description
  * The floating point registers of a user thread, which ja_fp_save() fills and
- * ja_fp_restore() loads; the GDB server reads and writes them too. On x86_64
- * (jetos/csps/x86_64/include/private/space.h), the area of fxsave64/fxrstor64
- * (the x87, MMX and SSE registers), 16-byte aligned; on arm64
- * (jetos/csps/arm64/include/private/space.h), the FP/SIMD registers, which must
- * correspond to fp.S.
+ * ja_fp_restore() loads; the GDB server reads and writes them too: the area of
+ * fxsave64 (the x87, MMX and SSE registers), 16-byte aligned.
  */
 struct jet_fp_store
 {
-  uint8_t data[512]; /**< x86_64: the FXSAVE area. */
+  uint8_t data[512]; /**< The FXSAVE area. */
 } __attribute__((aligned(16)));
 
 /**

@@ -33,12 +33,13 @@
  * now; a char is signed on both architectures (-fsigned-char).
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * libpok/include/limits.h; the comments name the files by their new places.
+ * libpok/include/limits.h; the comments name the files by their new places; a
+ * comment names the new place of the documents of the library.
  */
 
 /*
  * The <limits.h> header of libpok's C library: the limits of the integer
- * types and the limits of the interfaces of the library (docs/SRQs/libc,
+ * types and the limits of the interfaces of the library (jetos/libs/libc/docs,
  * chapter "Limits"). The code is built without the headers of the compiler
  * and of the system (-nostdinc).
  *

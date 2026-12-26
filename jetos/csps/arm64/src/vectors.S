@@ -37,6 +37,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
  * size.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
@@ -47,7 +50,7 @@
  * doesn't return. Exceptions from EL0 are taken on the kernel stack that
  * ja_arm64_user_jump() set.
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code. The entries are made by the
  * assembler macros HANDLER and UNEXPECTED, each documented as one routine.

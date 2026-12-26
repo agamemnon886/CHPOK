@@ -42,13 +42,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/arch/arm64/include/arch/fenv.h; the comments name the files by their
- * new places.
+ * new places; a comment names the new place of the documents of the library.
  */
 
 /*
  * What differs in <fenv.h> on arm64 (FPCR and FPSR), and is included only by
  * it: the types fenv_t and fexcept_t, the exceptions and the rounding
- * directions (docs/SRQs/libm, chapter "Floating-point environment: <fenv.h>").
+ * directions (jetos/libs/libm/docs, chapter "Floating-point environment:
+ * <fenv.h>").
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
  * the <fenv.h> header of libpok's own mathematical library, so it defines the

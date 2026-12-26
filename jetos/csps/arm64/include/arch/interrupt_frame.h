@@ -47,7 +47,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/csps/arm64/include/arch/interrupt_frame.h; the comments name the files
- * by their new places.
+ * by their new places; the package has documents of its own, so the definitions
+ * that x86_64 has under the same names have a header in each package.
  */
 
 #ifndef JA_ARM64_INTERRUPT_FRAME
@@ -101,22 +102,23 @@
 #include <stdint.h>
 #include <asp/cswitch.h>
 
-/*
- * Registers saved on exception entry (see vectors.S).
+/**
+ * @typename interrupt_frame
  *
- * Layout is used by assembler code: keep the JA_FRAME_* macros above in
- * sync. Size is a multiple of 16, so the stack stays
+ * @description
+ * The registers saved on an interrupt or exception (an interrupt frame), on the
+ * kernel stack, by the entries of vectors.S: x0 to x30, the user stack pointer,
+ * the return address and the saved state. The macros of its layout
+ * (@p{JA_FRAME_X30}, @p{JA_FRAME_ELR} and @p{JA_FRAME_SIZE}) have to
+ * correspond to it. The size is a multiple of 16, so that the stack stays
  * aligned.
- *
- * Documented with its x86_64 definition:
- * jetos/csps/x86_64/include/arch/interrupt_frame.h.
  */
 struct jet_interrupt_context
 {
-  uint64_t x[31]; /**< arm64: x0 - x30. */
-  uint64_t sp_el0; /**< arm64: user stack pointer. */
-  uint64_t elr; /**< arm64: return address. */
-  uint64_t spsr; /**< arm64: saved processor state. */
+  uint64_t x[31]; /**< x0 - x30. */
+  uint64_t sp_el0; /**< The user stack pointer. */
+  uint64_t elr; /**< The return address. */
+  uint64_t spsr; /**< The saved processor state. */
 };
 
 #endif /* !__ASSEMBLER__ */

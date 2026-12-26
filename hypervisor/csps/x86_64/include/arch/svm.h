@@ -54,6 +54,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: HV_GUEST_REG_SIZE, the same on
  * arm64, is in <hv/hv.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the package has documents of its
+ * own, so the definitions that arm64 has under the same names have a header in
+ * each package.
  */
 
 /*
@@ -889,27 +893,24 @@ typedef struct {
  *
  * @description
  * The general-purpose registers of a guest that the hypervisor keeps while it
- * runs. x86_64: those that VMRUN does not keep in the VMCB (RAX, RSP and RIP
- * are in the save area); svm_run.S uses the offsets of the members. arm64:
- * X0-X30, ELR_EL2 and SPSR_EL2 of the guest, and the hypervisor's stack pointer
- * while the guest runs; vectors.S uses the offsets of the members (checked in
- * vcpu.c).
+ * runs: those that VMRUN does not keep in the VMCB (RAX, RSP and RIP are in the
+ * save area). svm_run.S uses the offsets of the members.
  */
 typedef struct {
-    uint64_t rbx; /**< x86_64: RBX (offset 0x00). */
-    uint64_t rcx; /**< x86_64: RCX (offset 0x08). */
-    uint64_t rdx; /**< x86_64: RDX (offset 0x10). */
-    uint64_t rsi; /**< x86_64: RSI (offset 0x18). */
-    uint64_t rdi; /**< x86_64: RDI (offset 0x20). */
-    uint64_t rbp; /**< x86_64: RBP (offset 0x28). */
-    uint64_t r8; /**< x86_64: R8 (offset 0x30). */
-    uint64_t r9; /**< x86_64: R9 (offset 0x38). */
-    uint64_t r10; /**< x86_64: R10 (offset 0x40). */
-    uint64_t r11; /**< x86_64: R11 (offset 0x48). */
-    uint64_t r12; /**< x86_64: R12 (offset 0x50). */
-    uint64_t r13; /**< x86_64: R13 (offset 0x58). */
-    uint64_t r14; /**< x86_64: R14 (offset 0x60). */
-    uint64_t r15; /**< x86_64: R15 (offset 0x68). */
+    uint64_t rbx; /**< RBX (offset 0x00). */
+    uint64_t rcx; /**< RCX (offset 0x08). */
+    uint64_t rdx; /**< RDX (offset 0x10). */
+    uint64_t rsi; /**< RSI (offset 0x18). */
+    uint64_t rdi; /**< RDI (offset 0x20). */
+    uint64_t rbp; /**< RBP (offset 0x28). */
+    uint64_t r8; /**< R8 (offset 0x30). */
+    uint64_t r9; /**< R9 (offset 0x38). */
+    uint64_t r10; /**< R10 (offset 0x40). */
+    uint64_t r11; /**< R11 (offset 0x48). */
+    uint64_t r12; /**< R12 (offset 0x50). */
+    uint64_t r13; /**< R13 (offset 0x58). */
+    uint64_t r14; /**< R14 (offset 0x60). */
+    uint64_t r15; /**< R15 (offset 0x68). */
 } hv_guest_regs_t;
 
 /**

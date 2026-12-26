@@ -41,6 +41,9 @@
  * code have a type and a size. The size of the stack is HV_CPU_STACK_SIZE and
  * the alignment of a word HV_WORD_SIZE, the names of both architectures
  * (<hv/hv.h>).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
@@ -62,7 +65,7 @@
  * tables, and call hv_ap_main(hv_ap_cpu_index) on the stack hv_ap_stack_top,
  * both set by smp.c for each AP in turn.
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code.
  */

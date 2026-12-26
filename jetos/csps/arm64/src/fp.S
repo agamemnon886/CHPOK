@@ -36,6 +36,9 @@
  * macros of space.h.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
@@ -44,7 +47,7 @@
  * point), so they are saved only when another user thread runs; their
  * area is struct jet_fp_store (space.h).
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code.
  */

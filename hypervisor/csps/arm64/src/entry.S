@@ -36,6 +36,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines and the message in
  * the code have a type and a size, and each routine has its constants behind
  * it.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
@@ -53,7 +56,7 @@
  * boot CPU's caches were on), then take their stack and call
  * hv_ap_main(index).
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code.
  */

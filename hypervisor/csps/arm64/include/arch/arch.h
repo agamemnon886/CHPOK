@@ -49,6 +49,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: HV_GUEST_REG_SIZE, the same on
  * x86_64, is in <hv/hv.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the package has documents of its
+ * own, so the definitions that x86_64 has under the same names have a header in
+ * each package.
  */
 
 #ifndef HV_ARCH_ARCH_H
@@ -123,12 +127,20 @@
 
 #include <arch/arm64.h>
 
-/* Documented with its x86_64 definition. */
+/**
+ * @typename hv_guest_regs_t
+ *
+ * @description
+ * The registers of a guest that the hypervisor keeps while it runs: X0-X30,
+ * ELR_EL2 and SPSR_EL2 of the guest, and the hypervisor's stack pointer while
+ * the guest runs. vectors.S uses the offsets of the members (checked in
+ * vcpu.c).
+ */
 typedef struct {
-    uint64_t x[31]; /**< arm64: X0-X30. */
-    uint64_t elr; /**< arm64: ELR_EL2: where the guest goes on. */
-    uint64_t spsr; /**< arm64: SPSR_EL2: its PSTATE. */
-    uint64_t host_sp; /**< arm64: SP_EL2 in hv_guest_enter(). */
+    uint64_t x[31]; /**< X0-X30. */
+    uint64_t elr; /**< ELR_EL2: where the guest goes on. */
+    uint64_t spsr; /**< SPSR_EL2: its PSTATE. */
+    uint64_t host_sp; /**< SP_EL2 in hv_guest_enter(). */
 } hv_guest_regs_t;
 
 /**
@@ -211,29 +223,46 @@ typedef struct {
  */
 #define HV_MMIO_LOG_SIZE    (0x1000U / 4U / 8U)
 
-/* Documented with its x86_64 definition. */
+/**
+ * @typename hv_arch_vm_t
+ *
+ * @description
+ * The state of a virtual machine that depends on the architecture: the stage 2
+ * translation, the virtual GIC distributor and UARTs, and the timer.
+ */
 typedef struct {
-    uint64_t vttbr; /**< arm64: VTTBR_EL2: VMID and stage-2 tables. */
-    hv_vgicd_t gicd; /**< arm64: The emulated GIC distributor. */
-    hv_vuart_t uart[2]; /**< arm64: UART0 (console) and UART1 (GDB port). */
-    bool timer_pending; /**< arm64: A timer tick the guest hasn't been given. */
-    uint32_t timer_irqs; /**< arm64: Timer interrupts given to the guest. */
+    uint64_t vttbr; /**< VTTBR_EL2: VMID and stage-2 tables. */
+    hv_vgicd_t gicd; /**< The emulated GIC distributor. */
+    hv_vuart_t uart[2]; /**< UART0 (console) and UART1 (GDB port). */
+    bool timer_pending; /**< A timer tick the guest hasn't been given. */
+    uint32_t timer_irqs; /**< Timer interrupts given to the guest. */
     /**
-     * arm64: The accesses to unhandled registers that were reported, one bit
+     * The accesses to unhandled registers that were reported, one bit
      * per register of each device page.
      */
     uint8_t mmio_logged[HV_MMIO_DEVICES][HV_MMIO_LOG_SIZE];
 } hv_arch_vm_t;
 
-/* Documented with its x86_64 definition. */
+/**
+ * @typename hv_arch_vcpu_t
+ *
+ * @description
+ * The state of a virtual CPU that depends on the architecture: its registers.
+ */
 typedef struct {
-    hv_guest_regs_t regs; /**< arm64: First: TPIDR_EL2 points to it. */
+    hv_guest_regs_t regs; /**< First: TPIDR_EL2 points to it. */
 } hv_arch_vcpu_t;
 
-/* Documented with its x86_64 definition. */
+/**
+ * @typename hv_arch_cpu_t
+ *
+ * @description
+ * The state of a physical CPU that depends on the architecture: what was
+ * logged.
+ */
 typedef struct {
-    uint32_t irqs_logged; /**< arm64: Unexpected SGIs and PPIs reported. */
-    bool fiq_logged; /**< arm64: An unexpected FIQ reported. */
+    uint32_t irqs_logged; /**< Unexpected SGIs and PPIs reported. */
+    bool fiq_logged; /**< An unexpected FIQ reported. */
 } hv_arch_cpu_t;
 
 /*

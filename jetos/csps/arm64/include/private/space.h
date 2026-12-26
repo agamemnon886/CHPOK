@@ -46,7 +46,9 @@
  * ja_space_init(), POK_PARTITION_MEMORY_MAX_SIZE,
  * POK_PARTITION_MEMORY_PHYS_START, PAGE_SIZE, TABLE_ENTRIES and TABLE_INDEX().
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * kernel/csps/arm64/space.h; the comments name the files by their new places.
+ * kernel/csps/arm64/space.h; the comments name the files by their new places;
+ * the package has documents of its own, so the definitions that x86_64 has
+ * under the same names have a header in each package.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -98,33 +100,32 @@
 /* The translation bits that the hypervisor uses too. */
 #include <cpu/mmu.h>
 
-/*
+/**
+ * @macroname POK_PARTITION_MEMORY_BASE
+ *
+ * @description
  * Virtual address where partition's memory starts (in every user space).
  *
  * Should coincide with 'kshd' in the partition's ldscript.
  *
- * Lower virtual addresses are occupied by the kernel's identity mapping
- * (devices and RAM), which is accessible only from EL1.
- *
- * Documented with its x86_64 definition:
- * jetos/csps/x86_64/include/private/space.h.
+ * Virtual addresses below it (4 GiB) are occupied by the kernel's identity
+ * mapping (devices and RAM), which is accessible only from EL1.
  */
 #define POK_PARTITION_MEMORY_BASE 0x100000000ULL
 
-/*
- * FP/SIMD registers of a user thread: the area that ja_fp_save() fills and
- * ja_fp_restore() loads. The GDB server reads and writes it too.
+/**
+ * @typename jet_fp_store_t
  *
- * Must correspond to fp.S.
- *
- * Documented with its x86_64 definition:
- * jetos/csps/x86_64/include/private/space.h.
+ * @description
+ * The FP/SIMD registers of a user thread, which ja_fp_save() fills and
+ * ja_fp_restore() loads; the GDB server reads and writes them too. It must
+ * correspond to fp.S.
  */
 struct jet_fp_store
 {
-  uint64_t q[32][2]; /**< arm64: q0 to q31 (two 64-bit halves each). */
-  uint64_t fpcr; /**< arm64: FPCR. */
-  uint64_t fpsr; /**< arm64: FPSR. */
+  uint64_t q[32][2]; /**< q0 to q31 (two 64-bit halves each). */
+  uint64_t fpcr; /**< FPCR. */
+  uint64_t fpsr; /**< FPSR. */
 };
 
 /**

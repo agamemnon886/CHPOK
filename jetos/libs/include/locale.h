@@ -27,12 +27,15 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_LOCALE_H, so that an application may
  * use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /*
  * The <locale.h> header of libpok's C library: the categories of a locale,
  * the numeric and monetary conventions of struct lconv, setlocale() and
- * localeconv() (docs/SRQs/libc, chapter "Locale"). The only locale is the
+ * localeconv() (jetos/libs/libc/docs, chapter "Locale"). The only locale is the
  * C locale, also named POSIX.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the

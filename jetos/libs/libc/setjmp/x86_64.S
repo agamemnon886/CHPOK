@@ -31,7 +31,8 @@
  * the macros that are the same on both architectures.
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * libpok/libc/setjmp/x86_64.S; the comments name the files by their new places.
+ * libpok/libc/setjmp/x86_64.S; the comments name the files by their new places;
+ * a comment names the new place of the documents of the library.
  */
 
 /*
@@ -41,8 +42,8 @@
  * __JB_* of <arch/setjmp.h> (jetos/libs/include/x86_64), which <setjmp.h>
  * includes.
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.libpok_SRD and
- * Doxyfile.libpok_SDD), with __DOXYGEN__ defined: it finds the header of
+ * Doxygen reads this file as C (Doxyfile.libc_SRD and Doxyfile.libc_SDD in
+ * jetos/libs/libc/docs), with __DOXYGEN__ defined: it finds the header of
  * each function before its prototype, which stands there for its code.
  */
 

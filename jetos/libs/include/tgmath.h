@@ -27,10 +27,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_TGMATH_H, so that an application may
  * use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /*
- * The <tgmath.h> header of libpok's mathematical library (docs/SRQs/libm,
+ * The <tgmath.h> header of libpok's mathematical library (jetos/libs/libm/docs,
  * chapter "Type-generic macros: <tgmath.h>"): for each function of <math.h>
  * that has a parameter of type double, except modf() and the Bessel functions,
  * a macro of the same name that calls the version of the function for float,

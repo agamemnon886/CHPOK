@@ -37,6 +37,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
  * size.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
@@ -54,7 +57,7 @@
  * hypervisor itself runs with all exceptions masked; an exception at EL2
  * is a fault, reported by hv_el2_exception().
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code. The entries of the table are
  * made by the assembler macros guest_exit and el2_fault, each documented

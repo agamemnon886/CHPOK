@@ -23,13 +23,16 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /**
  * @file
  * errno of libpok's C library: the error number of each process of the
  * partition, kept in the data that the kernel shares with the partition
- * (docs/SRQs/libc, chapter "Error numbers").
+ * (jetos/libs/libc/docs, chapter "Error numbers").
  */
 
 #include <errno.h>

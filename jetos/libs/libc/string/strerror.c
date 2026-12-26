@@ -27,12 +27,15 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
  * the phrases of README.md ("is greater than or equal to", "is less than
  * or equal to", "and return its result").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /**
  * @file
  * strerror() and strerror_r() of libpok's C library: the messages of the
- * error numbers (docs/SRQs/libc, chapter "Strings and memory").
+ * error numbers (jetos/libs/libc/docs, chapter "Strings and memory").
  */
 
 #include <errno.h>

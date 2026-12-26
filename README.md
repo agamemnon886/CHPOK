@@ -45,16 +45,18 @@ JetOS supports x86_64 and arm64 (AArch64).
       scripts/            the scripts of the build, of its checks and of
                           the documents
       templates/          what the scripts make files of
-      docs/               the settings of the documents
+      configs/docs/       the settings that all documents share
       docker/             the build image
     tests/                tests that run in QEMU (see "Testing")
-    docs/SRQs/            system requirements (DocBook 5)
     build/                everything that is built (not in git)
 
 A CPU support package or a board support package has its C and assembly files
 in `src/`, its headers in `include/` and its linker scripts in `ldscripts/`.
-The headers in `include/private/` are for the files of the package itself. The
-Makefile of a board is `bsp.mk`, see "The Makefiles".
+The headers in `include/private/` are for the files of the package itself. A
+board describes itself in `bsp.mk`, see "The Makefiles". Each package and each
+library has a directory `docs/` with the settings of its documents, and four of
+them also have system requirements there, see "System requirements" and
+"Function documentation".
 
 The kernel and the hypervisor are separate programs under different licences
 (the hypervisor is BSD-only), so they share only code under the BSD-2-Clause
@@ -110,6 +112,9 @@ the history of a file from before the move.
 | `hypervisor/csps/<arch>`, `csps/common`, `bsps/<board>`: `*.c`, `*.S`, `hv.lds` | the same directories: `src/`, `ldscripts/` |
 | `hypervisor/hvconfig.py`, `hvcrc.py`, `config.xsd`, `templates/hv_config.c.tpl` | `hypervisor/scripts/` |
 | `misc/*.py`, `misc/*.sh`, `misc/docs/trace.py` | `misc/scripts/` |
+| `misc/docs/Doxyfile.<component>_SRD`, `_SDD` | `docs/` of the package or library |
+| `misc/docs`: `Doxyfile.common`, `.srd`, `.sdd`, `DoxygenLayout.xml`, `groups.dox`, `srqs.xsl` | `misc/configs/docs` |
+| `docs/SRQs`: `jetos`, `hypervisor`, `libc`, `libm` | `docs/` of `jetos/kernel`, `hypervisor`, `jetos/libs/libc`, `jetos/libs/libm` |
 | `tests/coverage/coverage.c`, `tests/coverage/report.py` | `jetos/kernel/coverage/coverage.c`, `misc/scripts/coverage_report.py` |
 | `docs/images` | `jetos/kernel/coverage/images` |
 
@@ -1197,15 +1202,16 @@ What the numbers say:
 
 ## System requirements
 
-The system requirements (SRQs) are written in DocBook 5, under
-`docs/SRQs`, and `make docs` builds a PDF of each document:
+The system requirements (SRQs) are written in DocBook 5, in the directory
+`docs/` of what they are about: a book, `<name>.xml`, and its chapters, in
+`SRQs/`. `make docs` builds a PDF of each book:
 
 | Document | Source | Contents |
 |----------|--------|----------|
-| `build/docs/JetOS_SRQs.pdf` | `docs/SRQs/JetOS_SRQs.xml`, `docs/SRQs/jetos/` | JetOS: the kernel (`jetos/kernel`, `jetos/csps`) and its board support packages (`jetos/bsps`) |
-| `build/docs/Hypervisor_SRQs.pdf` | `docs/SRQs/Hypervisor_SRQs.xml`, `docs/SRQs/hypervisor/` | the hypervisor (`hypervisor`) |
-| `build/docs/Libc_SRQs.pdf` | `docs/SRQs/Libc_SRQs.xml`, `docs/SRQs/libc/` | the C library of the partitions (`jetos/libs/libc`) |
-| `build/docs/Libm_SRQs.pdf` | `docs/SRQs/Libm_SRQs.xml`, `docs/SRQs/libm/` | the mathematical library of the partitions (`jetos/libs/libm`) |
+| `build/docs/JetOS_SRQs.pdf` | `jetos/kernel/docs` | JetOS: the kernel (`jetos/kernel`, `jetos/csps`) and its board support packages (`jetos/bsps`) |
+| `build/docs/Hypervisor_SRQs.pdf` | `hypervisor/docs` | the hypervisor (`hypervisor`) |
+| `build/docs/Libc_SRQs.pdf` | `jetos/libs/libc/docs` | the C library of the partitions (`jetos/libs/libc`) |
+| `build/docs/Libm_SRQs.pdf` | `jetos/libs/libm/docs` | the mathematical library of the partitions (`jetos/libs/libm`) |
 
 The C library and the mathematical library of libpok follow POSIX.1-2024
 (IEEE Std 1003.1-2024) as a subprofile (see "libpok and POSIX.1-2024").
@@ -1258,7 +1264,7 @@ are traced from the part that they implement:
 
 `make docs` checks each book against the DocBook 5 RELAX NG schema with
 `xmllint` (an invalid book stops the build) and makes the PDF with
-`dblatex` and the settings of `misc/docs/srqs.xsl`, both in the build
+`dblatex` and the settings of `misc/configs/docs/srqs.xsl`, both in the build
 image (with `NATIVE=1`: the host's `xmllint` and `dblatex`, and
 `SRQS_RNG=<path>` for the schema, `docbook.rng`). The links of the
 `Traces To:` fields need the document of each HLR, which
@@ -1414,7 +1420,9 @@ of its SRQs too), and the number of a removed requirement is not used
 again.
 
 `make docs-trace` (also run by `make docs`) checks the trace with
-`misc/scripts/trace.py` (Python 3, on the host), which fails if an
+`misc/scripts/trace.py` (Python 3, on the host), which reads from the
+Doxyfiles which files are in which document, and fails if a file of the
+code is in no document or in two of the same kind, an
 identifier is defined twice, an SRQ, an HLR or an LLR doesn't have exactly
 one "shall" in its statement, an SRQ has no `Traces To:` field, an HLR
 is traced from no SRQ or from one that doesn't exist or belongs to
@@ -1455,12 +1463,17 @@ release). All documents are in `build/docs`:
 
 | Component | Documents | Contents |
 |-----------|-----------|----------|
-| `boards` | `boards_SRD.pdf`, `boards_SDD.pdf` | the board support packages (`jetos/bsps`) |
-| `kernel` | `kernel_SRD.pdf`, `kernel_SDD.pdf` | the kernel (`jetos/kernel`, `jetos/csps`) |
-| `shared` | `shared_SRD.pdf`, `shared_SDD.pdf` | the files that the kernel and the hypervisor share (see "Source tree") |
-| `libpok` | `libpok_SRD.pdf`, `libpok_SDD.pdf` | the library of the partitions (`jetos/libs`) |
+| `kernel` | `kernel_SRD.pdf`, `kernel_SDD.pdf` | the kernel proper (`jetos/kernel`) |
+| `csp_x86_64`, `csp_arm64`, `csp_common` | `csp_x86_64_SRD.pdf`, ... | its CPU support packages (`jetos/csps`) |
+| `bsp_x86_64-qemu`, `bsp_arm64-qemu` | `bsp_x86_64-qemu_SRD.pdf`, ... | its board support packages (`jetos/bsps`) |
+| `libarinc653`, `libcore`, `libc`, `libm` | `libarinc653_SRD.pdf`, ... | the libraries of the partitions (`jetos/libs`), each with its headers in `jetos/libs/include` |
 | `syspart` | `syspart_SRD.pdf`, `syspart_SDD.pdf` | the drivers and network components (`jetos/syspart`) |
-| `hypervisor` | `hypervisor_SRD.pdf`, `hypervisor_SDD.pdf` | the hypervisor (`hypervisor`) |
+| `hypervisor` | `hypervisor_SRD.pdf`, `hypervisor_SDD.pdf` | the hypervisor proper (`hypervisor/core`, `hypervisor/include`) |
+| `hv_csp_x86_64`, `hv_csp_arm64`, `hv_csp_common` | `hv_csp_x86_64_SRD.pdf`, ... | its CPU support packages (`hypervisor/csps`) |
+| `hv_bsp_x86_64-qemu`, `hv_bsp_arm64-qemu` | `hv_bsp_x86_64-qemu_SRD.pdf`, ... | its board support packages (`hypervisor/bsps`) |
+
+The files that the hypervisor shares with JetOS (see "Source tree") are in
+the documents of both.
 
 The functions generated from the C templates of `misc` are in the
 document of the directory that holds the generated file.
@@ -1471,7 +1484,7 @@ file, followed by its prototype under `#ifdef __DOXYGEN__` and its code
 under `#else` (up to `#endif`); a local routine has a `static`
 prototype, and the entries that an assembler macro makes for several
 vectors are documented as one routine, which names them. Doxygen reads
-the `.S` files as C (`EXTENSION_MAPPING` in `misc/docs/Doxyfile.common`)
+the `.S` files as C (`EXTENSION_MAPPING` in `misc/configs/docs/Doxyfile.common`)
 with `__DOXYGEN__` defined, so that it finds each header before a
 declaration, and `make docs-trace` reads them as it reads the C files.
 The parameters name the registers that hold them, the HLRs state the
@@ -1502,9 +1515,9 @@ mathematical library, have no high level requirements (the field
 shows "None."): their SRDs give the description and the parameters of
 each function. The SDD is the whole documentation without the high level
 requirements, with the low level requirements set as the SRD sets its
-high level ones. The configurations of a component,
-`misc/docs/Doxyfile.<component>_SRD` and `Doxyfile.<component>_SDD`,
-include `misc/docs/Doxyfile.srd` or `Doxyfile.sdd`, which redefine some
+high level ones. The configurations of a component, `Doxyfile.<component>_SRD`
+and `Doxyfile.<component>_SDD` in its directory `docs/`,
+include `misc/configs/docs/Doxyfile.srd` or `Doxyfile.sdd`, which redefine some
 fields with Doxygen's `\internal`, whose text Doxygen leaves out up to
 `\endinternal` or up to the end of the comment (an `\internal` in that
 text is left out with it). In the SRD, `@return`, `@globals` and
@@ -1516,7 +1529,7 @@ The SRD reads only the C files, so it has no types and no macros (they
 are defined in headers). An HLR links its LLRs to the SDD and an LLR its
 HLRs to the SRD (see "Requirements traceability").
 
-    make docs                    # build the twelve documents
+    make docs                    # build all documents
     make docs-<name>             # build build/docs/<name>.pdf only
                                  # (e.g. make docs-kernel_SRD)
     make docs-<component>        # build both documents of a component
@@ -1528,16 +1541,15 @@ With `NATIVE=1`, the host's `doxygen` and `pdflatex` are used: Doxygen
 1.18 or later is needed (older versions put a table before its heading).
 Doxygen reads the headers as they are, in its own syntax (Markdown lists)
 and with the commands of "Commands". Each document has its configuration,
-`misc/docs/Doxyfile.<name>` (its name, its input and its output
+`Doxyfile.<name>` in a directory `docs/` (its name, its input and its output
 directory), which includes the settings they share,
-`misc/docs/Doxyfile.common` (the aliases and the LaTeX style). `make
-docs` shows Doxygen's progress (`QUIET = NO`); Doxygen fails on any
-warning about the headers (`WARN_AS_ERROR`) and shows the warnings again
-at its end (they are in `build/docs/<name>/warnings.log`). The LaTeX
-output becomes the PDF with the Makefile that Doxygen writes with it
-(its output is in `build/docs/<name>/latex.log`). For each document,
-`make docs` prints the number of overfull lines, which a change should
-leave at 0.
+`misc/configs/docs/Doxyfile.common` (the aliases and the LaTeX style). `make
+docs` shows Doxygen's progress (`QUIET = NO`); Doxygen fails on any warning
+about the headers (`WARN_AS_ERROR`) and shows the warnings again at its end
+(they are in `build/docs/<name>/warnings.log`). The LaTeX output becomes the PDF
+with the Makefile that Doxygen writes with it (its output is in
+`build/docs/<name>/latex.log`). For each document, `make docs` prints the number
+of overfull lines, which a change should leave at 0.
 
 A document (except an SRD, which has only the first and the last) has
 these chapters:
@@ -1562,12 +1574,12 @@ that Doxygen doesn't document them (nor their `static inline` functions);
 their types and macros are in "Data Structures" and "Macro Definitions".
 
 The types and macros are gathered by two Doxygen groups
-(`misc/docs/groups.dox`), which the aliases `typename` and `macroname`
+(`misc/configs/docs/groups.dox`), which the aliases `typename` and `macroname`
 add them to (`\ingroup`): no header names the group. The layout file
-`misc/docs/DoxygenLayout.xml` leaves the types out of the summary of their
-group (the macros and their groups of constants stay in it). The chapters
+`misc/configs/docs/DoxygenLayout.xml` leaves the types out of the summary of
+their group (the macros and their groups of constants stay in it). The chapters
 are arranged by the LaTeX style (`EXTRA_PACKAGES` in
-`misc/docs/Doxyfile.common`), not by Doxygen, whose own chapters are
+`misc/configs/docs/Doxyfile.common`), not by Doxygen, whose own chapters are
 "Topic Index", "Topic Documentation" (with the groups) and "File
 Documentation": the style leaves out the topic index, makes each group a
 chapter whose types or macros are its sections (without Doxygen's
@@ -1704,26 +1716,25 @@ The fields:
   `@traces_to{...}` its LLRs, the identifiers separated by commas; the
   commands write "Traced From:" and "Traces To:", each with a bulleted
   list, shifted right under the requirement, with an empty line before
-  "Traced From:". The commands (`misc/docs/Doxyfile.common`)
+  "Traced From:". The commands (`misc/configs/docs/Doxyfile.common`)
   write an identifier in bold code font, in its color: an SRQ dark red,
   an HLR dark green, an LLR magenta. `@hlrid` and `@llrid` also make the
   identifier a named destination of the PDF; the lists link each
   identifier by its prefix, an HLR or LLR to its place in the documents
   of its component (the LLRs of an HLR in its SDD, the HLRs of an LLR in
-  its SRD) and an SRQ to the SRQ in its book (`JetOS_SRQs.pdf` or
-  `Hypervisor_SRQs.pdf`). The `Traces To:` of an SRQ in `docs/SRQs`
-  lists the identifiers of its HLRs, one per line, which the SRQ books
-  show one per line, in dark green, each a link to the HLR in the SRD of
-  its component (`kernel_SRD.pdf`, `boards_SRD.pdf`, `shared_SRD.pdf` or
-  `hypervisor_SRD.pdf`: `make` finds the document of each HLR from the C
-  file that defines it, see `misc/docs/srqs.xsl`); the identifiers in
-  the titles of the SRQs (`<phrase role="srq">`) are dark red. The links
-  between documents name a file in the same directory, so they work
-  while the PDFs stay together in `build/docs/`, in a viewer that follows
-  links to other files (Adobe Acrobat Reader, Okular, Evince). Every
-  compiled function of the kernel, the hypervisor, libc and libm has both
-  fields (`make docs-trace` checks it); a function that is not compiled
-  and the functions of the other components have `None.`.
+  its SRD) and an SRQ to the SRQ in its book (`JetOS_SRQs.pdf`,
+  `Hypervisor_SRQs.pdf`, ...). The `Traces To:` of an SRQ in its book lists the
+  identifiers of its HLRs, one per line, which the SRQ books show one per line,
+  in dark green, each a link to the HLR in the SRD of its component (`make`
+  finds the document of each HLR from the C file that defines it, see
+  `misc/configs/docs/srqs.xsl`); the identifiers in the titles of the SRQs
+  (`<phrase role="srq">`) are dark red. The links between documents name a file
+  in the same directory, so they work while the PDFs stay together in
+  `build/docs/`, in a viewer that follows links to other files (Adobe Acrobat
+  Reader, Okular, Evince). Every compiled function of the kernel, the
+  hypervisor, libc and libm has both fields (`make docs-trace` checks it); a
+  function that is not compiled and the functions of the other components have
+  `None.`.
 - `@design`: every statement of the code, in words and in its order (see
   below), except the code that compiles to nothing: `assert()` (as with
   `NDEBUG`), `(void) x;` and an empty branch have no step (an `else`
@@ -1807,8 +1818,8 @@ Other rules:
   and macros are documented through the groups). Other comments are plain
   comments (`/*`), so that the PDF has only the C files, their functions,
   and the types and macros.
-- Doxygen reads every C file and header of a document's directory
-  (`INPUT` in its `misc/docs/Doxyfile.<name>`).
+- Doxygen reads every C file and header that the Doxyfile of a document names
+  (`INPUT`).
 - In a header, the function declarations (prototypes) are hidden from Doxygen
   between `/** @prototypes */` and `/** @endprototypes */` (the aliases of
   `\cond` and `\endcond`), one pair around each run of declarations: a function
@@ -1829,7 +1840,7 @@ Other rules:
 
 ### Commands
 
-The headers are written with commands that `misc/docs/Doxyfile.common`
+The headers are written with commands that `misc/configs/docs/Doxyfile.common`
 defines as Doxygen aliases, each command with `@` (Doxygen accepts `@` as
 well as `\`). They replace longer forms, which Doxygen and `make
 docs-trace` still accept but which the headers no longer use:
@@ -2003,11 +2014,13 @@ the table of the fields (Name, Type, Description) or of the enumerators:
   (`@name` would be read as a command: a name is written in code, as
   `` `name` ``; `<word>` would be read as an HTML tag: it is written in
   code too).
-- A type defined under the same name for each architecture (in
-  `csps/x86_64` and `csps/arm64`) has one header, at its x86_64
-  definition, which describes both definitions; the member comments of
-  both start with `x86_64:` or `arm64:`. Doxygen keeps one type per name:
-  it shows such a type once, with the fields of both.
+- A type that a library defines under the same name for each architecture
+  (in `x86_64/` and `arm64/`) has one header, at its x86_64 definition,
+  which describes both definitions; the member comments of both start with
+  `x86_64:` or `arm64:`. Doxygen keeps one type per name: it shows such a
+  type once, with the fields of both. The packages of an architecture or of
+  a board have documents of their own, so there each definition has its
+  header.
 - A type that the code uses by pointer while each architecture defines
   it (`typedef struct jet_context jet_context_t;` in a shared header,
   `struct jet_context { ... };` in each architecture) is titled by its
@@ -2069,20 +2082,21 @@ guards:
 - A macro defined differently for each configuration (in the branches of
   an `#if`) has a header in each branch; the document shows the one of
   the configuration that Doxygen reads (`PREDEFINED`: the features of
-  the kernel, `JETOS_FEATURES` in the `Makefile`, for the kernel and
-  boards documents; those of libpok, `LIBPOK_FEATURES`, for the libpok
-  document; all `POK_NEEDS_*` macros, in `misc/docs/Doxyfile.common`,
-  for the others).
-- A macro defined in the same way for each architecture (the same name and
-  value in `csps/x86_64` and `csps/arm64`) has one header, at its x86_64
-  definition, which says so; the arm64 one has a plain comment pointing to
-  it (Doxygen would merge their documentation). A macro that several files
-  use is defined once, in their shared header.
+  the kernel, `JETOS_FEATURES` in the `Makefile`, for the documents of the
+  kernel and of its packages; those of libpok, `LIBPOK_FEATURES`, for those of
+  the libraries; all `POK_NEEDS_*` macros, in
+  `misc/configs/docs/Doxyfile.common`, for the others).
+- A macro that a library defines under the same name for each architecture (in
+  `x86_64/` and `arm64/`) has one header, at its x86_64 definition, which says
+  what both are; the arm64 one has a plain comment pointing to it (Doxygen would
+  merge their documentation). The packages of an architecture or of a board have
+  documents of their own, so there each has its header. A macro that several
+  files use is defined once, in their shared header.
 
 The tables are long tables that start at the indentation of their section
 and may continue on the next page, with their header row repeated; their
 LaTeX style, with the rest of the documents', is in
-`misc/docs/Doxyfile.common` (`EXTRA_PACKAGES`).
+`misc/configs/docs/Doxyfile.common` (`EXTRA_PACKAGES`).
 
 ## MISRA C:2025
 

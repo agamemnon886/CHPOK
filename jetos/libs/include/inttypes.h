@@ -27,14 +27,17 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_INTTYPES_H, so that an application
  * may use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /*
  * The <inttypes.h> header of libpok's C library: the conversions of the
  * integer types of <stdint.h> for printf() and scanf(), and the functions of
- * the greatest-width integers (docs/SRQs/libc, chapter "Integer types"). The
- * integer types are the same on x86_64 and arm64: 8 and 16 bits are char and
- * short, 32 bits int, and 64 bits, the fast types of 16 bits or more,
+ * the greatest-width integers (jetos/libs/libc/docs, chapter "Integer types").
+ * The integer types are the same on x86_64 and arm64: 8 and 16 bits are char
+ * and short, 32 bits int, and 64 bits, the fast types of 16 bits or more,
  * intmax_t and intptr_t are long.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the

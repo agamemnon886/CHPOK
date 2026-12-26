@@ -45,6 +45,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: vrtc_t, the virtual real-time
  * clock of a VM, and its member rtc in hv_arch_vm_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the package has documents of its
+ * own, so the definitions that arm64 has under the same names have a header in
+ * each package.
  */
 
 #ifndef HV_ARCH_ARCH_H
@@ -146,20 +150,18 @@ typedef struct {
  * @typename hv_arch_vm_t
  *
  * @description
- * The state of a virtual machine that depends on the architecture. x86_64: the
- * nested page tables, the I/O permission map and the virtual PICs, PIT and RTC;
- * arm64: the stage 2 translation, the virtual GIC distributor and UARTs, and
- * the timer.
+ * The state of a virtual machine that depends on the architecture: the nested
+ * page tables, the I/O permission map and the virtual PICs, PIT and RTC.
  */
 typedef struct {
-    uint64_t npt_root; /**< x86_64: Host-physical address of the NPT PML4. */
-    uint64_t iopm_pa; /**< x86_64: Host-physical address of the IOPM. */
-    uint8_t *iopm; /**< x86_64: The I/O permission map (its virtual address). */
-    vpic_t pic; /**< x86_64: The virtual PICs. */
-    vpit_t pit; /**< x86_64: The virtual PIT. */
-    vrtc_t rtc; /**< x86_64: The virtual real-time clock. */
+    uint64_t npt_root; /**< Host-physical address of the NPT PML4. */
+    uint64_t iopm_pa; /**< Host-physical address of the IOPM. */
+    uint8_t *iopm; /**< The I/O permission map (its virtual address). */
+    vpic_t pic; /**< The virtual PICs. */
+    vpit_t pit; /**< The virtual PIT. */
+    vrtc_t rtc; /**< The virtual real-time clock. */
     /**
-     * x86_64: Unhandled ports reported.
+     * Unhandled ports reported.
      */
     uint8_t io_logged[HV_IO_BITMAP_SIZE];
 } hv_arch_vm_t;
@@ -168,31 +170,31 @@ typedef struct {
  * @typename hv_arch_vcpu_t
  *
  * @description
- * The state of a virtual CPU that depends on the architecture. x86_64: its VMCB
- * and registers; arm64: its registers.
+ * The state of a virtual CPU that depends on the architecture: its VMCB and
+ * its registers.
  */
 typedef struct {
-    uint32_t asid; /**< x86_64: The address space identifier of the guest. */
-    vmcb_t *vmcb; /**< x86_64: The VMCB (its virtual address). */
-    uint64_t vmcb_pa; /**< x86_64: The physical address of the VMCB. */
+    uint32_t asid; /**< The address space identifier of the guest. */
+    vmcb_t *vmcb; /**< The VMCB (its virtual address). */
+    uint64_t vmcb_pa; /**< The physical address of the VMCB. */
     /**
-     * x86_64: The general-purpose registers of the guest that VMRUN does not
+     * The general-purpose registers of the guest that VMRUN does not
      * keep.
      */
     hv_guest_regs_t regs;
-    bool flush_tlb; /**< x86_64: Flush the guest TLB at the next VMRUN. */
+    bool flush_tlb; /**< Flush the guest TLB at the next VMRUN. */
 } hv_arch_vcpu_t;
 
 /**
  * @typename hv_arch_cpu_t
  *
  * @description
- * The state of a physical CPU that depends on the architecture. x86_64: the
- * pending timer interrupts; arm64: what was logged.
+ * The state of a physical CPU that depends on the architecture: the pending
+ * timer interrupts.
  */
 typedef struct {
     /**
-     * x86_64: LAPIC timer interrupts not yet used.
+     * LAPIC timer interrupts not yet used.
      */
     volatile uint32_t timer_ticks;
 } hv_arch_cpu_t;

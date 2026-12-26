@@ -61,7 +61,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/bsps/arm64-qemu/include/board/bsp.h; the comments name the files by
- * their new places.
+ * their new places; the package has documents of its own, so the definitions
+ * that x86_64-qemu has under the same names have a header in each package.
  */
 
 #ifndef JET_ARM64_QEMU_BSP_H
@@ -99,30 +100,29 @@
  */
 #define BOARD_DEVICE_SIZE 0x40000000ULL
 
-/*
- * RAM, as given with '-m 1G': its start. The kernel is linked at
- * 0x40100000.
+/**
+ * @macroname BOARD_RAM_BASE
  *
- * Documented with its x86_64 definition:
- * jetos/bsps/x86_64-qemu/include/board/bsp.h.
+ * @description
+ * RAM, as given with '-m 1G': its start (1 GiB). The kernel is linked at
+ * 0x40100000.
  */
 #define BOARD_RAM_BASE    0x40000000ULL
 
-/*
- * The size of the RAM (1 GiB).
+/**
+ * @macroname BOARD_RAM_SIZE
  *
- * Documented with its x86_64 definition:
- * jetos/bsps/x86_64-qemu/include/board/bsp.h.
+ * @description
+ * The size of the RAM, as given with '-m 1G' (1 GiB).
  */
 #define BOARD_RAM_SIZE    0x40000000ULL
 
-/*
- * Partitions' memory, 16 MiB into the RAM (as on x86_64): its physical
- * start address. Below it: the kernel image (with partitions' ELFs
- * embedded) and the kernel heap.
+/**
+ * @macroname BOARD_PARTITION_PHYS_START
  *
- * Documented with its x86_64 definition:
- * jetos/bsps/x86_64-qemu/include/board/bsp.h.
+ * @description
+ * Partitions' memory: its physical start address, 16 MiB into the RAM. Below
+ * it: the kernel image (with partitions' ELFs embedded) and the kernel heap.
  */
 #define BOARD_PARTITION_PHYS_START 0x41000000ULL
 

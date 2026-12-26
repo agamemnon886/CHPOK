@@ -34,13 +34,14 @@
  * of arm64, which defined them in the same way.
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * libpok/include/setjmp.h; the comments name the files by their new places.
+ * libpok/include/setjmp.h; the comments name the files by their new places; a
+ * comment names the new place of the documents of the library.
  */
 
 /*
  * The <setjmp.h> header of libpok's C library: the type jmp_buf, and setjmp()
- * and longjmp() (docs/SRQs/libc, chapter "Non-local jumps"). setjmp() is a
- * function, not a macro. The signal masks of XSH sigsetjmp() and siglongjmp()
+ * and longjmp() (jetos/libs/libc/docs, chapter "Non-local jumps"). setjmp() is
+ * a function, not a macro. The signal masks of XSH sigsetjmp() and siglongjmp()
  * are not in the profile: a partition has no signals.
  *
  * The registers that a jump buffer holds, their places in it and its size

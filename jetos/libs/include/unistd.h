@@ -23,12 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /*
  * The <unistd.h> header of libpok's C library: the macros that tell which
  * version of POSIX.1 the library follows and that it provides a subprofile
- * of it, and the types of the header (docs/SRQs/libc, chapter "Profile").
+ * of it, and the types of the header (jetos/libs/libc/docs, chapter "Profile").
  * It declares no function: those of the standard's <unistd.h> need services
  * of an operating system (files, processes, ...) that the profile doesn't
  * provide.

@@ -27,18 +27,18 @@
 # The traceability check of the requirements (README.md, "Requirements
 # traceability"), run by make docs-trace. It reads the high and low level
 # requirements (HLRs, LLRs) and the design steps of the function headers
-# of the C files in TRACE_DIRS, and the Traces To fields of the system
-# requirements (SRQs) in docs/SRQs; it writes build/docs/trace/trace.txt
+# of the C files that the Doxyfiles name, and the Traces To fields of the
+# system requirements (SRQs) in the books; it writes build/docs/trace/trace.txt
 # (the counts, the errors, the functions without requirements, the
 # functions outside the requirements and the SRQs without HLRs) and fails
 # if it finds an error (see check()), or with the default strict check
 # if a function has no requirements or an SRQ no HLRs. With --hlrdocs it
 # only writes the list of the HLRs, each with the document that has it,
-# which misc/docs/srqs.xsl uses for the links of the SRQ books.
+# which misc/configs/docs/srqs.xsl uses for the links of the SRQ books.
 #
 # Usage (from any directory):
 #   python3 misc/scripts/trace.py --check [--no-strict] [--out DIR]
-#   python3 misc/scripts/trace.py --hlrdocs FILE
+#   python3 misc/scripts/trace.py --hlrdocs FILE BOOK
 #
 # Modified by Kirill Brazhnikov, 2026-12-05: the headers may write the
 # commands with @ as well as with \ (@hlrid, @llrref, ...) and a trace list
@@ -152,7 +152,9 @@
 # and so does a call without arguments; --check asks for the check.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from misc/docs/trace.py; the
-# directories of the new source tree; links are left out.
+# directories of the new source tree; links are left out; the Doxyfiles say
+# which files are in which document, and a file of the code that is in none or
+# in two is an error.
 
 import argparse
 import collections
@@ -165,40 +167,36 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 
-# The directories of the C files (and .S files) whose functions have
-# requirements.
-TRACE_DIRS = ("jetos/kernel", "jetos/csps", "jetos/bsps", "hypervisor",
-              "jetos/libs/libc", "jetos/libs/libm")
-# The C files that the kernel and the hypervisor share.
-SHARED = ("jetos/kernel/core/format.c", "jetos/kernel/core/memcpy.c",
-          "jetos/kernel/core/memset.c")
-# The document that has the HLRs of the functions of a C file: the first
-# prefix of its path (or one of the prefixes) that matches, the Software
-# Requirements Document of its component (the design is in the component's
-# SDD).
-DOCUMENTS = ((SHARED, "shared_SRD"), ("jetos/bsps/", "boards_SRD"),
-             (("jetos/kernel/", "jetos/csps/"), "kernel_SRD"),
-             ("hypervisor/", "hypervisor_SRD"), ("jetos/libs/", "libpok_SRD"))
-# The programs: the prefixes of the paths of a program's C files, the
-# SRQs that their HLRs may be traced from, and the tag that their HLR and
-# LLR identifiers have after HLRQ_ or LLRQ_ ("" for any). The first
-# prefix that matches a path applies.
-PROGRAMS = ((SHARED, ("SRQ_JET_", "SRQ_HV_"), ""),
-            (("jetos/kernel/", "jetos/csps/", "jetos/bsps/"),
-             ("SRQ_JET_",), ""),
-            ("hypervisor/", ("SRQ_HV_",), ""),
-            ("jetos/libs/libc/", ("SRQ_LIBC_",), "LIBC_"),
-            ("jetos/libs/libm/", ("SRQ_LIBM_",), "LIBM_"))
+# The directories docs of the packages and of the libraries: their Doxyfiles say
+# which files each document reads; the books of the SRQs are there too.
+DOCS_DIRS = ("jetos/*/docs", "jetos/*/*/docs", "hypervisor/docs",
+             "hypervisor/*/*/docs")
+SRQ_FILES = "SRQs/*.xml"
+# The code that has to be in a document. The hypervisor has links to files of
+# JetOS: they are files of both.
+CODE_DIRS = ("jetos/kernel", "jetos/csps", "jetos/bsps", "jetos/libs",
+             "jetos/syspart", "hypervisor/core", "hypervisor/include",
+             "hypervisor/csps", "hypervisor/bsps")
+CODE, HEADER = (".c", ".S"), (".h",)
+# The programs and libraries: the directory of their documents, the SRQs that
+# their HLRs are traced from (none: their functions have no requirements), and
+# the tag that their HLR and LLR identifiers have after HLRQ_ or LLRQ_ ("" for
+# any). The first directory that matches applies.
+PROGRAMS = (("jetos/libs/libc/", "SRQ_LIBC_", "LIBC_"),
+            ("jetos/libs/libm/", "SRQ_LIBM_", "LIBM_"),
+            ("jetos/libs/", "", ""),
+            ("jetos/syspart/", "", ""),
+            ("jetos/", "SRQ_JET_", ""),
+            ("hypervisor/", "SRQ_HV_", ""))
 # The fields of a function header, in their order (README.md, "Function
 # documentation"). The SRD and the SDD of a component, made from the same
-# headers, leave out fields by their place (misc/docs/Doxyfile.srd,
+# headers, leave out fields by their place (misc/configs/docs/Doxyfile.srd,
 # Doxyfile.sdd): a header has @description, @hlr and @llr, and its fields
-# are in this order (check_fields(), in the C files of ROW_DIRS).
+# are in this order (check_fields(), in every documented C file).
 FIELDS = ("funcname", "description", "params", "return", "globals",
           "locals", "hlr", "llr", "design", "calls")
 FIELD = re.compile(r" \* @(" + "|".join(FIELDS) + r")\b")
 REQUIRED_FIELDS = ("description", "hlr", "llr")
-SRQ_FILES = "docs/SRQs/*/*.xml"
 OUT_DIR = "build/docs/trace"
 
 # The lines of a header that are read: a step of @design ("4. "), the
@@ -223,28 +221,79 @@ NONE = " * None."
 # (README.md, "Requirements traceability").
 SHALL = re.compile(r"\bshall\b")
 # A row of a table: @row{name, type, description} (parameters, variables)
-# or @row{name, @d{description}} (the parameters of a macro), in the C
-# files and headers of ROW_DIRS, the directories of the documented code
-# (whose function headers check_fields() checks too).
+# or @row{name, @d{description}} (the parameters of a macro), in every
+# documented C file and header.
 ROW = re.compile(r"[\\@]row\{")
-ROW_DIRS = ("jetos/kernel", "jetos/csps", "jetos/bsps", "hypervisor",
-            "jetos/libs", "jetos/syspart")
+# A setting of a Doxyfile: NAME = values or NAME += values.
+SETTING = re.compile(r"(@?\w+) *(\+?=)(.*)")
 
 
 def files_of(directories, endings):
-    """The files in some directories whose names have one of the endings, in
-    the order of their paths. The hypervisor has links to files of JetOS:
-    they are left out, as their files are there."""
+    """The files in some directories (or files themselves) whose names have one
+    of the endings, in the order of their paths."""
     paths = []
     for top in directories:
-        for d, _, names in os.walk(top):
-            paths += [os.path.join(d, n) for n in names if n.endswith(endings)]
-    return sorted(p for p in paths if not os.path.islink(p))
+        if os.path.isfile(top):
+            paths.append(top)
+        for d, _, names in os.walk(top, followlinks=True):
+            paths += [os.path.join(d, n) for n in names]
+    return sorted(p for p in paths if p.endswith(endings))
 
 
 def program(path):
-    """The entry of PROGRAMS for the C file path (of TRACE_DIRS)."""
+    """The entry of PROGRAMS for a file in a directory docs."""
     return [p for p in PROGRAMS if path.startswith(p[0])][0]
+
+
+class Document:
+    """A document that Doxygen makes: its name, its program, and the files that
+    its Doxyfile names. An SRD reads only the code, an SDD the headers too."""
+
+    def __init__(self, path):
+        self.name = os.path.basename(path).split(".", 1)[1]
+        self.program = program(path)
+        settings = {"INPUT": [], "EXCLUDE": []}
+        with open(path, encoding="utf-8") as f:
+            text = f.read().replace("\\\n", " ")
+        for line in text.split("\n"):
+            m = SETTING.match(line)
+            if m is not None and m.group(1) in settings:
+                old = settings[m.group(1)] if m.group(2) == "+=" else []
+                settings[m.group(1)] = old + m.group(3).split()
+        self.requirements = self.name.endswith("_SRD")
+        endings = CODE if self.requirements else CODE + HEADER
+        self.excluded = files_of(settings["EXCLUDE"], endings)
+        self.files = [p for p in files_of(settings["INPUT"], endings)
+                      if p not in self.excluded]
+
+
+def in_docs(pattern):
+    """The files with a name in the directories docs, in their order."""
+    return sorted(p for d in DOCS_DIRS
+                  for p in glob.glob(os.path.join(d, pattern)))
+
+
+def check_documents(documents):
+    """The errors of the Doxyfiles: a file of the code that isn't in one SRD
+    and in one SDD (unless the Doxyfile of its directory leaves it out)."""
+    errors = []
+    for requirements, kind, endings in ((True, "SRD", CODE),
+                                        (False, "SDD", CODE + HEADER)):
+        some = [d for d in documents if d.requirements == requirements]
+        found = collections.Counter(p for d in some for p in d.files)
+        excluded = {p for d in some for p in d.excluded}
+        for path in files_of(CODE_DIRS, endings):
+            if found[path] == 0 and path not in excluded:
+                errors.append("%s is in no %s" % (path, kind))
+            elif found[path] > 1:
+                errors.append("%s is in more than one %s" % (path, kind))
+    return errors
+
+
+def documented(documents, endings):
+    """The documented files, each once: a link and its file are the same."""
+    return sorted({os.path.relpath(os.path.realpath(p)) for d in documents
+                   for p in d.files if p.endswith(endings)})
 
 
 def shall_error(req, text):
@@ -265,7 +314,16 @@ class Headers:
     checked at its end.
     """
 
-    def __init__(self):
+    def __init__(self, documents):
+        # The SRQs that the HLRs of each file may be traced from, and the tag
+        # of its identifiers.
+        self.srqs_of, self.tag_of = collections.defaultdict(set), {}
+        for d in documents:
+            _, srqs, tag = d.program
+            for p in d.files if d.requirements and srqs != "" else ():
+                path = os.path.relpath(os.path.realpath(p))
+                self.srqs_of[path].add(srqs)
+                self.tag_of[path] = tag
         self.errors = []      # "file:line: message", in the order found
         self.funcs = []       # (file, function, 1 with requirements,
                               # 0 without, 2 outside them: None.)
@@ -399,7 +457,7 @@ class Headers:
                 self.err(self.item + " is in the wrong field")
             if m.group(1) != self.item[:3].lower():
                 self.err(self.item + " is written with the wrong command")
-            tag = program(self.file)[2]
+            tag = self.tag_of[self.file]
             if not self.item[5:].startswith(tag):
                 self.err("%s does not start with %s%s" % (
                     self.item, self.item[:5], tag))
@@ -500,7 +558,7 @@ class Headers:
             # SRQ_JET_* from the kernel, SRQ_HV_* from the hypervisor, either
             # from the files that they share, SRQ_LIBC_* from the C library
             # and SRQ_LIBM_* from the mathematical library.
-            if not ref.startswith(program(self.file)[1]):
+            if not ref.startswith(tuple(self.srqs_of[self.file])):
                 self.err("%s is traced from %s, not an SRQ of this program"
                          % (self.item, ref))
             self.traces.append((self.item, ref))
@@ -586,13 +644,13 @@ def row_args(text):
     return None
 
 
-def check_rows():
+def check_rows(documents):
     """The errors of the table rows: in a table of @params_macro, a row is
     @row{name, @d{description}}; in a table of @table, a row has a name, a
     type with balanced parentheses (a comma of a type is written \\,) and
     a description."""
     errors = []
-    for path in files_of(ROW_DIRS, (".c", ".h", ".S")):
+    for path in documented(documents, CODE + HEADER):
         with open(path, encoding="latin-1", newline="") as f:
             lines = f.read().split("\n")
         kind = ""
@@ -634,13 +692,13 @@ def check_rows():
     return errors
 
 
-def check_fields():
-    """The errors of the fields of the function headers in the C files
-    and the assembly files (.S) of ROW_DIRS: a header has @description,
+def check_fields(documents):
+    """The errors of the fields of the function headers in the documented C
+    files and assembly files (.S): a header has @description,
     @hlr and @llr, and its fields are in their order (FIELDS), on which the
     SRD and the SDD rely."""
     errors = []
-    for path in files_of(ROW_DIRS, (".c", ".S")):
+    for path in documented(documents, CODE):
         with open(path, encoding="latin-1", newline="") as f:
             lines = f.read().split("\n")
         fields = None
@@ -675,11 +733,11 @@ def check_fields():
     return errors
 
 
-def read_headers():
-    """Reads the C files and the assembly files (.S) of TRACE_DIRS, in
-    the order of their paths."""
-    headers = Headers()
-    for path in files_of(TRACE_DIRS, (".c", ".S")):
+def read_headers(documents):
+    """Reads the C files and the assembly files (.S) whose functions have
+    requirements, in the order of their paths."""
+    headers = Headers(documents)
+    for path in sorted(headers.srqs_of):
         headers.read(path)
     return headers
 
@@ -696,7 +754,7 @@ def read_srqs():
     statements (the text of an SRQ without its title and its fields)."""
     srqs, fields, lists, na, errors = [], [], [], set(), []
     xml_id = "{http://www.w3.org/XML/1998/namespace}id"
-    for path in sorted(glob.glob(SRQ_FILES)):
+    for path in in_docs(SRQ_FILES):
         for e in ET.parse(path).getroot().iter():
             srq = e.get(xml_id, "")
             if not srq.startswith("SRQ_"):
@@ -781,11 +839,15 @@ def check(headers, srqs, fields, lists, na):
     return errors, without
 
 
-def write_hlrdocs(headers, path):
+def write_hlrdocs(headers, documents, book, path):
+    """Writes the list of the HLRs of the program of a book, each with the SRD
+    that has it (a file that two programs share is in an SRD of each)."""
+    own = {os.path.relpath(os.path.realpath(p)): d.name for d in documents
+           if d.requirements and d.program == program(book) for p in d.files}
     lines = ["<hlrs>"]
     for hlr, f in headers.hlrs:
-        doc = [d for prefix, d in DOCUMENTS if f.startswith(prefix)][0]
-        lines.append('<h id="%s" d="%s"/>' % (hlr, doc))
+        if f in own:
+            lines.append('<h id="%s" d="%s"/>' % (hlr, own[f]))
     lines.append("</hlrs>")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -794,19 +856,22 @@ def write_hlrdocs(headers, path):
 
 HELP = """\
 Usage: python3 misc/scripts/trace.py --check [--no-strict] [--out DIR]
-       python3 misc/scripts/trace.py --hlrdocs FILE
+       python3 misc/scripts/trace.py --hlrdocs FILE BOOK
        python3 misc/scripts/trace.py -h | --help
 
-Checks the traceability SRQ - HLR - LLR of the requirements in docs/SRQs and in
-the headers of the functions, see "Requirements traceability" in README.md. The
-exit status is 1 if it finds an error.
+Checks the traceability SRQ - HLR - LLR of the requirements in the books (in the
+directories docs) and in the headers of the functions, see "Requirements
+traceability" in README.md, and that the Doxyfiles name every file of the code.
+The exit status is 1 if it finds an error.
 
 Options:
   --check          check it and write the result to trace.txt
   --no-strict      functions without requirements and SRQs without HLRs are not
                    errors
   --out DIR        the directory of trace.txt (build/docs/trace)
-  --hlrdocs FILE   only write the list of the HLRs and their documents to FILE
+  --hlrdocs FILE BOOK
+                   only write the list of the HLRs and their documents to FILE,
+                   for the links of a book (jetos/kernel/docs/JetOS_SRQs.xml)
   -h, --help       show this help
 
 How to run it, from the top-level directory (make docs-trace does it):
@@ -826,22 +891,25 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--no-strict", action="store_true")
     parser.add_argument("--out", metavar="DIR")
-    parser.add_argument("--hlrdocs", metavar="FILE")
+    parser.add_argument("--hlrdocs", metavar=("FILE", "BOOK"), nargs=2)
     args = parser.parse_args()
     out = args.out if args.out else OUT_DIR
     out_dir = os.path.abspath(out) if args.out else os.path.join(ROOT, out)
-    hlrdocs = os.path.abspath(args.hlrdocs) if args.hlrdocs else None
+    hlrdocs = [os.path.abspath(p) for p in args.hlrdocs or ()]
     os.chdir(ROOT)
 
-    headers = read_headers()
+    documents = [Document(p) for p in in_docs("Doxyfile.*")]
+    headers = read_headers(documents)
     if hlrdocs:
-        write_hlrdocs(headers, hlrdocs)
+        write_hlrdocs(headers, documents, os.path.relpath(hlrdocs[1]),
+                      hlrdocs[0])
         return 0
     srqs, fields, lists, na, statements = read_srqs()
     errors, without = check(headers, srqs, fields, lists, na)
     errors += statements
-    errors += check_rows()
-    errors += check_fields()
+    errors += check_rows(documents)
+    errors += check_fields(documents)
+    errors += check_documents(documents)
     uncovered = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 0]
     outside = ["%s: %s" % (f, n) for f, n, c in headers.funcs if c == 2]
     funcs = sum(1 for _, _, c in headers.funcs if c in (0, 1))

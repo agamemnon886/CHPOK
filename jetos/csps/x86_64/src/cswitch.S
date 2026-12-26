@@ -25,6 +25,9 @@
  * gdt.h; CONTEXT_RESTORE is renamed context_restore.
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
@@ -33,7 +36,7 @@
  * of a thread that isn't running (jet_context_t, thread.h) is on its kernel
  * stack.
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code.
  */

@@ -52,15 +52,13 @@
 #   make check-generated # check that they are what these give (every build
 #                        # does it first)
 #   make docs            # build the documentation of the C functions, two
-#                        # PDFs per component (boards, kernel, shared,
-#                        # libpok, syspart, hypervisor):
+#                        # PDFs for each package and library (a component):
 #                        # build/docs/<component>_SRD.pdf (the requirements)
-#                        # and build/docs/<component>_SDD.pdf (the design)
-#                        # (misc/docs, in Docker)
+#                        # and build/docs/<component>_SDD.pdf (the design),
+#                        # from the Doxyfiles in its directory docs,
 #                        # and the system requirements documents
 #                        # build/docs/JetOS_SRQs.pdf, Hypervisor_SRQs.pdf,
-#                        # Libc_SRQs.pdf and Libm_SRQs.pdf
-#                        # (docs/SRQs, DocBook 5)
+#                        # Libc_SRQs.pdf and Libm_SRQs.pdf (DocBook 5)
 #   make docs-<name>     # build build/docs/<name>.pdf only
 #                        # (e.g. make docs-kernel_SRD)
 #   make docs-<component> # build both documents of a component
@@ -208,7 +206,8 @@
 # check-generated are for the generated files of the source tree. The documents
 # are in build/docs, their rules in misc/make/docs.mk. V=1 and JOBS are new; the
 # directories of the new source tree (jetos/, hypervisor/, misc/scripts/); the
-# target library may have several directories.
+# target library may have several directories; the documents are those of the
+# directories docs.
 
 include misc/make/config.mk
 
@@ -405,9 +404,10 @@ hv-test:
 # jetos/kernel/include/config.h and dependencies.h define, written out here;
 # keep the list equal to them. Code under any other feature (also
 # POK_NEEDS_WAIT_FOR_GDB, the debug option that an example adds with -D) has no
-# requirements and no design, and the kernel and boards documents don't show it
-# (their Doxyfiles predefine only these features). The list is used only for the
-# documents: the kernel is built with the features of the headers and of -D.
+# requirements and no design, and the documents of the kernel, of the csps and
+# of the bsps don't show it (their Doxyfiles predefine only these features). The
+# list is used only for the documents: the kernel is built with the features of
+# the headers and of -D.
 JETOS_FEATURES := \
 	POK_NEEDS_BLACKBOARDS \
 	POK_NEEDS_BUFFERS \
@@ -521,7 +521,9 @@ help:
 	@echo "  make docs-<name>     Build one of them"
 	@echo "                       (e.g. make docs-kernel_SRD)"
 	@echo "  make docs-<component> Build both documents of a component"
-	@echo "                       (e.g. make docs-kernel)"
+	@echo "                       (e.g. make docs-kernel); components:"
+	@for c in $(DOC_COMPONENTS); do \
+		echo "                         $$c"; done
 	@echo "  make docs-srqs       Build the system requirements only"
 	@echo "  make docs-trace      Check the traceability of the"
 	@echo "                       requirements"

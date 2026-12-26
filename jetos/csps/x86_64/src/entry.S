@@ -28,6 +28,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines and the multiboot
  * header have a type and a size. The macros of the stack are in <asp/stack.h>,
  * the same for arm64.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
@@ -41,7 +44,7 @@
  * (long) mode with the first GiB identity-mapped, and long_mode_entry
  * calls the kernel.
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code.
  */

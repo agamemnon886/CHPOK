@@ -37,6 +37,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the package has documents of its
+ * own, so the definitions that arm64 has under the same names have a header in
+ * each package.
  */
 
 /*
@@ -54,7 +58,7 @@
  * @macroname HV_MAX_CPUS
  *
  * @description
- * The size of the CPU table (x86_64: 16; arm64: 8, the CPUs of a GICv2).
+ * The size of the CPU table.
  */
 #define HV_MAX_CPUS     16U
 
@@ -64,8 +68,7 @@
  * @macroname HV_PORT_COM1
  *
  * @description
- * The first serial port (x86_64: its base I/O port, 0x3F8; arm64: its number,
- * 1).
+ * The first serial port: its base I/O port.
  */
 #define HV_PORT_COM1    0x3F8U
 
@@ -73,7 +76,7 @@
  * @macroname HV_PORT_COM2
  *
  * @description
- * The second serial port (x86_64: 0x2F8; arm64: 2).
+ * The second serial port: its base I/O port.
  */
 #define HV_PORT_COM2    0x2F8U
 
@@ -81,7 +84,7 @@
  * @macroname HV_PORT_COM3
  *
  * @description
- * The third serial port (x86_64: 0x3E8; arm64: 3).
+ * The third serial port: its base I/O port.
  */
 #define HV_PORT_COM3    0x3E8U
 
@@ -89,7 +92,7 @@
  * @macroname HV_PORT_COM4
  *
  * @description
- * The fourth serial port (x86_64: 0x2E8; arm64: 4).
+ * The fourth serial port: its base I/O port.
  */
 #define HV_PORT_COM4    0x2E8U
 

@@ -30,11 +30,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_STRINGS_H, so that an application
  * may use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /*
  * The <strings.h> header of libpok's C library: the case-insensitive
- * comparisons of strings (docs/SRQs/libc, chapter "Strings and memory").
+ * comparisons of strings (jetos/libs/libc/docs, chapter "Strings and memory").
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
  * <strings.h> header of libpok's own C library (partitions are built

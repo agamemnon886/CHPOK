@@ -1,0 +1,61 @@
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The configuration of build/docs/libm_SDD.pdf, the Software Design Document of
+# the mathematical library of the partitions, with the third-party code in it:
+# its functions without their high level requirements, its types and its macros,
+# built by `make docs`, `make docs-libm_SDD` or `make docs-libm`. The settings
+# of an SDD are in misc/configs/docs/Doxyfile.sdd, the shared ones in
+# misc/configs/docs/Doxyfile.common, which also explains the input.
+
+@INCLUDE               = misc/configs/docs/Doxyfile.sdd
+
+PROJECT_NAME           = "JetOS libm Software Design Document"
+PROJECT_BRIEF          = "Functions and data types"
+OUTPUT_DIRECTORY       = build/docs/libm_SDD
+WARN_LOGFILE           = build/docs/libm_SDD/warnings.log
+
+# The C files, the assembly files (.S) and the headers, also those of the
+# library in jetos/libs/include, and the groups of the types and macros.
+INPUT                  = jetos/libs/libm \
+                         jetos/libs/include/fenv.h \
+                         jetos/libs/include/math.h \
+                         jetos/libs/include/tgmath.h \
+                         jetos/libs/include/x86_64/arch/fenv.h \
+                         jetos/libs/include/arm64/arch/fenv.h \
+                         misc/configs/docs/groups.dox
+
+# Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
+# passes): code under any other feature is built by no configuration and is not
+# documented.
+PREDEFINED             = __STDC__=1 \
+                         "__attribute__(x)=" \
+                         JET_USER= \
+                         JET_KUSER= \
+                         __DOXYGEN__ \
+                         $(LIBPOK_FEATURES)
+
+# The HLRs that the LLRs are traced from are in build/docs/libm_SRD.pdf.
+EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{libm_SRD.pdf}"

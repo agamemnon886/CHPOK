@@ -28,14 +28,16 @@
 # Makefile includes this file. make docs-<name> builds build/docs/<name>.pdf in
 # the build image (with NATIVE=1, on the host), with its logs in
 # build/docs/<name>:
-# - for a component of DOCS, Doxygen (1.18 or later) reads
-#   misc/docs/Doxyfile.<name>, shows its progress and fails on any warning
-#   (warnings.log), and the Makefile of the LaTeX output that it writes
-#   makes the PDF;
-# - for a book of SRQS (docs/SRQs/<name>.xml), xmllint checks it against
-#   the DocBook 5 schema SRQS_RNG and resolves its XIncludes,
+# - for a document of DOCS, Doxygen (1.18 or later) reads its Doxyfile
+#   (Doxyfile.<name> in a directory docs), shows its progress and fails on
+#   any warning (warnings.log), and the Makefile of the LaTeX output that it
+#   writes makes the PDF;
+# - for a book of SRQS (<name>.xml in a directory docs), xmllint checks it
+#   against the DocBook 5 schema SRQS_RNG and resolves its XIncludes,
 #   misc/scripts/trace.py lists the HLRs and their documents for its links,
-#   and dblatex (settings in misc/docs/srqs.xsl) makes the PDF.
+#   and dblatex (settings in misc/configs/docs/srqs.xsl) makes the PDF.
+# The packages and the libraries have such a directory docs each: a new one
+# only has to bring its own.
 # Each prints the number of its overfull lines. make docs-trace checks the
 # traceability with misc/scripts/trace.py, on the host (with TRACE_STRICT=0,
 # functions without requirements and SRQs without HLRs aren't errors).
@@ -47,11 +49,17 @@
 # (everything but the high level requirements); make docs-<component>
 # builds both.
 #
-# Modified by Kirill Brazhnikov, 2026-12-26: trace.py is in misc/scripts.
+# Modified by Kirill Brazhnikov, 2026-12-26: trace.py is in misc/scripts; it
+# finds the Doxyfiles and the books in the directories docs of the packages and
+# libraries.
 
-DOC_COMPONENTS := boards kernel shared libpok syspart hypervisor
-DOCS := $(foreach c,$(DOC_COMPONENTS),$(c)_SRD $(c)_SDD)
-SRQS := JetOS_SRQs Hypervisor_SRQs Libc_SRQs Libm_SRQs
+DOCS_DIRS := $(wildcard jetos/*/docs jetos/*/*/docs hypervisor/docs \
+	hypervisor/*/*/docs)
+DOXYFILES := $(wildcard $(DOCS_DIRS:%=%/Doxyfile.*))
+BOOKS := $(wildcard $(DOCS_DIRS:%=%/*_SRQs.xml))
+DOCS := $(sort $(patsubst Doxyfile.%,%,$(notdir $(DOXYFILES))))
+DOC_COMPONENTS := $(patsubst %_SRD,%,$(filter %_SRD,$(DOCS)))
+SRQS := $(basename $(notdir $(BOOKS)))
 DOCS_TARGETS := $(addprefix docs-,$(DOCS))
 COMPONENT_TARGETS := $(addprefix docs-,$(DOC_COMPONENTS))
 SRQS_TARGETS := $(addprefix docs-,$(SRQS))
@@ -74,7 +82,7 @@ $(DOCS_TARGETS): docs-%: $(PREPARE)
 	echo "==== $$o.pdf"; \
 	JETOS_FEATURES="$(JETOS_FEATURES)" \
 		LIBPOK_FEATURES="$(LIBPOK_FEATURES)" \
-		doxygen misc/docs/Doxyfile.$*; \
+		doxygen $(filter %/Doxyfile.$*,$(DOXYFILES)); \
 	make -C $$o/latex > $$o/latex.log 2>&1 || \
 		{ tail -20 $$o/latex.log; exit 1; }; \
 	cp $$o/latex/refman.pdf $$o.pdf; \
@@ -82,11 +90,11 @@ $(DOCS_TARGETS): docs-%: $(PREPARE)
 
 $(SRQS_TARGETS): docs-%: $(PREPARE)
 	@$(INSIDE) 'o=$(DOCS_OUT)/$*; rm -rf $$o; mkdir -p $$o; \
-	echo "==== $$o.pdf"; \
-	xmllint --xinclude --noout --relaxng $(SRQS_RNG) docs/SRQs/$*.xml; \
-	xmllint --xinclude --output $$o/$*.xml docs/SRQs/$*.xml; \
-	python3 misc/scripts/trace.py --hlrdocs $$o/hlrdocs.xml; \
-	dblatex -d --tmpdir=$$o/tex -p misc/docs/srqs.xsl \
+	b=$(filter %/$*.xml,$(BOOKS)); echo "==== $$o.pdf"; \
+	xmllint --xinclude --noout --relaxng $(SRQS_RNG) $$b; \
+	xmllint --xinclude --output $$o/$*.xml $$b; \
+	python3 misc/scripts/trace.py --hlrdocs $$o/hlrdocs.xml $$b; \
+	dblatex -d --tmpdir=$$o/tex -p misc/configs/docs/srqs.xsl \
 		-P jetos.hlrdocs=$$PWD/$$o/hlrdocs.xml -o $$o.pdf \
 		$$o/$*.xml > $$o/dblatex.log 2>&1 || \
 		{ tail -20 $$o/dblatex.log; exit 1; }; \

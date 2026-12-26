@@ -36,13 +36,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names a file of the
  * build with make instead of one of the build with SCons; moved from
- * libpok/include/fenv.h; the comments name the files by their new places.
+ * libpok/include/fenv.h; the comments name the files by their new places; a
+ * comment names the new place of the documents of the library.
  */
 
 /*
  * The <fenv.h> header of libpok's mathematical library: the floating-point
  * environment of the calling process, its rounding direction, exception
- * flags and masks (docs/SRQs/libm, chapter "Floating-point environment:
+ * flags and masks (jetos/libs/libm/docs, chapter "Floating-point environment:
  * <fenv.h>").
  *
  * The types, the exceptions and the rounding directions differ on x86_64 and

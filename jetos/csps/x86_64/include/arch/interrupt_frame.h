@@ -39,7 +39,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/csps/x86_64/include/arch/interrupt_frame.h; the comments name the
- * files by their new places.
+ * files by their new places; the package has documents of its own, so the
+ * definitions that arm64 has under the same names have a header in each
+ * package.
  */
 
 #ifndef JA_X86_64_INTERRUPT_FRAME
@@ -58,41 +60,39 @@
  *
  * @description
  * The registers saved on an interrupt or exception (an interrupt frame), on the
- * kernel stack. On x86_64 (jetos/csps/x86_64/include/arch/interrupt_frame.h):
- * the general registers pushed by interrupt_common, the vector and error code
- * pushed by the per-vector stub, and what the processor pushes (always, in
- * 64-bit mode). On arm64 (jetos/csps/arm64/include/arch/interrupt_frame.h): x0
- * to x30, the user stack pointer, the return address and the saved state.
+ * kernel stack: the general registers pushed by interrupt_common, the vector
+ * and error code pushed by the per-vector stub, and what the processor pushes
+ * (always, in 64-bit mode).
  */
 struct jet_interrupt_context
 {
   /* Pushed by interrupt_common. */
-  uint64_t r15; /**< x86_64: r15, pushed by interrupt_common. */
-  uint64_t r14; /**< x86_64: r14, pushed by interrupt_common. */
-  uint64_t r13; /**< x86_64: r13, pushed by interrupt_common. */
-  uint64_t r12; /**< x86_64: r12, pushed by interrupt_common. */
-  uint64_t r11; /**< x86_64: r11, pushed by interrupt_common. */
-  uint64_t r10; /**< x86_64: r10, pushed by interrupt_common. */
-  uint64_t r9; /**< x86_64: r9, pushed by interrupt_common. */
-  uint64_t r8; /**< x86_64: r8, pushed by interrupt_common. */
-  uint64_t rbp; /**< x86_64: rbp, pushed by interrupt_common. */
-  uint64_t rdi; /**< x86_64: rdi, pushed by interrupt_common. */
-  uint64_t rsi; /**< x86_64: rsi, pushed by interrupt_common. */
-  uint64_t rdx; /**< x86_64: rdx, pushed by interrupt_common. */
-  uint64_t rcx; /**< x86_64: rcx, pushed by interrupt_common. */
-  uint64_t rbx; /**< x86_64: rbx, pushed by interrupt_common. */
-  uint64_t rax; /**< x86_64: rax, pushed by interrupt_common. */
+  uint64_t r15; /**< r15, pushed by interrupt_common. */
+  uint64_t r14; /**< r14, pushed by interrupt_common. */
+  uint64_t r13; /**< r13, pushed by interrupt_common. */
+  uint64_t r12; /**< r12, pushed by interrupt_common. */
+  uint64_t r11; /**< r11, pushed by interrupt_common. */
+  uint64_t r10; /**< r10, pushed by interrupt_common. */
+  uint64_t r9; /**< r9, pushed by interrupt_common. */
+  uint64_t r8; /**< r8, pushed by interrupt_common. */
+  uint64_t rbp; /**< rbp, pushed by interrupt_common. */
+  uint64_t rdi; /**< rdi, pushed by interrupt_common. */
+  uint64_t rsi; /**< rsi, pushed by interrupt_common. */
+  uint64_t rdx; /**< rdx, pushed by interrupt_common. */
+  uint64_t rcx; /**< rcx, pushed by interrupt_common. */
+  uint64_t rbx; /**< rbx, pushed by interrupt_common. */
+  uint64_t rax; /**< rax, pushed by interrupt_common. */
 
   /* Pushed by the per-vector stub. */
-  uint64_t vector; /**< x86_64: the vector, pushed by the per-vector stub. */
-  uint64_t error; /**< x86_64: the error code or 0, pushed by the stub. */
+  uint64_t vector; /**< The vector, pushed by the per-vector stub. */
+  uint64_t error; /**< The error code or 0, pushed by the stub. */
 
   /* Pushed by the processor (always, in 64-bit mode). */
-  uint64_t rip; /**< x86_64: rip, pushed by the processor. */
-  uint64_t cs; /**< x86_64: cs, pushed by the processor. */
-  uint64_t rflags; /**< x86_64: rflags, pushed by the processor. */
-  uint64_t rsp; /**< x86_64: rsp, pushed by the processor. */
-  uint64_t ss; /**< x86_64: ss, pushed by the processor. */
+  uint64_t rip; /**< rip, pushed by the processor. */
+  uint64_t cs; /**< cs, pushed by the processor. */
+  uint64_t rflags; /**< rflags, pushed by the processor. */
+  uint64_t rsp; /**< rsp, pushed by the processor. */
+  uint64_t ss; /**< ss, pushed by the processor. */
 };
 
 #endif /* JA_X86_64_INTERRUPT_FRAME */

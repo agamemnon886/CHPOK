@@ -37,6 +37,10 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the package has documents of its
+ * own, so the definitions that x86_64 has under the same names have a header in
+ * each package.
  */
 
 /*
@@ -49,25 +53,51 @@
 #ifndef HV_ARCH_CONFIG_H
 #define HV_ARCH_CONFIG_H
 
-/*
- * Documented with its x86_64 definition (arm64: a GICv2 has at most 8 CPUs).
+/**
+ * @macroname HV_MAX_CPUS
+ *
+ * @description
+ * The size of the CPU table: a GICv2 has at most 8 CPUs.
  */
 #define HV_MAX_CPUS     8U
 
-/* Documented with its x86_64 definition. */
+/**
+ * @macroname HV_PORT_COM1
+ *
+ * @description
+ * The serial port 1: the first PL011 of QEMU 'virt' (its number).
+ */
 #define HV_PORT_COM1    1U
-/* Documented with its x86_64 definition. */
+
+/**
+ * @macroname HV_PORT_COM2
+ *
+ * @description
+ * The serial port 2: the second PL011 of QEMU 'virt' (its number).
+ */
 #define HV_PORT_COM2    2U
-/* Documented with its x86_64 definition. */
+
+/**
+ * @macroname HV_PORT_COM3
+ *
+ * @description
+ * The serial port 3: a 16550 on the PCI bus (its number).
+ */
 #define HV_PORT_COM3    3U
-/* Documented with its x86_64 definition. */
+
+/**
+ * @macroname HV_PORT_COM4
+ *
+ * @description
+ * The serial port 4: a 16550 on the PCI bus (its number).
+ */
 #define HV_PORT_COM4    4U
 
 /**
  * @macroname HV_PORT_COM5
  *
  * @description
- * The serial port 5: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 5: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM5    5U
 
@@ -75,7 +105,7 @@
  * @macroname HV_PORT_COM6
  *
  * @description
- * The serial port 6: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 6: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM6    6U
 
@@ -83,7 +113,7 @@
  * @macroname HV_PORT_COM7
  *
  * @description
- * The serial port 7: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 7: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM7    7U
 
@@ -91,7 +121,7 @@
  * @macroname HV_PORT_COM8
  *
  * @description
- * The serial port 8: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 8: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM8    8U
 
@@ -99,7 +129,7 @@
  * @macroname HV_PORT_COM9
  *
  * @description
- * The serial port 9: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 9: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM9    9U
 
@@ -107,7 +137,7 @@
  * @macroname HV_PORT_COM10
  *
  * @description
- * The serial port 10: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 10: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM10   10U
 
@@ -115,7 +145,7 @@
  * @macroname HV_PORT_COM11
  *
  * @description
- * The serial port 11: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 11: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM11   11U
 
@@ -123,7 +153,7 @@
  * @macroname HV_PORT_COM12
  *
  * @description
- * The serial port 12: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 12: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM12   12U
 
@@ -131,7 +161,7 @@
  * @macroname HV_PORT_COM13
  *
  * @description
- * The serial port 13: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 13: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM13   13U
 
@@ -139,7 +169,7 @@
  * @macroname HV_PORT_COM14
  *
  * @description
- * The serial port 14: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 14: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM14   14U
 
@@ -147,7 +177,7 @@
  * @macroname HV_PORT_COM15
  *
  * @description
- * The serial port 15: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 15: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM15   15U
 
@@ -155,7 +185,7 @@
  * @macroname HV_PORT_COM16
  *
  * @description
- * The serial port 16: a 16550 on the PCI bus (arm64: its number).
+ * The serial port 16: a 16550 on the PCI bus (its number).
  */
 #define HV_PORT_COM16   16U
 

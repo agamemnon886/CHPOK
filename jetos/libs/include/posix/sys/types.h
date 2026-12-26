@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: size_t is taken from <stddef.h> of
  * posix/include. clock_t is a long long, as time_t, and ssize_t a signed long
  * long (they were long).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  */
 
 /*
@@ -35,7 +38,7 @@
  * profile that more than one header defines. The kernel, built with
  * __JETOS_KERNEL__ defined, takes only time_t and clockid_t from it,
  * through <uapi/time.h>, the types of its clock services; libpok's C
- * library takes all of them (docs/SRQs/libc, chapter "Profile").
+ * library takes all of them (jetos/libs/libc/docs, chapter "Profile").
  */
 
 /*

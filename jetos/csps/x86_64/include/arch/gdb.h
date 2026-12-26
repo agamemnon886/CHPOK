@@ -46,7 +46,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/csps/x86_64/include/arch/gdb.h; the comments name the files by their
- * new places.
+ * new places; the package has documents of its own, so the definitions that
+ * arm64 has under the same names have a header in each package.
  */
 
 #ifndef JET_X86_64_GDB_H
@@ -72,9 +73,8 @@
  *
  * @description
  * The number of registers in the g packet, numbered as in GDB's description of
- * the architecture: 57 on x86_64, 68 on arm64 (see the tables in the comments
- * of jetos/csps/x86_64/include/arch/gdb.h and
- * jetos/csps/arm64/include/arch/gdb.h).
+ * the architecture: 57 (see the table in the comment of
+ * @p{<arch/gdb.h>}).
  */
 #define JA_GDB_NUM_REGS 57U
 
@@ -82,8 +82,7 @@
  * @macroname JA_GDB_REG_FP
  *
  * @description
- * Registers sent with every stop reply: the frame pointer (rbp, register 6, on
- * x86_64; x29, register 29, on arm64).
+ * Registers sent with every stop reply: the frame pointer (rbp).
  */
 #define JA_GDB_REG_FP 6U
 
@@ -91,8 +90,7 @@
  * @macroname JA_GDB_REG_SP
  *
  * @description
- * Registers sent with every stop reply: the stack pointer (rsp, register 7, on
- * x86_64; sp, register 31, on arm64).
+ * Registers sent with every stop reply: the stack pointer (rsp).
  */
 #define JA_GDB_REG_SP 7U
 
@@ -100,8 +98,7 @@
  * @macroname JA_GDB_REG_PC
  *
  * @description
- * Registers sent with every stop reply: the PC (rip, register 16, on x86_64;
- * pc, register 32, on arm64).
+ * Registers sent with every stop reply: the PC (rip).
  */
 #define JA_GDB_REG_PC 16U
 
@@ -109,8 +106,7 @@
  * @macroname JA_GDB_BREAKPOINT_SIZE
  *
  * @description
- * Size of the breakpoint instruction: 1 byte on x86_64 (int3), 4 bytes on arm64
- * (brk #0).
+ * The size of the breakpoint instruction (int3) in bytes.
  */
 #define JA_GDB_BREAKPOINT_SIZE 1U
 

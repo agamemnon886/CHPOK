@@ -38,12 +38,15 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the routines have a type and a
  * size; HV_GUEST_REG_SIZE is in <hv/hv.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the settings of Doxygen.
  */
 
 /*
  * The run of a guest on x86_64 (AMD SVM), in assembly (AT&T syntax).
  *
- * Doxygen reads this file as C (misc/docs/Doxyfile.common), with
+ * Doxygen reads this file as C (misc/configs/docs/Doxyfile.common), with
  * __DOXYGEN__ defined: it finds the header of each routine before its
  * prototype, which stands there for its code.
  */

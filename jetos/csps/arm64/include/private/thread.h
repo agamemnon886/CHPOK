@@ -53,7 +53,9 @@
  * in <asp/cswitch.h>.
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * kernel/csps/arm64/thread.h; the comments name the files by their new places.
+ * kernel/csps/arm64/thread.h; the comments name the files by their new places;
+ * the package has documents of its own, so the definitions that x86_64 has
+ * under the same names have a header in each package.
  */
 
 #ifndef POK_ARM64_THREAD_H
@@ -137,12 +139,12 @@
 
 /** @} */
 
-/*
- * The size of the context of a kernel thread, in bytes: 112, the pair of
- * DAIF and the padding after the place of DAIF.
+/**
+ * @macroname JA_CONTEXT_SIZE
  *
- * Documented with its x86_64 definition:
- * jetos/csps/x86_64/include/private/thread.h.
+ * @description
+ * The size of the context of a kernel thread (jet_context_t) in bytes: 112,
+ * the pair of DAIF and the padding after the place of DAIF.
  */
 #define JA_CONTEXT_SIZE (JA_CONTEXT_DAIF + JA_CONTEXT_PAIR)
 
@@ -151,24 +153,26 @@
 #include <types.h>
 #include <asp/cswitch.h>
 
-/*
- * Kernel thread context, stored on its stack by ja_context_switch().
+/**
+ * @typename jet_context_t
  *
- * Only callee-saved registers (AAPCS64) are stored. Layout is used by
- * cswitch.S. Size is a multiple of 16, so the stack stays aligned.
- * Documented with its x86_64 definition
- * (jetos/csps/x86_64/include/private/thread.h): the types defined for each
- * architecture have one header.
+ * @description
+ * The context of a kernel thread that isn't running, stored on its kernel
+ * stack by ja_context_switch() (cswitch.S) and restored when the thread runs
+ * again; pok_thread_t points to it (sp). Only the callee-saved registers
+ * (AAPCS64) are stored, with the interrupt mask. cswitch.S uses the layout
+ * (@p{JA_CONTEXT_X19} and the other places of the registers). The size is a
+ * multiple of 16, so that the stack stays aligned.
  */
 struct jet_context
 {
-  uint64_t x19_x28[10]; /**< arm64: x19 to x28 (callee-saved; x19 is the
+  uint64_t x19_x28[10]; /**< x19 to x28 (callee-saved; x19 is the
                              function that a new thread runs, for
                              ja_kernel_thread). */
-  uint64_t fp;    /**< arm64: x29, the frame pointer. */
-  uint64_t lr;    /**< arm64: x30, where ja_context_switch() returns to. */
-  uint64_t daif;  /**< arm64: the interrupt mask (DAIF). */
-  uint64_t pad;   /**< arm64: padding to a multiple of 16 bytes. */
+  uint64_t fp;    /**< x29, the frame pointer. */
+  uint64_t lr;    /**< x30, where ja_context_switch() returns to. */
+  uint64_t daif;  /**< The interrupt mask (DAIF). */
+  uint64_t pad;   /**< Padding to a multiple of 16 bytes. */
 };
 
 #endif /* !__ASSEMBLER__ */

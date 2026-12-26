@@ -62,6 +62,8 @@
  * are declared (the library defines them).
  * Modified by Kirill Brazhnikov, 2026-12-23: erfl(), erfcl(), lgammal() and
  * tgammal() are declared (the library defines them).
+ * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
+ * the documents of the library.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  *
@@ -75,7 +77,7 @@
 
 /*
  * The <math.h> header of libpok's mathematical library: its types, macros
- * and constants and the declarations of its functions (docs/SRQs/libm).
+ * and constants and the declarations of its functions (jetos/libs/libm/docs).
  * The classification macros call a function for each type, which the size
  * of their argument chooses. The comparison macros use the comparisons of the
  * compiler, which raise no exception for a NaN, or functions for a long double.

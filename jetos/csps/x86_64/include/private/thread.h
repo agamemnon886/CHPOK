@@ -41,7 +41,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: ja_kernel_thread() is declared
  * in <asp/cswitch.h>.
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
- * kernel/csps/x86_64/thread.h; the comments name the files by their new places.
+ * kernel/csps/x86_64/thread.h; the comments name the files by their new places;
+ * the package has documents of its own, so the definitions that arm64 has under
+ * the same names have a header in each package.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -55,10 +57,9 @@
  * @macroname JA_CONTEXT_SIZE
  *
  * @description
- * The size of the context of a kernel thread (jet_context_t) in bytes: 64
- * on x86_64, its 8 registers of 8 bytes, and 112 on arm64
- * (jetos/csps/arm64/include/private/thread.h). ja_context_restart_and_save()
- * (cswitch.S) stores the address of a context of this size below a new stack.
+ * The size of the context of a kernel thread (jet_context_t) in bytes: 64,
+ * its 8 registers of 8 bytes. ja_context_restart_and_save() (cswitch.S)
+ * stores the address of a context of this size below a new stack.
  */
 #define JA_CONTEXT_SIZE 64
 
@@ -130,24 +131,21 @@
  * runs again; pok_thread_t points to it (sp). Only the callee-saved
  * registers are stored, with the flags register (whose interrupt flag is
  * part of the context) and the address the thread returns to. The layout
- * corresponds to the order in which cswitch.S stores the registers:
- * jetos/csps/x86_64/include/private/thread.h defines it for x86_64 (64 bytes)
- * and jetos/csps/arm64/include/private/thread.h for arm64 (112 bytes, a
- * multiple of 16).
+ * corresponds to the order in which cswitch.S stores the registers.
  */
 struct jet_context
 {
-  uint64_t r15;    /**< x86_64: r15 (callee-saved). */
-  uint64_t r14;    /**< x86_64: r14 (callee-saved). */
-  uint64_t r13;    /**< x86_64: r13 (callee-saved). */
-  uint64_t r12;    /**< x86_64: r12 (callee-saved). */
-  uint64_t rbx;    /**< x86_64: rbx (callee-saved; the function that a new
+  uint64_t r15;    /**< r15 (callee-saved). */
+  uint64_t r14;    /**< r14 (callee-saved). */
+  uint64_t r13;    /**< r13 (callee-saved). */
+  uint64_t r12;    /**< r12 (callee-saved). */
+  uint64_t rbx;    /**< rbx (callee-saved; the function that a new
                         thread runs, for ja_kernel_thread). */
 
-  uint64_t rflags; /**< x86_64: the flags register (interrupt flag). */
+  uint64_t rflags; /**< The flags register (interrupt flag). */
 
-  uint64_t rbp;    /**< x86_64: rbp, the frame pointer (callee-saved). */
-  uint64_t ret;    /**< x86_64: the return address, where the thread
+  uint64_t rbp;    /**< rbp, the frame pointer (callee-saved). */
+  uint64_t ret;    /**< The return address, where the thread
                         continues. */
 };
 
