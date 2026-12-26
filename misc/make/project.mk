@@ -30,9 +30,8 @@
 #                      config.xml; each has its own config.xml
 #   <partition>_DIRS   the directories with the C files of a partition; by
 #                      default <partition>/src
-#   SYSTEM_PARTITIONS the partitions that use jetos/syspart/ (System="true" in
-#   their
-#                      config.xml)
+#   SYSTEM_PARTITIONS  the partitions that use jetos/syspart/ (System="true" in
+#                      their config.xml)
 #   CONFIG             the configuration; by default config.xml
 #   BOARDS             the boards that it is for; by default all
 #   KERNEL_DEFINES     macros for the kernel: the project then gets a kernel of
@@ -187,12 +186,12 @@ endif
 
 # Running the project on the host, whose QEMU and GDB are used.
 #   run         in QEMU, with the console in the terminal (Ctrl-A X quits)
-#   run-tap the same with a network card on tap0
-#   (misc/scripts/setup-tap_nobr.sh) run-gdb in QEMU, which waits for GDB on the
-#   second serial port debug-gdb GDB for it, with all partitions (see
-#   "Debugging" in README.md) run-stopped in QEMU, which waits for GDB before
-#   the first instruction debug GDB for it: QEMU's own server, which knows no
-#   partitions
+#   run-tap     the same with a network card on tap0
+#               (misc/scripts/setup-tap_nobr.sh)
+#   run-gdb     in QEMU, which waits for GDB on the second serial port
+#   debug-gdb   GDB for it, with all partitions (see "Debugging" in README.md)
+#   run-stopped in QEMU, which waits for GDB before the first instruction
+#   debug       GDB for it: QEMU's own server, which knows no partitions
 GDB ?= gdb-multiarch
 GDB_PORT ?= 8000
 TAP := -netdev tap,id=tap0,ifname=tap0,script=no,downscript=no \
