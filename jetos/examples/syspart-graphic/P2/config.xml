@@ -18,14 +18,7 @@
     <ARINC653_Events Count="16" />
     <ARINC653_Semaphores Count="16" />
 
-    <ARINC653_Ports>
-        <!-- Those correspond to 
-             A653_SamplingPortType and A653_QueueingPortType
-             defined in the standard
-        -->
-        <Queueing_Port Name="UIN"  Protocol="UDP" MaxMessageSize="64" Direction="SOURCE" MaxNbMessage="10" />
-        <Queueing_Port Name="UOUT" Protocol="UDP" MaxMessageSize="64" Direction="DESTINATION" MaxNbMessage="10" />
-    </ARINC653_Ports>
+    <ARINC653_Ports />
 
     <HM_Table>
         <!-- 

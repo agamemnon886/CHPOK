@@ -297,7 +297,8 @@ of `config.xml`, and what isn't as usual:
 configuration gives: `deployment.c` for the kernel and for each partition,
 `GDB_commands`, and the archive of the partitions that is linked into the
 kernel's image. `make` runs it only if a `config.xml`, a template or a partition
-has changed.
+has changed. A mistake in the configuration stops the build with a message: a
+port, for example, has to be the end of exactly one `<Channel>`.
 
 For a new example or test, a directory with such a Makefile is enough: the
 top-level Makefile finds it. A board describes itself in the file `bsp.mk` of

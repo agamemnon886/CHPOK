@@ -38,7 +38,10 @@
 # it has; written anew in simple steps with comments, for readers who know C
 # better than Python. What no config.xml uses and what didn't work any more is
 # removed: the network, channels to other computers, and functions that nothing
-# called. The direction of sampling ports is checked, too.
+# called. The direction of sampling ports is checked, too. A port that no
+# channel connects is a mistake, and also one that two channels connect: without
+# a channel of its own it got the channel number 0, and with it the messages of
+# other ports.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -228,9 +231,9 @@ class Port:
         self.max_nb_message = 1
         # Its partition. Partition.add_port() sets it.
         self.partition = None
-        # The number of its channel among those of its kind. Configuration.
-        # add_channel() sets it. A port without a channel has the number 0, too.
-        self.channel_id = 0
+        # The number of its channel among those of its kind, or None as long as
+        # no channel connects it. Configuration.add_channel() sets it.
+        self.channel_id = None
 
         # Does the partition send messages through it, or receive them?
         if direction.lower() in ('source', 'out'):
@@ -502,9 +505,15 @@ class Configuration:
             if slot.periodic_processing_start:
                 partition.has_periodic_processing_start = True
 
-    # Adds a channel from one port to another one.
+    # Adds a channel from one port to another one. A port is the end of exactly
+    # one channel: a second one is refused here, and check() looks for ports
+    # that have none.
     def add_channel(self, source, destination):
         channel = Channel(source, destination)
+        for port in (source, destination):
+            if port.channel_id is not None:
+                raise ConfigError('partition %s: two channels connect the port '
+                                  '%s' % (port.partition.name, port.name))
         if source.kind == QUEUEING:
             channels = self.channels_queueing
         else:
@@ -537,6 +546,15 @@ class Configuration:
                 raise ConfigError('partition %s has no slot with '
                                   'PeriodicProcessingStart="true"'
                                   % partition.name)
+
+        # The kernel finds in the channel of a port how long its messages may be
+        # and where they go. So a port needs one, also if the partition doesn't
+        # use it.
+        for partition in self.partitions:
+            for port in partition.ports_queueing + partition.ports_sampling:
+                if port.channel_id is None:
+                    raise ConfigError('partition %s: no <Channel> connects the '
+                                      'port %s' % (partition.name, port.name))
 
         # Compare each memory block with all blocks after it.
         for i in range(len(self.memory_blocks)):
