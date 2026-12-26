@@ -1443,7 +1443,8 @@ or to an LLR of another function, an LLR is linked to no step, the
 `Not applicable` has HLRs, `None.` is not alone in each of `@hlr`, `@llr`
 and `@design` of a function, a trace list (`@traced_from{...}`,
 `@traces_to{...}`) is not closed or holds a word that is not a requirement
-identifier, the type of a `@row` has unbalanced parentheses (a comma not
+identifier, a requirement has a link such as `@llrref{...}` in its text, the
+type of a `@row` has unbalanced parentheses (a comma not
 written `\,`), the fields of a function header are not in their order or
 lack `@description`, `@hlr` or `@llr` (the SRD and the SDD leave out
 fields by their place), or a function has no requirements or an SRQ no

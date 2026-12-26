@@ -5,7 +5,11 @@ check_source: checks of the C files
                     as restrict, _Noreturn or most attributes, and for files
                     under the GPL in the hypervisor
     trace.py        checks the requirements (SRQ, HLR, LLR) and the headers
-                    of the functions
+                    of the functions; these files belong to it:
+      doxyfiles.py          which files are in which document
+      function_headers.py   reads the HLRs, the LLRs and the design steps
+      header_form.py        checks the fields and the tables of the headers
+      srq_books.py          reads the SRQs
 
 toolchain/toolchain.py runs constructs.py for every library and every image: a
 forbidden construct stops the build. "Building" in README.md lists them.
