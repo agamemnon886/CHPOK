@@ -407,17 +407,17 @@ not the source:
   that the callers give as an argument (`qsort()`, the system calls), or those
   that a table holds (the operations of a partition, the consoles of a board).
   If it can't find them in the kernel, the hypervisor or libpok, this is an
-  error: the table `POINTERS` in the script needs an entry. In the other code of
-  a partition, it takes every function whose address is taken; the calls
-  between the components of syspart are listed as not counted.
+  error: the table `POINTERS` in `calls.py`, next to the script, needs an entry.
+  In the other code of a partition, it takes every function whose address is
+  taken; the calls between the components of syspart are listed as not counted.
 - It adds the interrupts. An interrupt of the kernel uses the stack of the code
   that it interrupts, and at most two are on top of each other: the handler of
   the first one may call the scheduler of the partition with the interrupts on,
   that of the second one doesn't (`preempt_local_disabled`).
 - A function that leads back to itself is an error. In the kernel, the
   scheduler, the deadlines and the error handling call each other, but the
-  state of the partition rules out every way back; the class `Kernel` in the
-  script has these facts, for a review of them.
+  state of the partition rules out every way back; the class `Kernel` in
+  `ways.py`, next to the script, has these facts, for a review of them.
 
 An exception in the kernel itself isn't counted, since it stops the system, and
 neither is a stop of GDB in the kernel.

@@ -68,6 +68,8 @@ which looks like this:
         def __init__(self, ...):    the function that fills in a new one; self
                                     is the pointer to it
     p = Problem(...)                makes one; its members are p.position, ...
+    class Kernel(Analysis):         a structure like Analysis, in which some
+                                    pointers to functions have other values
 
     with open(name) as file:        fopen(); fclose() at the end of the block
     raise CheckError('text')        leaves the functions, one after the other,
@@ -96,6 +98,9 @@ signs of a pattern:
     x|y   x or y
     (x)   a part that the script asks for by its number: group(1), group(2)
     (?:x) a part that the script doesn't ask for
+    (?P<name>x)
+          a part that the script asks for by a name: group('name')
+    (?!x) x doesn't follow here
     \(    the character ( itself; the same for the other signs
 
 Each pattern in the scripts has an example of a text that it finds.

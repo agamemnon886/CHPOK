@@ -1,7 +1,16 @@
 stack_usage: how much of its stacks an image needs
 ==================================================
 
-    stack_usage.py      works it out from the machine code of the image
+    stack_usage.py      works it out from the machine code of the image; these
+                        files belong to it:
+      frame.py              how much of the stack each function uses by itself
+      calls.py              which functions each call may lead to; the table
+                            POINTERS is for the calls through a pointer
+      ways.py               the deepest way through these calls, with the
+                            interrupts; class Kernel has the facts about the
+                            scheduler
+      stacks.py             the stacks of an image and their sizes
+      stack_report.py       writes the report and the tables of all images
 
 For each stack, it looks for the way through the calls of the functions that
 needs the most bytes. A stack that is too small is an error, and so is one whose
