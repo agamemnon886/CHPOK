@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the queuing and sampling ports: two partitions. P1 checks the
+    ports, and P2 is the other end of each channel. The port at both ends of a
+    channel has the same name, but for UNUSED. See tests/README, ports.h,
+    P1/src/main.c and P2/src/main.c.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <!-- P1 waits for an answer of P2 after each command: with short slots, the
+         test takes a few seconds. -->
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="10ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
+              PeriodicProcessingStart="true" />
+    </Schedule>
+
+    <Connection_Table>
+        <!-- The commands of P1 to P2, and the answers. -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="COMMANDS" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="COMMANDS" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="ANSWERS" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="ANSWERS" />
+            </Destination>
+        </Channel>
+
+        <!-- The channels that the test checks: queues and samples, from P1 (OUT)
+             and to P1 (IN). -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="QOUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="QOUT" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="QIN" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="QIN" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="SOUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="SOUT" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="SIN" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="SIN" />
+            </Destination>
+        </Channel>
+
+        <!-- Nobody creates these ports. -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="UNUSED_Q" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="ONLY_P2_Q" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="UNUSED_S" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="ONLY_P2_S" />
+            </Destination>
+        </Channel>
+    </Connection_Table>
+</chpok-configuration>

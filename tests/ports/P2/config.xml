@@ -1,0 +1,49 @@
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the ports, partition P2: the process HELPER carries out the commands
+    of P1 (see src/main.c).
+-->
+<Partition>
+    <Definition Identifier="2" Name="P2" />
+    <Memory Bytes="300K" />
+    <Threads Count="1" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+
+    <!-- See ports.h. -->
+    <ARINC653_Ports>
+        <Queueing_Port Name="COMMANDS" MaxMessageSize="28"
+                       Direction="DESTINATION" MaxNbMessage="4" />
+        <Queueing_Port Name="ANSWERS" MaxMessageSize="32"
+                       Direction="SOURCE" MaxNbMessage="4" />
+        <Queueing_Port Name="QOUT" MaxMessageSize="13"
+                       Direction="DESTINATION" MaxNbMessage="2" />
+        <Queueing_Port Name="QIN" MaxMessageSize="13"
+                       Direction="SOURCE" MaxNbMessage="2" />
+        <Queueing_Port Name="ONLY_P2_Q" MaxMessageSize="13"
+                       Direction="DESTINATION" MaxNbMessage="1" />
+        <Sampling_Port Name="SOUT" MaxMessageSize="13"
+                       Direction="DESTINATION" Refresh="1s" />
+        <Sampling_Port Name="SIN" MaxMessageSize="13"
+                       Direction="SOURCE" Refresh="1s" />
+        <Sampling_Port Name="ONLY_P2_S" MaxMessageSize="13"
+                       Direction="DESTINATION" Refresh="1s" />
+    </ARINC653_Ports>
+
+    <!-- P2 has no error handler, and expects no error. -->
+    <HM_Table>
+        <Error Code="POK_ERROR_KIND_DEADLINE_MISSED" Level="PROCESS" ErrorCode="DEADLINE_MISSED" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_APPLICATION_ERROR" Level="PROCESS" ErrorCode="APPLICATION_ERROR" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_NUMERIC_ERROR" Level="PROCESS" ErrorCode="NUMERIC_ERROR" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_ILLEGAL_REQUEST" Level="PROCESS" ErrorCode="ILLEGAL_REQUEST" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_STACK_OVERFLOW" Level="PROCESS" ErrorCode="STACK_OVERFLOW" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_MEMORY_VIOLATION" Level="PROCESS" ErrorCode="MEMORY_VIOLATION" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_HARDWARE_FAULT" Level="PROCESS" ErrorCode="HARDWARE_FAULT" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_POWER_FAIL" Level="PROCESS" ErrorCode="POWER_FAIL" Action="IDLE" />
+    </HM_Table>
+</Partition>

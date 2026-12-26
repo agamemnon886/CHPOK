@@ -1033,11 +1033,12 @@ is a GDB thread:
 ## Testing
 
 The tests under `tests/` check the APEX services against ARINC 653, the
-memory blocks (`tests/memblocks`), the wait queues of critical sections
-(`tests/msections`), and libpok's C library (`tests/libc`) and
-mathematical library (`tests/libm`). They are built like the examples
-and run in QEMU on the host, so `qemu-system-x86_64` /
-`qemu-system-aarch64` must be installed:
+ports between partitions (`tests/ports`), the memory blocks
+(`tests/memblocks`), the wait queues of critical sections
+(`tests/msections`), the C library (`tests/libc`) and the mathematical
+library (`tests/libm`). They are built like the examples and run in QEMU on
+the host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be
+installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

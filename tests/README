@@ -312,6 +312,25 @@ msections
         another one asks for the status before it runs; the processes that
         still wait must be counted, and released.
 
+ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
+        other end of each channel: it does what P1 tells it to and sends back
+        what came of it (ports.h). P1 checks: the creation of ports, with
+        wrong arguments, twice and in NORMAL mode; the status of a port; that
+        messages arrive whole and in their order; a full and an empty queue
+        without a wait, with a time-out, and where a process may not wait (in
+        the initialization mode, with preemption locked, in the error
+        handler); four processes that wait, first come, first served and by
+        priority, and one that is stopped or whose time-out ends;
+        CLEAR_QUEUING_PORT, also while a process waits at either end and while
+        the source still has messages; samples that are new, read again,
+        replaced, and older than the refresh period; wrong identifiers,
+        lengths, directions and addresses. Both partitions restart: their
+        ports are gone until they create them again, messages for a port that
+        is gone are lost, and a process that waits in the other partition goes
+        on afterwards. The checks named after an HLR (HLRQ_PORT_... and
+        HLRQ_CHANNEL_...) verify it. A queue that discards messages when it is
+        full isn't tested: no configuration can ask for it.
+
 memblocks
         Two partitions and three memory blocks: RAM that both share, RAM
         of P1 only, and the memory of a device, the HPET (a timer) on
