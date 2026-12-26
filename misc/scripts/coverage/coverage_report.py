@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
@@ -26,11 +25,15 @@
 #
 # Reports the coverage of the tests: which statements, branches and conditions
 # (MC/DC) of the kernel and of libpok they have run. A system that is built with
-# COVERAGE=1 prints its counters on the console after the last test
-# (jetos/kernel/coverage/coverage.c, which describes the lines). This script
-# reads them from the text of the console; the tools of LLVM add them up and
-# compare them with the sources. It doesn't matter where the system has run: on
-# a board, in QEMU or in a VM.
+# COVERAGE=1 prints its counters on the console after the last test. It doesn't
+# matter where it has run: on a board, in QEMU or in a VM. The steps:
+#
+#   1. console_log.py reads the counters from the text of the console
+#   2. llvm_profile.py finds the images that they are of, and writes a profile
+#      for each program: its counters in the format of LLVM
+#   3. the tools of LLVM add up the profiles (llvm-profdata) and compare them
+#      with the sources (llvm-cov)
+#   4. this file writes the summary
 #
 # The kernel and libpok (jetos/libs) are two reports: both have functions with
 # the same name (memcpy(), printf(), ...), whose counters mustn't be added. The
@@ -42,17 +45,15 @@
 # libpok is called libs, and the names of the files have more room in the
 # summary; libpok.a is four libraries now; the messages have the new name of the
 # script; the scripts are in directories by their purpose, and leave no compiled
-# scripts (__pycache__) there; common/elf_file.py reads the ELF files.
+# scripts (__pycache__) there; common/elf_file.py reads the ELF files; written
+# anew in simple steps with comments, for readers who know C better than Python,
+# in three files; the last message names the directory libs.
 
 import glob
 import json
 import os
-import re
 import shutil
-import struct
-import subprocess
 import sys
-import zlib
 
 # The directory misc/scripts: the lines "from ... import ..." below look there
 # for the other scripts, as #include does with the option -I of a C compiler.
@@ -60,6 +61,14 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # If make has started this script, Python keeps the compiled scripts in
 # build/pycache. If somebody starts it by hand, Python doesn't keep them.
 sys.dont_write_bytecode = sys.pycache_prefix is None
+
+from common import command_line
+from common import settings
+from common.elf_file import ImageError
+from coverage import console_log
+from coverage import llvm_profile
+from coverage.console_log import CoverageError
+from coverage.llvm_profile import run_tool
 
 HELP = '''\
 Usage: python3 misc/scripts/coverage/coverage_report.py BOARD LOG...
@@ -86,336 +95,331 @@ How to measure it on a board:
     (run build/BOARD-coverage/tests/TEST/pok.elf and save the output of its
     console)
     make BSP=BOARD coverage-report LOGS="LOG..."
+
+make runs the script in the build image, which has the tools of LLVM.
 '''
 
-from common import elf_file
-from common.settings import MAPPED_ROOT, ROOT
+# The tools of LLVM that it needs.
+TOOLS = ['ld.lld', 'llvm-cov', 'llvm-profdata', 'llvm-symbolizer']
 
-# The two reports.
-KERNEL, LIBRARY = 'kernel', 'libs'
-# The libraries of the second one.
-LIBRARIES = 'libarinc653.a', 'libcore.a', 'libc.a', 'libm.a'
-# What is counted, as llvm-cov names it, and its title.
-COUNTED = (('functions', 'functions'), ('lines', 'lines'),
-           ('regions', 'regions'), ('branches', 'branches'),
-           ('mcdc', 'MC/DC'))
-ROW = '%-34s' + '%9s' * len(COUNTED) + '\n'
-# The types of the symbols of an ELF file for a source file and for a function
-# that is static.
-STT_FILE, STB_LOCAL = 4, 0
+# The two reports, and the libraries that the second one is about.
+KERNEL = 'kernel'
+LIBPOK = 'libs'
+LIBRARIES = ['libarinc653.a', 'libcore.a', 'libc.a', 'libm.a']
 
-# A line with counters in the text of the console. Other text may be before it,
-# such as the time that a terminal program writes.
-LINE = re.compile(r'@cov (.*)')
-# The sections of the counters, of the bits of the decisions, of the records of
-# the functions and of their names.
-COUNTERS, BITS = elf_file.COVERAGE_COUNTERS, elf_file.COVERAGE_BITS
-RECORDS, NAMES = elf_file.COVERAGE_RECORDS, elf_file.COVERAGE_NAMES
-# The raw format of LLVM's profiles (InstrProfData.inc of LLVM 23, version 11):
-# 19 numbers of 64 bits in the header; the size of the record of a function, of
-# a counter and of the units that the parts are filled up to.
-RAW_HEADER = struct.Struct('<19Q')
-RAW_MAGIC = 0xff6c70726f667281
-RAW_VERSION = 11
-RECORD_SIZE, COUNTER_SIZE, UNIT_SIZE = 72, 8, 8
-LAST_VALUE_KIND = 2
+# What is counted: its name in the output of llvm-cov, and the title of its
+# column in the summary.
+COUNTED = [
+    ('functions', 'functions'),
+    ('lines', 'lines'),
+    ('regions', 'regions'),
+    ('branches', 'branches'),
+    ('mcdc', 'MC/DC'),
+]
 
 
-class LogError(Exception):
-    """A log that isn't complete, or that isn't of the images that are built."""
+# A run of a system whose counters are in a log.
+class Run:
+    def __init__(self, log, project):
+        self.log = log              # the name of the log
+        self.project = project      # the project, such as tests/mutex
 
 
-class Program:
-    """The kernel or a partition in a log: the checksum of its code, and its
-    counters (c) and the bytes with the bits of its decisions (b)."""
+# How much of something the tests have run.
+class Part:
+    def __init__(self, count, covered):
+        self.count = count          # how many there are, such as branches
+        self.covered = covered      # how many of them were run
 
-    def __init__(self, words):
-        code, counters, bits, self.name = words.split(' ', 3)
-        self.code = int(code, 16)
-        self.values = {'c': [0] * int(counters, 16), 'b': [0] * int(bits, 16)}
-
-    def add(self, kind, words):
-        """Takes the values of a line: +i is the index of the next one."""
-        index = None
-        for word in words.split():
-            if word.startswith('+'):
-                index = int(word[1:], 16)
-            else:
-                self.values[kind][index] = int(word, 16)
-                index += 1
-
-    def end(self, checksum):
-        """Compares the checksum of the values with the one of the log."""
-        self.counters = struct.pack('<%dQ' % len(self.values['c']),
-                                    *self.values['c'])
-        self.bits = bytes(self.values['b'])
-        if zlib.crc32(self.counters + self.bits) != int(checksum, 16):
-            raise ValueError
+    # Returns it in percent, or "-" if there is nothing to run.
+    def percent(self):
+        if self.count == 0:
+            return '-'
+        # Rounded down to a tenth: only all are 100.0 %.
+        tenths = 1000 * self.covered // self.count
+        return '%d.%d %%' % (tenths // 10, tenths % 10)
 
 
-def read_log(path):
-    """The systems whose counters are in a log, one for each run: the list of
-    its programs, first the kernel."""
-    systems, programs, program = [], [], None
-    with open(path, encoding='utf-8', errors='replace') as f:
-        for number, line in enumerate(f, 1):
-            found = LINE.search(line)
-            if not found:
-                continue
-            kind, _, words = found.group(1).strip().partition(' ')
-            try:
-                if kind == 'p' and program is None:
-                    program = Program(words)
-                elif kind in ('c', 'b'):
-                    program.add(kind, words)
-                elif kind == 'e':
-                    program.end(words)
-                    programs.append(program)
-                    program = None
-                elif kind == 'end' and program is None and programs:
-                    systems.append(programs)
-                    programs = []
-                else:
-                    raise ValueError
-            except (ValueError, IndexError, TypeError, AttributeError,
-                    struct.error):
-                raise LogError('%s, line %d: the counters%s are damaged' % (
-                    path, number, ' of ' + program.name if program else ''))
-    if not systems or programs or program:
-        raise LogError('%s: the counters are missing, or the end of them'
-                       % path)
-    return systems
+# A source file in a report.
+class SourceFile:
+    def __init__(self, name, parts):
+        self.name = name            # such as jetos/kernel/core/cons.c
+        # A table: how much was run (class Part) of everything in COUNTED.
+        self.parts = parts
 
 
-def build_of(board):
-    """Where make COVERAGE=1 builds for a board."""
-    return os.path.join(ROOT, 'build', board + '-coverage')
+# One of the two reports.
+class Report:
+    def __init__(self, name, files):
+        self.name = name            # KERNEL or LIBPOK
+        self.files = files          # its source files (class SourceFile)
 
 
-def images(board):
-    """The images with counters that are built for a board, by their project
-    (tests/mutex, ...) and by the checksum of their code and constants, which
-    end at the counters: (path, ELF file)."""
-    found, build = {}, build_of(board)
-    for path in (glob.glob(os.path.join(build, '**', 'pok.elf'),
-                           recursive=True) +
-                 glob.glob(os.path.join(build, '**', 'part.elf'),
-                           recursive=True)):
-        elf = elf_file.read_elf_file(path)
-        sections = {s.name: s for s in elf.sections}
-        if COUNTERS in sections:
-            text = sections['.text']
-            # The code of the kernel begins at this symbol.
-            begin = {s.name: s.value for s in elf.symbols}.get('__pok_begin',
-                                                               text.address)
-            code = elf.data[text.offset - (text.address - begin):
-                            sections[COUNTERS].offset]
-            project = os.path.dirname(os.path.relpath(path, build))
-            if os.path.basename(path) == 'part.elf':
-                project = os.path.dirname(project)
-            found.setdefault(project, {})[zlib.crc32(code)] = path, elf
-    return found
+# ----------------------------------------------------------------------------
+# The tools of LLVM
+# ----------------------------------------------------------------------------
 
-
-def filled_up(data):
-    """The data and the zeros after it up to a multiple of UNIT_SIZE."""
-    return data + bytes(-len(data) % UNIT_SIZE)
-
-
-def write_profile(path, elf, program):
-    """Writes the counters of a program in the raw format of LLVM's profiles: a
-    header, the records of the functions from the ELF file, the counters, the
-    bits of the decisions, and the names of the functions from the ELF file."""
-    sections = {s.name: s for s in elf.sections}
-    records, names = (elf.contents(sections[n]) for n in (RECORDS, NAMES))
-    start = sections[RECORDS].address
-    header = RAW_HEADER.pack(
-        RAW_MAGIC, RAW_VERSION,
-        0,                                  # no identifiers of the image
-        len(records) // RECORD_SIZE,
-        0,                                  # padding before the counters
-        len(program.counters) // COUNTER_SIZE,
-        0,                                  # padding after them
-        len(program.bits),
-        len(filled_up(program.bits)) - len(program.bits),
-        0, 0, 0,                            # no counters of a GPU
-        len(names),
-        sections[COUNTERS].address - start,
-        sections[BITS].address - start,
-        sections[NAMES].address,
-        0, 0,                               # no virtual tables of C++
-        LAST_VALUE_KIND)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'wb') as f:
-        f.write(header + records + program.counters +
-                filled_up(program.bits) + filled_up(names))
-
-
-def read_logs(logs, board, directory):
-    """Writes a profile for each program in the logs. Returns the images of the
-    kernel, and a line for each run with the project that it is of."""
-    built, kernels, lines = images(board), set(), []
+# Writes a profile for each program in the logs, into the directory raw/kernel
+# or raw/libs of the report. In a partition, only libpok has counters: the code
+# of the tests has none.
+#
+#   board        the board
+#   logs         the names of the logs
+#   directory    the directory of the report
+#   returns      the runs (class Run), and the names of the images of the
+#                kernel, sorted
+def write_profiles(board, logs, directory):
+    images = llvm_profile.read_images(board)
+    runs = []
+    kernels = set()
     for log in logs:
-        for programs in read_log(log):
-            # The project that has the code of the kernel and of the partitions.
-            project = next((p for p in sorted(built) if all(
-                q.code in built[p] for q in programs)), None)
+        for programs in console_log.read_log(log):
+            project = llvm_profile.project_of(images, programs)
             if project is None:
-                raise LogError('%s: no test or example that is built for %s '
-                               'has this code: build it with COVERAGE=1, and '
-                               'run this build' % (log, board))
-            for number, program in enumerate(programs):
-                path, elf = built[project][program.code]
-                is_kernel = os.path.basename(path) == 'pok.elf'
-                if is_kernel:
-                    kernels.add(path)
-                write_profile(os.path.join(
-                    directory, 'raw', KERNEL if is_kernel else LIBRARY,
-                    '%d-%d.profraw' % (len(lines), number)), elf, program)
-            lines.append('  %s: %s\n' % (log, project))
-    return sorted(kernels), ''.join(lines)
+                raise CoverageError('%s: no test or example that is built for '
+                                    '%s has this code: build it with '
+                                    'COVERAGE=1, and run this build'
+                                    % (log, board))
+            for i in range(len(programs)):
+                image = llvm_profile.image_with_code(images[project],
+                                                     programs[i].code)
+                name = LIBPOK
+                if image.is_kernel():
+                    name = KERNEL
+                    kernels.add(image.path)
+                path = os.path.join(directory, 'raw', name,
+                                    '%d-%d.profraw' % (len(runs), i))
+                llvm_profile.write_profile(path, image.elf, programs[i])
+            runs.append(Run(log, project))
+    return runs, sorted(kernels)
 
 
-def run(command, text=''):
-    """The output of a tool. A warning (counters that don't belong to the code)
-    is an error."""
-    done = subprocess.run(command, input=text.encode(),
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    if done.returncode != 0 or done.stderr:
-        sys.exit('coverage_report.py: %s: %s'
-                 % (command[0], done.stderr.decode()))
-    return done.stdout.decode()
+# Links all of libpok into one object. The images don't have all of it: the
+# linker leaves out what a test doesn't use.
+#
+#   directory    where the object goes
+#   returns      its name
+def link_libpok(board, directory):
+    path = os.path.join(directory, LIBPOK + '.o')
+    command = ['ld.lld', '-r', '--whole-archive', '-o', path]
+    for library in LIBRARIES:
+        command.append(os.path.join(llvm_profile.build_directory(board), 'lib',
+                                    library))
+    run_tool(command, '')
+    return path
 
 
-def check_names(path):
-    """Stops if two functions of a file have the same name for the counters,
-    which would then be added. The name of a static function has only the last
-    part of the name of its file (time.c:find), and two files can have the same.
-    The same function of a header that both include is no error."""
-    elf = elf_file.read_elf_file(path)
-    file, functions = '', []
-    for symbol in elf.symbols:
-        if symbol.type == STT_FILE:
-            file = symbol.name
-        elif (symbol.type == elf_file.STT_FUNC
-              and symbol.binding == STB_LOCAL):
-            functions.append((file + ':' + symbol.name, symbol.value))
-    lines = run(['llvm-symbolizer', '--obj=' + path, '--functions=none',
-                 '--no-inlines'],
-                ''.join('0x%x\n' % at for _, at in functions)).split()
-    if len(lines) != len(functions):
-        sys.exit('coverage_report.py: %s: a function without a place' % path)
-    places = {}
-    for (name, _), line in zip(functions, lines):
-        line = os.path.normpath(line)
-        if places.setdefault(name, line) != line:
-            sys.exit('coverage_report.py: %s: the counters of two functions '
-                     'have the same name, %s (%s and %s): rename one of them'
-                     % (path, name, places[name], line))
+# Makes one of the two reports.
+#
+#   name         KERNEL or LIBPOK
+#   code         the files with its code: the images of the kernel, or the
+#                object with all of libpok
+#   directory    the directory of both reports
+#   returns      the report (class Report)
+def make_report(name, code, directory):
+    for path in code:
+        llvm_profile.check_names(path)
+
+    # Add up the profiles of all runs.
+    profiles = glob.glob(os.path.join(directory, 'raw', name, '*.profraw'))
+    sums = os.path.join(directory, name + '.profdata')
+    run_tool(['llvm-profdata', 'merge', '-o', sums] + sorted(profiles), '')
+
+    # What each call of llvm-cov is about: the sums, and the files with the
+    # code. The first file stands alone, each other one after an option.
+    subject = ['-instr-profile=' + sums, code[0]]
+    for path in code[1:]:
+        subject.extend(['-object', path])
+
+    # The sources with their coverage. In the images, their names start with
+    # /src (MAPPED_ROOT), wherever the source tree is; ROOT is where it is.
+    run_tool(['llvm-cov', 'show', '--format=html', '--show-mcdc',
+              '--show-mcdc-summary', '--show-branches=count',
+              '--show-expansions',
+              '--output-dir=' + os.path.join(directory, name),
+              '--path-equivalence=%s,%s' % (settings.MAPPED_ROOT,
+                                            settings.ROOT)] + subject, '')
+
+    # The same for other tools.
+    text = run_tool(['llvm-cov', 'export', '--format=lcov'] + subject, '')
+    with open(os.path.join(directory, name + '.lcov'), 'w',
+              encoding='utf-8') as file:
+        file.write(text)
+
+    return Report(name, read_files(subject))
 
 
-def percent(part):
-    """The part that was run, in percent, or - if there is nothing to run."""
-    if part['count'] == 0:
-        return '-'
-    # Never 100 % for less than all.
-    tenths = 1000 * part['covered'] // part['count']
-    return '%d.%d %%' % (tenths // 10, tenths % 10)
+# Asks llvm-cov how much of each source file was run.
+#
+#   subject    what it is about, as in make_report()
+#   returns    the source files (class SourceFile)
+def read_files(subject):
+    text = run_tool(['llvm-cov', 'export', '--summary-only'] + subject, '')
+    # The answer is a text in the format JSON, of which json.loads() makes
+    # tables and arrays. An example, without what isn't needed here:
+    #
+    #   {"data": [{"files": [
+    #       {"filename": "/src/jetos/kernel/core/cons.c",
+    #        "summary": {"lines": {"count": 90, "covered": 88},
+    #                    "mcdc": {"count": 4, "covered": 2}}}]}]}
+    answer = json.loads(text)
+    files = []
+    for entry in answer['data'][0]['files']:
+        parts = {}
+        for kind, title in COUNTED:
+            numbers = entry['summary'][kind]
+            parts[kind] = Part(numbers['count'], numbers['covered'])
+        # The name without "/src/".
+        name = entry['filename'][len(settings.MAPPED_ROOT) + 1:]
+        files.append(SourceFile(name, parts))
+    return files
 
 
-def total(files):
-    """The sums of what is counted over some files."""
-    return {kind: {k: sum(f['summary'][kind][k] for f in files)
-                   for k in ('count', 'covered')} for kind, _ in COUNTED}
+# ----------------------------------------------------------------------------
+# The summary
+# ----------------------------------------------------------------------------
+
+# Returns the first row of a table: a name and the titles of the columns.
+def title_row(name):
+    text = '%-34s' % name
+    for kind, title in COUNTED:
+        text += '%9s' % title
+    return text + '\n'
 
 
-def rows(files):
-    """The rows of the summary: each directory with its files."""
-    by_directory = {}
-    for f in files:
-        if f['summary']['lines']['count'] == 0:
-            # A header with macros only.
+# Returns a row of a table: a name, and how much was run.
+#
+#   parts    the numbers, as in class SourceFile
+def number_row(name, parts):
+    text = '%-34s' % name
+    for kind, title in COUNTED:
+        text += '%9s' % parts[kind].percent()
+    return text + '\n'
+
+
+# Adds up the numbers of some source files.
+#
+#   files      the files (class SourceFile)
+#   returns    the sums, in a table like that of a file
+def sums_of(files):
+    sums = {}
+    for kind, title in COUNTED:
+        count = 0
+        covered = 0
+        for file in files:
+            count += file.parts[kind].count
+            covered += file.parts[kind].covered
+        sums[kind] = Part(count, covered)
+    return sums
+
+
+# Returns the name of a file. sorted() below puts the files in the order of what
+# this function returns.
+def name_of(file):
+    return file.name
+
+
+# Returns the table of a report: each directory, and its files under it.
+def table_of(report):
+    directories = {}            # the files of each directory
+    for file in sorted(report.files, key=name_of):
+        if file.parts['lines'].count == 0:
+            # A header without functions.
             continue
-        name = f['filename'][len(MAPPED_ROOT) + 1:]
-        by_directory.setdefault(os.path.dirname(name), []).append((name, f))
-    text = ''
-    for directory in sorted(by_directory):
-        inside = sorted(by_directory[directory], key=lambda x: x[0])
-        sums = total([f for _, f in inside])
-        text += '\n' + ROW % ((directory + '/',) + tuple(
-            percent(sums[kind]) for kind, _ in COUNTED))
-        for name, f in inside:
-            text += ROW % (('  ' + os.path.basename(name),) + tuple(
-                percent(f['summary'][kind]) for kind, _ in COUNTED))
+        directory = os.path.dirname(file.name)
+        if directory not in directories:
+            directories[directory] = []
+        directories[directory].append(file)
+
+    text = title_row(report.name)
+    for directory in sorted(directories):
+        files = directories[directory]
+        text += '\n' + number_row(directory + '/', sums_of(files))
+        for file in files:
+            text += number_row('  ' + os.path.basename(file.name), file.parts)
     return text
 
 
-def files_of(program, kernels, board, directory):
-    """The files with the code of a program: the images of the kernel, or one
-    file with all of the library."""
-    if program == KERNEL:
-        return kernels
-    path = os.path.join(directory, LIBRARY + '.o')
-    run(['ld.lld', '-r', '--whole-archive', '-o', path] +
-        [os.path.join(build_of(board), 'lib', name) for name in LIBRARIES])
-    return [path]
+# Returns the start of the summary: the sums of both reports, and the logs.
+#
+#   board      the board
+#   reports    the two reports (class Report)
+#   runs       the runs in the logs (class Run)
+def overview(board, reports, runs):
+    text = title_row(board)
+    for report in reports:
+        text += number_row(report.name, sums_of(report.files))
+    text += '\nThe logs, and what they are of:\n'
+    for run in runs:
+        text += '  %s: %s\n' % (run.log, run.project)
+    return text
 
 
-def report(program, kernels, board, directory):
-    """Writes the report of a program. Returns the sums over its files and its
-    part of the summary."""
-    files = files_of(program, kernels, board, directory)
-    for path in files:
-        check_names(path)
-    profile = os.path.join(directory, program + '.profdata')
-    run(['llvm-profdata', 'merge', '-o', profile] + sorted(glob.glob(
-        os.path.join(directory, 'raw', program, '*.profraw'))))
-    source = ['-instr-profile=' + profile, files[0]]
-    for path in files[1:]:
-        source += ['-object', path]
-    run(['llvm-cov', 'show', '--format=html', '--show-mcdc',
-         '--show-mcdc-summary', '--show-branches=count', '--show-expansions',
-         '--output-dir=' + os.path.join(directory, program),
-         '--path-equivalence=%s,%s' % (MAPPED_ROOT, ROOT)] + source)
-    with open(os.path.join(directory, program + '.lcov'), 'w') as f:
-        f.write(run(['llvm-cov', 'export', '--format=lcov'] + source))
-    data = json.loads(run(['llvm-cov', 'export', '--summary-only'] + source))
-    sources = data['data'][0]['files']
-    return total(sources), ROW % ((program,) + tuple(
-        title for _, title in COUNTED)) + rows(sources)
+# ----------------------------------------------------------------------------
+# The main program
+# ----------------------------------------------------------------------------
 
-
-def main(arguments):
-    """Writes the reports of a board, as HELP says."""
-    if {'-h', '--help'}.intersection(arguments):
-        print(HELP, end='')
-        return 0
-    if len(arguments) < 2:
-        print(HELP, end='', file=sys.stderr)
-        return 2
-    board, logs = arguments[0], arguments[1:]
-    if not os.path.isdir(os.path.join(ROOT, 'jetos', 'bsps', board)):
-        sys.exit('coverage_report.py: %s is not a board: no jetos/bsps/%s'
-                 % (board, board))
-    directory = os.path.join(ROOT, 'build', 'coverage', board)
+# Makes both reports and the summary.
+#
+#   board      the board
+#   logs       the names of the logs
+#   returns    the start of the summary
+def make_reports(board, logs):
+    directory = os.path.join(settings.ROOT, 'build', 'coverage', board)
+    # Delete the last report. It is no error if there is none.
     shutil.rmtree(directory, ignore_errors=True)
+
+    runs, kernels = write_profiles(board, logs, directory)
+    reports = [
+        make_report(KERNEL, kernels, directory),
+        make_report(LIBPOK, [link_libpok(board, directory)], directory),
+    ]
+
+    start = overview(board, reports, runs)
+    with open(os.path.join(directory, 'summary.txt'), 'w',
+              encoding='utf-8') as file:
+        file.write(start)
+        for report in reports:
+            file.write('\n\n' + table_of(report))
+    return start
+
+
+# Runs the script, as HELP says.
+#
+#   arguments    the words after the name of the script: the board and the logs
+#   returns      the exit status: 0 if the report is made, 1 if not, 2 if an
+#                argument is missing
+def main(arguments):
+    if len(arguments) < 2:
+        sys.stderr.write(HELP)
+        return 2
+    board = arguments[0]
+    logs = arguments[1:]
+    # The name has to be in the list of the boards. It isn't enough that there
+    # is such a directory: for the name "..", make_reports() would delete all of
+    # build/.
+    if board not in os.listdir(os.path.join(settings.ROOT, 'jetos', 'bsps')):
+        sys.stderr.write('coverage_report.py: %s is not a board: no '
+                         'jetos/bsps/%s\n' % (board, board))
+        return 1
+    for tool in TOOLS:
+        # which() looks for a program as the shell does.
+        if shutil.which(tool) is None:
+            sys.stderr.write('coverage_report.py: %s isn\'t found: run it in '
+                             'the build image\n' % tool)
+            return 1
+
     try:
-        kernels, lines = read_logs(logs, board, directory)
-    except (LogError, OSError) as error:
-        sys.exit('coverage_report.py: %s' % error)
-    head, body = ROW % ((board,) + tuple(t for _, t in COUNTED)), ''
-    for program in (KERNEL, LIBRARY):
-        sums, text = report(program, kernels, board, directory)
-        head += ROW % ((program,) + tuple(
-            percent(sums[kind]) for kind, _ in COUNTED))
-        body += '\n\n' + text
-    head += '\nThe logs, and what they are of:\n' + lines
-    with open(os.path.join(directory, 'summary.txt'), 'w') as f:
-        f.write(head + body)
-    print(head + '\nReports in build/coverage/%s: summary.txt, '
-          'kernel/index.html,\nlibpok/index.html' % board)
+        start = make_reports(board, logs)
+    except (CoverageError, ImageError, OSError) as error:
+        sys.stderr.write('coverage_report.py: %s\n' % error)
+        return 1
+    print(start)
+    print('Reports in build/coverage/%s: summary.txt, kernel/index.html,\n'
+          'libs/index.html' % board)
     return 0
 
 
 if __name__ == '__main__':
+    command_line.show_help_if_asked(HELP)
     sys.exit(main(sys.argv[1:]))

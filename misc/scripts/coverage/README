@@ -1,7 +1,10 @@
 coverage: what the tests have run
 =================================
 
-    coverage_report.py  makes the report
+    coverage_report.py  makes the report; these files belong to it:
+      console_log.py        reads the counters from the text of the console
+      llvm_profile.py       finds the image that they are of, and writes them in
+                            the format of the tools of LLVM
 
 A system that is built with COVERAGE=1 counts which parts of its code run, and
 prints the counters on the console after the last test (jetos/kernel/coverage).
