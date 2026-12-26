@@ -32,16 +32,63 @@
 # of a memory block: INPUT_OUTPUT is the memory of a device; it shows with -h
 # and --help, and when it is run, what it is for.
 #
-# Modified by Kirill Brazhnikov, 2026-12-26: deployment.py imports it (its help
+# Modified by Kirill Brazhnikov, 2026-12-26: deployment.py uses it (its help
 # says so); moved from misc/arinc653_xml_conf.py, with a name that says what it
-# does; the comments name the files by their new places.
+# does; written anew in simple steps with comments, for readers who know C
+# better than Python. Each mistake in a config.xml has a message that names the
+# element. The network, which no config.xml uses, is removed.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+#
+# Reads the configuration of a project, config.xml, into the structures of
+# config_data.py.
+#
+# A config.xml consists of elements. An element has attributes, and there can be
+# other elements in it. These are the elements that this file reads, and the
+# functions that do it:
+#
+#   <Partitions>
+#     <Partition>                                     read_partition()
+#       <Definition Name= Identifier= System= />
+#       <Memory Bytes= Heap= />
+#       <Threads Count= />
+#       <ARINC653_Buffers Count= Data_Size= />, ...
+#       <ARINC653_Ports>                              read_ports()
+#       <HM_Table>                                    read_partition_errors()
+#       <Memory_Blocks>
+#   <Schedule>                                        read_schedule()
+#     <Slot Type= Duration= ... />
+#   <Connection_Table>                                read_channels()
+#     <Channel>
+#   <Memory_Blocks>                                   read_memory_block()
+#     <Memory_Block Name= Size= ... />
+#   <System_HM_Table>                                 read_error_levels()
+#   <Module_HM_Table>                                 read_error_actions()
+#
+# The package lxml has read the text of the file before. It gives for each
+# element:
+#
+#   element.tag              its name
+#   element.find(name)       the first element with this name in it, or None
+#   element.findall(name)    all of them
+#   element.get(name)        the text of an attribute, or None
 
+import os
 import sys
 
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
+
+from common import command_line
+from generate import config_data
+from generate.config_data import ConfigError
+
 HELP = '''\
-Usage: misc/scripts/generate/deployment.py imports this module; it isn't run by
+Usage: misc/scripts/generate/deployment.py uses this file; it isn't run by
 itself.
 
 It reads the configuration of a project and of its partitions (config.xml).
@@ -51,434 +98,407 @@ How to build, from the top-level directory (make help shows the rest):
     make mutex
 '''
 
-# This module isn't run: whoever does it sees what it is for, also without the
-# packages that it imports.
-if __name__ == '__main__':
-    asked = bool({'-h', '--help'}.intersection(sys.argv))
-    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
-    sys.exit(0 if asked else 2)
+# The largest identifier of a partition: IDENTIFIER_TYPE has 32 bits.
+MAX_IDENTIFIER = 0x7fffffff
 
-import ipaddr
-from generate import config_data
+# The kernel sees the memory of devices only below this address: 4 GiB.
+DEVICE_MEMORY_END = 4 * 1024 * 1024 * 1024
 
-def parse_bool(s):
-    # this follows xsd:boolean
-    if s in ("true", "1"):
-        return True
-    if s in ("false", "0"):
-        return False
+# The codes that the error handler of a partition can get, with the description
+# that comes with them. Their names in the kernel have POK_ERROR_KIND_ in front.
+ERROR_CODES = {
+    'ILLEGAL_REQUEST': 'Illegal Request',
+    'APPLICATION_ERROR': 'Application Error',
+    'NUMERIC_ERROR': 'Numeric Error',
+    'MEMORY_VIOLATION': 'Memory Violation',
+    'DEADLINE_MISSED': 'Deadline Missed',
+    'HARDWARE_FAULT': 'Hardware Fault',
+    'POWER_FAIL': 'Power Fail',
+    'STACK_OVERFLOW': 'Stack Overflow',
+    'PARTITION_CONFIGURATION': 'Config Error',
+}
 
-    raise ValueError(s)
 
-def parse_bytes(s):
-    multiplier = 1
-    if s.endswith("K"):
-        multiplier = 2 ** 10
-        s = s[:-1]
-    elif s.endswith("M"):
-        multiplier = 2 ** 20
-        s = s[:-1]
+# ----------------------------------------------------------------------------
+# Reading elements and attributes
+# ----------------------------------------------------------------------------
 
-    return int(s) * multiplier
+# Returns the element with a name in another element, which has to have it.
+def child(element, name):
+    found = element.find(name)
+    if found is None:
+        raise ConfigError('<%s> has no <%s>' % (element.tag, name))
+    return found
 
-def parse_time(s):
-    # note: CHPOK uses ms internally
 
-    if s.endswith("ns"):
-        ns = int(s[:-2])
-        # see the end of the function
-    elif s.endswith("ms"):
-        ns = int(s[:-2]) * (10 ** 6)
-    elif s.endswith("s"):
-        ns = int(s[:-1]) * (10 ** 9)
+# Returns the text of an attribute that an element has to have.
+def attribute(element, name):
+    text = element.get(name)
+    if text is None:
+        raise ConfigError('<%s> has no attribute %s' % (element.tag, name))
+    return text
+
+
+# Makes a mistake of the text of an attribute, for "raise".
+#
+#   expected    what the attribute should be, for the message
+def wrong_text(element, name, expected):
+    return ConfigError('<%s>: %s is %s, not "%s"'
+                       % (element.tag, name, expected, element.get(name)))
+
+
+# Returns the value of an attribute that is one of some words.
+def word(element, name, words):
+    text = attribute(element, name)
+    if text not in words:
+        raise wrong_text(element, name, ' or '.join(words))
+    return text
+
+
+# Returns the value of an attribute that is a number, such as Count="4".
+def number(element, name):
+    text = attribute(element, name)
+    try:
+        return int(text)
+    except ValueError:
+        raise wrong_text(element, name, 'a number')
+
+
+# Returns the value of an attribute that is an address or the size of a memory
+# block. It may be a hexadecimal number, such as Size="0x1000".
+def address(element, name):
+    text = attribute(element, name)
+    try:
+        # With the 0, int() also knows numbers that start with 0x.
+        return int(text, 0)
+    except ValueError:
+        raise wrong_text(element, name, 'a number such as 4096 or 0x1000')
+
+
+# Returns the value of an attribute that is a size, in bytes. The text may end
+# with K for 1024 bytes or with M for 1024 * 1024 bytes, such as Bytes="300K".
+def size(element, name):
+    text = attribute(element, name)
+    unit = 1
+    if text.endswith('K'):
+        unit = 1024
+    elif text.endswith('M'):
+        unit = 1024 * 1024
+    if unit != 1:
+        # The text without its last letter.
+        text = text[:-1]
+    try:
+        return int(text) * unit
+    except ValueError:
+        raise wrong_text(element, name, 'a size such as 100, 300K or 1M')
+
+
+# Returns the value of an attribute that is a time, in nanoseconds. The text may
+# end with s, ms or ns, such as Duration="50ms". Without a unit, it has
+# nanoseconds.
+def time(element, name):
+    text = attribute(element, name)
+    # "ms" and "ns" also end with "s", so they come first.
+    if text.endswith('ns'):
+        digits = text[:-2]
+        unit = 1
+    elif text.endswith('ms'):
+        digits = text[:-2]
+        unit = config_data.MILLISECOND
+    elif text.endswith('s'):
+        digits = text[:-1]
+        unit = 1000 * config_data.MILLISECOND
     else:
-        # assume nanoseconds
-        ns = int(s)
+        digits = text
+        unit = 1
+    try:
+        return int(digits) * unit
+    except ValueError:
+        raise wrong_text(element, name, 'a time such as 1s, 50ms or 100ns')
 
-    return ns
 
-class ArincConfigParser:
-    # Static map: error code (without prefix) -> error description
-    error_description_table = {
-        'ILLEGAL_REQUEST': 'Illegal Request',
-        'APPLICATION_ERROR': 'Application Error',
-        'NUMERIC_ERROR': 'Numeric Error',
-        'MEMORY_VIOLATION': 'Memory Violation',
-        'DEADLINE_MISSED': 'Deadline Missed',
-        'HARDWARE_FAULT': 'Hardware Fault',
-        'POWER_FAIL': 'Power Fail',
-        'STACK_OVERFLOW': 'Stack Overflow',
-        'PARTITION_CONFIGURATION': 'Config Error',
-    }
+# Returns the value of an attribute that is true or false.
+def boolean(element, name):
+    text = attribute(element, name)
+    if text in ('true', '1'):
+        return True
+    if text in ('false', '0'):
+        return False
+    raise wrong_text(element, name, 'true or false')
 
-    def __init__(self, arch):
-        self.arch = arch
 
-    def parse_layout(self, root):
-        """
-        Minimal parsing for extract layout of the module.
+# ----------------------------------------------------------------------------
+# Partitions
+# ----------------------------------------------------------------------------
 
-        Return list of 'part_layout' objects.
-        """
-        partitions_layout = []
+# Finds the identifiers of partitions, which GET_PARTITION_STATUS returns. A
+# partition without the attribute Identifier gets the smallest number from 1 on
+# that no other partition has.
+#
+#   elements    the elements <Partition>
+#   returns     the list of their identifiers, in the same order
+def read_identifiers(elements):
+    # First the partitions that have the attribute; None stands for the others.
+    identifiers = []
+    for element in elements:
+        definition = child(element, 'Definition')
+        if definition.get('Identifier') is None:
+            identifiers.append(None)
+            continue
+        identifier = number(definition, 'Identifier')
+        if identifier < 0 or identifier > MAX_IDENTIFIER:
+            raise ConfigError('partition %s: the Identifier %d is out of range'
+                              % (definition.get('Name'), identifier))
+        identifiers.append(identifier)
 
-        for part_root in root.find("Partitions").findall("Partition"):
-            part_name = part_root.find("Definition").attrib["Name"]
-            part_is_system = False
-            if "System" in part_root.find("Definition").attrib:
-                part_is_system = parse_bool(part_root.find("Definition").attrib["System"])
+    # Then the others.
+    for i in range(len(identifiers)):
+        if identifiers[i] is None:
+            identifier = 1
+            while identifier in identifiers:
+                identifier = identifier + 1
+            identifiers[i] = identifier
+    return identifiers
 
-            part_layout = config_data.PartitionLayout(part_name, part_is_system)
-            partitions_layout.append(part_layout)
 
-        return partitions_layout
+# Reads a <Partition> and adds the partition to a configuration.
+def read_partition(conf, element, identifier):
+    definition = child(element, 'Definition')
+    memory = child(element, 'Memory')
+    partition = conf.add_partition(attribute(definition, 'Name'), identifier,
+                                   size(memory, 'Bytes'))
 
-    def parse(self, root):
-        """
-        Returns config_data.Configuration object.
-        """
+    # Two attributes that need not be there.
+    if definition.get('System') is not None:
+        partition.is_system = boolean(definition, 'System')
+    if memory.get('Heap') is not None:
+        partition.heap = size(memory, 'Heap')
 
-        conf = config_data.Configuration(self.arch)
+    partition.num_threads = number(child(element, 'Threads'), 'Count')
 
-        part_roots = root.find("Partitions").findall("Partition")
-        part_ids = self.parse_partition_ids(part_roots)
-        for part_root, part_id in zip(part_roots, part_ids):
-            self.parse_partition(conf, part_root, part_id)
+    # The objects of ARINC 653.
+    buffers = child(element, 'ARINC653_Buffers')
+    partition.num_arinc653_buffers = number(buffers, 'Count')
+    partition.buffer_data_size = size(buffers, 'Data_Size')
+    blackboards = child(element, 'ARINC653_Blackboards')
+    partition.num_arinc653_blackboards = number(blackboards, 'Count')
+    partition.blackboard_data_size = size(blackboards, 'Data_Size')
+    partition.num_arinc653_events = number(
+        child(element, 'ARINC653_Events'), 'Count')
+    partition.num_arinc653_semaphores = number(
+        child(element, 'ARINC653_Semaphores'), 'Count')
+    # Older configurations don't have this one: then there are no mutexes.
+    mutexes = element.find('ARINC653_Mutexes')
+    if mutexes is not None:
+        partition.num_arinc653_mutexes = number(mutexes, 'Count')
 
-        self.parse_schedule(conf, root.find("Schedule"))
+    read_ports(partition, child(element, 'ARINC653_Ports'))
 
-        connection_table = root.find("Connection_Table")
-        if connection_table is not None:
-            self.parse_channels(conf, connection_table)
+    errors = element.find('HM_Table')
+    if errors is not None:
+        read_partition_errors(partition.hm_table, errors)
 
-        conf.network = self.parse_network(root.find("Network"))
+    # The memory blocks that it uses. They are described in the config.xml of
+    # the project; here is only the access that the partition has to them.
+    blocks = element.find('Memory_Blocks')
+    if blocks is not None:
+        for block in blocks.findall('Memory_Block'):
+            key = config_data.name_key(attribute(block, 'NameRef'))
+            partition.block_access[key] = block.get('UserAccess', 'READ_ONLY')
+    return partition
 
-        mem_blocks = root.find("Memory_Blocks")
-        if mem_blocks is not None:
-            for mem_block_root in mem_blocks.findall("Memory_Block"):
-                self.parse_memory_block(conf, mem_block_root)
 
-        # Default module HM table: errors in the error handler and in
-        # processes are partition level, errors in other states are module
-        # level and shut the module down. Each state gets its own dict, so
-        # System_HM_Table can change one state without affecting another.
-        for s in ['ERROR_HANDLER', 'USER']:
-            conf.module_hm_table.level_selector[s] = {
-                error_id: 1 for error_id in conf.error_ids_all }
+# Reads <ARINC653_Ports>: the ports of a partition. (The ports of some system
+# partitions also have an attribute Protocol. It is only a remark for readers.)
+def read_ports(partition, element):
+    for item in element.findall('Queueing_Port'):
+        port = config_data.Port(config_data.QUEUEING, attribute(item, 'Name'),
+                                attribute(item, 'Direction'),
+                                size(item, 'MaxMessageSize'))
+        port.max_nb_message = number(item, 'MaxNbMessage')
+        partition.add_port(port)
 
-        self.parse_system_hm(conf, root.find("System_HM_Table"))
-        self.parse_module_hm(conf, root.find("Module_HM_Table"))
+    for item in element.findall('Sampling_Port'):
+        port = config_data.Port(config_data.SAMPLING, attribute(item, 'Name'),
+                                attribute(item, 'Direction'),
+                                size(item, 'MaxMessageSize'))
+        # The partition itself gives the refresh period to the kernel, when it
+        # creates the port. Here it is only checked.
+        if time(item, 'Refresh') < config_data.MILLISECOND:
+            raise ConfigError('port %s: Refresh is at least 1 ms' % port.name)
+        partition.add_port(port)
 
-        conf.validate()
 
-        return conf
+# Reads the <HM_Table> of a partition: what it does after an error in one of its
+# processes. An <Error> has these attributes:
+#
+#   ErrorCode    the error, such as NUMERIC_ERROR
+#   Level        PROCESS: the error handler of the partition gets the error
+#                PARTITION: the partition does what Action says
+#   Action       IGNORE, IDLE, COLD_START or WARM_START. With the level PROCESS,
+#                it counts if there is no error handler, or if the partition
+#                isn't in the mode NORMAL
+#   Code         the code that the error handler gets for the error
+def read_partition_errors(table, element):
+    for item in element.findall('Error'):
+        error = attribute(item, 'ErrorCode')
+        if attribute(item, 'Level') == 'PROCESS':
+            table.levels['USER'][error] = 1
+        table.actions['USER'][error] = attribute(item, 'Action')
 
-    def parse_partition_ids(self, part_roots):
-        """
-        Partition identifiers (reported by GET_PARTITION_STATUS): the
-        Identifier attribute of <Definition>, or, if it is absent, the
-        lowest identifier from 1 that no other partition uses.
-        """
-        given = []
-        for part_root in part_roots:
-            definition = part_root.find("Definition")
-            ident = definition.attrib.get("Identifier")
-            if ident is not None:
-                ident = int(ident)
-                if ident < 0 or ident > 0x7fffffff:
-                    raise ValueError("Partition '%s': Identifier %d is out of range"
-                        % (definition.attrib["Name"], ident))
-            given.append(ident)
+        code = attribute(item, 'Code').replace('POK_ERROR_KIND_', '')
+        if code not in ERROR_CODES:
+            raise wrong_text(item, 'Code', 'one of ' + ', '.join(ERROR_CODES))
+        table.user_level_codes[error] = (code, ERROR_CODES[code])
 
-        used = set(i for i in given if i is not None)
-        ids = []
-        next_id = 1
-        for ident in given:
-            if ident is None:
-                while next_id in used:
-                    next_id += 1
-                ident = next_id
-                used.add(ident)
-            ids.append(ident)
-        return ids
 
-    def parse_partition(self, conf, part_root, part_id=None):
-        # A single partition parsed on its own (for its user-space
-        # deployment) has no other partitions to take identifiers from.
-        if part_id is None:
-            part_id = self.parse_partition_ids([part_root])[0]
+# ----------------------------------------------------------------------------
+# The system as a whole
+# ----------------------------------------------------------------------------
 
-        part_name = part_root.find("Definition").attrib["Name"]
+# Reads <Schedule>: the slots, which are run through again and again.
+def read_schedule(conf, element):
+    for item in element.findall('Slot'):
+        kind = word(item, 'Type', ['Partition', 'Monitor', 'GDB', 'Spare'])
+        slot = config_data.TimeSlot(kind, time(item, 'Duration'))
+        if kind == 'Partition':
+            name = attribute(item, 'PartitionNameRef')
+            slot.partition = conf.find_partition(name)
+            if slot.partition is None:
+                raise ConfigError('<Slot>: no partition has the name %s' % name)
+            slot.periodic_processing_start = boolean(item,
+                                                     'PeriodicProcessingStart')
+        conf.add_time_slot(slot)
 
-        memory_size = parse_bytes(part_root.find("Memory").attrib["Bytes"])
-        heap_size = parse_bytes(part_root.find("Memory").attrib.get('Heap', default='0'))
 
-        # FIXME support partition period, which is simply a fixed attribute
-        #       with no real meaning (except it can be introspected)
-        # Two partitions with the same Identifier are rejected here.
-        part = conf.add_partition(part_name, memory_size, part_id)
+# Reads <Connection_Table>: the channels between the ports of partitions.
+def read_channels(conf, element):
+    for item in element.findall('Channel'):
+        source = read_port_of_channel(conf, child(item, 'Source'))
+        destination = read_port_of_channel(conf, child(item, 'Destination'))
+        conf.add_channel(source, destination)
 
-        part.is_system = False
-        if "System" in part_root.find("Definition").attrib:
-            part.is_system = parse_bool(part_root.find("Definition").attrib["System"])
 
-        # FIXME support partition period, which is simply a fixed attribute
-        #       with no real meaning (except it can be introspected)
+# Reads the <Source> or the <Destination> of a channel and returns its port.
+def read_port_of_channel(conf, element):
+    # Channels to other computers (<UDP>) aren't possible.
+    item = child(element, 'Standard_Partition')
+    partition_name = attribute(item, 'PartitionName')
+    port_name = attribute(item, 'PortName')
+    partition = conf.find_partition(partition_name)
+    if partition is None:
+        raise ConfigError('<Channel>: no partition has the name %s'
+                          % partition_name)
+    port = partition.find_port(port_name)
+    if port is None:
+        raise ConfigError('<Channel>: the partition %s has no port %s'
+                          % (partition_name, port_name))
+    return port
 
-        part.heap = heap_size
 
-        part.num_threads = int(part_root.find("Threads").attrib["Count"])
+# Reads a <Memory_Block> of the project.
+def read_memory_block(conf, element):
+    block = config_data.MemoryBlock(attribute(element, 'Name'),
+                                    address(element, 'Size'))
+    block.virt_addr = address(element, 'VirtualAddress')
+    block.phys_addr = address(element, 'PhysicalAddress')
 
-        part.num_arinc653_buffers = int(part_root.find("ARINC653_Buffers").attrib["Count"])
-        part.num_arinc653_blackboards = int(part_root.find("ARINC653_Blackboards").attrib["Count"])
-        part.num_arinc653_events = int(part_root.find("ARINC653_Events").attrib["Count"])
-        part.num_arinc653_semaphores = int(part_root.find("ARINC653_Semaphores").attrib["Count"])
-        mutexes = part_root.find("ARINC653_Mutexes")
-        if mutexes is not None:
-            part.num_arinc653_mutexes = int(mutexes.attrib["Count"])
+    # DATA is normal memory, INPUT_OUTPUT the memory of a device.
+    if element.get('Type') is not None:
+        kind = word(element, 'Type', ['DATA', 'INPUT_OUTPUT'])
+        block.is_device = kind == 'INPUT_OUTPUT'
+    if block.is_device:
+        if block.phys_addr + block.actual_size > DEVICE_MEMORY_END:
+            raise ConfigError('memory block %s: the memory of a device has to '
+                              'be below 4 GiB' % block.name)
 
-        part.buffer_data_size = parse_bytes(part_root.find("ARINC653_Buffers").attrib["Data_Size"])
-        part.blackboard_data_size = parse_bytes(part_root.find("ARINC653_Blackboards").attrib["Data_Size"])
+    conf.add_memory_block(block)
+    # The access of the kernel itself.
+    access = element.get('KernelAccess', 'NONE')
+    if access != 'NONE':
+        block.access[0] = access
 
-        self.parse_ports(part, part_root.find("ARINC653_Ports"))
 
-        self.parse_hm(part.hm_table, part_root.find("HM_Table"))
-
-        self.parse_partition_memory_blocks(part, part_root.find("Memory_Blocks"))
-
-    def parse_schedule(self, conf, slot_root):
-        for x in slot_root.findall("Slot"):
-            slot_type = x.attrib["Type"]
-
-            slot_duration = parse_time(x.attrib["Duration"])
-            slot = None
-
-            if slot_type == "Spare":
-                slot = config_data.TimeSlotSpare(slot_duration)
-            elif slot_type == "Partition":
-                slot_partition = conf.get_partition_by_name(x.attrib["PartitionNameRef"])
-                slot_periodic_processing_start = parse_bool(x.attrib["PeriodicProcessingStart"])
-
-                slot = config_data.TimeSlotPartition(slot_duration,
-                    slot_partition, slot_periodic_processing_start)
-            elif slot_type == "Network":
-                slot = config_data.TimeSlotNetwork(slot_duration)
-            elif slot_type == "Monitor":
-                slot = config_data.TimeSlotMonitor(slot_duration)
-            elif slot_type == "GDB":
-                slot = config_data.TimeSlotGDB(slot_duration)
+# Reads <System_HM_Table>, which says who handles an error: the system itself
+# (MODULE) or the partition. PARTITION and PROCESS mean the same here: the
+# <HM_Table> of the partition chooses between the two.
+def read_error_levels(table, element):
+    for state_element in element.findall('System_State_Entry'):
+        state = word(state_element, 'SystemState', config_data.SYSTEM_STATES)
+        for item in state_element.findall('Error_ID_Level'):
+            error = word(item, 'ErrorIdentifier', config_data.ERROR_IDS)
+            level = word(item, 'ErrorLevel', ['MODULE', 'PARTITION', 'PROCESS'])
+            if level == 'MODULE':
+                table.levels[state][error] = 0
             else:
-                raise ValueError("unknown slot type %r" % slot_type)
-
-            conf.add_time_slot(slot)
-
-    def parse_ports(self, part, ports_root):
-        for qp in ports_root.findall("Queueing_Port"):
-            port_name = qp.attrib["Name"]
-            port_direction = qp.attrib["Direction"]
-            port_max_message_size = parse_bytes(qp.attrib["MaxMessageSize"])
-            port_max_nb_messages = int(qp.attrib["MaxNbMessage"])
-
-            port = config_data.QueueingPort(port_name, port_direction,
-                port_max_message_size, port_max_nb_messages)
-
-            if "Protocol" in qp.attrib:
-                port.protocol = qp.attrib["Protocol"]
-            else:
-                port.protocol = None
-
-            part.add_port_queueing(port)
-
-        for sp in ports_root.findall("Sampling_Port"):
-            port_name = sp.attrib["Name"]
-            port_direction = sp.attrib["Direction"]
-            port_max_message_size = parse_bytes(sp.attrib["MaxMessageSize"])
-            port_refresh = parse_time(sp.attrib["Refresh"])
-
-            port = config_data.SamplingPort(port_name, port_direction,
-                port_max_message_size, port_refresh)
-
-            if "Protocol" in sp.attrib:
-                port.protocol = sp.attrib["Protocol"]
-            else:
-                port.protocol = None
-
-            part.add_port_sampling(port)
-
-    def parse_channels(self, conf, channels_root):
-        for ch in channels_root.findall("Channel"):
-
-            src = self.parse_connection(conf, ch.find("Source")[0])
-            dst = self.parse_connection(conf, ch.find("Destination")[0])
-
-            conf.add_channel(src, dst)
-
-    def parse_connection(self, conf, connection_root):
-        if connection_root.tag == "Standard_Partition":
-            connection_port = conf.get_port_by_partition_and_name(
-                connection_root.attrib["PartitionName"],
-                connection_root.attrib["PortName"])
-
-            return config_data.LocalConnection(connection_port)
-
-        elif connection_root.tag == "UDP":
-            res = config_data.UDPConnection()
-
-            #print('ipaddr: ', root.attrib['IP'])
-            res.host = ipaddr.IPAddress(root.attrib["IP"])
-            res.port = int(root.attrib["Port"])
-
-            return res
-        else:
-            raise RuntimeError("unknown connection tag name %r" % connection_root.tag)
-
-    def parse_network(self, root):
-        if root is None:
-            return None
-
-        res = config_data.NetworkConfiguration()
-
-        res.ip = ipaddr.IPAddress(root.attrib["IP"])
-
-        #if "MAC" in root.attrib:
-        #    res.mac = bytes(int(x, 16) for x in root.attrib["MAC"].split(":"))
-        #else:
-        #    res.mac = None
-
-        return res
-
-    def parse_partition_memory_blocks(self, part, memory_blocks):
-        if memory_blocks is None:
-            return
-        for mem_block in memory_blocks.findall("Memory_Block"):
-            self.parse_partition_memory_block(part, mem_block)
-
-    def parse_partition_memory_block(self, part, mroot):
-        name = mroot.attrib["NameRef"]
-        if "UserAccess" in mroot.attrib:
-            user_access = mroot.attrib["UserAccess"]
-        else:
-            user_access = None
-        part.add_mem_block(name, user_access)
+                table.levels[state][error] = 1
 
 
-    def parse_memory_block(self, conf, mroot):
-        name = mroot.attrib["Name"]
-        size = int(mroot.attrib["Size"], 0)
+# Reads <Module_HM_Table>, which says what the system does after an error that
+# it handles itself: IGNORE, SHUTDOWN (it stops) or RESET (it starts anew, and
+# the partitions get the start condition HM_MODULE_RESTART).
+def read_error_actions(table, element):
+    if element.get('ModuleCallback') is not None:
+        raise ConfigError('<Module_HM_Table>: ModuleCallback isn\'t possible')
+    for state_element in element.findall('System_State_Entry'):
+        state = word(state_element, 'SystemState', config_data.SYSTEM_STATES)
+        for item in state_element.findall('Error_ID_Action'):
+            error = word(item, 'ErrorIdentifier', config_data.ERROR_IDS)
+            table.actions[state][error] = word(
+                item, 'Action', ['IGNORE', 'SHUTDOWN', 'RESET'])
 
-        mblock = conf.add_memory_block(name, size)
 
-        mblock.virt_addr = int(mroot.attrib["VirtualAddress"], 0)
-        mblock.phys_addr = int(mroot.attrib["PhysicalAddress"], 0)
+# ----------------------------------------------------------------------------
+# What deployment.py calls
+# ----------------------------------------------------------------------------
 
-        # The types of ARINC 653 (Memory_Requirements) that a block can have.
-        mblock_type = mroot.attrib.get("Type", "DATA")
-        if mblock_type not in ("DATA", "INPUT_OUTPUT"):
-            raise RuntimeError(
-                "Memory block %s: Type should be DATA (RAM, the default) or "
-                "INPUT_OUTPUT (the memory of a device), not %s"
-                % (name, mblock_type))
-        mblock.is_device = mblock_type == "INPUT_OUTPUT"
-        if mblock.is_device and mblock.phys_addr + size > 2 ** 32:
-            raise RuntimeError(
-                "Memory block %s: the memory of a device should be below 4 GiB"
-                % name)
+# Reads the config.xml of a project.
+#
+#   root       its outermost element
+#   returns    the configuration
+def read_project(root):
+    if root.find('Network') is not None:
+        raise ConfigError('<Network>: the kernel has no network. A system '
+                          'partition can have one (jetos/syspart)')
 
-        if "CachePolicy" in mroot.attrib:
-            mblock.cache_policy = mroot.attrib["CachePolicy"]
+    conf = config_data.Configuration()
+    elements = child(root, 'Partitions').findall('Partition')
+    identifiers = read_identifiers(elements)
+    for i in range(len(elements)):
+        read_partition(conf, elements[i], identifiers[i])
 
-        if "KernelAccess" in mroot.attrib:
-            mblock.set_kernel_access(mroot.attrib["KernelAccess"])
+    # These elements need the partitions, so they come after them.
+    read_schedule(conf, child(root, 'Schedule'))
+    channels = root.find('Connection_Table')
+    if channels is not None:
+        read_channels(conf, channels)
+    blocks = root.find('Memory_Blocks')
+    if blocks is not None:
+        for element in blocks.findall('Memory_Block'):
+            read_memory_block(conf, element)
 
-        print("found memblock", mblock)
+    levels = root.find('System_HM_Table')
+    if levels is not None:
+        read_error_levels(conf.module_hm_table, levels)
+    actions = root.find('Module_HM_Table')
+    if actions is not None:
+        read_error_actions(conf.module_hm_table, actions)
 
-    # SystemState and ErrorIdentifier in System_HM_Table and Module_HM_Table
-    # are implementation-defined in ARINC 653; JetOS uses its own names
-    # without the POK_SYSTEM_STATE_ / POK_ERROR_ID_ prefix, e.g.
-    # SystemState="USER", ErrorIdentifier="MEMORY_VIOLATION".
-    def parse_hm_system_state(self, conf, state_root):
-        state = state_root.attrib["SystemState"]
-        if state not in conf.system_states_all:
-            raise ValueError("Unknown SystemState '%s', expected one of: %s"
-                % (state, ", ".join(conf.system_states_all)))
-        return state
+    conf.check()
+    return conf
 
-    def parse_hm_error_id(self, conf, entry_root):
-        error_id = entry_root.attrib["ErrorIdentifier"]
-        if error_id not in conf.error_ids_all:
-            raise ValueError("Unknown ErrorIdentifier '%s', expected one of: %s"
-                % (error_id, ", ".join(conf.error_ids_all)))
-        return error_id
 
-    def parse_system_hm(self, conf, root):
-        """
-        Optional System_HM_Table: the level of each error in each system
-        state. ErrorLevel MODULE makes the error a module level error
-        (handled by Module_HM_Table); PARTITION and PROCESS leave it to the
-        partition, whose HM_Table chooses between the two.
-        """
-        if root is None:
-            return
+# Reads the config.xml of one partition, without those of the other ones.
+#
+#   root       its outermost element, <Partition>
+#   returns    the partition
+def read_single_partition(root):
+    conf = config_data.Configuration()
+    identifiers = read_identifiers([root])
+    return read_partition(conf, root, identifiers[0])
 
-        level_selector = conf.module_hm_table.level_selector
 
-        for state_root in root.findall("System_State_Entry"):
-            state = self.parse_hm_system_state(conf, state_root)
-            levels = level_selector.setdefault(state, {})
-
-            for x in state_root.findall("Error_ID_Level"):
-                error_id = self.parse_hm_error_id(conf, x)
-                level = x.attrib["ErrorLevel"]
-                if level == "MODULE":
-                    levels[error_id] = 0
-                elif level in ("PARTITION", "PROCESS"):
-                    levels[error_id] = 1
-                else:
-                    raise ValueError("Unknown ErrorLevel '%s' (expected MODULE, PARTITION or PROCESS)" % level)
-
-    def parse_module_hm(self, conf, root):
-        """
-        Optional Module_HM_Table: recovery action for each module level
-        error in each system state: IGNORE, SHUTDOWN (stop the module) or
-        RESET (restart the module; partitions then report start condition
-        HM_MODULE_RESTART). Unlisted errors keep the default, SHUTDOWN.
-        """
-        if root is None:
-            return
-
-        if "ModuleCallback" in root.attrib:
-            raise ValueError("Module_HM_Table: ModuleCallback (HM callback) is not supported")
-
-        actions = conf.module_hm_table.actions
-
-        for state_root in root.findall("System_State_Entry"):
-            state = self.parse_hm_system_state(conf, state_root)
-            state_actions = actions.setdefault(state, {})
-
-            for x in state_root.findall("Error_ID_Action"):
-                error_id = self.parse_hm_error_id(conf, x)
-                action = x.attrib["Action"]
-                if action not in ("IGNORE", "SHUTDOWN", "RESET"):
-                    raise ValueError("Unknown module Action '%s' (expected IGNORE, SHUTDOWN or RESET)" % action)
-                state_actions[error_id] = action
-
-    def parse_hm(self, table, root):
-        if root is None:
-            return
-
-        table.level_selector['USER'] = {}
-        table.actions['USER'] = {}
-
-        for x in root.findall("Error"):
-            # Assume "ErrorCode" to be error id
-            error_id = x.attrib["ErrorCode"]
-
-            if x.attrib["Level"] == 'PROCESS':
-                table.level_selector['USER'][error_id] = 1
-
-            table.actions['USER'][error_id] = x.attrib['Action']
-
-            error_code = x.attrib["Code"].replace('POK_ERROR_KIND_', '')
-            error_description = self.error_description_table[error_code]
-
-            table.user_level_codes[error_id] = (error_code, error_description)
+# These lines run only if somebody starts this file, not if another script uses
+# it.
+if __name__ == '__main__':
+    command_line.show_help(HELP)

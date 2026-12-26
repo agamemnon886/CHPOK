@@ -3,3 +3,5 @@ common: what the scripts of several directories use
 
     command_line.py     shows the help of a script that is started with -h, with
                         --help or without arguments
+    settings.py         the top-level directory, and the name that stands for it
+                        in the objects

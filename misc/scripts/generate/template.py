@@ -27,19 +27,41 @@
 # SCons (TemplateRender(), ...); deployment.py calls it; moved from
 # misc/template_generation.py, with a shorter name. The functions for the
 # declarations of the system calls are removed: the source tree has no generated
-# files any more.
+# files any more. Written anew in simple steps with comments, for readers who
+# know C better than Python.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+#
+# Fills in the templates of misc/templates, with the package Jinja. A template
+# is the text of a C file or of GDB commands in which some places are left open:
+#
+#   {{ conf.major_frame }}               the value of an expression
+#   {% for part in conf.partitions %}    a loop, up to {% endfor %}
+#   {% if part.is_system %}              a condition, up to {% endif %}
+#   {% include 'deployment_user_system' %}
+#                                        another template
+#   {# text #}                           a comment, which isn't in the result
+#
+# The names, such as conf, stand for the structures of config_data.py.
 
-
-import sys
 import os
+import sys
+
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
+
+from common import command_line
+from common import settings
 
 HELP = '''\
-Usage: misc/scripts/generate/deployment.py imports this module; it isn't run by
+Usage: misc/scripts/generate/deployment.py uses this file; it isn't run by
 itself.
 
-It makes files from the templates in misc/templates (Jinja), for example the
+It fills in the templates of misc/templates (Jinja), for example that of the
 deployment.c of a project.
 
 How to build, from the top-level directory (make help shows the rest):
@@ -47,53 +69,54 @@ How to build, from the top-level directory (make help shows the rest):
     make mutex
 '''
 
-# This module isn't run: whoever does it sees what it is for, also without the
-# packages that it imports.
+# If somebody starts this file, it only shows its help. This comes before Jinja
+# is loaded, which a computer without the build image may not have.
 if __name__ == '__main__':
-    asked = bool({'-h', '--help'}.intersection(sys.argv))
-    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
-    sys.exit(0 if asked else 2)
+    command_line.show_help(HELP)
 
 import jinja2
 
-generate_title_c_no_track = '/* GENERATED! DO NOT MODIFY! */\n'
-generate_title_python_no_track = '# GENERATED! DO NOT MODIFY!\n'
+# The first line of a generated C file, and that of a file with GDB commands.
+C_TITLE = '/* GENERATED! DO NOT MODIFY! */\n'
+GDB_TITLE = '# GENERATED! DO NOT MODIFY!\n'
+
+# The names of all template files that load() has read.
+files_read = []
 
 
-class TemplateLoader(jinja2.BaseLoader):
-    """ Template loader wich locates templates in the 'path/%name%.tpl'.
-    """
-    def __init__(self, path, debug=False, used=None):
-        self.path = path.rstrip("/")
-        self.debug = debug
-        self.used = used
-    
-    def get_source(self, environment, template):
-        filename = os.path.join(self.path, template + '.tpl')
-        if not os.path.exists(filename):
-            if self.debug:
-                source = '{TODO:' + template + '}' 
-                return source, None, lambda: True
-            else:
-                raise jinja2.TemplateNotFound(template,
-                    message = "Couldn't find template '" + template + "' under '" + self.path + "'")
-        mtime = os.path.getmtime(filename)
-        with open(filename, 'rb') as f:
-            source = f.read().decode('utf-8')
-        # Update list of used templates.
-        if self.used is not None:
-            self.used.add(filename)
-        return source, filename, lambda: mtime == os.path.getmtime(filename)
+# Reads a template. Jinja calls this function for the template that it fills in,
+# and for each one that this template includes.
+#
+#   name       the name of the template: that of its file without .tpl
+#   returns    its text; the name of its file, for the messages of Jinja; and
+#              None in place of a function that could say whether the file has
+#              changed since
+def load(name):
+    path = os.path.join(settings.ROOT, 'misc', 'templates', name + '.tpl')
+    with open(path, encoding='utf-8') as file:
+        text = file.read()
+    if path not in files_read:
+        files_read.append(path)
+    return text, path, None
 
-jinja_env_global = jinja2.Environment(
+
+# Jinja with our settings.
+ENVIRONMENT = jinja2.Environment(
+    loader=jinja2.FunctionLoader(load),
+    # A line that has only a {% ... %} is not in the result: neither the end of
+    # the line ...
     trim_blocks=True,
-    lstrip_blocks=True, # This requires jinja2 >= 2.7
-    keep_trailing_newline=True # This requires jinja2 >= 2.7
-)
+    # ... nor the spaces before it.
+    lstrip_blocks=True,
+    # The line end at the end of a template is in the result.
+    keep_trailing_newline=True)
 
-def render(template_dir, template, definitions, used=None):
-    """The text that a template makes of the definitions, a dictionary. The
-    names of all templates that it reads are added to the set used."""
-    loader = TemplateLoader(template_dir, used=used)
-    return jinja_env_global.overlay(loader=loader).get_template(
-        template).render(definitions)
+
+# Fills in a template.
+#
+#   name           the name of the template
+#   definitions    what the names in the template stand for: a table with a
+#                  value for each name
+#   returns        the text
+def render(name, definitions):
+    return ENVIRONMENT.get_template(name).render(definitions)

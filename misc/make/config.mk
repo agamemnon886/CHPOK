@@ -32,7 +32,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
 # tree; the files that the kernel and the hypervisor share are in libkernel.a,
 # no longer in a library of their own; libpok.a is four libraries now; the
-# scripts are in directories by their purpose.
+# scripts are in directories by their purpose; the objects also depend on
+# misc/scripts/common/settings.py.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -95,7 +96,8 @@ TOOL := python3 $(SCRIPTS)/toolchain/toolchain.py --arch=$(ARCH) \
 	$(if $(filter 1,$(COVERAGE)),--coverage)
 # What an object depends on, and what an image also depends on: if one of these
 # scripts changes, the objects or the images are made again.
-TOOLCHAIN := $(wildcard $(SCRIPTS)/toolchain/*.py)
+TOOLCHAIN := $(wildcard $(SCRIPTS)/toolchain/*.py) \
+	$(SCRIPTS)/common/settings.py
 CHECKS := $(TOOLCHAIN) $(SCRIPTS)/check_source/constructs.py \
 	$(wildcard $(SCRIPTS)/check_image/*.py)
 # Python keeps its compiled scripts here, not next to the scripts.

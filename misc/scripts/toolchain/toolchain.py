@@ -52,7 +52,8 @@
 # libraries, and no symbol may be in two libraries; moved from
 # misc/toolchain.py; the debug information has /src for the top-level directory
 # (it was /jetos); the scripts are in directories by their purpose, and leave no
-# compiled scripts (__pycache__) there.
+# compiled scripts (__pycache__) there; the name of the top-level directory is
+# in common/settings.py.
 
 import collections
 import os
@@ -67,6 +68,8 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # If make has started this script, Python keeps the compiled scripts in
 # build/pycache. If somebody starts it by hand, Python doesn't keep them.
 sys.dont_write_bytecode = sys.pycache_prefix is None
+
+from common.settings import MAPPED_ROOT, ROOT
 
 HELP = '''\
 Usage: python3 misc/scripts/toolchain/toolchain.py --arch=ARCH
@@ -114,14 +117,6 @@ CC = 'clang'
 LINK = 'ld.lld'
 AR = 'llvm-ar'
 OBJCOPY = 'llvm-objcopy'
-
-# The root of the source tree, and the name that stands for it in the objects:
-# in the names of the files that __FILE__ gives and that the debug information
-# has. The objects then don't depend on the place of the source tree. GDB gets
-# the real name from the GDB_commands of the build (set substitute-path).
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))))
-MAPPED_ROOT = '/src'
 
 # The target of the C and assembly files: a bare-metal triple, and the
 # processor, the code model and the ABI by their names, so that nothing is left

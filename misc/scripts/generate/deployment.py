@@ -20,15 +20,28 @@
 # and misc/SConscript_partition, whose Python code made these files in SCons;
 # moved from misc/deployment.py; the help shows the arguments of each command
 # with it; the scripts are in directories by their purpose, and leave no
-# compiled scripts (__pycache__) there.
+# compiled scripts (__pycache__) there; written anew in simple steps with
+# comments, for readers who know C better than Python. The option --arch, which
+# made no difference, is removed.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
-# Makes the files of a project that its configuration (config.xml) and the
-# images of its partitions give. misc/make/project.mk calls it.
+# Makes the files of a project that its configuration, config.xml, gives.
+# misc/make/project.mk calls it with one of these commands:
+#
+#   kernel       make_kernel()          deployment.c of the kernel
+#   partition    make_partition()       deployment.c of a partition
+#   gdb          make_gdb_commands()    GDB_commands
+#   archive      make_archive()         partitions.bin and sizes.c
+#
+# The first three work in the same steps:
+#
+#   1. read_config() reads the text of config.xml
+#   2. config_reader.py makes the structures of config_data.py from it
+#   3. template.py fills in a template with them
+#   4. write_files() writes the result
 
 import os
-import shutil
 import sys
 
 # The directory misc/scripts: the lines "from ... import ..." below look there
@@ -38,6 +51,9 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # build/pycache. If somebody starts it by hand, Python doesn't keep them.
 sys.dont_write_bytecode = sys.pycache_prefix is None
 
+from common import command_line
+from common import settings
+
 HELP = '''\
 Usage: python3 misc/scripts/generate/deployment.py COMMAND
        python3 misc/scripts/generate/deployment.py -h | --help
@@ -46,14 +62,14 @@ Makes the files of a project that its configuration gives. The Makefiles of the
 build (misc/make/project.mk) call it; it needs the packages of the build image.
 The commands:
 
-  kernel --arch=ARCH CONFIG OUTPUT DIR...
+  kernel CONFIG OUTPUT DIR...
              deployment.c of the kernel, from the config.xml of the project; DIR
              are the directories of the partitions, which have to be those of
              config.xml, in the same order
-  partition --arch=ARCH [--system] CONFIG OUTPUT
+  partition [--system] CONFIG OUTPUT
              deployment.c of a partition, from its own config.xml; --system: it
              is a system partition, which config.xml must also say
-  gdb --arch=ARCH CONFIG OUTPUT PART.elf...
+  gdb CONFIG OUTPUT PART.elf...
              GDB_commands: how GDB finds the partitions (see "Debugging" in
              README.md); PART.elf are the images of the partitions, in the order
              of config.xml
@@ -61,22 +77,17 @@ The commands:
              one file with the images of all partitions, and sizes.c with the
              size of each
 
-ARCH is x86_64 or arm64. The first three also write OUTPUT.d, with the files
-that OUTPUT is made of, for make.
+The first three also write OUTPUT.d, with the files that OUTPUT is made of, for
+make.
 
 How to build, from the top-level directory (make help shows the rest):
 
     make mutex
 '''
 
+# This comes before the packages are loaded, which only the build image has.
 if __name__ == '__main__':
-    # Before the packages are imported, which only the build image has.
-    if {'-h', '--help'}.intersection(sys.argv[1:]):
-        print(HELP, end='')
-        sys.exit(0)
-    if len(sys.argv) == 1:
-        print(HELP, end='', file=sys.stderr)
-        sys.exit(2)
+    command_line.show_help_if_asked(HELP)
 
 import jinja2
 from lxml import etree
@@ -84,151 +95,193 @@ from lxml import etree
 from generate import config_data
 from generate import config_reader
 from generate import template
-from toolchain import toolchain
+from generate.config_data import ConfigError
 
-TEMPLATES = os.path.join(toolchain.ROOT, 'misc', 'templates')
-# The scripts that these files depend on.
-SCRIPTS = [os.path.abspath(module.__file__) for module in (
-    sys.modules[__name__], config_reader, config_data, template)]
+# The files that this script consists of. If one of them changes, make makes the
+# results anew.
+SCRIPTS = [
+    os.path.abspath(__file__),
+    os.path.abspath(config_reader.__file__),
+    os.path.abspath(config_data.__file__),
+    os.path.abspath(template.__file__),
+    os.path.abspath(settings.__file__),
+]
 
-XINCLUDE = '{http://www.w3.org/2001/XInclude}include'
+# The element <xi:include href="P1/config.xml"/>, which stands for the contents
+# of another file. lxml writes the namespace "xi" with its full name.
+INCLUDE = '{http://www.w3.org/2001/XInclude}include'
 
-# The most bytes that the image of a partition may have.
-MAX_PART_SIZE = 40 * 2 ** 20
-
-
-class ConfigError(Exception):
-    """A configuration that isn't what the Makefile says."""
+# The most bytes that the image of a partition may have: 40 MiB.
+MAX_PART_SIZE = 40 * 1024 * 1024
 
 
+# Reads a config.xml with the files that it includes.
+#
+#   config     the name of the file
+#   returns    its outermost element, and the names of all files: first config,
+#              then those that it includes
 def read_config(config):
-    """The tree of a configuration with the files that it includes, and the
-    names of all these files."""
     tree = etree.parse(config)
-    files = [config] + [
-        os.path.join(os.path.dirname(config), element.get('href'))
-        for element in tree.iter(XINCLUDE)]
+    files = [config]
+    for element in tree.iter(INCLUDE):
+        name = element.get('href')
+        if name is None:
+            raise ConfigError('<xi:include> has no attribute href')
+        # The name is relative to the directory of config.xml.
+        files.append(os.path.join(os.path.dirname(config), name))
+    # Put the contents of these files in the place of the elements.
     tree.xinclude()
-    return tree, files
+    return tree.getroot(), files
 
 
+# Checks that config.xml has the partitions that the Makefile names, in the same
+# order: the kernel starts the first image as the first partition of config.xml,
+# and so on.
+#
+#   files          the names of the files that read_config() has read
+#   directories    the directories of the partitions, from the Makefile
 def check_partitions(files, directories):
-    """Raises ConfigError unless the partitions of a project (the files that its
-    configuration includes) are in the directories that its Makefile names, in
-    this order: the kernel starts the first image as the first partition of the
-    configuration, and so on."""
-    included = [os.path.relpath(os.path.dirname(f), os.path.dirname(files[0]))
-                for f in files[1:]]
+    included = []
+    # files[1:] is the list without its first element, config.xml itself.
+    for file in files[1:]:
+        # The directory of the file, seen from the one of config.xml.
+        included.append(os.path.relpath(os.path.dirname(file),
+                                        os.path.dirname(files[0])))
     if included != directories:
         raise ConfigError('the partitions are %s, but PARTITIONS in the '
                           'Makefile has %s (also the order has to be the same)'
                           % (' '.join(included), ' '.join(directories)))
 
 
-def write(output, text, files, used):
-    """Writes a file, and the rule for make with the files that it is made
-    of. Each of them also gets a rule without a command: make then goes on if
-    one is deleted."""
-    names = files + sorted(used) + SCRIPTS
-    with open(output, 'w', encoding='utf-8') as f:
-        f.write(text)
-    with open(output + '.d', 'w', encoding='utf-8') as f:
-        f.write('%s: %s\n' % (output, ' '.join(names)))
-        f.writelines('%s:\n' % name for name in names)
+# Writes a file, and another one (.d) that tells make what it depends on.
+#
+#   output    the name of the file
+#   text      its contents
+#   files     the names of the configuration files that it is made of
+def write_files(output, text, files):
+    with open(output, 'w', encoding='utf-8') as file:
+        file.write(text)
+
+    names = files + sorted(template.files_read) + SCRIPTS
+    with open(output + '.d', 'w', encoding='utf-8') as file:
+        # The rule "output: name name ..."
+        file.write(output + ': ' + ' '.join(names) + '\n')
+        # A rule without a command for each name: make then goes on if one of
+        # these files doesn't exist any more.
+        for name in names:
+            file.write(name + ':\n')
 
 
-def make_kernel(arch, config, output, directories):
-    """kernel: deployment.c of the kernel."""
-    tree, files = read_config(config)
+# The command "kernel": makes the deployment.c of the kernel.
+def make_kernel(config, output, directories):
+    root, files = read_config(config)
     check_partitions(files, directories)
-    conf = config_reader.ArincConfigParser(arch).parse(tree)
-    used = set()
-    text = template.render(TEMPLATES, 'deployment_kernel', {'conf': conf}, used)
-    write(output, template.generate_title_c_no_track + text, files, used)
+    conf = config_reader.read_project(root)
+    text = template.render('deployment_kernel', {'conf': conf})
+    write_files(output, template.C_TITLE + text, files)
 
 
-def make_partition(arch, system, config, output):
-    """partition: deployment.c of a partition."""
-    tree, files = read_config(config)
-    conf = config_data.Configuration(arch)
-    config_reader.ArincConfigParser(arch).parse_partition(conf, tree)
-    part = conf.partitions[0]
-    if part.is_system and not system:
+# The command "partition": makes the deployment.c of a partition.
+#
+#   system    whether the Makefile says that it is a system partition
+def make_partition(config, output, system):
+    root, files = read_config(config)
+    partition = config_reader.read_single_partition(root)
+    if partition.is_system and not system:
         raise ConfigError('a system partition (System="true"), which '
                           'SYSTEM_PARTITIONS in the Makefile doesn\'t name')
-    if system and not part.is_system:
+    if system and not partition.is_system:
         raise ConfigError('SYSTEM_PARTITIONS in the Makefile names a partition '
                           'that isn\'t one (System="true")')
-    used = set()
-    text = template.render(TEMPLATES, 'deployment_user', {'part': part}, used)
-    write(output, text, files, used)
+    text = template.render('deployment_user', {'part': partition})
+    write_files(output, text, files)
 
 
-def make_gdb_commands(arch, config, output, images):
-    """gdb: the commands of GDB for a project."""
-    tree, files = read_config(config)
-    conf = config_reader.ArincConfigParser(arch).parse(tree)
+# The command "gdb": makes the commands of GDB for a project.
+#
+#   images    the images of the partitions, in the order of config.xml
+def make_gdb_commands(config, output, images):
+    root, files = read_config(config)
+    conf = config_reader.read_project(root)
     if len(images) != len(conf.partitions):
         raise ConfigError('%d partitions, but %d images'
                           % (len(conf.partitions), len(images)))
-    used = set()
-    text = template.render(TEMPLATES, 'GDB_commands', {
+
+    # The directory of each image, with a / at its end.
+    directories = []
+    for image in images:
+        directories.append(os.path.dirname(image) + '/')
+
+    text = template.render('GDB_commands', {
         'conf': conf,
-        'partition_build_dirs': [os.path.join(os.path.dirname(image), '')
-                                 for image in images],
-        # The names of the sources in the debug information.
-        'mapped_root': toolchain.MAPPED_ROOT,
-        'root': toolchain.ROOT}, used)
-    write(output, template.generate_title_python_no_track + text, files, used)
+        'partition_build_dirs': directories,
+        # The top-level directory: its name in the debug information, and its
+        # real name.
+        'mapped_root': settings.MAPPED_ROOT,
+        'root': settings.ROOT})
+    write_files(output, template.GDB_TITLE + text, files)
 
 
+# The command "archive": puts the images of all partitions into one file, one
+# after the other, and makes a C file with their sizes.
+#
+#   sizes      the name of the C file
+#   archive    the name of the file with all images
+#   images     the images of the partitions
 def make_archive(sizes, archive, images):
-    """archive: the images of all partitions, one after another, and the C file
-    with their sizes."""
-    lengths = [os.path.getsize(image) for image in images]
-    for image, length in zip(images, lengths):
+    lengths = []
+    for image in images:
+        length = os.path.getsize(image)
         if length > MAX_PART_SIZE:
             raise ConfigError('%s has %d bytes, more than %d'
                               % (image, length, MAX_PART_SIZE))
-    with open(archive, 'wb') as whole:
+        lengths.append(str(length))
+
+    # The letter b stands for binary files, as in fopen() of C.
+    with open(archive, 'wb') as output:
         for image in images:
-            with open(image, 'rb') as f:
-                shutil.copyfileobj(f, whole)
-    with open(sizes, 'w', encoding='utf-8') as f:
-        f.write('#include <types.h>\nsize_t pok_elf_sizes[] = {\n%s\n};\n'
-                % ',\n'.join(str(length) for length in lengths))
+            with open(image, 'rb') as file:
+                output.write(file.read())
+
+    with open(sizes, 'w', encoding='utf-8') as file:
+        file.write('#include <types.h>\n')
+        file.write('size_t pok_elf_sizes[] = {\n')
+        file.write(',\n'.join(lengths) + '\n')
+        file.write('};\n')
 
 
+# Runs a command.
+#
+#   arguments    the words after the name of the script
+#   returns      the exit status: 0 if all is well, 1 after a mistake in the
+#                configuration, 2 if the command is wrong
 def main(arguments):
-    """Makes a file, as HELP says."""
-    command, words = arguments[0], arguments[1:]
-    options = [w for w in words if w.startswith('--')]
-    files = [w for w in words if not w.startswith('--')]
-    arch = next((o[len('--arch='):] for o in options
-                 if o.startswith('--arch=')), None)
-    known = ['--arch=%s' % arch] + ['--system'] * (command == 'partition')
+    command = arguments[0]
+    names = arguments[1:]
+
+    # The only option: "partition --system ...".
+    system = False
+    if command == 'partition' and '--system' in names:
+        system = True
+        names.remove('--system')
+
     try:
-        if command == 'archive' and not options and len(files) > 2:
-            make_archive(files[0], files[1], files[2:])
-        elif arch not in toolchain.TARGET or set(options) - set(known):
-            print(HELP, end='', file=sys.stderr)
-            return 2
-        elif command == 'kernel' and len(files) > 2:
-            make_kernel(arch, files[0], files[1], files[2:])
-        elif command == 'partition' and len(files) == 2:
-            make_partition(arch, '--system' in options, *files)
-        elif command == 'gdb' and len(files) > 2:
-            make_gdb_commands(arch, files[0], files[1], files[2:])
+        if command == 'kernel' and len(names) >= 3:
+            make_kernel(names[0], names[1], names[2:])
+        elif command == 'partition' and len(names) == 2:
+            make_partition(names[0], names[1], system)
+        elif command == 'gdb' and len(names) >= 3:
+            make_gdb_commands(names[0], names[1], names[2:])
+        elif command == 'archive' and len(names) >= 3:
+            make_archive(names[0], names[1], names[2:])
         else:
-            print(HELP, end='', file=sys.stderr)
+            sys.stderr.write(HELP)
             return 2
-    except KeyError as e:
-        print('deployment: %s: the attribute %s is missing' % (files[0], e),
-              file=sys.stderr)
-        return 1
-    except (ConfigError, OSError, RuntimeError, TypeError, ValueError,
-            etree.LxmlError, jinja2.TemplateError) as e:
-        print('deployment: %s: %s' % (files[0], e), file=sys.stderr)
+    except (ConfigError, OSError, etree.LxmlError,
+            jinja2.TemplateError) as error:
+        # A mistake in config.xml, a file that can't be read or written, text
+        # that isn't XML, or a mistake in a template.
+        sys.stderr.write('deployment: %s: %s\n' % (names[0], error))
         return 1
     return 0
 

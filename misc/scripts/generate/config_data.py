@@ -33,34 +33,50 @@
 # a device (is_device), at its physical address; it shows with -h and --help,
 # and when it is run, what it is for.
 #
-# Modified by Kirill Brazhnikov, 2026-12-26: deployment.py imports it (its help
+# Modified by Kirill Brazhnikov, 2026-12-26: deployment.py uses it (its help
 # says so); moved from misc/chpok_configuration.py, with a name that says what
-# it has; the comments name the files by their new places.
+# it has; written anew in simple steps with comments, for readers who know C
+# better than Python. What no config.xml uses and what didn't work any more is
+# removed: the network, channels to other computers, and functions that nothing
+# called. The direction of sampling ports is checked, too.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+#
+# The configuration of a project as structures. config_reader.py fills them in
+# from the files config.xml, and the templates in misc/templates make C code of
+# them:
+#
+#   Configuration     a project, with everything below
+#     Partition         a partition
+#     Port              a port of a partition
+#     Channel           connects two ports; each of its ends is a Connection
+#     TimeSlot          a slot of the schedule
+#     MemoryBlock       a memory block that partitions can share
+#     Space             the memory of a partition
+#     ErrorTable        what the health monitor does after an error
+#
+# Each mistake in the configuration raises ConfigError with a text for the user.
+#
+# The templates use many of the names in this file. So look for a name in
+# misc/templates too, before you change or remove it.
 
-"""
-This file defines classes and functions that can be used to
-simplify generation of POK kernel configuration.
-
-"""
-
-from __future__ import print_function
-
-import sys
 import os
-import abc
-import json
-import functools
-import collections
-import math
-import string
+import sys
+
+# The directory misc/scripts: the lines "from ... import ..." below look there
+# for the other scripts, as #include does with the option -I of a C compiler.
+sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# If make has started this script, Python keeps the compiled scripts in
+# build/pycache. If somebody starts it by hand, Python doesn't keep them.
+sys.dont_write_bytecode = sys.pycache_prefix is None
+
+from common import command_line
 
 HELP = '''\
-Usage: config_reader.py and deployment.py in misc/scripts/generate import this
-module; it isn't run by itself.
+Usage: misc/scripts/generate/deployment.py uses this file; it isn't run by
+itself.
 
-It has the configuration of a project as objects, from which the templates in
+It has the configuration of a project as structures, from which the templates in
 misc/templates make deployment.c.
 
 How to build, from the top-level directory (make help shows the rest):
@@ -68,127 +84,52 @@ How to build, from the top-level directory (make help shows the rest):
     make mutex
 '''
 
-# This module isn't run: whoever does it sees what it is for, also without the
-# packages that it imports.
-if __name__ == '__main__':
-    asked = bool({'-h', '--help'}.intersection(sys.argv))
-    print(HELP, end='', file=sys.stdout if asked else sys.stderr)
-    sys.exit(0 if asked else 2)
 
-import ipaddr
+# ----------------------------------------------------------------------------
+# Constants
+# ----------------------------------------------------------------------------
 
-# ARINC 653 names (NAME_TYPE) are case insensitive. The kernel and libpok
-# compare them with strncasecmp(), which folds ASCII letters only, so do
-# the same here (str.lower() would also fold non-ASCII characters).
-_ascii_lower = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
+# All times are in nanoseconds. This is one millisecond, the shortest time that
+# a slot of the schedule and the refresh period of a sampling port may have.
+MILLISECOND = 1000 * 1000
 
-def name_key(name):
-    """Key under which an ARINC name is looked up (case insensitive)."""
-    return name.translate(_ascii_lower)
+# The memory is mapped in pages of this size, in bytes.
+PAGE_SIZE = 4096
 
+# The largest memory block, in bytes: 256 GiB.
+MAX_BLOCK_SIZE = 256 * 1024 * 1024 * 1024
 
-class PartitionLayout():
-    """
-    Contain minimal information, needed for determine layout of the partition.
-    """
-    def __init__(self, name, is_system=False):
-        self.name = name
-        self.is_system = is_system
+# How many bytes libpok needs in the heap of a partition for each buffer,
+# blackboard, ... of ARINC 653. The messages in buffers and blackboards come on
+# top of that: config.xml gives their size.
+BUFFER_SIZE = 150
+BLACKBOARD_SIZE = 100
+SEMAPHORE_SIZE = 50
+EVENT_SIZE = 50
+MUTEX_SIZE = 64
 
-# Single time slot for execute something.
-#
-# - duration - duration of given slot, in miliseconds.
-class TimeSlot():
-    __metaclass__ = abc.ABCMeta
-    __slots__ = ["duration"]
+# How many bytes are added to a heap so that it can start at an aligned address.
+HEAP_ALIGNMENT = 16
 
-    @abc.abstractmethod
-    def get_kind_constant(self):
-        pass
+# The two kinds of ports.
+QUEUEING = 'queueing'
+SAMPLING = 'sampling'
 
-    def __init__(self, duration):
-        if duration < (10 ** 6):
-            raise ValueError("Minimum value for Slot duration is 1000000 (1ms).")
-
-        self.duration = duration
-
-    def validate(self):
-        if not isinstance(self.duration, int):
-            raise TypeError
-
-class TimeSlotSpare(TimeSlot):
-    __slots__ = []
-
-    def get_kind_constant(self):
-        return "POK_SLOT_SPARE"
-
-    def __init__(self, duration):
-        TimeSlot.__init__(self, duration)
-
-# Time slot used for execute partition.
-#
-# - partition - reference to the partition to execute during given timeslot.
-# - periodic_processing_start - whether given slot can be used for start periodic processes.
-class TimeSlotPartition(TimeSlot):
-    __slots__ = [
-        "partition",
-        "periodic_processing_start",
-    ]
-
-    def get_kind_constant(self):
-        return "POK_SLOT_PARTITION"
-
-    def __init__(self, duration, partition, periodic_processing_start):
-        TimeSlot.__init__(self, duration)
-        self.partition = partition
-        self.periodic_processing_start = periodic_processing_start
-
-    def validate(self):
-        super(TimeSlotPartition, self).validate()
-
-        if not isinstance(self.periodic_processing_start, bool):
-            raise TypeError
-
-# Time slot for network.
-class TimeSlotNetwork(TimeSlot):
-    __slots__ = []
-
-    def __init__(self, duration):
-        TimeSlot.__init__(self, duration)
-
-    def get_kind_constant(self):
-        return "POK_SLOT_NETWORKING"
-
-# Time slot for monitor.
-class TimeSlotMonitor(TimeSlot):
-    __slots__ = []
-
-    def __init__(self, duration):
-        TimeSlot.__init__(self, duration)
-
-    def get_kind_constant(self):
-        return "POK_SLOT_MONITOR"
-class TimeSlotGDB(TimeSlot):
-    __slots__ = []
-    def __init__(self, duration):
-        TimeSlot.__init__(self, duration)
-    def get_kind_constant(self):
-        return "POK_SLOT_GDB"
-
-
-# Possible system states(ordered, without prefix)
-system_states = [
+# The states in which an error can happen, in the order of their numbers in the
+# kernel. Their names there have POK_SYSTEM_STATE_ in front.
+SYSTEM_STATES = [
     'INIT_PARTOS',
     'INIT_PARTUSER',
     'INTERRUPT_HANDLER',
     'OS_MOD',
     'OS_PART',
     'ERROR_HANDLER',
-    'USER'
+    'USER',
 ]
 
-# Possible error identificators(ordered, without prefix)
-error_ids = [
+# The errors, in the order of their numbers in the kernel. Their names there
+# have POK_ERROR_ID_ in front.
+ERROR_IDS = [
     'MODPOSTPROCEVENT_ELIST',
     'ILLEGAL_REQUEST',
     'APPLICATION_ERROR',
@@ -204,815 +145,431 @@ error_ids = [
     'ASSERT',
     'CONFIG_ERROR',
     'CHECK_POOL',
-    'UNHANDLED_INT'
+    'UNHANDLED_INT',
 ]
 
-class HMTable:
-    def __init__(self):
-        # Error level selector.
-        #
-        # Maps (system state) on map (error id) => {0, 1}
-        # Absence of corresponded mapping defaults to 0.
-        self.level_selector = {}
 
-        # Actions for errors.
-        #
-        # Maps (system state) on map (error id) => action
-        #
-        # Absence of corresponded mapping defaults to subclass-specific value.
+# A mistake in the configuration. "raise ConfigError(text)" leaves all functions
+# up to main() of deployment.py, which shows the text to the user.
+class ConfigError(Exception):
+    pass
+
+
+# Returns the form of a name that is used to compare it with another one: with
+# small letters. For ARINC 653, "Main" and "MAIN" are the same name. Only the
+# letters A to Z change, as in strncasecmp() of the kernel and of libpok.
+def name_key(name):
+    key = ''
+    for character in name:
+        if 'A' <= character <= 'Z':
+            character = character.lower()
+        key = key + character
+    return key
+
+
+# ----------------------------------------------------------------------------
+# The parts of a configuration
+# ----------------------------------------------------------------------------
+
+# What the health monitor does after an error. The system has one table, and
+# each partition has another one. Both are searched for the state in which the
+# error happened, and for the error.
+class ErrorTable:
+    # default_action is the action after an error that config.xml doesn't name.
+    def __init__(self, default_action):
+        self.default_action = default_action
+
+        # levels[state][error] says who handles the error. In the table of the
+        # system, 0 is the system and 1 is the partition. In the table of a
+        # partition, 0 is the partition and 1 is the process. An error that has
+        # no entry has the level 0.
+        self.levels = {}
+
+        # actions[state][error] is the action after the error, such as 'IDLE'.
         self.actions = {}
 
-    # Compute aggregate for level selector for specific error id.
-    def level_selector_total(self, error_id):
-        res = 0
-        for shift, s in enumerate(system_states):
-            if not s in self.level_selector:
-                continue
-            selector_per_state = self.level_selector[s]
-            if not error_id in selector_per_state:
-                continue
-
-            res += selector_per_state[error_id] << shift
-
-        return res
-
-    # Return action for given system state and error id.
-    # If mapping is absent, return given 'default_action'.
-    def get_action_generic(self, system_state, error_id, default_action):
-        if not system_state in self.actions:
-            return default_action
-
-        actions_per_state = self.actions[system_state]
-        if not error_id in actions_per_state:
-            return default_action
-
-        return actions_per_state[error_id]
-
-class ModuleHMTable(HMTable):
-    def __init__(self):
-        HMTable.__init__(self)
-    def get_action(self, system_state, error_id):
-        return self.get_action_generic(system_state, error_id, 'SHUTDOWN')
-
-class PartitionHMTable(HMTable):
-    # List of system states corresponded to partition
-    partition_system_states = [
-        'OS_PART',
-        'ERROR_HANDLER',
-        'USER'
-    ]
-
-    def __init__(self):
-        HMTable.__init__(self)
-
-        # Map error id -> (error code (without prefix), description)
-        # for state 'USER'. Absence of corresponded mapping means that
-        # given error id is never passed to error handler.
+        # Only in the table of a partition: user_level_codes[error] has the code
+        # that the error handler of the partition gets, and its description.
         self.user_level_codes = {}
 
-    def get_action(self, system_state, error_id):
-        return self.get_action_generic(system_state, error_id, 'IDLE')
+        # In the beginning, no state has an entry.
+        for state in SYSTEM_STATES:
+            self.levels[state] = {}
+            self.actions[state] = {}
 
-class Space:
-    """
-    Definition of single memory space.
+    # For the template: the levels of an error in all states as one number. Its
+    # bit 0 is the level in the first one of SYSTEM_STATES, its bit 1 the level
+    # in the second one, and so on.
+    def level_selector_total(self, error):
+        total = 0
+        bit = 1
+        for state in SYSTEM_STATES:
+            # get() returns None if the error has no entry.
+            if self.levels[state].get(error) == 1:
+                total = total + bit
+            bit = bit * 2
+        return total
 
-    - size - allocated RAM size in bytes (code + static storage)
-    - part - partition, which should fit into given space.
+    # For the template: the action after an error in a state.
+    def get_action(self, state, error):
+        # get() returns its second argument if the error has no entry.
+        return self.actions[state].get(error, self.default_action)
 
-    TODO: This should be make arch-dependent somehow.
-    TODO: Config files uses 'size' as contained stack.
-           Arch code allocates stack from other memory.
-    """
-    def __init__(self, size, part):
-        self.size = size
-        self.part = part
 
-# ARINC partition.
-#
-# - name - name of the partition
-# ...
-# - part_id - identificator(number) of given partition.
-# - part_index - index of the partition in the array. Filled automatically.
-class Partition:
-    __slots__ = [
-        "arch", # Value propagated from 'Configuration' object.
-        "name",
-        "part_id",
-
-        "is_system",
-
-        "period",
-        "duration",
-
-        # Requested size of the heap.
-        #
-        # Note: ARINC requirements for buffers and co. shouldn't be counted here.
-        "heap",
-
-        "num_threads", # number of user threads, _not_ counting init thread and error handler
-        "ports_queueing", # list of queuing ports
-        "ports_sampling", # list of sampling ports
-
-        "num_arinc653_buffers",
-        "num_arinc653_blackboards",
-        "num_arinc653_semaphores",
-        "num_arinc653_events",
-        "num_arinc653_mutexes",
-
-        "buffer_data_size", # bytes allocated for buffer data
-        "blackboard_data_size", # same, for blackboards
-
-        "hm_table", # partition hm table
-
-        "ports_queueing_system", # list of queuing ports with non-empty protocol set
-        "ports_sampling_system", # list of sampling ports with non-empty protocol set
-
-        "part_index", # index of the partition in the array. Filled automatically. part_index+1 is used as PID
-
-        # Internal
-        "port_names_map",
-        "memory_blocks_map",
-        "total_time",
-        "has_periodic_processing_start",
-    ]
-
-    def __init__(self, arch, part_id, name):
-        self.arch = arch
+# A port of a partition.
+class Port:
+    # kind is QUEUEING or SAMPLING, direction the word in config.xml.
+    def __init__(self, kind, name, direction, max_message_size):
+        self.kind = kind
         self.name = name
-        self.part_id = part_id
+        # The most bytes that a message may have.
+        self.max_message_size = max_message_size
+        # The most messages that a queueing port can hold.
+        self.max_nb_message = 1
+        # Its partition. Partition.add_port() sets it.
+        self.partition = None
+        # The number of its channel among those of its kind. Configuration.
+        # add_channel() sets it. A port without a channel has the number 0, too.
+        self.channel_id = 0
 
-        # If application needs, it may set 'period' and 'duration' attributes.
-        #
-        # Otherwise, these attributes are treated as:
-        #
-        # 'period' is major time frame
-        # 'duration' is sum of all timeslots, denoted for partition.
-        self.period = None
-        self.duration = None
+        # Does the partition send messages through it, or receive them?
+        if direction.lower() in ('source', 'out'):
+            self.sends = True
+        elif direction.lower() in ('destination', 'in'):
+            self.sends = False
+        else:
+            raise ConfigError('port %s: its direction is SOURCE or '
+                              'DESTINATION, not %s' % (name, direction))
 
+    # For the template: whether the partition sends messages through it.
+    def is_src(self):
+        return self.sends
+
+
+# One end of a channel: a port.
+class Connection:
+    def __init__(self, port):
+        self.port = port
+
+    # For the template: a port of a partition in this system. There is no other
+    # kind of connection.
+    def get_kind_constant(self):
+        return 'Local'
+
+
+# Connects a port that sends messages with one that receives them.
+class Channel:
+    def __init__(self, source, destination):
+        if source.kind != destination.kind:
+            raise ConfigError('a channel connects the %s port %s with the %s '
+                              'port %s: they have to be of the same kind'
+                              % (source.kind, source.name, destination.kind,
+                                 destination.name))
+        if not source.sends:
+            raise ConfigError('port %s is the source of a channel, but its '
+                              'direction is DESTINATION' % source.name)
+        if destination.sends:
+            raise ConfigError('port %s is the destination of a channel, but '
+                              'its direction is SOURCE' % destination.name)
+        if source.max_message_size > destination.max_message_size:
+            raise ConfigError('port %s sends messages of up to %d bytes, but '
+                              'port %s receives only up to %d'
+                              % (source.name, source.max_message_size,
+                                 destination.name,
+                                 destination.max_message_size))
+
+        self.src = Connection(source)
+        self.dst = Connection(destination)
+        self.max_message_size = source.max_message_size
+        # Only for queueing ports: the most messages at each of its ends.
+        self.max_nb_message_send = source.max_nb_message
+        self.max_nb_message_receive = destination.max_nb_message
+
+
+# A partition.
+class Partition:
+    def __init__(self, name, identifier, index):
+        self.name = name
+        # The number that GET_PARTITION_STATUS returns for it.
+        self.part_id = identifier
+        # Its place in Configuration.partitions: 0 for the first one.
+        self.part_index = index
+        # Whether it is a system partition, which uses jetos/syspart.
+        self.is_system = False
+
+        # The most processes that it creates, without its main process and its
+        # error handler.
+        self.num_threads = 0
+        # The size of the heap that it asks for, in bytes.
         self.heap = 0
 
-        self.num_threads = 0
-
+        # The most buffers, blackboards, ... of ARINC 653 that it creates.
         self.num_arinc653_buffers = 0
         self.num_arinc653_blackboards = 0
         self.num_arinc653_semaphores = 0
         self.num_arinc653_events = 0
         self.num_arinc653_mutexes = 0
-
+        # How many bytes the messages in all its buffers need, and those in all
+        # its blackboards.
         self.buffer_data_size = 0
         self.blackboard_data_size = 0
-
-        self.hm_table = PartitionHMTable()
 
         self.ports_queueing = []
         self.ports_sampling = []
 
-        self.ports_queueing_system = []
-        self.ports_sampling_system = []
+        # block_access[name_key(name of a memory block)] is the access that it
+        # has to this block, such as 'READ_ONLY'.
+        self.block_access = {}
 
-        # Internal
-        self.part_index = None # Not set yet
-        self.port_names_map = dict() # Map `port_name` => `port`
+        # What it does after an error that config.xml doesn't name: it stops
+        # (goes into the mode IDLE).
+        self.hm_table = ErrorTable('IDLE')
 
-        self.memory_blocks_map = dict() # Map 'mem_block_name' => 'user_access'
+        # config.xml can't give a period and a duration yet. If they are None,
+        # the template takes the length of the schedule and total_time.
+        self.period = None
+        self.duration = None
 
-        self.total_time = 0 # Incremented every time timeslot is added.
-        # When timeslot with periodic processing start is added, this is set to True.
+        # Configuration.add_time_slot() sets these two: the length of all its
+        # slots together, and whether its periodic processes can start in one.
+        self.total_time = 0
         self.has_periodic_processing_start = False
 
-    def set_index(self, part_index):
-        self.part_index = part_index
-
-    def add_port_queueing(self, port):
-        if name_key(port.name) in self.port_names_map:
-            raise RuntimeError("Port with name %s already exists in partition %s (names are case insensitive)" % (port.name, self.name))
-        self.ports_queueing.append(port)
-        self.port_names_map[name_key(port.name)] = port
-
-        port.partition = self
-
-        if port.protocol is not None:
-            self.ports_queueing_system.append(port)
-
-    def add_port_sampling(self, port):
-        if name_key(port.name) in self.port_names_map:
-            raise RuntimeError("Port with name %s already exists in partition %s (names are case insensitive)" % (port.name, self.name))
-        self.ports_sampling.append(port)
-        self.port_names_map[name_key(port.name)] = port
-
-        port.partition = self
-
-        if port.protocol is not None:
-            self.ports_sampling_system.append(port)
-
-    def add_mem_block(self, name, user_access):
-        if user_access is None:
-            user_access = "READ_ONLY"
-        self.memory_blocks_map[name_key(name)] = user_access
-
-    def get_all_sampling_ports(self):
-        return ports_sampling
-
-    def get_all_queueing_ports(self):
-        return ports_queueing
-
-    def validate(self):
-        # validation is by no means complete
-        # it's just basic sanity check
-
-        for attr in self.__slots__:
-            if not hasattr(self, attr):
-                raise ValueError("%r is not set for %r" % (attr, self))
-
-        if self.part_index is None:
-            raise ValueError("Index is not set for partition '%s' (Partition is added via conf.add_partition(), isn't it?).")
-
-        for port in self.ports_sampling + self.ports_queueing:
-            port.validate()
-            if port.channel_id is None:
-                # Uncomment if processing of non-binded ports will be implemented
-                # raise RuntimeError("Port '%s' is not connected to any channel" % port.name)
-                port.channel_id = 0
-
-    def get_needed_threads(self):
-        return (
-            1 + # init thread
-            1 + # error handler
-            self.num_threads
-        )
-
-    def get_port_by_name(self, port_name):
-        return self.port_names_map[name_key(port_name)]
-
-    # Return size of memory, needed by single buffer structure.
-    # TODO: This should be arch-specific somehow.
-    def get_buffer_size(self):
-        return 150
-
-    # Return size of memory, needed by single blackboard structure.
-    # TODO: This should be arch-specific somehow.
-    def get_blackboard_size(self):
-        return 100
-
-    # Return size of memory, needed by single semaphore structure.
-    # TODO: This should be arch-specific somehow.
-    def get_semaphore_size(self):
-        return 50
-
-    # Return size of memory, needed by single event structure.
-    # TODO: This should be arch-specific somehow.
-    def get_event_size(self):
-        return 50
-
-    # Return size of memory, needed by single mutex structure.
-    # TODO: This should be arch-specific somehow.
-    def get_mutex_size(self):
-        return 64
-
-    # Return memory size, needed by intra-partition communication mechanisms.
-    def get_intra_size(self):
-        return ( self.buffer_data_size + self.blackboard_data_size
-            + self.num_arinc653_buffers * self.get_buffer_size()
-            + self.num_arinc653_blackboards * self.get_blackboard_size()
-            + self.num_arinc653_semaphores * self.get_semaphore_size()
-            + self.num_arinc653_events * self.get_event_size()
-            + self.num_arinc653_mutexes * self.get_mutex_size()
-        )
-
-    def get_heap_size(self):
-        heap_size = self.get_intra_size()
-        if self.heap > 0:
-            heap_size += self.heap + 16 # alignment. TODO: this should be arch-specific.
-        return heap_size
-
-def _get_port_direction(port):
-    direction = port.direction.lower()
-    if direction in ("source", "out"):
-        return "POK_PORT_DIRECTION_OUT"
-    if direction in ("destination", "in"):
-        return "POK_PORT_DIRECTION_IN"
-    raise ValueError("%r is not valid port direction" % port["direction"])
-
-
-# Common parameters for Sampling and Queueing ports.
-class Port:
-    __metaclass__ = abc.ABCMeta
-    __slots__ = [
-        "partition",
-        "name",
-        "is_direction_src",
-        "max_message_size",
-        "protocol",
-        "channel_id" # id of corresponded channel. Set internally.
-    ]
-
-    @abc.abstractmethod
-    def get_kind_constant(self):
-        pass
-
-    def __init__(self, name, direction, max_message_size):
-        self.name = name
-        _direction = direction.lower()
-        if _direction in ("source", "out"):
-            self.is_direction_src = True
-        elif _direction in ("destination", "in"):
-            self.is_direction_src = False
-        else:
-            raise ValueError("%r is not valid port direction" % direction)
-
-        self.max_message_size = max_message_size
-        self.channel_id = None
-        self.partition = None
-
-    def is_src(self):
-        return self.is_direction_src;
-
-    def is_dst(self):
-        return not self.is_direction_src;
-
-    def setChannel(self, channel_id):
-        self.channel_id = channel_id
-
-    def validate(self):
-        for attr in self.__slots__:
-            if not hasattr(self, attr):
-                raise ValueError("%r is not set for %r" % (attr, self))
-
-
-class SamplingPort(Port):
-    __slots__ = [
-        "refresh",
-    ]
-
-    def get_kind_constant(self):
-        return "sampling"
-
-    def __init__(self, name, direction, max_message_size, refresh):
-        Port.__init__(self, name, direction, max_message_size)
-        if refresh < (10 ** 6):
-                raise ValueError("Minimum value for refresh is 1000000 (1ms).")
-
-        self.refresh = refresh
-
-    def validate(self):
-        for attr in self.__slots__:
-            if not hasattr(self, attr):
-                raise ValueError("%r is not set for %r" % (attr, self))
-
-class QueueingPort(Port):
-    __slots__ = [
-        "max_nb_message",
-    ]
-
-    def get_kind_constant(self):
-        return "queueing"
-
-    def __init__(self, name, direction, max_message_size, max_nb_message):
-        Port.__init__(self, name, direction, max_message_size)
-        self.max_nb_message = max_nb_message
-
-
-    def validate(self):
-        for attr in self.__slots__:
-            if not hasattr(self, attr):
-                raise ValueError("%r is not set for %r" % (attr, self))
-
-# Generic channel connecting two connections.
-#
-# - max_message_size - maximum size of the message passed to the channel.
-
-class Channel:
-    __metaclass__ = abc.ABCMeta
-    __slots__ = ["src", "dst", "max_message_size"]
-
-    def __init__(self, src, dst, max_message_size):
-        self.max_message_size = max_message_size
-
-        self.src = src
-        self.dst = dst
-
-    def validate(self):
-        if not isinstance(self.src, Connection):
-            raise TypeError
-        if not isinstance(self.dst, Connection):
-            raise TypeError
-
-        if self.get_local_connection() == None:
-            raise ValueError("at least one connection per channel must be local")
-
-        self.src.validate()
-        self.dst.validate()
-
-    def get_local_connection(self):
-        if isinstance(self.src, LocalConnection):
-            return self.src
-        if isinstance(self.dst, LocalConnection):
-            return self.dst
+    # Returns the port with a name, or None if there is none.
+    def find_port(self, name):
+        for port in self.ports_queueing + self.ports_sampling:
+            if name_key(port.name) == name_key(name):
+                return port
         return None
 
-    @abc.abstractmethod
+    # Adds a port.
+    def add_port(self, port):
+        if self.find_port(port.name) is not None:
+            raise ConfigError('partition %s has two ports with the name %s '
+                              '(capital and small letters are the same)'
+                              % (self.name, port.name))
+        port.partition = self
+        if port.kind == QUEUEING:
+            self.ports_queueing.append(port)
+        else:
+            self.ports_sampling.append(port)
+
+    # For the template: the number of its processes, with its main process and
+    # its error handler.
+    def get_needed_threads(self):
+        return 1 + 1 + self.num_threads
+
+    # For the template: the size of its heap in bytes. libpok takes the memory
+    # for buffers, blackboards, ... from the heap too.
+    def get_heap_size(self):
+        size = self.buffer_data_size + self.blackboard_data_size
+        size = size + self.num_arinc653_buffers * BUFFER_SIZE
+        size = size + self.num_arinc653_blackboards * BLACKBOARD_SIZE
+        size = size + self.num_arinc653_semaphores * SEMAPHORE_SIZE
+        size = size + self.num_arinc653_events * EVENT_SIZE
+        size = size + self.num_arinc653_mutexes * MUTEX_SIZE
+        if self.heap > 0:
+            size = size + self.heap + HEAP_ALIGNMENT
+        return size
+
+
+# The memory of a partition.
+class Space:
+    def __init__(self, size, partition):
+        # How many bytes its code and its variables need. The stacks and the
+        # heap have memory of their own.
+        self.size = size
+        self.part = partition
+
+
+# A slot of the schedule.
+class TimeSlot:
+    # kind is 'Partition', 'Monitor', 'GDB' or 'Spare' (nothing runs).
+    def __init__(self, kind, duration):
+        if duration < MILLISECOND:
+            raise ConfigError('a slot of the schedule has %d ns: the least is '
+                              '1 ms' % duration)
+        self.kind = kind
+        # Its length in nanoseconds.
+        self.duration = duration
+        # Only for the kind 'Partition': the partition that runs, and whether
+        # its periodic processes can start at the beginning of the slot.
+        self.partition = None
+        self.periodic_processing_start = False
+
+    # For the template: the name of its kind in the kernel, for example
+    # POK_SLOT_PARTITION.
     def get_kind_constant(self):
-        pass
-
-    def requires_network(self):
-        return any(isinstance(x, UDPConnection) for x in [self.src, self.dst])
-
-class ChannelQueueing(Channel):
-    def __init__(self, src, dst, max_message_size, max_nb_message_send, max_nb_message_receive):
-        Channel.__init__(self, src, dst, max_message_size)
-
-        self.max_nb_message_send = max_nb_message_send
-        self.max_nb_message_receive = max_nb_message_receive
-
-    def get_kind_constant(self):
-        return "queueing"
+        return 'POK_SLOT_' + self.kind.upper()
 
 
-class ChannelSampling(Channel):
-    def __init__(self, src, dst, max_message_size):
-        Channel.__init__(self, src, dst, max_message_size)
-
-    def get_kind_constant(self):
-        return "sampling"
-
-# One point of the channel
-class Connection():
-    __metaclass__ = abc.ABCMeta
-    @abc.abstractmethod
-    def get_kind_constant(self):
-        pass
-
-    @abc.abstractmethod
-    def validate(self):
-        pass
-
-# Connection to partition's port.
-class LocalConnection(Connection):
-    __slots__ = ["port"]
-
-    def __init__(self, port):
-        self.port = port
-
-    def get_kind_constant(self):
-        return "Local"
-
-    def validate(self):
-        if not hasattr(self, "port") or self.port == None:
-            raise ValueError
-
-        if not isinstance(self.port, (QueueingPort, SamplingPort)):
-            raise TypeError
-
-class UDPConnection(Connection):
-    __slots__ = ["host", "port"]
-
-    def get_kind_constant(self):
-        return "UDP"
-
-    def validate(self):
-        if not hasattr(self, "host"):
-            raise AttributeError("host")
-
-        if not isinstance(self.host, ipaddr.IPv4Address):
-            raise TypeError(type(self.host))
-
-        if not hasattr(self, "port"):
-            raise AttributeError("port")
-
-        if not isinstance(self.port, int):
-            raise TypeError(type(self.port))
-
-        if port < 0 or port > 0xFFFF:
-            raise ValueError(self.port)
-
-class NetworkConfiguration:
-    __slots__ = [
-        #"mac", # mac address
-        "ip", # IP used as source
-    ]
-
-    def validate(self):
-        #if not hasattr(self, "mac"):
-        #    raise AttributeError
-        #if self.mac is not None:
-        #    if not isinstance(self.mac, bytes):
-        #        raise TypeError
-        #    if len(self.mac) != 6:
-        #        raise ValueError
-        #    if not (self.mac[0] & 0x2):
-        #        print("Warning! MAC address is not locally administered one", file=sys.stderr)
-
-        if not hasattr(self, "ip"):
-            raise AttributeError
-        if not isinstance(self.ip, ipaddr.IPv4Address):
-            raise TypeError
-
-    #def mac_to_string(self):
-    #    return "{%s}" % ", ".join(hex(i) for i in self.mac)
-
-
-def size_to_str(num):
-    for unit in ['','K','M','G']:
-        if abs(num) < 1024:
-            return "%d%s" % (num, unit)
-        num /= 1024
-    raise RuntimeError("wrong size of memory block")
-
-class Memory_block:
-    __slots__ = [
-        "name",
-        "size",
-        "actual_size",
-        "str_size",
-        "virt_addr",
-        "phys_addr",
-        "is_device",
-        "cache_policy",
-        "system_access",
-        "access",
-        "tlb_entries_count",
-    ]
-
-    def __init__(self, name, size, conf):
+# A memory block that partitions can share.
+class MemoryBlock:
+    def __init__(self, name, size):
+        if size < 1 or size > MAX_BLOCK_SIZE:
+            raise ConfigError('memory block %s: its size is 1 byte to 256 GiB, '
+                              'not %d bytes' % (name, size))
         self.name = name
         self.actual_size = size
-        aligned_size = max(4 ** math.ceil(math.log(size, 4)), 0x1000)
-        self.str_size = size_to_str(aligned_size)
-
+        # The address at which the partitions see it.
         self.virt_addr = 0
-        self.phys_addr = 0
-        # The memory of a device, at phys_addr. The kernel chooses the place of
-        # a block of RAM itself.
+        # Whether it is the memory of a device. Then phys_addr is the address of
+        # the device. The kernel itself finds a place for the other blocks.
         self.is_device = False
+        self.phys_addr = 0
+        # access[n] is the access of the partition number n, counted from 1, for
+        # example 'READ_WRITE'. access[0] is the access of the kernel.
+        self.access = {}
 
-        self.cache_policy = "DEFAULT"
-        self.access = dict()
-        for part in conf.partitions:
-            if name_key(name) in part.memory_blocks_map:
-                self.access[part.part_index + 1] = part.memory_blocks_map[name_key(name)]
-        self.tlb_entries_count = len(self.access)
+    # The address of its first page: the kernel can only map whole pages. The
+    # operator // of Python is the division of integers, / in C.
+    def first_page(self):
+        return self.virt_addr // PAGE_SIZE * PAGE_SIZE
 
-    def __repr__(self):
-        return self.name + ": " + hex(self.virt_addr) + " -> " + hex(self.phys_addr) + " [" +\
-                hex(self.actual_size) + " = " + self.str_size + "], " + str(self.cache_policy) + ", " +\
-                str(self.access)
+    # The address after its last page.
+    def end_of_pages(self):
+        end = self.virt_addr + self.actual_size
+        return (end + PAGE_SIZE - 1) // PAGE_SIZE * PAGE_SIZE
 
-    def set_kernel_access(self, kaccess):
-        if kaccess != 'NONE':
-            self.access[0] = kaccess
+    # Whether the partition number n (see access) sees it.
+    def is_seen_by(self, n):
+        return n in self.access and self.access[n] != 'NO_ACCESS'
 
+
+# ----------------------------------------------------------------------------
+# The configuration of a project
+# ----------------------------------------------------------------------------
 
 class Configuration:
-    system_states_all = system_states
-    error_ids_all = error_ids
+    def __init__(self):
+        # For the template, which can't use the constants of this file.
+        self.system_states_all = SYSTEM_STATES
+        self.error_ids_all = ERROR_IDS
 
-    __slots__ = [
-        "arch",
-        "module_hm_table",
-        "partitions",
-        "slots", # time windows
-        "channels_queueing", # queueing port channels (connections)
-        "channels_sampling", # sampling port channels (connections)
-        "network", # NetworkConfiguration object (or None)
-        "memory_blocks",
-        "memory_blocks_tlb_entries_count",
-
-        "spaces", # Array of 'Space' objects.
-
-        # if this is set, POK writes a special string once
-        # there are no more schedulable threads
-        # it's used by test runner as a sign that POK
-        # can be terminated
-        "test_support_print_when_all_threads_stopped",
-
-        "major_frame",
-
-        # For internal usage
-        "partition_names_map",
-        "partition_ids_map",
-        "next_partition_id",
-
-        "memory_blocks_names",
-
-        "next_channel_id_sampling",
-        "next_channel_id_queueing",
-    ]
-
-    def __init__(self, arch):
-        self.arch = arch
-
-        self.module_hm_table = ModuleHMTable()
-
+        # The partitions, and the memory of each one, in the same order.
         self.partitions = []
+        self.spaces = []
+        # The schedule, and its length in nanoseconds (the major time frame).
         self.slots = []
+        self.major_frame = 0
+        # The channels: Port.channel_id is a place in one of these lists.
         self.channels_queueing = []
         self.channels_sampling = []
-        self.network = None
         self.memory_blocks = []
-        self.memory_blocks_tlb_entries_count = 0
 
-        self.spaces = []
+        # What the system does after an error that config.xml doesn't name: it
+        # stops. But the errors in a process and in an error handler are left to
+        # the partition (level 1), unless config.xml says something else.
+        self.module_hm_table = ErrorTable('SHUTDOWN')
+        for state in ('ERROR_HANDLER', 'USER'):
+            for error in ERROR_IDS:
+                self.module_hm_table.levels[state][error] = 1
 
-        self.test_support_print_when_all_threads_stopped = False
+    # Returns the partition with a name, or None if there is none.
+    def find_partition(self, name):
+        for partition in self.partitions:
+            if name_key(partition.name) == name_key(name):
+                return partition
+        return None
 
-        self.major_frame = 0
+    # Adds a partition.
+    #
+    #   name          its name
+    #   identifier    the number that GET_PARTITION_STATUS returns for it
+    #   size          the size of its memory in bytes
+    #   returns       the new partition
+    def add_partition(self, name, identifier, size):
+        if self.find_partition(name) is not None:
+            raise ConfigError('two partitions have the name %s (capital and '
+                              'small letters are the same)' % name)
+        for other in self.partitions:
+            if other.part_id == identifier:
+                raise ConfigError('the partitions %s and %s have the same '
+                                  'Identifier, %d'
+                                  % (other.name, name, identifier))
+        partition = Partition(name, identifier, len(self.partitions))
+        self.partitions.append(partition)
+        self.spaces.append(Space(size, partition))
+        return partition
 
-        # For internal usage
-        self.partition_names_map = dict()
-        self.partition_ids_map = dict()
-        self.next_partition_id = 0
-
-        self.memory_blocks_names = set()
-
-        self.next_channel_id_sampling = 0
-        self.next_channel_id_queueing = 0
-
-    def add_partition(self, part_name, part_size, part_id = None):
-        if name_key(part_name) in self.partition_names_map:
-            raise RuntimeError("Adding already existed partition '%s' (names are case insensitive)" % part_name)
-
-        part_id_real = None
-
-        if part_id is not None:
-            if part_id in self.partition_ids_map:
-                raise RuntimeError("Adding already existed partition (by id) '%s'" % part_id)
-            part_id_real = part_id
-        else:
-            part_id_real = self.next_partition_id
-            self.next_partition_id += 1
-
-        part = Partition(self.arch, part_id_real, part_name)
-        part.set_index(len(self.partitions))
-
-        self.partitions.append(part)
-        self.partition_names_map[name_key(part_name)] = part
-
-        if part_id is not None:
-            self.partition_ids_map[part_id] = part
-
-        self.spaces.append(Space(part_size, part))
-
-        return part
-
-    def add_channel(self, src_connection, dst_connection):
-        channel_type = None
-        channel_max_message_size = None
-        max_nb_message_receive = 1 # Only for queueing channel
-        max_nb_message_send = 1 # Only for queueing channel
-
-        for connection in [src_connection, dst_connection]:
-            if connection is not None:
-                if not isinstance(connection, LocalConnection):
-                    raise RuntimeError("Non-local connections are not supported now")
-                if isinstance(connection.port, SamplingPort):
-                    if channel_type is not None:
-                        if channel_type != "sampling":
-                            raise RuntimeError("Channel for ports of different types: %s and %s" %
-                                (src_connection.port.name, dst_connection.port.name))
-                    else:
-                        channel_type = "sampling"
-                    connection.port.setChannel(self.next_channel_id_sampling)
-                else: # Local connection to queueing port
-                    if channel_type is not None:
-                        if channel_type != "queueing":
-                            raise RuntimeError("Channel for ports of different types: %s and %s" %
-                                (src_connection.port.name, dst_connection.port.name))
-                    else:
-                        channel_type = "queueing"
-                    connection.port.setChannel(self.next_channel_id_queueing)
-
-                    if connection == src_connection:
-                        if not connection.port.is_src():
-                            raise RuntimeError("Using dst port '%s' as src connection for the channel" % connection.port.name)
-                        max_nb_message_send = connection.port.max_nb_message
-                    else:
-                        if not connection.port.is_dst():
-                            raise RuntimeError("Using dst port '%s' as src connection for the channel" % connection.port.name)
-                        max_nb_message_receive = connection.port.max_nb_message
-
-                if channel_max_message_size is not None:
-                    if channel_max_message_size > connection.port.max_message_size:
-                        raise RuntimeError("Max message size of dst port '%s' is less than one for src port '%s'" %
-                            (src_connection.port.name, dst_connection.port.name))
-                else:
-                    channel_max_message_size = connection.port.max_message_size
-
-        if channel_type is None:
-            raise RuntimeError("At least one connection for channel should be local")
-
-        if channel_type == 'sampling':
-            channel = ChannelSampling(src_connection, dst_connection, channel_max_message_size)
-            self.channels_sampling.append(channel)
-            self.next_channel_id_sampling += 1
-        else:
-            channel = ChannelQueueing(src_connection, dst_connection, channel_max_message_size,
-                max_nb_message_send, max_nb_message_receive)
-            self.channels_queueing.append(channel)
-            self.next_channel_id_queueing += 1
-
+    # Adds a slot at the end of the schedule.
     def add_time_slot(self, slot):
-        if isinstance(slot, TimeSlotPartition):
-            slot.partition.total_time += slot.duration
-            if slot.periodic_processing_start:
-                slot.partition.has_periodic_processing_start = True
-
         self.slots.append(slot)
-        self.major_frame += slot.duration
+        self.major_frame = self.major_frame + slot.duration
+        if slot.partition is not None:
+            partition = slot.partition
+            partition.total_time = partition.total_time + slot.duration
+            if slot.periodic_processing_start:
+                partition.has_periodic_processing_start = True
 
-    def add_memory_block(self, name, size):
-        if name_key(name) in self.memory_blocks_names:
-            raise RuntimeError("Adding already existed memory block '%s' (names are case insensitive)" % name)
-
-        mblock = Memory_block(name, size, self)
-
-        self.memory_blocks.append(mblock)
-        self.memory_blocks_names.add(name_key(name))
-        self.memory_blocks_tlb_entries_count += mblock.tlb_entries_count
-
-        return mblock
-
-    def get_all_ports(self):
-        return sum((part.get_all_ports() for part in self.partitions), [])
-
-    def get_all_sampling_ports(self):
-        return sum((part.get_all_sampling_ports() for part in self.partitions), [])
-
-    def get_all_queueing_ports(self):
-        return sum((part.get_all_queueing_ports() for part in self.partitions), [])
-
-    def get_partition_by_name(self, name):
-        return self.partition_names_map[name_key(name)]
-
-    def get_partition_by_id(self, part_id):
-        return self.partition_ids_map[part_id]
-
-    def get_port_by_partition_and_name(self, partition_name, port_name):
-        return self.get_partition_by_name(partition_name).get_port_by_name(port_name)
-
-    def validate(self):
-        for part in self.partitions:
-            part.validate()
-
-        # network stuff
-        networking_time_slot_exists = any(isinstance(slot, TimeSlotNetwork) for slot in self.slots)
-
-        if self.network:
-            self.network.validate()
-
-            if not networking_time_slot_exists:
-                raise ValueError("Networking is enabled, but no dedicated network processing time slot is present")
+    # Adds a channel from one port to another one.
+    def add_channel(self, source, destination):
+        channel = Channel(source, destination)
+        if source.kind == QUEUEING:
+            channels = self.channels_queueing
         else:
-            if networking_time_slot_exists:
-                raise ValueError("Networking is disabled, but there's (unnecessary) network processing time slot in the schedule")
+            channels = self.channels_sampling
+        # Its number is its place in the list.
+        source.channel_id = len(channels)
+        destination.channel_id = len(channels)
+        channels.append(channel)
 
-            #if any(chan.requires_network() for chan in self.channels):
-            #    raise ValueError("Network channel is present, but networking is not configured")
+    # Adds a memory block, with the access that the partitions have to it.
+    def add_memory_block(self, block):
+        for other in self.memory_blocks:
+            if name_key(other.name) == name_key(block.name):
+                raise ConfigError('two memory blocks have the name %s (capital '
+                                  'and small letters are the same)'
+                                  % block.name)
+        for partition in self.partitions:
+            if name_key(block.name) in partition.block_access:
+                access = partition.block_access[name_key(block.name)]
+                block.access[partition.part_index + 1] = access
+        self.memory_blocks.append(block)
 
-        # validate schedule
-        if not isinstance(self.slots[0], TimeSlotPartition):
-            raise ValueError("First time slot must be partition slot")
-
+    # Checks what can only be checked when the configuration is complete.
+    def check(self):
+        if len(self.slots) == 0 or self.slots[0].kind != 'Partition':
+            raise ConfigError('the first slot of the schedule has to be that '
+                              'of a partition')
         for partition in self.partitions:
             if not partition.has_periodic_processing_start:
-                raise ValueError("partitions '%s' don't have periodic processing points set" % partition.name)
+                raise ConfigError('partition %s has no slot with '
+                                  'PeriodicProcessingStart="true"'
+                                  % partition.name)
 
-        self.validate_memory_blocks()
+        # Compare each memory block with all blocks after it.
+        for i in range(len(self.memory_blocks)):
+            for j in range(i + 1, len(self.memory_blocks)):
+                self.check_two_blocks(self.memory_blocks[i],
+                                      self.memory_blocks[j])
 
-    # The kernel maps memory blocks page by page, so a later block would
-    # silently replace the pages of an earlier one that a partition also
-    # maps at the same virtual addresses.
-    def validate_memory_blocks(self):
-        page_size = 0x1000
+    # Checks that no partition sees two memory blocks at the same addresses. The
+    # kernel maps one block after the other, page by page: the second one would
+    # take the place of the first one, and nothing would notice it.
+    def check_two_blocks(self, first, second):
+        # Is one of them completely before the other one?
+        if first.end_of_pages() <= second.first_page():
+            return
+        if second.end_of_pages() <= first.first_page():
+            return
 
-        def pages(mblock):
-            end = mblock.virt_addr + mblock.actual_size
-            end = (end + page_size - 1) // page_size * page_size
-            return (mblock.virt_addr // page_size * page_size, end)
+        # They overlap. That matters only if a partition sees both.
+        names = []
+        for partition in self.partitions:
+            n = partition.part_index + 1
+            if first.is_seen_by(n) and second.is_seen_by(n):
+                names.append(partition.name)
+        if len(names) > 0:
+            raise ConfigError(
+                'the memory blocks %s (0x%x to 0x%x) and %s (0x%x to 0x%x) '
+                'overlap in: %s'
+                % (first.name, first.first_page(), first.end_of_pages(),
+                   second.name, second.first_page(), second.end_of_pages(),
+                   ', '.join(names)))
 
-        def mapped_by(mblock):
-            # Key 0 is the kernel; it doesn't map blocks into partitions.
-            return set(pid for pid, rights in mblock.access.items()
-                       if pid != 0 and rights != "NO_ACCESS")
 
-        for i, first in enumerate(self.memory_blocks):
-            first_start, first_end = pages(first)
-            for second in self.memory_blocks[i + 1:]:
-                second_start, second_end = pages(second)
-                if (first_start >= second_end
-                        or second_start >= first_end):
-                    continue
-                shared = mapped_by(first) & mapped_by(second)
-                if shared:
-                    names = sorted(part.name for part in self.partitions
-                                   if (part.part_index + 1) in shared)
-                    raise ValueError(
-                        "Memory blocks '%s' (0x%x..0x%x) and '%s' "
-                        "(0x%x..0x%x) overlap in partition(s) %s"
-                        % (first.name, first_start, first_end,
-                           second.name, second_start, second_end,
-                           ", ".join(names)))
-
-    def get_all_channels(self):
-        return self.channels
+# These lines run only if somebody starts this file, not if another script uses
+# it.
+if __name__ == '__main__':
+    command_line.show_help(HELP)

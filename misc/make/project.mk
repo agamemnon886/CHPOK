@@ -44,7 +44,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
 # tree; a partition has only the objects of libsyspart.a that it uses; the
-# components of syspart are found by their headers.
+# components of syspart are found by their headers; deployment.py no longer has
+# the option --arch.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -107,8 +108,7 @@ endif
 $$(eval $$(call KEPT,$$(DIR)/$(1)/contents,$$($(1)_OBJECTS)))
 
 $$(DIR)/$(1)/deployment.c: $(1)/config.xml $$(PARTITION_SETTINGS)
-	@$$(DEPLOYMENT) partition --arch=$$(ARCH) $$($(1)_SYSTEM) \
-		$$(abspath $$<) $$@
+	@$$(DEPLOYMENT) partition $$($(1)_SYSTEM) $$(abspath $$<) $$@
 $$(foreach source,$$($(1)_SOURCES) $$(DIR)/$(1)/deployment.c, \
 	$$(eval $$(call PARTITION_OBJECT,$(1),$$(source))))
 
@@ -154,10 +154,9 @@ ifeq ($(COVERAGE),1)
 COUNTERS := $(DIR)/coverage.o
 endif
 $(DIR)/deployment.c: $(CONFIG) $(KERNEL_SETTINGS)
-	@$(DEPLOYMENT) kernel --arch=$(ARCH) $(abspath $<) $@ $(PARTITIONS)
+	@$(DEPLOYMENT) kernel $(abspath $<) $@ $(PARTITIONS)
 $(DIR)/GDB_commands: $(CONFIG) $(KERNEL_SETTINGS)
-	@$(DEPLOYMENT) gdb --arch=$(ARCH) $(abspath $<) $@ \
-		$(PARTITIONS:%=$(DIR)/%/part.elf)
+	@$(DEPLOYMENT) gdb $(abspath $<) $@ $(PARTITIONS:%=$(DIR)/%/part.elf)
 # The images of the partitions without what isn't loaded, one after another
 # (partitions.bin), and their sizes. GDB reads the symbols from the part.elf of
 # each partition.
