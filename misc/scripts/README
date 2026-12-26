@@ -15,6 +15,7 @@ Each directory has one job, and a README that says what its files do:
                     have run
     network_demo/   the part of the example syspart-net-demo that runs on the
                     computer
+    common/         what the scripts of several directories use
 
 Who runs them
 -------------
@@ -31,10 +32,62 @@ make does, so you rarely start one by hand:
 
 Every script shows with --help what it is for and how to run it.
 
-How the scripts use each other
-------------------------------
+Python in the words of C
+------------------------
 
-    from check_image import elfcheck
+The scripts are written for readers who know C. They use only a part of Python,
+which looks like this:
 
-is like #include <check_image/elfcheck.h> in C. The functions of that file are
-then called elfcheck.<name>().
+    Python                          C
+
+    # text                          // text
+    a block, by its indentation     { ... }
+    def name(a, b):                 a function, without the types
+    None, True, False               NULL, true, false
+    and, or, not                    &&, ||, !
+    if a: ... elif b: ... else:     if (a) ... else if (b) ... else
+    x == y for two texts            strcmp(x, y) == 0
+    '%s: %d' % (name, line)         sprintf(..., "%s: %d", name, line)
+    text[2:5]                       the characters 2, 3 and 4 of a text
+    text[-1]                        the last character
+    return a, b                     returns two values
+
+    x = [4, 7]                      an array that can grow: x.append(9) adds an
+                                    element, len(x) is their number
+    for y in x:                     for (i = 0; i < n; i++) { y = x[i]; ... }
+    t = {'a': 1, 'b': 2}            a table ("dictionary"): t['b'] is 2
+    y in x                          whether x has the element y
+    set()                           a collection that has each element once
+
+    class Problem:                  struct problem { ... };
+        def __init__(self, ...):    the function that fills in a new one; self
+                                    is the pointer to it
+    p = Problem(...)                makes one; its members are p.position, ...
+
+    with open(name) as file:        fopen(); fclose() at the end of the block
+    raise CheckError('text')        leaves the functions, one after the other,
+    try: ... except CheckError:     up to the one that has this "except"
+    if __name__ == '__main__':      main(): runs only if this file is started
+
+    from common import command_line
+                                    #include <common/command_line.h>; its
+                                    functions are command_line.show_help(), ...
+
+Regular expressions
+-------------------
+
+re.compile() makes a pattern that a text is searched for. The most important
+signs of a pattern:
+
+    \w    a letter, a digit or _        \d    a digit
+    \s    a space, a tab, a line end    \b    the start or the end of a word
+    .     any character                 ^     the start of the text or line
+    [ab]  one of the characters a, b    [^ab] any character but a and b
+    x*    x any number of times, or not at all
+    x+    x at least once
+    x?    x once or not at all
+    x|y   x or y
+    (x)   a part that the script asks for by its number: group(1), group(2)
+    \(    the character ( itself; the same for the other signs
+
+Each pattern in the scripts has an example of a text that it finds.

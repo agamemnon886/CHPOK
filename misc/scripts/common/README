@@ -1,0 +1,5 @@
+common: what the scripts of several directories use
+===================================================
+
+    command_line.py     shows the help of a script that is started with -h, with
+                        --help or without arguments

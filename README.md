@@ -51,6 +51,7 @@ JetOS supports x86_64 and arm64 (AArch64).
         stack_usage/      work out how much of its stacks an image needs
         coverage/         make the report of the coverage
         network_demo/     the part of syspart-net-demo on the computer
+        common/           what the scripts of several directories use
       templates/          what the scripts make files of
       configs/docs/       the settings that all documents share
       docker/             the build image
