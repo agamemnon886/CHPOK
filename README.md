@@ -298,7 +298,8 @@ configuration gives: `deployment.c` for the kernel and for each partition,
 `GDB_commands`, and the archive of the partitions that is linked into the
 kernel's image. `make` runs it only if a `config.xml`, a template or a partition
 has changed. A mistake in the configuration stops the build with a message: a
-port, for example, has to be the end of exactly one `<Channel>`.
+port, for example, has to be the end of exactly one `<Channel>`, and a partition
+has at most 128 processes (`Count` of `<Threads>`).
 
 For a new example or test, a directory with such a Makefile is enough: the
 top-level Makefile finds it. A board describes itself in the file `bsp.mk` of
@@ -1033,12 +1034,12 @@ is a GDB thread:
 ## Testing
 
 The tests under `tests/` check the APEX services against ARINC 653, the
-ports between partitions (`tests/ports`), the memory blocks
-(`tests/memblocks`), the wait queues of critical sections
-(`tests/msections`), the C library (`tests/libc`) and the mathematical
-library (`tests/libm`). They are built like the examples and run in QEMU on
-the host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be
-installed:
+ports between partitions (`tests/ports`), a partition with as many processes as
+possible (`tests/processes`), the memory blocks (`tests/memblocks`), the wait
+queues of critical sections (`tests/msections`), the C library (`tests/libc`)
+and the mathematical library (`tests/libm`). They are built like the examples
+and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`
+must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

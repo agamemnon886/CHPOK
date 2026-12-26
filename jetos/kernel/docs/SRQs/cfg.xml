@@ -157,11 +157,15 @@
     <title><phrase role="srq">SRQ_JET_CFG_003</phrase></title>
     <para>JetOS shall be built only from a configuration in which: the
       first slot belongs to a partition; every partition has at least one
-      slot in which its periodic processing may start; the memory blocks
-      mapped into one partition do not share pages; names that identify
-      partitions, ports and memory blocks are unique when compared
-      without regard to case; and the sizes of the messages of the two
-      ends of a channel agree.</para>
+      slot in which its periodic processing may start; no partition has
+      more than 128 processes besides its main process and its error
+      handler; the memory blocks mapped into one partition do not share
+      pages; names that identify partitions, ports and memory blocks are
+      unique when compared without regard to case; every port is an end
+      of exactly one channel; the sizes of the messages of the two ends
+      of a channel agree; the messages of every port have a maximum size
+      from 1 to 8192 bytes; and every queuing port holds a maximum number
+      of messages from 1 to 512.</para>
     <formalpara>
       <title>Rationale</title>
       <para>An inconsistent configuration is found when the module is

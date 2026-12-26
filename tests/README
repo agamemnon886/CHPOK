@@ -312,6 +312,15 @@ msections
         another one asks for the status before it runs; the processes that
         still wait must be counted, and released.
 
+processes
+        One partition with 128 processes, as many as a partition may have
+        (SYSTEM_LIMIT_NUMBER_OF_PROCESSES), and an error handler. It checks
+        that all of them can be created and started, that one more is refused
+        with INVALID_CONFIG, that all wait for an event at the same time and
+        are woken by it, and that each has its own errno. That needs the whole
+        area that the kernel shares with a partition: if it is too small, it
+        overlaps the code of the partition.
+
 ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
         other end of each channel: it does what P1 tells it to and sends back
         what came of it (ports.h). P1 checks: the creation of ports, with

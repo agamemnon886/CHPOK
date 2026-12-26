@@ -33,7 +33,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/bsps/arm64-qemu/ldscripts/partition.lds; the comments name the files
- * by their new places.
+ * by their new places. The area that the kernel shares with the partition has
+ * 0x2000 bytes instead of 0x1000.
  */
 
 OUTPUT_FORMAT("elf64-littleaarch64");
@@ -44,7 +45,7 @@ ENTRY(pok_partition_start)
  * One segment for the whole partition: the kernel maps the memory of the
  * partition itself, writable and executable, whatever the flags of the
  * segment say. It starts at __partition_begin: the ELF headers aren't
- * loaded (the page before it is the data shared with the kernel).
+ * loaded (the area before it is shared with the kernel).
  */
 PHDRS
 {
@@ -56,7 +57,12 @@ SECTIONS
 	/* This should coincide with ja_space_shared_data() and POK_PARTITION_MEMORY_BASE in the kernel. */
 	kshd = 0x100000000;
 
-	. = 0x100001000;
+	/*
+	 * The area that the kernel shares with the partition has
+	 * JET_KERNEL_SHARED_SIZE bytes (uapi/kernel_shared_data.h). The kernel
+	 * refuses to load a partition whose code begins in it.
+	 */
+	. = kshd + 0x2000;
 
 	__partition_begin = . ;
 

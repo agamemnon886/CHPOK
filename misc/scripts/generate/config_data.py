@@ -41,7 +41,8 @@
 # called. The direction of sampling ports is checked, too. A port that no
 # channel connects is a mistake, and also one that two channels connect: without
 # a channel of its own it got the channel number 0, and with it the messages of
-# other ports. The limits of the numbers of a port, for config_reader.py.
+# other ports. The limits of the numbers of a port and of the number of
+# processes, for config_reader.py.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -107,6 +108,12 @@ MAX_BLOCK_SIZE = 256 * 1024 * 1024 * 1024
 # SYSTEM_LIMIT_NUMBER_OF_MESSAGES in jetos/kernel/include/system_limits.h.
 MAX_MESSAGE_SIZE = 8192
 MAX_NB_MESSAGE = 512
+
+# The most processes of a partition, without its main process and its error
+# handler: SYSTEM_LIMIT_NUMBER_OF_PROCESSES in
+# jetos/libs/include/arinc653/types.h. The area that the kernel shares with a
+# partition has room for so many (JET_KERNEL_SHARED_SIZE).
+MAX_PROCESSES = 128
 
 # How many bytes libpok needs in the heap of a partition for each buffer,
 # blackboard, ... of ARINC 653. The messages in buffers and blackboards come on

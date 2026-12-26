@@ -571,10 +571,11 @@
   <section xml:id="SRQ_JET_MEM_009" role="requirement">
     <title><phrase role="srq">SRQ_JET_MEM_009</phrase></title>
     <para>JetOS shall share with each partition an area at the start of
-      its memory, which the kernel and the partition both access, in
-      which they keep the state that the partition's library needs (such
-      as the mode of the partition and the state of its processes and
-      critical sections).</para>
+      its memory, with room for as many processes as a partition may
+      have, which the kernel and the partition both access, in which they
+      keep the state that the partition's library needs (such as the mode
+      of the partition and the state of its processes and critical
+      sections).</para>
     <formalpara>
       <title>Rationale</title>
       <para>Some state is cheaper to read in the partition than to ask
@@ -589,7 +590,8 @@
       <para>HLRQ_SPACE_JA_SPACE_SHARED_DATA_01
         HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_03
         HLRQ_PARTITION_ARINC_PARTITION_SET_MODE_INTERNAL_02
-        HLRQ_SCHED_ARINC_SCHED_ARINC_START_02</para>
+        HLRQ_SCHED_ARINC_SCHED_ARINC_START_02
+        HLRQ_LOADER_JET_LOADER_ELF_LOAD_06</para>
     </formalpara>
   </section>
 

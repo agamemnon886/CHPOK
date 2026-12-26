@@ -37,7 +37,8 @@
 # does; written anew in simple steps with comments, for readers who know C
 # better than Python. Each mistake in a config.xml has a message that names the
 # element. The network, which no config.xml uses, is removed. The size of a
-# message and the number of messages of a port have to be within their limits.
+# message and the number of messages of a port, and the number of processes of a
+# partition, have to be within their limits.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -276,6 +277,12 @@ def read_partition(conf, element, identifier):
         partition.heap = size(memory, 'Heap')
 
     partition.num_threads = number(child(element, 'Threads'), 'Count')
+    if partition.num_threads < 0 \
+            or partition.num_threads > config_data.MAX_PROCESSES:
+        raise ConfigError('partition %s: the Count of <Threads> is from 0 to '
+                          '%d, not %d' % (partition.name,
+                                          config_data.MAX_PROCESSES,
+                                          partition.num_threads))
 
     # The objects of ARINC 653.
     buffers = child(element, 'ARINC653_Buffers')

@@ -38,6 +38,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: jet_thread_shared_data_t has
  * errno_value, the errno of the thread for libpok's C library, in what was
  * padding after msection_count (the structure keeps its size).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: JET_KERNEL_SHARED_SIZE: the area
+ * has 8192 bytes. It had 4096, enough for 82 processes: with more of them, the
+ * kernel wrote into the code of the partition.
  */
 
 #ifndef JET_UAPI_KERNEL_SHARED_DATA_H
@@ -46,6 +50,23 @@
 #include <types.h>
 #include <uapi/partition_arinc_types.h>
 #include <uapi/msection.h>
+
+/**
+ * @macroname JET_KERNEL_SHARED_SIZE
+ *
+ * @description
+ * The size of the area at the start of the memory of a partition that the
+ * kernel shares with it, in bytes. A @p{jet_kernel_shared_t} lies in it, with
+ * one element for each thread. There is room for the 128 processes that a
+ * partition may have (@p{SYSTEM_LIMIT_NUMBER_OF_PROCESSES}), its main process
+ * and its error handler: they need less than two pages, and one page isn't
+ * enough. The deployment.c of the kernel checks it for each partition when the
+ * kernel is built.
+ *
+ * The code of the partition begins behind this area: partition.lds of the board
+ * has the same number, and the kernel doesn't load an image that begins in it.
+ */
+#define JET_KERNEL_SHARED_SIZE 8192U
 
 /**
  * @typename jet_thread_shared_data_t
@@ -225,9 +246,9 @@ typedef struct {
      * Open-bounds array of thread shared data.
      *
      * MISRA C:2025 Rule 18.7 deviation: the number of threads is set by the
-     * configuration of each partition; the kernel allocates the shared
-     * memory for that number, and the user indexes it with thread IDs below
-     * max_n_threads.
+     * configuration of each partition; the shared area has room for the
+     * largest number (JET_KERNEL_SHARED_SIZE), and the user indexes it with
+     * thread IDs below max_n_threads.
      */
     /**
      * Open-bounds array of thread shared data: one for each thread, indexed by

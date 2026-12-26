@@ -120,7 +120,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_SPACE_JA_SPACE_LAYOUT_GET_01
-        HLRQ_LOADER_JET_LOADER_ELF_LOAD_04</para>
+        HLRQ_LOADER_JET_LOADER_ELF_LOAD_04
+        HLRQ_LOADER_JET_LOADER_ELF_LOAD_06</para>
     </formalpara>
   </section>
 
@@ -139,7 +140,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LOADER_JET_LOADER_ELF_LOAD_04</para>
+      <para>HLRQ_LOADER_JET_LOADER_ELF_LOAD_04
+        HLRQ_LOADER_JET_LOADER_ELF_LOAD_06</para>
     </formalpara>
   </section>
 

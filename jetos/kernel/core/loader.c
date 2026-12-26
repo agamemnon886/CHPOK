@@ -68,6 +68,8 @@
  * the address of a single char, which is undefined behaviour).
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators.
+ * Modified by Kirill Brazhnikov, 2026-12-26: an image that begins in the area
+ * that the kernel shares with the partition is a partition load error.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
  */
@@ -92,6 +94,7 @@
 #include <core/partition.h>
 #include <core/debug.h>
 #include <elf.h>
+#include <uapi/kernel_shared_data.h>
 
 #include <core/space.h>
 
@@ -112,7 +115,9 @@
  * Loads a partition's ELF image from the kernel's archive into the partition's
  * memory: checks the image and its PT_LOAD segments against the partition's
  * space, copies them and clears their BSS, and gives the entry point. A bad
- * image raises a configuration or partition load error.
+ * image raises a configuration or partition load error. The area at the start
+ * of the space, which the kernel shares with the partition, isn't for the
+ * image: the kernel writes into it after the load.
  *
  * @params
  * @table
@@ -145,6 +150,7 @@
  * @row{space_layout, jet_space_layout_t, The space's user and kernel addresses
  *   and its size}
  * @row{user_dest, char *, The user address of a segment}
+ * @row{user_start, char *, The first user address for the image}
  * @endtable
  *
  * @hlr
@@ -176,6 +182,13 @@
  *   error @p{POK_ERROR_ID_CONFIG_ERROR}.
  *   @traced_from{SRQ_JET_CFG_003}
  *   @traces_to{LLRQ_LOADER_JET_LOADER_ELF_LOAD_02}
+ * - @hlrid{HLRQ_LOADER_JET_LOADER_ELF_LOAD_06}: If the image has a loadable
+ *   segment that begins in the area of 8192 bytes at the start of the memory
+ *   space of the partition that the kernel shares with it,
+ *   @p jet_loader_elf_load() shall raise the error
+ *   @p{POK_ERROR_ID_PARTLOAD_ERROR} before it copies any segment.
+ *   @traced_from{SRQ_JET_PART_003, SRQ_JET_PART_012, SRQ_JET_MEM_009}
+ *   @traces_to{LLRQ_LOADER_JET_LOADER_ELF_LOAD_06}
  *
  * @llr
  * - @llrid{LLRQ_LOADER_JET_LOADER_ELF_LOAD_01}: @p jet_loader_elf_load() shall
@@ -210,11 +223,13 @@
  *   @traced_from{HLRQ_LOADER_JET_LOADER_ELF_LOAD_04}
  * - @llrid{LLRQ_LOADER_JET_LOADER_ELF_LOAD_06}: For each program header whose
  *   @p p_type is @p{PT_LOAD} and whose @p p_vaddr is less than the user address
- *   of the layout, @p jet_loader_elf_load() shall call @p printf() with
- *   @p{"Partition's ELF maps to virtual address %%p, but space starts with
- *   %%p.\n"}, @p p_vaddr and the user address, and then @p pok_raise_error()
- *   with @p{POK_ERROR_ID_PARTLOAD_ERROR}, @p{FALSE} and NULL.
- *   @traced_from{HLRQ_LOADER_JET_LOADER_ELF_LOAD_04}
+ *   of the layout plus @p{JET_KERNEL_SHARED_SIZE}, @p jet_loader_elf_load()
+ *   shall call @p printf() with @p{"Partition's ELF maps to virtual address
+ *   %%p, but space starts with %%p.\n"}, @p p_vaddr and this sum, and then
+ *   @p pok_raise_error() with @p{POK_ERROR_ID_PARTLOAD_ERROR}, @p{FALSE} and
+ *   NULL.
+ *   @traced_from{HLRQ_LOADER_JET_LOADER_ELF_LOAD_04,
+ *     HLRQ_LOADER_JET_LOADER_ELF_LOAD_06}
  * - @llrid{LLRQ_LOADER_JET_LOADER_ELF_LOAD_07}: If the highest end (@p p_vaddr
  *   plus @p p_memsz) of the @p{PT_LOAD} segments is greater than the user
  *   address of the layout plus its size, @p jet_loader_elf_load() shall call
@@ -275,7 +290,9 @@
  *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_08}
  * 11. Set @p elf_end_user to @p space_layout.user_addr.
  *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_07}
- * 12. Set @p i to @p{0U}; then while @p i is less than @p{elf_header->e_phnum},
+ * 12. Set @p user_start to @p{space_layout.user_addr + JET_KERNEL_SHARED_SIZE}.
+ *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_06}
+ * 13. Set @p i to @p{0U}; then while @p i is less than @p{elf_header->e_phnum},
  *     repeat (after each pass: increment @p i):
  *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_05},
  *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_06},
@@ -294,11 +311,11 @@
  *           @p{"than 'memsz=%%zu'.\n"}, @p filesz and @p memsz.
  *        2. Call @p pok_raise_error() with the arguments
  *           @p{POK_ERROR_ID_PARTLOAD_ERROR}, @p{FALSE} and @p NULL.
- *     6. If @p user_dest is less than @p{space_layout.user_addr}:
+ *     6. If @p user_dest is less than @p{user_start}:
  *        @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_06}
  *        1. Call @p printf() with the arguments @p{"Partition's ELF maps to
  *           virtual address %%p, but space starts "} @p{"with %%p.\n"},
- *           @p user_dest and @p space_layout.user_addr.
+ *           @p user_dest and @p user_start.
  *        2. Call @p pok_raise_error() with the arguments
  *           @p{POK_ERROR_ID_PARTLOAD_ERROR}, @p{FALSE} and @p NULL.
  *     7. Set @p elf_section_end_user to @p{user_dest + memsz}.
@@ -306,7 +323,7 @@
  *     8. If @p elf_end_user is less than @p{elf_section_end_user}:
  *        @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_07}
  *        1. Set @p elf_end_user to @p elf_section_end_user.
- * 13. If @p elf_end_user is greater than
+ * 14. If @p elf_end_user is greater than
  *     @p{(space_layout.user_addr + space_layout.size)}:
  *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_07}
  *     1. Set @p elf_span to @p{elf_end_user - space_layout.user_addr}.
@@ -319,7 +336,7 @@
  *        @p{"partition.\n"}.
  *     4. Call @p pok_raise_error() with the arguments
  *        @p{POK_ERROR_ID_PARTLOAD_ERROR}, @p{FALSE} and @p NULL.
- * 14. Set @p i to @p{0U}; then while @p i is less than @p{elf_header->e_phnum},
+ * 15. Set @p i to @p{0U}; then while @p i is less than @p{elf_header->e_phnum},
  *     repeat (after each pass: increment @p i):
  *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_08},
  *     @llrref{LLRQ_LOADER_JET_LOADER_ELF_LOAD_09}
@@ -397,6 +414,9 @@ void jet_loader_elf_load   (uint8_t elf_id,
     // First cycle: determine the last virtual address in the elf
     char* elf_end_user = space_layout.user_addr;
 
+    // The area shared with the partition comes first, then the image.
+    char* user_start = space_layout.user_addr + JET_KERNEL_SHARED_SIZE;
+
     for (uint32_t i = 0U; i < elf_header->e_phnum; ++i)
     {
         // Only PT_LOAD segments occupy memory (e.g. PT_GNU_STACK has p_vaddr 0).
@@ -419,12 +439,12 @@ void jet_loader_elf_load   (uint8_t elf_id,
         }
 
 
-        if(user_dest < space_layout.user_addr)
+        if(user_dest < user_start)
         {
            (void) printf(
                "Partition's ELF maps to virtual address %p, but space starts "
                "with %p.\n",
-               user_dest, space_layout.user_addr);
+               user_dest, user_start);
            pok_raise_error(POK_ERROR_ID_PARTLOAD_ERROR, FALSE, NULL);
         }
 

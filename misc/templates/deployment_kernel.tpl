@@ -41,6 +41,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: the memory blocks that are the
  * memory of a device have its physical address. ja_space_t is in
  * <asp/deployment.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: a check that the data shared with
+ * each partition fit into their area.
  */
 
 #include <config.h>
@@ -51,6 +54,7 @@
 #include <core/partition.h>
 #include <core/memblocks_config.h>
 #include <asp/deployment.h>
+#include <uapi/kernel_shared_data.h>
 
 {# C has no arrays of size 0: an empty array has one unused element, and
    no initializer (the code reads only the first <count> elements). #}
@@ -178,6 +182,11 @@ static const pok_error_hm_part_t partition_hm_table_{{loop.index0}} = {
 
 // Threads array
 static pok_thread_t partition_threads_{{loop.index0}}[{{part.num_threads}} + 1 /*main thread*/ + 1 /* error thread */];
+
+// The data that the kernel shares with the partition: one element per thread.
+_Static_assert((sizeof(jet_kernel_shared_t)
+        + ({{part.get_needed_threads()}}U * sizeof(jet_thread_shared_data_t)))
+    <= JET_KERNEL_SHARED_SIZE, "{{part.name}} has too many threads");
 
 // Queuing ports
 {%if not part.ports_queueing%}
