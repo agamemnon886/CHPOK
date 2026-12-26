@@ -40,10 +40,14 @@
 	                 looks at errno again
 	  DRIVER         has the lowest priority, so it runs when all workers
 	                 wait. It sets the event, and all workers run before it
-	                 goes on. Then it raises an error. It is the last
-	                 process, so it has the last element of the area
+	                 goes on. Then it raises an error
 	  error handler  stores 0 in its errno, which must not change that of
-	                 DRIVER
+	                 DRIVER. It is created last, so it has the last element
+	                 of the area
+
+	The error handler has a place of its own, which the configuration of the
+	partition doesn't count. The test creates all processes before it, and
+	then tries one more, which must not get that place.
 */
 
 /*
@@ -206,9 +210,6 @@ void main(void)
 
     CREATE_EVENT(event_name, &event, &ret);
     check_ret("CREATE_EVENT()", ret, NO_ERROR);
-    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, STACK_BYTES,
-                         &ret);
-    check_ret("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     for (i = 0; i < WORKERS; i++) {
         worker_pid[i] = create_process(i, worker, WORKER_PRIORITY, &ret);
         if (ret == NO_ERROR) {
@@ -220,6 +221,12 @@ void main(void)
     check_ret("CREATE_PROCESS() of DRIVER, the last process", ret, NO_ERROR);
     (void) create_process(WORKERS + 1, worker, WORKER_PRIORITY, &ret);
     check_ret("CREATE_PROCESS() of one process too many", ret, INVALID_CONFIG);
+    CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, STACK_BYTES,
+                         &ret);
+    check_ret("CREATE_ERROR_HANDLER() after all processes", ret, NO_ERROR);
+    (void) create_process(WORKERS + 1, worker, WORKER_PRIORITY, &ret);
+    check_ret("CREATE_PROCESS() of one process too many again", ret,
+              INVALID_CONFIG);
 
     SET_PARTITION_MODE(NORMAL, &ret);
     check_ret("SET_PARTITION_MODE()", ret, NO_ERROR);

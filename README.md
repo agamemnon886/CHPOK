@@ -299,7 +299,8 @@ configuration gives: `deployment.c` for the kernel and for each partition,
 kernel's image. `make` runs it only if a `config.xml`, a template or a partition
 has changed. A mistake in the configuration stops the build with a message: a
 port, for example, has to be the end of exactly one `<Channel>`, and a partition
-has at most 128 processes (`Count` of `<Threads>`).
+has at most 128 processes (`Count` of `<Threads>`, which doesn't include its
+main process and its error handler).
 
 For a new example or test, a directory with such a Makefile is enough: the
 top-level Makefile finds it. A board describes itself in the file `bsp.mk` of

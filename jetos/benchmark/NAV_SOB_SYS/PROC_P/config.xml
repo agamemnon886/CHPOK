@@ -2,6 +2,10 @@
     Modified by Kirill Brazhnikov, 2026-12-12: 288K of memory (was 150K): the
     kernel checks the whole image of the partition, with its debug
     information, which no longer fits since libpok has grown.
+
+    Modified by Kirill Brazhnikov, 2026-12-26: 3 threads (was 2): the partition
+    creates three processes. The third one had the place of the error handler,
+    which the kernel now keeps free.
 -->
 <Partition>
     <Definition Identifier="2" Name="PROC_P" />
@@ -16,7 +20,7 @@
          you won't be able to create any threads that can be run in
          NORMAL partition state.
         -->
-    <Threads Count="2" />
+    <Threads Count="3" />
 
     <ARINC653_Semaphores Count="1" />
 

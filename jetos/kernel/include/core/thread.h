@@ -78,6 +78,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: DEFAULT_STACK_SIZE is
  * removed: the kernel stack of a partition has KERNEL_STACK_SIZE_DEFAULT bytes
  * (<asp/arch.h>), as all others.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comment of pok_thread_create()
+ * says when it returns EAGAIN.
  */
 
 #ifndef POK_THREAD_H
@@ -592,8 +595,8 @@ pok_bool_t pok_thread_is_runnable(const pok_thread_t *thread)
 /*
  * Create a thread inside a partition
  * Return EOK if no error.
- * Return EAGAIN if the partition cannot contain
- * more threads.
+ * Return EAGAIN if the partition has as many processes as its configuration
+ * gives: the place of its error handler isn't for them.
  */
 /** @prototypes */
 int32_t pok_thread_create (const char* JET_USER name,

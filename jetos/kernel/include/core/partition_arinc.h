@@ -60,6 +60,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the comment of nthreads says which
+ * threads it counts.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -103,11 +106,12 @@ struct pok_partition_arinc
     pok_time_t             activation; /**< Not used now. */
 
     /**
-     * Number of (allocated) threads inside the partition.
+     * Number of (allocated) threads inside the partition: the processes that
+     * its configuration gives, the main process and the error handler.
      *
      * Set in deployment.c.
      */
-    uint32_t               nthreads;       
+    uint32_t               nthreads;
     /**
      * Array of (allocated) threads inside the partition.
      *

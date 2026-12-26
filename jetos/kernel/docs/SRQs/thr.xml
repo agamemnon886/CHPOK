@@ -54,8 +54,27 @@
       <title>Traces To:</title>
       <para>HLRQ_THREAD_POK_THREAD_CREATE_01
         HLRQ_THREAD_INTERNAL_THREAD_CREATE_01
-        HLRQ_THREAD_POK_THREAD_CREATE_04
-        HLRQ_THREAD_POK_THREAD_CREATE_05</para>
+        HLRQ_THREAD_POK_THREAD_CREATE_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_THR_025" role="requirement">
+    <title><phrase role="srq">SRQ_JET_THR_025</phrase></title>
+    <para>JetOS shall refuse to create a process in a partition that has
+      as many processes as its configuration gives, without counting its
+      main process and its error handler.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The error handler has a place of its own, which no process
+        can take, however many the partition tries to create.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_CREATE_05</para>
     </formalpara>
   </section>
 
