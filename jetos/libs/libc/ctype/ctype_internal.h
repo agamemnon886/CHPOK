@@ -30,6 +30,9 @@
  * GET_CTYPE_CLASS are removed (the functions read the tables of the C locale,
  * the only one, directly); CTYPE_ARG_MIN and CTYPE_ARG_MAX give the range of
  * the arguments that the tables have an entry for.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-26: the kinds of characters have names
+ * (CTC_...), which the table of the classes is written with.
  */
 
 
@@ -185,6 +188,111 @@
  * The class bit "xdigit".
  */
 #define CTB_XDIGIT 128U
+
+/** @} */
+
+/**
+ * @name Kinds of characters
+ * The classes that a character of the C locale has, as the bits above: the
+ * table of the classes (@p{__libc_ctype_class_C}) is written with these names.
+ * @{
+ */
+
+/**
+ * @macroname CTC_NONE
+ *
+ * @description
+ * A character in no class: every value from 128 to 255, and @p{EOF}.
+ */
+#define CTC_NONE 0U
+
+/**
+ * @macroname CTC_CNTRL
+ *
+ * @description
+ * A control character that is no white space: "cntrl".
+ */
+#define CTC_CNTRL CTB_DIGIT_OR_CNTRL
+
+/**
+ * @macroname CTC_CNTRL_SPACE
+ *
+ * @description
+ * A control character that is white space, but no blank (new line, vertical
+ * tab, form feed, carriage return): "cntrl" and "space".
+ */
+#define CTC_CNTRL_SPACE (CTC_CNTRL | CTB_UPPER_OR_SPACE)
+
+/**
+ * @macroname CTC_TAB
+ *
+ * @description
+ * The horizontal tab: "cntrl", "space" and "blank".
+ */
+#define CTC_TAB (CTC_CNTRL_SPACE | CTB_ALPHA_OR_BLANK)
+
+/**
+ * @macroname CTC_SPACE
+ *
+ * @description
+ * The space: "print", "space" and "blank".
+ */
+#define CTC_SPACE (CTB_PRINT | CTB_UPPER_OR_SPACE | CTB_ALPHA_OR_BLANK)
+
+/**
+ * @macroname CTC_PUNCT
+ *
+ * @description
+ * A punctuation character: "print", "graph" and "punct".
+ */
+#define CTC_PUNCT (CTB_PRINT | CTB_GRAPH | CTB_LOWER_OR_PUNCT)
+
+/**
+ * @macroname CTC_DIGIT
+ *
+ * @description
+ * A decimal digit: "print", "graph", "alnum", "digit" and "xdigit".
+ */
+#define CTC_DIGIT (CTB_PRINT | CTB_GRAPH | CTB_ALNUM | CTB_DIGIT_OR_CNTRL | \
+                   CTB_XDIGIT)
+
+/**
+ * @macroname CTC_UPPER
+ *
+ * @description
+ * An upper-case letter that is no hexadecimal digit (G to Z): "print", "graph",
+ * "alnum", "alpha" and "upper".
+ */
+#define CTC_UPPER (CTB_PRINT | CTB_GRAPH | CTB_ALNUM | CTB_ALPHA_OR_BLANK | \
+                   CTB_UPPER_OR_SPACE)
+
+/**
+ * @macroname CTC_UPPER_HEX
+ *
+ * @description
+ * An upper-case letter that is a hexadecimal digit (A to F): the classes of
+ * @p{CTC_UPPER} and "xdigit".
+ */
+#define CTC_UPPER_HEX (CTC_UPPER | CTB_XDIGIT)
+
+/**
+ * @macroname CTC_LOWER
+ *
+ * @description
+ * A lower-case letter that is no hexadecimal digit (g to z): "print", "graph",
+ * "alnum", "alpha" and "lower".
+ */
+#define CTC_LOWER (CTB_PRINT | CTB_GRAPH | CTB_ALNUM | CTB_ALPHA_OR_BLANK | \
+                   CTB_LOWER_OR_PUNCT)
+
+/**
+ * @macroname CTC_LOWER_HEX
+ *
+ * @description
+ * A lower-case letter that is a hexadecimal digit (a to f): the classes of
+ * @p{CTC_LOWER} and "xdigit".
+ */
+#define CTC_LOWER_HEX (CTC_LOWER | CTB_XDIGIT)
 
 /** @} */
 

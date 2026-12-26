@@ -19,8 +19,11 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from ctype_c.yaml and templates/ctype_tables_h.tpl, which are
- * removed.
+ * removed. It has an include guard.
  */
+
+#ifndef LIBJET_CTYPE_TABLES_C_H
+#define LIBJET_CTYPE_TABLES_C_H
 
 #include <stdint.h>
 #include "ctype_internal.h"
@@ -35,3 +38,5 @@ extern const uint8_t __libc_ctype_class_C[CTYPE_TABLE_SIZE];
 extern const int __libc_ctype_lower_C[CTYPE_TABLE_SIZE];
 
 extern const int __libc_ctype_upper_C[CTYPE_TABLE_SIZE];
+
+#endif /* LIBJET_CTYPE_TABLES_C_H */

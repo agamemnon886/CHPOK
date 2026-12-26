@@ -23,7 +23,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: this file is a source now. It was
  * generated from ctype_c.yaml and templates/ctype_tables_c.tpl, which are
- * removed.
+ * removed. The table of the classes has names (CTC_...) instead of numbers.
  */
 
 #include "ctype_internal.h"
@@ -35,42 +35,79 @@
  * the implementation (__libc_), as the standard requires.
  */
 
+/* The classes of each character (CTC_..., ctype_internal.h), EOF first. */
 const uint8_t __libc_ctype_class_C[CTYPE_TABLE_SIZE] = {
-      0, // EOF(-1)
-    0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, /* 0-7*/
-    0x10, 0x1a, 0x12, 0x12, 0x12, 0x12, 0x10, 0x10, /* 8-15*/
-    0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, /* 16-23*/
-    0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, /* 24-31*/
-    0x2a, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, /* 32-39*/
-    0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, /* 40-47*/
-    0xf1, 0xf1, 0xf1, 0xf1, 0xf1, 0xf1, 0xf1, 0xf1, /* 48-55*/
-    0xf1, 0xf1, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, /* 56-63*/
-    0x64, 0xeb, 0xeb, 0xeb, 0xeb, 0xeb, 0xeb, 0x6b, /* 64-71*/
-    0x6b, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b, /* 72-79*/
-    0x6b, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b, 0x6b, /* 80-87*/
-    0x6b, 0x6b, 0x6b, 0x64, 0x64, 0x64, 0x64, 0x64, /* 88-95*/
-    0x64, 0xed, 0xed, 0xed, 0xed, 0xed, 0xed, 0x6d, /* 96-103*/
-    0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, /* 104-111*/
-    0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, 0x6d, /* 112-119*/
-    0x6d, 0x6d, 0x6d, 0x64, 0x64, 0x64, 0x64, 0x10, /* 120-127*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 128-135*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 136-143*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 144-151*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 152-159*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 160-167*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 168-175*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 176-183*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 184-191*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 192-199*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 200-207*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 208-215*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 216-223*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 224-231*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 232-239*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 240-247*/
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* 248-255*/
+    CTC_NONE, // EOF (-1)
+    CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, // 0 to 3
+    CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, // 4 to 7
+    CTC_CNTRL, CTC_TAB, CTC_CNTRL_SPACE, CTC_CNTRL_SPACE, // 8 to 11
+    CTC_CNTRL_SPACE, CTC_CNTRL_SPACE, CTC_CNTRL, CTC_CNTRL, // 12 to 15
+    CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, // 16 to 19
+    CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, // 20 to 23
+    CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, // 24 to 27
+    CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, CTC_CNTRL, // 28 to 31
+    CTC_SPACE, CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, // 32: space ! " #
+    CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, // 36: $ % & '
+    CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, // 40: ( ) * +
+    CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, // 44: , - . /
+    CTC_DIGIT, CTC_DIGIT, CTC_DIGIT, CTC_DIGIT, // 48: 0 1 2 3
+    CTC_DIGIT, CTC_DIGIT, CTC_DIGIT, CTC_DIGIT, // 52: 4 5 6 7
+    CTC_DIGIT, CTC_DIGIT, CTC_PUNCT, CTC_PUNCT, // 56: 8 9 : ;
+    CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, // 60: < = > ?
+    CTC_PUNCT, CTC_UPPER_HEX, CTC_UPPER_HEX, CTC_UPPER_HEX, // 64: @ A B C
+    CTC_UPPER_HEX, CTC_UPPER_HEX, CTC_UPPER_HEX, CTC_UPPER, // 68: D E F G
+    CTC_UPPER, CTC_UPPER, CTC_UPPER, CTC_UPPER, // 72: H I J K
+    CTC_UPPER, CTC_UPPER, CTC_UPPER, CTC_UPPER, // 76: L M N O
+    CTC_UPPER, CTC_UPPER, CTC_UPPER, CTC_UPPER, // 80: P Q R S
+    CTC_UPPER, CTC_UPPER, CTC_UPPER, CTC_UPPER, // 84: T U V W
+    CTC_UPPER, CTC_UPPER, CTC_UPPER, CTC_PUNCT, // 88: X Y Z [
+    CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, // 92: \ ] ^ _
+    CTC_PUNCT, CTC_LOWER_HEX, CTC_LOWER_HEX, CTC_LOWER_HEX, // 96: ` a b c
+    CTC_LOWER_HEX, CTC_LOWER_HEX, CTC_LOWER_HEX, CTC_LOWER, // 100: d e f g
+    CTC_LOWER, CTC_LOWER, CTC_LOWER, CTC_LOWER, // 104: h i j k
+    CTC_LOWER, CTC_LOWER, CTC_LOWER, CTC_LOWER, // 108: l m n o
+    CTC_LOWER, CTC_LOWER, CTC_LOWER, CTC_LOWER, // 112: p q r s
+    CTC_LOWER, CTC_LOWER, CTC_LOWER, CTC_LOWER, // 116: t u v w
+    CTC_LOWER, CTC_LOWER, CTC_LOWER, CTC_PUNCT, // 120: x y z {
+    CTC_PUNCT, CTC_PUNCT, CTC_PUNCT, CTC_CNTRL, // 124: | } ~ DEL
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 128 to 131
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 132 to 135
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 136 to 139
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 140 to 143
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 144 to 147
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 148 to 151
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 152 to 155
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 156 to 159
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 160 to 163
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 164 to 167
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 168 to 171
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 172 to 175
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 176 to 179
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 180 to 183
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 184 to 187
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 188 to 191
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 192 to 195
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 196 to 199
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 200 to 203
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 204 to 207
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 208 to 211
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 212 to 215
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 216 to 219
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 220 to 223
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 224 to 227
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 228 to 231
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 232 to 235
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 236 to 239
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 240 to 243
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 244 to 247
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 248 to 251
+    CTC_NONE, CTC_NONE, CTC_NONE, CTC_NONE, // 252 to 255
 };
 
+/*
+ * The lower-case letter of each upper-case letter, and every other character
+ * itself, EOF first.
+ */
 const int __libc_ctype_lower_C[CTYPE_TABLE_SIZE] = {
     -1, // EOF(-1)
       0,   1,   2,   3,   4,   5,   6,   7, /* 0-7*/
@@ -107,6 +144,10 @@ const int __libc_ctype_lower_C[CTYPE_TABLE_SIZE] = {
     248, 249, 250, 251, 252, 253, 254, 255, /* 248-255*/
 };
 
+/*
+ * The upper-case letter of each lower-case letter, and every other character
+ * itself, EOF first.
+ */
 const int __libc_ctype_upper_C[CTYPE_TABLE_SIZE] = {
     -1, // EOF(-1)
       0,   1,   2,   3,   4,   5,   6,   7, /* 0-7*/
