@@ -469,4 +469,26 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_021" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_021</phrase></title>
+    <para>JetOS shall be built only from a configuration in which the
+    identifiers of the partitions are different numbers from 0 to
+    255.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>GET_PARTITION_STATUS returns the identifier, by which a partition
+      knows which one it is. The kernel has 8 bits for it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

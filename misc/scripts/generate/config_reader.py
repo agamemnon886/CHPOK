@@ -46,7 +46,8 @@
 # config.xsd checks the form of a config.xml, so this file doesn't check it any
 # more. A slot has the attributes of a partition only if it is one, and a
 # partition names a memory block only once. The attribute KernelAccess of a
-# memory block, which had no effect, is removed.
+# memory block, which had no effect, is removed. The identifier of a partition
+# is at most 255: for a larger one, there was only a message of the compiler.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -114,8 +115,9 @@ How to build, from the top-level directory (make help shows the rest):
     make mutex
 '''
 
-# The largest identifier of a partition: IDENTIFIER_TYPE has 32 bits.
-MAX_IDENTIFIER = 0x7fffffff
+# The largest identifier of a partition: the kernel has 8 bits for it
+# (pok_partition_id_t).
+MAX_IDENTIFIER = 255
 
 # The kernel sees the memory of devices only below this address: 4 GiB.
 DEVICE_MEMORY_END = 4 * 1024 * 1024 * 1024

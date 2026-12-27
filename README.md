@@ -360,6 +360,7 @@ There are these limits:
 |---|---|
 | Partitions | 32 |
 | The name of a partition, a port or a memory block | 30 characters |
+| `Identifier` of a partition | 255 |
 | `<Slot>` | 255, each of at least 1 ms, and 365 days together |
 | `<Channel>` | 255 between queuing ports and 255 between sampling ports |
 | `Count` of `<Threads>` | 128 processes, without the main process and the error handler |
