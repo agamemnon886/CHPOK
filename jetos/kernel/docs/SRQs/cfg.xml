@@ -379,4 +379,26 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_017" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_017</phrase></title>
+    <para>JetOS shall be built only from a configuration in which the
+    image of each partition fits into the memory that the configuration gives
+    the partition for its code and its variables.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Otherwise the kernel could not load the partition, which would
+      only show when the module starts.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

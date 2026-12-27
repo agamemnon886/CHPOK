@@ -46,6 +46,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: this was in elfcheck.py; written
 # anew in simple steps with comments, for readers who know C better than Python.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: loaded_end, the end of the memory
+# that an image needs.
 
 import os
 import struct
@@ -160,6 +163,8 @@ class Elf:
         self.machine = 0            # EM_...
         self.entry = 0              # the address where an image starts
         self.segment_types = []     # PT_... of each segment
+        self.loaded_end = 0         # the address behind the last byte of the
+                                    # memory that an image needs
         self.sections = []
         self.symbols = []
 
@@ -217,10 +222,14 @@ def read_elf(name, data, start):
     elf.entry = entry
 
     for i in range(phnum):
-        header = PROGRAM_HEADER.unpack_from(
-            data, start + phoff + i * PROGRAM_HEADER.size)
-        # Its type is the first member.
-        elf.segment_types.append(header[0])
+        # A segment has file_size bytes in the file and memory_size bytes in the
+        # memory: the rest are the variables that start with 0 (.bss).
+        (kind, flags, offset, address, physical_address, file_size,
+         memory_size, alignment) = PROGRAM_HEADER.unpack_from(
+             data, start + phoff + i * PROGRAM_HEADER.size)
+        elf.segment_types.append(kind)
+        if kind == PT_LOAD and address + memory_size > elf.loaded_end:
+            elf.loaded_end = address + memory_size
 
     # The place of the section with the names: the fifth member of its header.
     header = SECTION_HEADER.unpack_from(

@@ -51,7 +51,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-27: renamed from project.mk. The rules
 # of a partition are in RULES.partition; the tools of LLVM are called here, with
 # the options of the top-level Makefile. Everything is built in Docker. What a
-# project has in common with other directories (BOARDS, ...) is in RULES.
+# project has in common with other directories (BOARDS, ...) is in RULES. The
+# images of the partitions have to fit into the memory that config.xml has for
+# them: deployment.py also gets the configuration for the archive.
 
 IMAGE := $(OBJ)/pok.elf
 CONFIG ?= config.xml
@@ -95,9 +97,10 @@ $(OBJ)/deployment.c: $(CONFIG) $(OBJ)/options
 $(OBJ)/GDB_commands: $(CONFIG) $(OBJ)/options
 	$(call say,GEN,$@)
 	$(Q)$(DEPLOYMENT) gdb $(abspath $<) $@ $(PARTITIONS:%=$(OBJ)/%/part.elf)
-$(OBJ)/sizes.c: $(STRIPPED) $(OBJ)/options
+$(OBJ)/sizes.c: $(CONFIG) $(STRIPPED) $(OBJ)/options
 	$(call say,GEN,$@)
-	$(Q)$(DEPLOYMENT) archive $@ $(OBJ)/partitions.bin $(STRIPPED)
+	$(Q)$(DEPLOYMENT) archive $(abspath $<) $@ $(OBJ)/partitions.bin \
+		$(STRIPPED)
 
 # These files belong to the kernel, so they are compiled as its own files are.
 # The archive becomes a section of sizes.o; without the flags, the linker would
@@ -140,7 +143,8 @@ $(OBJ)/options: FORCE
 $(OBJ)/link: FORCE
 	$(call keep,$(LDFLAGS) $(OBJECTS) $(KERNEL))
 
--include $(OBJ)/deployment.c.d $(OBJ)/GDB_commands.d $(OBJECTS:.o=.d)
+-include $(OBJ)/deployment.c.d $(OBJ)/GDB_commands.d $(OBJ)/sizes.c.d \
+	$(OBJECTS:.o=.d)
 
 endif
 

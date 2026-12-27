@@ -25,7 +25,8 @@
 # made no difference, is removed.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the comments name the rules by
-# their new names.
+# their new names. The command archive also gets the configuration: the image of
+# each partition has to fit into its memory.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -77,12 +78,13 @@ image. The commands:
              GDB_commands: how GDB finds the partitions (see "Debugging" in
              README.md); PART.elf are the images of the partitions, in the order
              of config.xml
-  archive SIZES.c ARCHIVE IMAGE...
-             one file with the images of all partitions, and sizes.c with the
-             size of each
+  archive CONFIG SIZES.c ARCHIVE IMAGE...
+             one file with the images of all partitions, in the order of
+             config.xml, and sizes.c with the size of each; an image has to fit
+             into the memory that its partition has in config.xml
 
-The first three also write OUTPUT.d, with the files that OUTPUT is made of, for
-make.
+Each also writes OUTPUT.d (SIZES.c.d), with the files that OUTPUT is made of,
+for make.
 
 How to build, from the top-level directory (make help shows the rest):
 
@@ -96,6 +98,7 @@ if __name__ == '__main__':
 import jinja2
 from lxml import etree
 
+from common import elf_file
 from generate import config_data
 from generate import config_reader
 from generate import template
@@ -109,6 +112,7 @@ SCRIPTS = [
     os.path.abspath(config_data.__file__),
     os.path.abspath(template.__file__),
     os.path.abspath(settings.__file__),
+    os.path.abspath(elf_file.__file__),
 ]
 
 # The element <xi:include href="P1/config.xml"/>, which stands for the contents
@@ -226,19 +230,52 @@ def make_gdb_commands(config, output, images):
     write_files(output, template.GDB_TITLE + text, files)
 
 
+# Returns how many bytes the memory of a partition needs for its image. The
+# kernel would only notice when it loads the partition that they are too few
+# (jet_loader_elf_load()).
+#
+#   image     the name of the image
+#   length    the size of this file
+def needed_memory(image, length):
+    elf = elf_file.read_elf_file(image)
+    # The memory of a partition begins at a multiple of 1 GiB
+    # (POK_PARTITION_MEMORY_BASE), and the code is at its beginning. The
+    # operator // of Python is the division of integers, / in C.
+    unit = config_data.MAX_PARTITION_MEMORY
+    needed = elf.loaded_end - elf.entry // unit * unit
+    # The kernel also refuses a file that is larger than the memory. With
+    # COVERAGE=1, the file has much that isn't loaded.
+    if length > needed:
+        needed = length
+    return needed
+
+
 # The command "archive": puts the images of all partitions into one file, one
 # after the other, and makes a C file with their sizes.
 #
+#   config     the name of the configuration
 #   sizes      the name of the C file
 #   archive    the name of the file with all images
-#   images     the images of the partitions
-def make_archive(sizes, archive, images):
+#   images     the images of the partitions, in the order of config.xml
+def make_archive(config, sizes, archive, images):
+    root, files = read_config(config)
+    conf = config_reader.read_project(root)
+    if len(images) != len(conf.partitions):
+        raise ConfigError('%d partitions, but %d images'
+                          % (len(conf.partitions), len(images)))
+
     lengths = []
-    for image in images:
-        length = os.path.getsize(image)
+    for i in range(len(images)):
+        length = os.path.getsize(images[i])
         if length > MAX_PART_SIZE:
             raise ConfigError('%s has %d bytes, more than %d'
-                              % (image, length, MAX_PART_SIZE))
+                              % (images[i], length, MAX_PART_SIZE))
+        needed = needed_memory(images[i], length)
+        space = conf.spaces[i]
+        if needed > space.size:
+            raise ConfigError('partition %s: its image needs %d bytes of '
+                              'memory, but the Bytes of <Memory> are %d'
+                              % (space.part.name, needed, space.size))
         lengths.append(str(length))
 
     # The letter b stands for binary files, as in fopen() of C.
@@ -247,11 +284,11 @@ def make_archive(sizes, archive, images):
             with open(image, 'rb') as file:
                 output.write(file.read())
 
-    with open(sizes, 'w', encoding='utf-8') as file:
-        file.write('#include <types.h>\n')
-        file.write('size_t pok_elf_sizes[] = {\n')
-        file.write(',\n'.join(lengths) + '\n')
-        file.write('};\n')
+    text = '#include <types.h>\n'
+    text = text + 'size_t pok_elf_sizes[] = {\n'
+    text = text + ',\n'.join(lengths) + '\n'
+    text = text + '};\n'
+    write_files(sizes, text, files)
 
 
 # Runs a command.
@@ -276,15 +313,15 @@ def main(arguments):
             make_partition(names[0], names[1], system)
         elif command == 'gdb' and len(names) >= 3:
             make_gdb_commands(names[0], names[1], names[2:])
-        elif command == 'archive' and len(names) >= 3:
-            make_archive(names[0], names[1], names[2:])
+        elif command == 'archive' and len(names) >= 4:
+            make_archive(names[0], names[1], names[2], names[3:])
         else:
             sys.stderr.write(HELP)
             return 2
-    except (ConfigError, OSError, etree.LxmlError,
-            jinja2.TemplateError) as error:
+    except (ConfigError, OSError, etree.LxmlError, jinja2.TemplateError,
+            elf_file.ImageError) as error:
         # A mistake in config.xml, a file that can't be read or written, text
-        # that isn't XML, or a mistake in a template.
+        # that isn't XML, a mistake in a template, or an image that isn't one.
         sys.stderr.write('deployment: %s: %s\n' % (names[0], error))
         return 1
     return 0

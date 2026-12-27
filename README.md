@@ -359,6 +359,7 @@ have these limits:
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
 | `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, 8 KiB of stack for each process, and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
+| The image of a partition, with its variables | `Bytes` of its `<Memory>` |
 | `<Memory_Block>` | the addresses from 0x80000000 to 0xffffffff, from a multiple of 4096 on (see "Memory blocks") |
 
 For a new example, test, benchmark or configuration, a directory with such a
