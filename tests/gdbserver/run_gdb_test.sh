@@ -26,8 +26,8 @@
 #
 # Runs tests/gdbserver with GDB connected to the kernel's GDB server: QEMU
 # runs on the host with the second serial port on a TCP port, gdb-multiarch
-# runs smoke.gdb (in the build image, or on the host with NATIVE=1). The
-# test must be built first (make run-gdbserver; make gdb-test does both).
+# runs smoke.gdb in the build image. The test must be built first (make
+# run-gdbserver; make gdb-test does both).
 #
 # Modified by Kirill Brazhnikov, 2026-11-05: arm64-qemu is tested too (BSP).
 #
@@ -47,12 +47,14 @@
 # interrupted; the comments name the files by their new places. The test stops
 # if its port is in use; before, GDB connected to whatever had it.
 #
+# Modified by Kirill Brazhnikov, 2026-12-27: GDB always runs in the build image:
+# NATIVE=1, which ran the one of the host, is removed.
+#
 # Usage: tests/gdbserver/run_gdb_test.sh
 #   BSP       x86_64-qemu (default) or arm64-qemu
 #   GDB_PORT  TCP port of the GDB server (default 8123); tests that run at the
 #             same time need different ones
 #   TIMEOUT   seconds to wait for each step (default 90)
-#   NATIVE    1: run ${GDB:-gdb-multiarch} on the host
 #   VERBOSE   1: show the GDB and QEMU output (default 0)
 #   COVERAGE  1: the test was built with COVERAGE=1: wait for the counters
 #             that the kernel prints after the test (jetos/kernel/coverage)
@@ -111,26 +113,20 @@ fi
 qemu_pid=$!
 wait_for_port $qemu_pid "$qemu_log" "$port" || exit 2
 
-if [ -n "${NATIVE:-}" ]; then
-    (cd "$dir" && GDB_COMMANDS=$build/GDB_commands \
-        GDB_TARGET=127.0.0.1:$port exec ${GDB:-gdb-multiarch} -batch \
-        -nx "$elf" -x smoke.gdb) > "$gdb_log" 2>&1 &
+# Docker Desktop reaches the host's 127.0.0.1 as host.docker.internal; on Linux
+# the container uses the host's network.
+if [ "$(uname)" = Darwin ]; then
+    net="--add-host=host.docker.internal:host-gateway"
+    target=host.docker.internal:$port
 else
-    # Docker Desktop reaches the host's 127.0.0.1 as host.docker.internal;
-    # on Linux the container uses the host's network.
-    if [ "$(uname)" = Darwin ]; then
-        net="--add-host=host.docker.internal:host-gateway"
-        target=host.docker.internal:$port
-    else
-        net="--network=host"
-        target=127.0.0.1:$port
-    fi
-    docker run --rm --init --name $container $net \
-        --user "$(id -u):$(id -g)" -v "$root:$root:ro" -w "$dir" \
-        -e GDB_COMMANDS="$build/GDB_commands" -e GDB_TARGET=$target $image \
-        gdb-multiarch -batch -nx "$elf" -x smoke.gdb \
-        > "$gdb_log" 2>&1 &
+    net="--network=host"
+    target=127.0.0.1:$port
 fi
+docker run --rm --init --name $container $net \
+    --user "$(id -u):$(id -g)" -v "$root:$root:ro" -w "$dir" \
+    -e GDB_COMMANDS="$build/GDB_commands" -e GDB_TARGET=$target $image \
+    gdb-multiarch -batch -nx "$elf" -x smoke.gdb \
+    > "$gdb_log" 2>&1 &
 gdb_pid=$!
 
 # Wait (polled 5 times a second) until 'pattern' is in 'file', or the
@@ -152,18 +148,14 @@ interrupted=0
 for n in 1 2 3 4 5 6; do
     if wait_for "$gdb_log" "GDB-TEST-INTERRUPT $n" $gdb_pid; then
         sleep 1
-        if [ -n "${NATIVE:-}" ]; then
-            kill -INT $gdb_pid && interrupted=$((interrupted + 1))
-        else
-            docker kill --signal=INT $container > /dev/null \
-                && interrupted=$((interrupted + 1))
-        fi
+        docker kill --signal=INT $container > /dev/null \
+            && interrupted=$((interrupted + 1))
     fi
 done
 
 wait_for "$gdb_log" GDB-TEST-END $gdb_pid
 if kill -0 $gdb_pid 2> /dev/null; then
-    [ -n "${NATIVE:-}" ] || docker kill $container > /dev/null 2>&1
+    docker kill $container > /dev/null 2>&1
     kill $gdb_pid 2> /dev/null
 fi
 wait $gdb_pid 2> /dev/null

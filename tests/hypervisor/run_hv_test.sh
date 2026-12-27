@@ -35,6 +35,9 @@
 # tree. The reset case fails if its port is in use; before, it connected to
 # whatever had it.
 #
+# Modified by Kirill Brazhnikov, 2026-12-27: the variable NATIVE is removed, as
+# in tests/gdbserver/run_gdb_test.sh.
+#
 # Runs the hypervisor tests: each directory here holds a configuration
 # whose qemu.sh (made in build/ by make hv-test, or make hv
 # HV_CONFIG=...) is run in QEMU on the host, one after another.
@@ -53,7 +56,6 @@
 #   BSP       x86_64-qemu (default) or arm64-qemu
 #   TIMEOUT   seconds to wait for each case (default 120)
 #   VERBOSE   1: show the logs of each case (default 0)
-#   NATIVE    passed on to run_gdb_test.sh
 #   SANITIZE  1: built with SANITIZE=1
 #   OUT       the directory of the build, if not build/<board>
 #   PORT      first of the two TCP ports used (default 8160); tests that run

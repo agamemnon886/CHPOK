@@ -27,13 +27,19 @@
 # headers of each component, and how the tools are run. library.mk, project.mk
 # and hypervisor.mk include it.
 #
-# The Makefiles are written for GNU Make 3.81 (that of macOS) and later.
+# The rules are for the GNU Make of the build image (4.3). The make of the host
+# only starts the container, so it may be any other: it doesn't read what is
+# behind READY in the files that include this one.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
 # tree; the files that the kernel and the hypervisor share are in libkernel.a,
 # no longer in a library of their own; libpok.a is four libraries now; the
 # scripts are in directories by their purpose; the objects also depend on
 # misc/scripts/common/settings.py, and the images on elf_file.py there.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the rules no longer have to work
+# with the make of the host (GNU Make 3.81 of macOS): everything is built in
+# Docker.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)

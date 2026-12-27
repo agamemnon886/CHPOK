@@ -23,10 +23,10 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# Builds, tests and documents JetOS and its hypervisor. By default, everything
-# that needs the tools of the build runs in a Docker container (see
-# misc/docker/Dockerfile), so the only host requirements are make and Docker,
-# and QEMU to run the images. Works on macOS and Linux.
+# Builds, tests and documents JetOS and its hypervisor. Everything that needs
+# the tools of the build runs in a Docker container (misc/docker/Dockerfile).
+# The host only needs Docker, any make, which starts the container, and QEMU to
+# run the images.
 #
 # Usage:
 #   make / make all      # build all examples
@@ -80,9 +80,6 @@
 #
 # Variables:
 #   BSP=<board>          # target board: x86_64-qemu (default) or arm64-qemu
-#   NATIVE=1             # skip Docker, run everything on the host, with the
-#                        # LLVM on PATH, which must be the version of
-#                        # misc/scripts/toolchain
 #   VERBOSE=0            # make run: show only the result of each test, not
 #                        # the output of the running test (VERBOSE=1, default)
 #   V=1                  # show the commands of the compiler and of the linker
@@ -203,6 +200,9 @@
 # V=1 and JOBS are new; the directories of the new source tree (jetos/,
 # hypervisor/, misc/scripts/); the target library may have several directories;
 # the documents are those of the directories docs.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: everything is built in Docker: the
+# build on the host (NATIVE=1) is removed.
 
 include misc/make/config.mk
 
@@ -225,14 +225,9 @@ DOCKER_RUN = $(DOCKER) run --rm --user $(shell id -u):$(shell id -g) \
 	-w "$(ROOT)" -v "$(ROOT):$(ROOT):ro" -v "$(ROOT)/build:$(ROOT)/build"
 export BSP SANITIZE COVERAGE JOBS
 
-# $(INSIDE) '<command>': a command of the shell where the tools are.
-ifdef NATIVE
-PREPARE :=
-INSIDE := sh -ec
-else
+# $(INSIDE) '<command>': a command of the shell in the build image.
 PREPARE := build-image build-directory
 INSIDE = $(DOCKER_RUN) $(DOCKER_IMAGE) sh -ec
-endif
 
 # Every build brings the image up to date first, which takes no time if nothing
 # has changed. The first time, it shows the progress: it takes several minutes.
@@ -271,8 +266,10 @@ tests:
 #   build-hv  the hypervisor with each of the configurations in CONFIGS, after
 #             the projects of their VMs
 #   library   the libraries in the directories DIR
+# The make of the host starts the container for them. The make in there reads
+# this file again, with IN_DOCKER, and builds.
 .PHONY: build build-hv library
-ifdef NATIVE
+ifdef IN_DOCKER
 # The right tools.
 .PHONY: tools
 tools:
@@ -302,7 +299,7 @@ $(SYSTEMS): system/%: vms library/hypervisor
 
 build-hv: $(SYSTEMS)
 else
-# The same in the build image, with a command for each of its processors. Two
+# On the host. The build image has a command for each of its processors. Two
 # builds of the same files would disturb each other, so the second one waits
 # until the lock is free (file 9, which make keeps open).
 LOCK := build/$(BSP)$(SUFFIX).lock
@@ -310,7 +307,7 @@ build build-hv library: $(PREPARE)
 	@$(DOCKER_RUN) $(foreach v,BSP SANITIZE COVERAGE V JOBS DIRS CONFIGS \
 		DIR,-e $(v)) $(DOCKER_IMAGE) sh -c 'exec 9> $(LOCK); \
 		flock -n 9 || { echo "  waits for another build"; flock 9; }; \
-		exec make NATIVE=1 -j$${JOBS:-$$(nproc)} \
+		exec make IN_DOCKER=1 -j$${JOBS:-$$(nproc)} \
 		--output-sync=target $@'
 endif
 
@@ -337,7 +334,7 @@ stack-report: $(PREPARE)
 # Running the tests needs qemu-system-x86_64 / qemu-system-aarch64 on the host.
 VERBOSE ?= 1
 RUN_TEST := OUT=$(OUT) VERBOSE=$(VERBOSE) COVERAGE=$(COVERAGE) tests/run_test.sh
-RUN_GDB_TEST := OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) NATIVE=$(NATIVE) \
+RUN_GDB_TEST := OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) \
 	COVERAGE=$(COVERAGE) tests/gdbserver/run_gdb_test.sh
 
 # Runs every test, also after a failure, and fails if any test failed.
@@ -349,8 +346,8 @@ $(TESTS:%=run-%): run-%:
 	@$(MAKE) build DIRS=tests/$*
 	@$(RUN_TEST) $* $(BSP)
 
-# The GDB server test: GDB (in the build image, or on the host with
-# NATIVE=1) debugs tests/gdbserver while it runs in QEMU.
+# The GDB server test: GDB (in the build image) debugs tests/gdbserver while it
+# runs in QEMU.
 gdb-test: run-gdbserver
 	@$(RUN_GDB_TEST)
 
@@ -386,7 +383,7 @@ run-hv: hv
 # Builds every configuration under tests/hypervisor, then runs them.
 hv-test:
 	@$(MAKE) build-hv CONFIGS="$(HV_TESTS)"
-	@OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) NATIVE=$(NATIVE) \
+	@OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) \
 		tests/hypervisor/run_hv_test.sh
 
 # The features of the kernel (POK_NEEDS_*): those that
@@ -522,7 +519,6 @@ help:
 	@echo "Variables:"
 	@echo "  BSP=<board>          Target board: $(BSPS)"
 	@echo "                       (default x86_64-qemu)"
-	@echo "  NATIVE=1             Run everything on the host, not in Docker"
 	@echo "  VERBOSE=0            make run: show only the test results"
 	@echo "  V=1                  Show the commands of the tools"
 	@echo "  JOBS=<number>        Commands at a time in Docker"

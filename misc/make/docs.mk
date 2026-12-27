@@ -26,8 +26,7 @@
 # The documentation (README.md: "Function documentation", "System
 # requirements", "Requirements traceability"), in build/docs. The top-level
 # Makefile includes this file. make docs-<name> builds build/docs/<name>.pdf in
-# the build image (with NATIVE=1, on the host), with its logs in
-# build/docs/<name>:
+# the build image, with its logs in build/docs/<name>:
 # - for a document of DOCS, Doxygen (1.18 or later) reads its Doxyfile
 #   (Doxyfile.<name> in a directory docs), shows its progress and fails on
 #   any warning (warnings.log), and the Makefile of the LaTeX output that it
@@ -40,8 +39,8 @@
 # The packages and the libraries have such a directory docs each: a new one
 # only has to bring its own.
 # Each prints the number of its overfull lines. make docs-trace checks the
-# traceability with the same script, on the host (with TRACE_STRICT=0, functions
-# without requirements and SRQs without HLRs aren't errors).
+# traceability with the same script (with TRACE_STRICT=0, functions without
+# requirements and SRQs without HLRs aren't errors).
 # make docs builds every document, then checks the traceability. Each
 # component of DOC_COMPONENTS has two documents, made from the same
 # headers: its Software Requirements Document, <component>_SRD (the
@@ -53,6 +52,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: trace.py is in
 # misc/scripts/check_source; it finds the Doxyfiles and the books in the
 # directories docs of the packages and libraries.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: make docs-trace runs in the build
+# image too, not with the Python of the host.
 
 DOCS_DIRS := $(wildcard jetos/*/docs jetos/*/*/docs hypervisor/docs \
 	hypervisor/*/*/docs)
@@ -65,7 +67,7 @@ DOCS_TARGETS := $(addprefix docs-,$(DOCS))
 COMPONENT_TARGETS := $(addprefix docs-,$(DOC_COMPONENTS))
 SRQS_TARGETS := $(addprefix docs-,$(SRQS))
 DOCS_OUT := build/docs
-SRQS_RNG ?= /usr/share/xml/docbook/schema/rng/5.0/docbook.rng
+SRQS_RNG := /usr/share/xml/docbook/schema/rng/5.0/docbook.rng
 TRACE_STRICT ?= 1
 
 .PHONY: docs docs-srqs docs-trace clean-docs $(DOCS_TARGETS) \
@@ -102,9 +104,9 @@ $(SRQS_TARGETS): docs-%: $(PREPARE)
 		{ tail -20 $$o/dblatex.log; exit 1; }; \
 	echo "  $$(grep -c ^Overfull $$o/tex/$*.log) overfull lines"'
 
-docs-trace:
-	@python3 misc/scripts/check_source/trace.py --check \
-		$(if $(filter 0,$(TRACE_STRICT)),--no-strict)
+docs-trace: $(PREPARE)
+	@$(INSIDE) 'python3 misc/scripts/check_source/trace.py --check \
+		$(if $(filter 0,$(TRACE_STRICT)),--no-strict)'
 
 clean-docs:
 	rm -rf $(DOCS_OUT)

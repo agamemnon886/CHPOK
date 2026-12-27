@@ -38,6 +38,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the name of an object may have that
 # of the package of its source in front, but not src.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: everything is built in Docker.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -45,8 +47,7 @@ include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 .PHONY: all
 
 ifndef READY
-# Called by hand: the top-level Makefile does it, in the build image unless
-# NATIVE=1.
+# Called by hand: the top-level Makefile does it, in the build image.
 all:
 	@$(MAKE) -C $(ROOT) library DIR=$(CURDIR:$(ROOT)/%=%)
 else

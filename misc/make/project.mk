@@ -46,6 +46,8 @@
 # tree; a partition has only the objects of libsyspart.a that it uses; the
 # components of syspart are found by their headers; deployment.py no longer has
 # the option --arch.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: everything is built in Docker.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -59,7 +61,7 @@ CONFIG ?= config.xml
 
 ifndef READY
 # Called by hand: the top-level Makefile brings the libraries up to date and
-# then builds the project, in the build image unless NATIVE=1.
+# then builds the project, in the build image.
 all:
 	@$(MAKE) -C $(ROOT) build DIRS=$(HERE)
 

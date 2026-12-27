@@ -668,9 +668,8 @@ examples.
 ### Building and running
 
 Hypervisor configurations are in `hypervisor/examples/<name>/config.xml`. Run
-these commands from the top-level directory. Like the examples, the build
-runs in the Docker build image (`NATIVE=1` builds on the host, with the same
-version of LLVM):
+these commands from the top-level directory. Like the examples, they are built
+in the Docker build image:
 
     make hv                      # hypervisor/examples/hv-two-vms
     make hv HV=<name>            # hypervisor/examples/<name>
@@ -1279,9 +1278,7 @@ are traced from the part that they implement:
 `make docs` checks each book against the DocBook 5 RELAX NG schema with
 `xmllint` (an invalid book stops the build) and makes the PDF with
 `dblatex` and the settings of `misc/configs/docs/srqs.xsl`, both in the build
-image (with `NATIVE=1`: the host's `xmllint` and `dblatex`, and
-`SRQS_RNG=<path>` for the schema, `docbook.rng`). The links of the
-`Traces To:` fields need the document of each HLR, which
+image. The links of the `Traces To:` fields need the document of each HLR, which
 `misc/scripts/check_source/trace.py --hlrdocs` lists from the C files. `make`
 prints the number of overfull lines of each document; the output of `dblatex` is
 in `build/docs/<name>/dblatex.log`.
@@ -1548,9 +1545,8 @@ HLRs to the SRD (see "Requirements traceability").
     make clean-docs              # remove build/docs (make clean does it
                                  # too)
 
-With `NATIVE=1`, the host's `doxygen` and `pdflatex` are used: Doxygen
-1.18 or later is needed (older versions put a table before its heading).
-Doxygen reads the headers as they are, in its own syntax (Markdown lists)
+The build image has Doxygen 1.18 (older versions put a table before its
+heading). It reads the headers as they are, in its own syntax (Markdown lists)
 and with the commands of "Commands". Each document has its configuration,
 `Doxyfile.<name>` in a directory `docs/` (its name, its input and its output
 directory), which includes the settings they share,

@@ -377,9 +377,9 @@ gdbserver
         system time (it doesn't run while GDB holds the system), Ctrl-C
         while the system runs and during a 'next' which doesn't end, and
         that the system goes on after GDB detaches. gdb-multiarch runs in
-        the build image (or on the host with NATIVE=1); QEMU runs on the
-        host, with the GDB server on TCP port 8123. To run the test for
-        both boards at the same time, give one of them another port:
+        the build image, QEMU on the host, with the GDB server on TCP port
+        8123. To run the test for both boards at the same time, give one of
+        them another port:
         make BSP=arm64-qemu GDB_PORT=8223 gdb-test.
 
 hypervisor
