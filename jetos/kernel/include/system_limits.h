@@ -30,6 +30,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27:
+ * SYSTEM_LIMIT_NUMBER_OF_PARTITIONS is defined.
  */
 
 /*
@@ -41,7 +44,13 @@
 #ifndef POK_SYSTEM_LIMITS_H
 #define POK_SYSTEM_LIMITS_H
 
-// Number of partition should be contstrainted by integrator.
+/**
+ * @macroname SYSTEM_LIMIT_NUMBER_OF_PARTITIONS
+ *
+ * @description
+ * The maximum number of partitions of a module (module scope).
+ */
+#define SYSTEM_LIMIT_NUMBER_OF_PARTITIONS     32U
 
 /**
  * @macroname SYSTEM_LIMIT_NUMBER_OF_MESSAGES

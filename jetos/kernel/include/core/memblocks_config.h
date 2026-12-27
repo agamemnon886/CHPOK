@@ -32,6 +32,8 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  * Modified by Kirill Brazhnikov, 2026-12-25: a memory block may be the memory
  * of a device (is_device, phys_addr).
+ * Modified by Kirill Brazhnikov, 2026-12-27: MAX_PID is 33 instead of 32: also
+ * the 32nd partition can have access to a memory block.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -41,16 +43,16 @@
 #define POK_MEMORY_BLOCKS_H
 
 #include <uapi/types.h>
-// XXX HACK: should be fixed when move to proptree
+#include <system_limits.h>
 
 /**
  * @macroname MAX_PID
  *
  * @description
- * The number of partitions whose access to a memory block the configuration can
- * give. XXX HACK: should be fixed when move to proptree.
+ * The number of spaces whose access to a memory block the configuration can
+ * give: that of the kernel, and one for each partition.
  */
-#define MAX_PID 32U
+#define MAX_PID (SYSTEM_LIMIT_NUMBER_OF_PARTITIONS + 1U)
 
 /**
  * @typename mb_config_rights_e
@@ -82,7 +84,7 @@ typedef struct {
      */
     uint32_t phys_addr;
     /**
-     * The access of each partition (by index).
+     * The access of each space: 0 is the kernel, 1 the first partition.
      */
     mb_config_rights_e pid_to_rights[MAX_PID];
 } memory_block_t;
