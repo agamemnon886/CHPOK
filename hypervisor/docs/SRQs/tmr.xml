@@ -63,7 +63,7 @@
     channel 2).</para>
     <formalpara>
       <title>Rationale</title>
-      <para>JetOS for x86_64 uses channel 0 for its tick and channel 2 to
+      <para>JetOS for x86_64 uses channel 0 as its timer and channel 2 to
         measure the time stamp counter.</para>
     </formalpara>
     <formalpara>
@@ -97,14 +97,17 @@
 
   <section xml:id="SRQ_HV_TMR_006" role="requirement">
     <title><phrase role="srq">SRQ_HV_TMR_006</phrase></title>
-    <para>On x86_64 the hypervisor shall give the guest IRQ 0 at the
-    rate programmed for channel 0 of its 8254 timer, by the timer of the
-    local APIC, dropping the interrupts that the guest has
-    missed.</para>
+    <para>On x86_64 the hypervisor shall give the guest IRQ 0 by the
+    timer of the local APIC: at the rate programmed for channel 0 of
+    its 8254 timer in the periodic modes 2 and 3, dropping the
+    interrupts that the guest has missed, and once, after the time
+    programmed for it, in mode 0.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>JetOS for x86_64 takes its tick from channel 0, and a guest
-      that was late must not get a burst of ticks.</para>
+      <para>JetOS for x86_64 lets channel 0 interrupt once, at the
+        next moment at which it has something to do; its older
+        versions take a periodic tick from it. A guest that was late
+        must not get a burst of ticks.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -122,7 +125,12 @@
         HLRQ_LAPIC_LAPIC_TIMER_STOP_01
         HLRQ_SVM_DELIVER_TICKS_01
         HLRQ_VPIT_PERIODIC_02
-        HLRQ_VPIT_VPIT_TIMER_RUNNING_02</para>
+        HLRQ_VPIT_VPIT_TIMER_RUNNING_02
+        HLRQ_VPIT_INTERRUPTS_01
+        HLRQ_VPIT_INTERRUPTS_02
+        HLRQ_VPIT_UPDATE_TIMER_02
+        HLRQ_VPIT_UPDATE_TIMER_03
+        HLRQ_LAPIC_LAPIC_TIMER_ONCE_01</para>
     </formalpara>
   </section>
 
@@ -133,7 +141,8 @@
     the VM starts.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>JetOS for arm64 takes its system time and its tick from them.</para>
+      <para>JetOS for arm64 takes its system time and its timer from
+        them.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -152,7 +161,8 @@
     virtual timer to the guest through the virtual CPU interface.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>JetOS for arm64 takes its system time and its tick from them.</para>
+      <para>JetOS for arm64 takes its system time and its timer from
+        them.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

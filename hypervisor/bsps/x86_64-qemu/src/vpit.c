@@ -61,6 +61,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator; pit_command() names the largest mode and the difference
  * of its aliases (PIT_MODE_MAX, PIT_MODE_ALIAS).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: channel 0 also raises IRQ 0 in
+ * mode 0, once.
  */
 
 /**
@@ -250,18 +253,18 @@ static bool periodic(const vpit_channel_t *ch)
 }
 
 /**
- * @funcname vpit_timer_running
+ * @funcname interrupts
  *
  * @description
- * Tells whether channel 0 raises IRQ 0 periodically (svm.c then turns the
- * local APIC timer ticks into IRQ 0).
+ * Tells whether a channel counts in a mode in which channel 0 raises IRQ 0:
+ * once (mode 0) or periodically (modes 2 and 3).
  *
  * @params
  * @table
- * @row{pit, const vpit_t *, [in] The virtual PIT.}
+ * @row{ch, const vpit_channel_t *, [in] The channel.}
  * @endtable
  *
- * @return true if channel 0 counts in a periodic mode.
+ * @return true if it does, false otherwise.
  *
  * @globals
  * None.
@@ -270,37 +273,90 @@ static bool periodic(const vpit_channel_t *ch)
  * None.
  *
  * @hlr
- * - @hlrid{HLRQ_VPIT_VPIT_TIMER_RUNNING_01}: If channel 0 counts in a periodic
- *   mode, raising IRQ 0 periodically, @p vpit_timer_running() shall return
+ * - @hlrid{HLRQ_VPIT_INTERRUPTS_01}: If the mode of the channel is 0, 2 or 3,
+ *   @p interrupts() shall return true.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_INTERRUPTS_01}
+ * - @hlrid{HLRQ_VPIT_INTERRUPTS_02}: If the mode of the channel is none of
+ *   these, @p interrupts() shall return false.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_INTERRUPTS_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_VPIT_INTERRUPTS_01}: If @p mode of the channel is
+ *   @p{PIT_MODE_ONCE} or @p periodic() returns true for it, @p interrupts()
+ *   shall return true.
+ *   @traced_from{HLRQ_VPIT_INTERRUPTS_01}
+ * - @llrid{LLRQ_VPIT_INTERRUPTS_02}: If @p mode of the channel is not
+ *   @p{PIT_MODE_ONCE} and @p periodic() returns false for it, @p interrupts()
+ *   shall return false.
+ *   @traced_from{HLRQ_VPIT_INTERRUPTS_02}
+ *
+ * @design
+ * 1. Return @p{(ch->mode == PIT_MODE_ONCE) || periodic(ch)}.
+ *    @llrref{LLRQ_VPIT_INTERRUPTS_01}, @llrref{LLRQ_VPIT_INTERRUPTS_02}
+ *
+ * @calls
+ * - periodic()
+ */
+static bool interrupts(const vpit_channel_t *ch)
+{
+    return (ch->mode == PIT_MODE_ONCE) || periodic(ch);
+}
+
+/**
+ * @funcname vpit_timer_running
+ *
+ * @description
+ * Tells whether channel 0 raises IRQ 0, once or periodically (svm.c then turns
+ * the interrupts of the local APIC timer into IRQ 0).
+ *
+ * @params
+ * @table
+ * @row{pit, const vpit_t *, [in] The virtual PIT.}
+ * @endtable
+ *
+ * @return true if channel 0 counts in a mode that raises IRQ 0.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_VPIT_VPIT_TIMER_RUNNING_01}: If channel 0 counts in a mode that
+ *   raises IRQ 0, once or periodically, @p vpit_timer_running() shall return
  *   true.
  *   @traced_from{SRQ_HV_TMR_006}
  *   @traces_to{LLRQ_VPIT_VPIT_TIMER_RUNNING_01}
  * - @hlrid{HLRQ_VPIT_VPIT_TIMER_RUNNING_02}: If channel 0 does not count or is
- *   not in a periodic mode, @p vpit_timer_running() shall return false.
+ *   not in such a mode, @p vpit_timer_running() shall return false.
  *   @traced_from{SRQ_HV_TMR_006}
  *   @traces_to{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}
  *
  * @llr
  * - @llrid{LLRQ_VPIT_VPIT_TIMER_RUNNING_01}: If @p counting of channel 0 is
- *   true and @p periodic() returns true for channel 0, @p vpit_timer_running()
+ *   true and @p interrupts() returns true for channel 0,
+ *   @p vpit_timer_running()
  *   shall return true.
  *   @traced_from{HLRQ_VPIT_VPIT_TIMER_RUNNING_01}
  * - @llrid{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}: If @p counting of channel 0 is
- *   false, or @p periodic() returns false for channel 0,
+ *   false, or @p interrupts() returns false for channel 0,
  *   @p vpit_timer_running() shall return false.
  *   @traced_from{HLRQ_VPIT_VPIT_TIMER_RUNNING_02}
  *
  * @design
- * 1. Return @p{pit->channel[0].counting && periodic(&pit->channel[0])}.
+ * 1. Return @p{pit->channel[0].counting && interrupts(&pit->channel[0])}.
  *    @llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_01},
  *    @llrref{LLRQ_VPIT_VPIT_TIMER_RUNNING_02}
  *
  * @calls
- * - periodic()
+ * - interrupts()
  */
 bool vpit_timer_running(const vpit_t *pit)
 {
-    return pit->channel[0].counting && periodic(&pit->channel[0]);
+    return pit->channel[0].counting && interrupts(&pit->channel[0]);
 }
 
 /**
@@ -528,8 +584,9 @@ static bool output(const vpit_channel_t *ch)
  * @funcname update_timer
  *
  * @description
- * Programs the local APIC timer of this CPU for channel 0's period, or
- * stops it if channel 0 isn't counting periodically.
+ * Programs the local APIC timer of this CPU for the count of channel 0: once in
+ * mode 0, with its period in a periodic mode. Stops it if channel 0 isn't
+ * counting, or raises no IRQ 0 in its mode.
  *
  * @params
  * @table
@@ -541,40 +598,60 @@ static bool output(const vpit_channel_t *ch)
  *
  * @locals
  * @table
- * @row{count, uint64_t, The period in local APIC timer ticks}
+ * @row{count, uint64_t, The time in local APIC timer ticks}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_VPIT_UPDATE_TIMER_01}: @p update_timer() shall give the guest
- *   IRQ 0 at the rate programmed for channel 0, by the local APIC timer of its
- *   CPU.
+ * - @hlrid{HLRQ_VPIT_UPDATE_TIMER_01}: If channel 0 counts in a periodic mode,
+ *   @p update_timer() shall give the guest IRQ 0 at the rate programmed for the
+ *   channel, by the local APIC timer of its CPU.
  *   @traced_from{SRQ_HV_TMR_006}
  *   @traces_to{LLRQ_VPIT_UPDATE_TIMER_01, LLRQ_VPIT_UPDATE_TIMER_02,
- *     LLRQ_VPIT_UPDATE_TIMER_03, LLRQ_VPIT_UPDATE_TIMER_04}
+ *     LLRQ_VPIT_UPDATE_TIMER_03, LLRQ_VPIT_UPDATE_TIMER_05}
+ * - @hlrid{HLRQ_VPIT_UPDATE_TIMER_02}: If channel 0 counts in mode 0,
+ *   @p update_timer() shall give the guest IRQ 0 once, after the time
+ *   programmed for the channel, by the local APIC timer of its CPU.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_UPDATE_TIMER_01, LLRQ_VPIT_UPDATE_TIMER_02,
+ *     LLRQ_VPIT_UPDATE_TIMER_03, LLRQ_VPIT_UPDATE_TIMER_06}
+ * - @hlrid{HLRQ_VPIT_UPDATE_TIMER_03}: If channel 0 does not count, or counts
+ *   in another mode, @p update_timer() shall stop the local APIC timer of the
+ *   CPU.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_VPIT_UPDATE_TIMER_04}
  *
  * @llr
  * - @llrid{LLRQ_VPIT_UPDATE_TIMER_01}: If @p counting of the channel is true,
- *   @p periodic() returns true for it and @p reload times the result of
- *   @p hv_lapic_hz() divided by @p{HV_PIT_HZ} is 0, @p update_timer() shall
- *   call @p lapic_timer_periodic() once with 1.
- *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
- * - @llrid{LLRQ_VPIT_UPDATE_TIMER_02}: If @p counting is true, @p periodic()
+ *   @p interrupts() returns true for it and @p reload times the result of
+ *   @p hv_lapic_hz() divided by @p{HV_PIT_HZ} is 0, the count for the timer
+ *   shall be 1.
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01, HLRQ_VPIT_UPDATE_TIMER_02}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_02}: If @p counting is true, @p interrupts()
  *   returns true and @p reload times the result of @p hv_lapic_hz() divided by
- *   @p{HV_PIT_HZ} is more than @p{LAPIC_MAX_COUNT}, @p update_timer() shall
- *   call @p lapic_timer_periodic() once with @p{LAPIC_MAX_COUNT}.
- *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
- * - @llrid{LLRQ_VPIT_UPDATE_TIMER_03}: If @p counting is true, @p periodic()
+ *   @p{HV_PIT_HZ} is more than @p{LAPIC_MAX_COUNT}, the count for the timer
+ *   shall be @p{LAPIC_MAX_COUNT}.
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01, HLRQ_VPIT_UPDATE_TIMER_02}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_03}: If @p counting is true, @p interrupts()
  *   returns true and @p reload times the result of @p hv_lapic_hz() divided by
- *   @p{HV_PIT_HZ} is from 1 to @p{LAPIC_MAX_COUNT}, @p update_timer() shall
- *   call @p lapic_timer_periodic() once with that value.
- *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
+ *   @p{HV_PIT_HZ} is from 1 to @p{LAPIC_MAX_COUNT}, the count for the timer
+ *   shall be that value.
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01, HLRQ_VPIT_UPDATE_TIMER_02}
  * - @llrid{LLRQ_VPIT_UPDATE_TIMER_04}: If @p counting of the channel is false,
- *   or @p periodic() returns false for it, @p update_timer() shall call
- *   @p lapic_timer_stop() once, without calling @p lapic_timer_periodic().
+ *   or @p interrupts() returns false for it, @p update_timer() shall call
+ *   @p lapic_timer_stop() once, without calling @p lapic_timer_periodic() or
+ *   @p lapic_timer_once().
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_03}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_05}: If @p counting is true, @p interrupts()
+ *   returns true and @p periodic() returns true, @p update_timer() shall call
+ *   @p lapic_timer_periodic() once with the count for the timer.
  *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_01}
+ * - @llrid{LLRQ_VPIT_UPDATE_TIMER_06}: If @p counting is true, @p interrupts()
+ *   returns true and @p periodic() returns false, @p update_timer() shall call
+ *   @p lapic_timer_once() once with the count for the timer.
+ *   @traced_from{HLRQ_VPIT_UPDATE_TIMER_02}
  *
  * @design
- * 1. If @p{ch->counting} is true and @p{periodic(ch)} is true:
+ * 1. If @p{ch->counting} is true and @p{interrupts(ch)} is true:
  *    @llrref{LLRQ_VPIT_UPDATE_TIMER_01}, @llrref{LLRQ_VPIT_UPDATE_TIMER_02},
  *    @llrref{LLRQ_VPIT_UPDATE_TIMER_03}
  *    1. Set @p count to
@@ -584,20 +661,26 @@ static bool output(const vpit_channel_t *ch)
  *    3. Otherwise, if @p count is greater than @p{LAPIC_MAX_COUNT}:
  *       @llrref{LLRQ_VPIT_UPDATE_TIMER_02}, @llrref{LLRQ_VPIT_UPDATE_TIMER_03}
  *       1. Set @p count to @p{LAPIC_MAX_COUNT}.
- *    4. Call @p lapic_timer_periodic() with the argument @p{(uint32_t) count}.
+ *    4. If @p{periodic(ch)} is true: @llrref{LLRQ_VPIT_UPDATE_TIMER_05}
+ *       1. Call @p lapic_timer_periodic() with the argument
+ *          @p{(uint32_t) count}.
+ *    5. Otherwise: @llrref{LLRQ_VPIT_UPDATE_TIMER_06}
+ *       1. Call @p lapic_timer_once() with the argument @p{(uint32_t) count}.
  * 2. Otherwise: @llrref{LLRQ_VPIT_UPDATE_TIMER_04}
  *    1. Call @p lapic_timer_stop().
  *
  * @calls
- * - periodic()
+ * - interrupts()
  * - hv_lapic_hz()
+ * - periodic()
  * - lapic_timer_periodic()
+ * - lapic_timer_once()
  * - lapic_timer_stop()
  */
 static void update_timer(const vpit_channel_t *ch)
 {
-    if (ch->counting && periodic(ch)) {
-        // The same period in local APIC timer ticks.
+    if (ch->counting && interrupts(ch)) {
+        // The same time in local APIC timer ticks.
         uint64_t count = ((uint64_t) ch->reload * hv_lapic_hz())
                          / HV_PIT_HZ;
 
@@ -608,7 +691,11 @@ static void update_timer(const vpit_channel_t *ch)
         } else {
             // In range.
         }
-        lapic_timer_periodic((uint32_t) count);
+        if (periodic(ch)) {
+            lapic_timer_periodic((uint32_t) count);
+        } else {
+            lapic_timer_once((uint32_t) count);
+        }
     } else {
         lapic_timer_stop();
     }

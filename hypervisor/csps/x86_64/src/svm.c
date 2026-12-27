@@ -65,6 +65,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: handle_hlt() looks for an
+ * interrupt of the timer that has come already before it waits for the next
+ * one: a timer that interrupts once gives no other.
  */
 
 /**
@@ -775,9 +779,9 @@ static void inject_exception(vmcb_t *vmcb, uint32_t vector)
  * @funcname deliver_ticks
  *
  * @description
- * Turns the local APIC timer ticks counted on this CPU into IRQ 0 of the
- * VM's virtual PIC, if the virtual PIT is running. Missed ticks are dropped:
- * JetOS keeps its time with the TSC.
+ * Turns the interrupts of the local APIC timer counted on this CPU into one
+ * IRQ 0 of the VM's virtual PIC, if the virtual PIT is running. Periodic ones
+ * that the guest has missed are dropped: JetOS keeps its time with the TSC.
  *
  * @params
  * @table
@@ -794,8 +798,8 @@ static void inject_exception(vmcb_t *vmcb, uint32_t vector)
  * @hlr
  * - @hlrid{HLRQ_SVM_DELIVER_TICKS_01}: @p deliver_ticks() shall turn the ticks
  *   of the local APIC timer of the CPU into IRQ 0 of the VM's virtual PIC while
- *   channel 0 of its virtual timer runs periodically, dropping ticks that the
- *   guest missed.
+ *   channel 0 of its virtual timer runs, once or periodically, dropping ticks
+ *   that the guest missed.
  *   @traced_from{SRQ_HV_TMR_006}
  *   @traces_to{LLRQ_SVM_DELIVER_TICKS_01, LLRQ_SVM_DELIVER_TICKS_02,
  *     LLRQ_SVM_DELIVER_TICKS_03}
@@ -1024,10 +1028,10 @@ static bool interrupt_ready(const hv_vcpu_t *vcpu)
  *   and return @p{HV_STOP}.
  *   @traced_from{HLRQ_SVM_HANDLE_HLT_02}
  * - @llrid{LLRQ_SVM_HANDLE_HLT_03}: If @p{X86_RFLAGS_IF} is set in @p rflags of
- *   the save area of the VMCB, @p handle_hlt() shall call
- *   @p x86_wait_interrupt() and then @p deliver_ticks() with @p cpu and the VM,
- *   while @p interrupt_ready() returns false for the vCPU, and then return
- *   @p{HV_CONTINUE}.
+ *   the save area of the VMCB, @p handle_hlt() shall call @p deliver_ticks()
+ *   with @p cpu and the VM, then call @p x86_wait_interrupt() and
+ *   @p deliver_ticks() again as long as @p interrupt_ready() returns false for
+ *   the vCPU, and return @p{HV_CONTINUE}.
  *   @traced_from{HLRQ_SVM_HANDLE_HLT_01}
  *
  * @design
@@ -1045,7 +1049,8 @@ static bool interrupt_ready(const hv_vcpu_t *vcpu)
  *       @p{"halted with interrupts disabled"}.
  *    2. Set @p action to @p{HV_STOP}.
  * 6. Otherwise: @llrref{LLRQ_SVM_HANDLE_HLT_03}
- *    1. While @p{interrupt_ready(vcpu)} is false:
+ *    1. Call @p deliver_ticks() with the arguments @p cpu and @p{vcpu->vm}.
+ *    2. While @p{interrupt_ready(vcpu)} is false:
  *       1. Call @p x86_wait_interrupt().
  *       2. Call @p deliver_ticks() with the arguments @p cpu and @p{vcpu->vm}.
  * 7. Return @p action. @llrref{LLRQ_SVM_HANDLE_HLT_02},
@@ -1054,9 +1059,9 @@ static bool interrupt_ready(const hv_vcpu_t *vcpu)
  * @calls
  * - skip_instruction()
  * - vm_print()
+ * - deliver_ticks()
  * - interrupt_ready()
  * - x86_wait_interrupt()
- * - deliver_ticks()
  */
 static hv_action_e handle_hlt(hv_cpu_t *cpu)
 {
@@ -1069,7 +1074,10 @@ static hv_action_e handle_hlt(hv_cpu_t *cpu)
         vm_print(vcpu->vm, "halted with interrupts disabled");
         action = HV_STOP;
     } else {
-        // Sleep until a timer tick gives the guest an interrupt.
+        // The timer may have interrupted since the last run of the guest: if
+        // it does so only once, no other interrupt would end the sleep.
+        deliver_ticks(cpu, vcpu->vm);
+        // Sleep until the timer gives the guest an interrupt.
         while (!interrupt_ready(vcpu)) {
             x86_wait_interrupt();
             deliver_ticks(cpu, vcpu->vm);

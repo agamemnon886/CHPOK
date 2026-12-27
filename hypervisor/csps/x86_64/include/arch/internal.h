@@ -62,6 +62,8 @@
  * (HV_CPU_STACK_SIZE for HV_BOOT_STACK_SIZE and AP_STACK_SIZE), HV_WORD_SIZE
  * (it was HV_WORD_ALIGN), HV_TABLE_ENTRIES (NPT_ENTRIES), HV_START_TIMEOUT_US
  * (AP_START_TIMEOUT_US) and hv_udelay().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: PIT_MODE_ONCE, lapic_timer_once().
  */
 
 /*
@@ -1323,6 +1325,14 @@ extern volatile uint32_t hv_ap_cpu_index;
 #define PIT_MAX_COUNT       0x10000U
 
 /**
+ * @macroname PIT_MODE_ONCE
+ *
+ * @description
+ * The mode 0 of the 8254 timer: one interrupt when the count has reached 0.
+ */
+#define PIT_MODE_ONCE       0U
+
+/**
  * @macroname PIT_MODE_MAX
  *
  * @description
@@ -1387,6 +1397,7 @@ void lapic_init_cpu(void);
 uint32_t lapic_id(void);
 void lapic_eoi(void);
 void lapic_timer_periodic(uint32_t count);
+void lapic_timer_once(uint32_t count);
 void lapic_timer_oneshot(uint32_t count);
 void lapic_timer_stop(void);
 uint32_t lapic_timer_current(void);

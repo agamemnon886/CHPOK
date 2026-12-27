@@ -52,6 +52,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: lapic_timer_once().
  */
 
 /**
@@ -387,6 +389,52 @@ void lapic_eoi(void)
 void lapic_timer_periodic(uint32_t count)
 {
     lapic_write(LAPIC_LVT_TIMER, LAPIC_TIMER_PERIODIC | HV_VECTOR_TIMER);
+    lapic_write(LAPIC_TIMER_INIT, count);
+}
+
+/**
+ * @funcname lapic_timer_once
+ *
+ * @description
+ * Starts the local APIC timer: one HV_VECTOR_TIMER interrupt when it has
+ * counted down from count, for a guest whose virtual PIT interrupts once.
+ *
+ * @params
+ * @table
+ * @row{count, uint32_t, [in] The initial count.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LAPIC_LAPIC_TIMER_ONCE_01}: @p lapic_timer_once() shall start
+ *   the local APIC timer counting down once, with an interrupt of the vector
+ *   @p{HV_VECTOR_TIMER} at the end.
+ *   @traced_from{SRQ_HV_TMR_006}
+ *   @traces_to{LLRQ_LAPIC_LAPIC_TIMER_ONCE_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LAPIC_LAPIC_TIMER_ONCE_01}: @p lapic_timer_once() shall write
+ *   with @p lapic_write(), in this order, @p{HV_VECTOR_TIMER} to
+ *   @p{LAPIC_LVT_TIMER} and @p count to @p{LAPIC_TIMER_INIT}.
+ *   @traced_from{HLRQ_LAPIC_LAPIC_TIMER_ONCE_01}
+ *
+ * @design
+ * 1. Call @p lapic_write() with the arguments @p{LAPIC_LVT_TIMER} and
+ *    @p{HV_VECTOR_TIMER}. @llrref{LLRQ_LAPIC_LAPIC_TIMER_ONCE_01}
+ * 2. Call @p lapic_write() with the arguments @p{LAPIC_TIMER_INIT} and
+ *    @p count. @llrref{LLRQ_LAPIC_LAPIC_TIMER_ONCE_01}
+ *
+ * @calls
+ * - lapic_write()
+ */
+void lapic_timer_once(uint32_t count)
+{
+    lapic_write(LAPIC_LVT_TIMER, HV_VECTOR_TIMER);
     lapic_write(LAPIC_TIMER_INIT, count);
 }
 
