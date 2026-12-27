@@ -3,7 +3,10 @@
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     Test of memory blocks, partition P2: it may only read two of the
-    blocks, and has no access to P1_RAM.
+    blocks, and has no access to that of P1.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
+    characters.
 -->
 <Partition>
     <Definition Identifier="2" Name="P2" />

@@ -5,6 +5,9 @@
 
     Test of memory blocks on x86_64-qemu: two partitions, two blocks of RAM and
     the memory of a device (the HPET, a timer). See tests/README and blocks.h.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
+    characters.
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
@@ -21,8 +24,10 @@
         <!-- RAM: the kernel chooses its place, PhysicalAddress isn't used. -->
         <Memory_Block Name="Shared_RAM" VirtualAddress="0xe0000000"
             PhysicalAddress="0" Size="0x1800" />
-        <Memory_Block Name="P1_RAM" VirtualAddress="0xe2000000"
-            PhysicalAddress="0" Size="0x1000" Type="DATA" />
+        <!-- A name of 30 characters, the most that a name can have. -->
+        <Memory_Block Name="RAM_that_only_partition_P1_has"
+            VirtualAddress="0xe2000000" PhysicalAddress="0" Size="0x1000"
+            Type="DATA" />
         <!-- The HPET, a timer. -->
         <Memory_Block Name="Device" VirtualAddress="0xe1000000"
             PhysicalAddress="0xfed00000" Size="0x1000" Type="INPUT_OUTPUT" />

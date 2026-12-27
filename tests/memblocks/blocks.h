@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
+ * characters.
  */
 
 /*
@@ -44,6 +47,10 @@
 #define P1_RAM_ADDRESS 0xe2000000UL
 #define P1_RAM_SIZE 0x1000U
 #define P1_RAM_WORDS (P1_RAM_SIZE / sizeof(uint32_t))
+
+/* The name of the block that only P1 has. It is as long as a name can be: a
+ * MEMORY_BLOCK_NAME_TYPE has no room for a 0 behind it. */
+#define P1_RAM_NAME "RAM_that_only_partition_P1_has"
 
 /* The shared RAM as 32-bit words. P1 writes PATTERN(i) to the word i, and
  * RAM_READY to the last word when all others are written. */

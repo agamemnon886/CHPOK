@@ -353,7 +353,8 @@ ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
 
 memblocks
         Two partitions and three memory blocks: RAM that both share, RAM
-        of P1 only, and the memory of a device, the HPET (a timer) on
+        of P1 only, whose name has 30 characters, the most that a name
+        can have, and the memory of a device, the HPET (a timer) on
         x86_64 and the PL031 (a clock) on arm64, each with a
         configuration of its own (config-<board>.xml). P1 may write to all
         of them and checks: GET_MEMORY_BLOCK_STATUS, that the blocks of

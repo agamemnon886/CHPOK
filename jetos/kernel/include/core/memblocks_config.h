@@ -33,7 +33,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: a memory block may be the memory
  * of a device (is_device, phys_addr).
  * Modified by Kirill Brazhnikov, 2026-12-27: MAX_PID is 33 instead of 32: also
- * the 32nd partition can have access to a memory block.
+ * the 32nd partition can have access to a memory block. The name of a memory
+ * block can have all 30 characters: there is room for the 0 behind them.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -75,7 +76,7 @@ typedef enum {
  * the memory of a device, which has a fixed place.
  */
 typedef struct {
-    char name[MAX_NAME_LENGTH]; /**< Its name. */
+    char name[MAX_NAME_LENGTH + 1]; /**< Its name, with a 0 at the end. */
     uint32_t virt_addr; /**< Its address in the partitions. */
     uint32_t size; /**< Its size, in bytes. */
     pok_bool_t is_device; /**< Whether it is the memory of a device. */

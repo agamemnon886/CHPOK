@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
+ * characters.
  */
 
 /*
@@ -41,6 +44,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
 #include <arinc653/process.h>
@@ -172,8 +176,8 @@ static void check_violation(const char *name, PROCESS_ID_TYPE pid)
 static void test_process(void)
 {
     static const MEMORY_BLOCK_NAME_TYPE shared_name = "Shared_RAM";
-    static const MEMORY_BLOCK_NAME_TYPE p1_name = "P1_RAM";
     static const MEMORY_BLOCK_NAME_TYPE device_name = "Device";
+    MEMORY_BLOCK_NAME_TYPE p1_name;
     MEMORY_BLOCK_STATUS_TYPE status;
     RETURN_CODE_TYPE ret;
     uint32_t other = 0U;
@@ -182,6 +186,7 @@ static void test_process(void)
                                              RAM_SIZE, MB_READ);
     regs = (volatile uint32_t *) check_status(device_name, DEVICE_ADDRESS,
                                               DEVICE_SIZE, MB_READ);
+    (void) memcpy(p1_name, P1_RAM_NAME, sizeof(p1_name));
     GET_MEMORY_BLOCK_STATUS(p1_name, &status, &ret);
     check("SRQ_JET_MEM_005: a block that only P1 may access", ret,
           INVALID_CONFIG);

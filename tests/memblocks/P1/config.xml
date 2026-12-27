@@ -3,6 +3,9 @@
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     Test of memory blocks, partition P1: it may write to every block.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
+    characters.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
@@ -19,7 +22,8 @@
 
     <Memory_Blocks>
         <Memory_Block NameRef="Shared_RAM" UserAccess="READ_WRITE"/>
-        <Memory_Block NameRef="P1_RAM" UserAccess="READ_WRITE"/>
+        <Memory_Block NameRef="RAM_that_only_partition_P1_has"
+            UserAccess="READ_WRITE"/>
         <Memory_Block NameRef="Device" UserAccess="READ_WRITE"/>
     </Memory_Blocks>
 
