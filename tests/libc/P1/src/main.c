@@ -87,7 +87,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries. The checks of clock() don't depend on how long the calls
  * take: clock_gettime() is called before and after it. memcpy(), memmove() and
- * memset() have more checks, in mem_test.c.
+ * memset() have more checks, in mem_test.c. Checks of rand_r(), named after its
+ * HLRs.
  */
 
 /*
@@ -859,6 +860,73 @@ static void test_stdlib(void)
                in_range);
     /* The process ERRNO checks the errno of the main process. */
     errno = saved_errno;
+}
+
+/*
+ * rand_r(): the numbers and the states against the generator computed here,
+ * the numbers of rand() after srand() with the same value, two sequences and
+ * that of rand() that don't disturb each other, and the range of the numbers,
+ * from the largest state on.
+ */
+static void test_rand_r(void)
+{
+    static const unsigned int starts[] = { 1U, 0U, 42U, UINT_MAX };
+    pok_bool_t numbers = TRUE;
+    pok_bool_t states = TRUE;
+    pok_bool_t as_rand = TRUE;
+    pok_bool_t in_range = TRUE;
+    pok_bool_t apart = TRUE;
+    unsigned int a = 5U;
+    unsigned int b = 5U;
+    unsigned int c = 6U;
+    size_t i;
+    int j;
+
+    for (i = 0U; i < (sizeof(starts) / sizeof(starts[0])); i++) {
+        uint32_t want = starts[i];
+        unsigned int seed = starts[i];
+
+        srand(starts[i]);
+        for (j = 0; j < 1000; j++) {
+            int r = rand_r(&seed);
+            uint32_t number;
+
+            want = (want * 1103515245U) + 12345U;
+            number = (want >> 16) & 0x7fffU;
+            if (r != (int) number) {
+                numbers = FALSE;
+            }
+            if (seed != want) {
+                states = FALSE;
+            }
+            if (r != rand()) {
+                as_rand = FALSE;
+            }
+            if ((r < 0) || (r > RAND_MAX)) {
+                in_range = FALSE;
+            }
+        }
+    }
+    check_true("HLRQ_LIBC_RAND_R_RAND_R_01: the numbers of rand_r()",
+               numbers);
+    check_true("HLRQ_LIBC_RAND_R_RAND_R_01: rand_r() stores the state",
+               states);
+    check_true("HLRQ_LIBC_RAND_R_RAND_R_01: rand_r() from 0 to RAND_MAX",
+               in_range);
+    check_true("HLRQ_LIBC_RAND_R_RAND_R_02: the numbers of rand()", as_rand);
+
+    /* b goes on alone, a with the calls for c and of rand() in between. */
+    for (j = 0; j < 100; j++) {
+        int r = rand_r(&a);
+
+        (void) rand_r(&c);
+        (void) rand();
+        if (r != rand_r(&b)) {
+            apart = FALSE;
+        }
+    }
+    check_true("HLRQ_LIBC_RAND_R_RAND_R_01: a state for each sequence",
+               apart && (a == b) && (a != c));
 }
 
 /*
@@ -3413,6 +3481,7 @@ void main(void)
     test_memory();
     test_string_hlr();
     test_stdlib();
+    test_rand_r();
     test_malloc();
     test_inttypes();
     test_strtod();

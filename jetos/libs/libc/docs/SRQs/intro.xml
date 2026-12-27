@@ -62,6 +62,11 @@
     (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions are
     required by the document <citetitle>libm System
     Requirements</citetitle>.</para>
+    <para>The FACE Technical Standard, Edition 3.2, lists the interfaces that an
+    operating system provides to its partitions, by profile. It refers to the
+    edition of 2008 of POSIX.1. The library also provides the interfaces of the
+    profile Security for ARINC 653 partitions that the edition of 2024 has
+    removed: <literal>rand_r()</literal>.</para>
     <para>A process of POSIX.1-2024 is a partition of JetOS, and a thread
     is an ARINC 653 process of the partition: what the standard says of
     the threads of a process applies to the ARINC 653 processes of a
@@ -85,6 +90,7 @@
     the reference page of <literal>strlen()</literal> in XSH, and
     <quote>XBD <literal>&lt;string.h&gt;</literal></quote> that of the
     header. Each chapter names the pages of the standard that it follows.
+    POSIX.1-2008 is the edition before it, IEEE Std 1003.1-2008 (Issue 7).
     The standard may be read and kept only for personal use: the
     requirements say in their own words what they require, and no text
     of the standard is reproduced here.</para>

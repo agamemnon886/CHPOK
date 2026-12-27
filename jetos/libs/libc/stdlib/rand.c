@@ -33,7 +33,8 @@
  * the functions.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
- * of the libraries.
+ * of the libraries. The constants of the generator have names, the macros
+ * __LIBC_RAND_* of <stdlib.h>, which rand_r() uses, too.
  */
 
 /**
@@ -82,14 +83,18 @@ static uint64_t rand_state = 1U;
  *
  * @llr
  * - @llrid{LLRQ_LIBC_RAND_RAND_01}: @p rand() shall set @p{rand_state} to
- *   @p{rand_state} times 1103515245 plus 12345, modulo 2 to the power 64, and
- *   return the new @p{rand_state} divided by 65536, modulo 32768.
+ *   @p{rand_state} times @p{__LIBC_RAND_MULTIPLIER} plus
+ *   @p{__LIBC_RAND_INCREMENT}, modulo 2 to the power 64, and return the new
+ *   @p{rand_state} divided by @p{__LIBC_RAND_DIVISOR}, modulo
+ *   @p{__LIBC_RAND_NUMBERS}.
  *   @traced_from{HLRQ_LIBC_RAND_RAND_01, HLRQ_LIBC_RAND_RAND_02}
  *
  * @design
- * 1. Set @p{rand_state} to @p{(rand_state * 1103515245U) + 12345U}.
+ * 1. Set @p{rand_state} to
+ *    @p{(rand_state * __LIBC_RAND_MULTIPLIER) + __LIBC_RAND_INCREMENT}.
  *    @llrref{LLRQ_LIBC_RAND_RAND_01}
- * 2. Set @p value to @p{(rand_state / 65536U) % 32768U}.
+ * 2. Set @p value to
+ *    @p{(rand_state / __LIBC_RAND_DIVISOR) % __LIBC_RAND_NUMBERS}.
  *    @llrref{LLRQ_LIBC_RAND_RAND_01}
  * 3. Return @p{(int)value}. @llrref{LLRQ_LIBC_RAND_RAND_01}
  *
@@ -100,8 +105,9 @@ int rand(void)
 {
     uint64_t value;
 
-    rand_state = (rand_state * 1103515245U) + 12345U;
-    value = (rand_state / 65536U) % 32768U;
+    rand_state = (rand_state * __LIBC_RAND_MULTIPLIER) +
+                 __LIBC_RAND_INCREMENT;
+    value = (rand_state / __LIBC_RAND_DIVISOR) % __LIBC_RAND_NUMBERS;
     return (int) value;
 }
 

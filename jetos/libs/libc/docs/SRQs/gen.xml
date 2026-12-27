@@ -79,12 +79,14 @@
     <title><phrase role="srq">SRQ_LIBC_GEN_003</phrase></title>
     <para>When an application defines <literal>_POSIX_C_SOURCE</literal> as
       <literal>202405L</literal> before it includes a header of the C library,
-      the header shall declare only the interfaces that this document requires
-      of it and names that are reserved for the implementation.</para>
+      the header shall declare only the interfaces of POSIX.1-2024 that this
+      document requires of it and names that are reserved for the
+      implementation.</para>
     <formalpara>
       <title>Rationale</title>
       <para>An application may then use every other name for its own objects
-        and functions.</para>
+        and functions, also the names that POSIX.1-2024 has removed, such as
+        <literal>rand_r()</literal>.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

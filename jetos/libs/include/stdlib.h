@@ -46,15 +46,18 @@
  * nothing would check.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
- * of the libraries.
+ * of the libraries. rand_r() is declared, unless the application asks for the
+ * edition of 2024 of POSIX.1, which has removed it; the constants of the
+ * generator of rand() and rand_r() are macros.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
  * <stdlib.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it declares and defines the
- * standard names. Its include guard is a name reserved for the implementation,
- * so that an application may use every other name.
+ * standard names. Its include guard and the macros __LIBC_RAND_*, which only the
+ * library uses, are names reserved for the implementation, so that an
+ * application may use every other name.
  *
  * MISRA C:2025 Rule 21.9 deviation (this header): it declares bsearch() and
  * qsort(), which the standard requires of the library.
@@ -133,6 +136,52 @@ typedef struct {
  */
 #define RAND_MAX 32767
 
+/**
+ * @name The generator of rand() and rand_r()
+ * The linear congruential generator of the example of the C standard: the next
+ * state is the state times the multiplier plus the increment, and the number is
+ * the new state divided by the divisor, modulo the count of the numbers. The
+ * macros are for the library only; their names are reserved.
+ * @{
+ */
+
+/**
+ * @macroname __LIBC_RAND_MULTIPLIER
+ *
+ * @description
+ * The multiplier of the generator: 1103515245. With this one and the odd
+ * increment, the state takes every value of its type before one comes again.
+ */
+#define __LIBC_RAND_MULTIPLIER 1103515245U
+
+/**
+ * @macroname __LIBC_RAND_INCREMENT
+ *
+ * @description
+ * What the generator adds to the product: 12345, an odd number.
+ */
+#define __LIBC_RAND_INCREMENT 12345U
+
+/**
+ * @macroname __LIBC_RAND_DIVISOR
+ *
+ * @description
+ * The divisor that leaves the 16 low bits of the state out of the number:
+ * 65536. These bits come again after a short time, the lowest one after two
+ * numbers.
+ */
+#define __LIBC_RAND_DIVISOR 65536U
+
+/**
+ * @macroname __LIBC_RAND_NUMBERS
+ *
+ * @description
+ * The count of the different numbers, from 0 to @p{RAND_MAX}.
+ */
+#define __LIBC_RAND_NUMBERS ((unsigned int) RAND_MAX + 1U)
+
+/** @} */
+
 /** @prototypes */
 void abort(void); /* never returns */
 int abs(int i);
@@ -168,5 +217,17 @@ long long strtoll(const char *nptr, char **endptr, int base);
 unsigned long strtoul(const char *str, char **endptr, int base);
 unsigned long long strtoull(const char *str, char **endptr, int base);
 /** @endprototypes */
+
+/*
+ * POSIX.1-2008 has rand_r() and POSIX.1-2024 has removed it: an application
+ * that asks for the edition of 2024 (_POSIX_C_SOURCE from 202405L or
+ * _XOPEN_SOURCE from 800 on) may use the name for something else.
+ */
+#if !(defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE >= 202405L)) && \
+    !(defined(_XOPEN_SOURCE) && (_XOPEN_SOURCE >= 800))
+/** @prototypes */
+int rand_r(unsigned int *seed);
+/** @endprototypes */
+#endif
 
 #endif /* _LIBJET_STDLIB_H */

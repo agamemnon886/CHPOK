@@ -535,7 +535,7 @@ partition. The headers of the profile:
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
-| `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers, the allocation of memory on the heap of the partition, `abort()` |
+| `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
 | `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
@@ -569,6 +569,11 @@ with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
   adds the XSI names of `<math.h>`. The configuration header
   `jetos/libs/include/config.h`, which the build includes in every file of a
   partition, and the APEX interface (`libarinc653`) are extensions.
+- `rand_r()` is a function of the edition of 2008 that POSIX.1-2024 has
+  removed; the FACE Technical Standard, which refers to that edition, requires
+  it for the profile Security. It is declared unless the application asks for
+  the edition of 2024 (`_POSIX_C_SOURCE` from `202405L` or `_XOPEN_SOURCE` from
+  800 on): then its name is free for the application.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
