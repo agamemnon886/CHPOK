@@ -29,6 +29,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/include/arinc653/event.h; the comments name the files by their new
  * places.
+ * Modified by Kirill Brazhnikov, 2026-12-27: MAX_NUMBER_OF_EVENTS is the system
+ * limit, 256, as for the other objects, instead of 63.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -81,9 +83,10 @@ extern pok_arinc653_event_layer_t pok_arinc653_events_layers[];
  * @macroname MAX_NUMBER_OF_EVENTS
  *
  * @description
- * The maximum number of events of a partition (implementation dependent).
+ * The maximum number of events of a partition
+ * (SYSTEM_LIMIT_NUMBER_OF_EVENTS).
  */
-#define MAX_NUMBER_OF_EVENTS 63
+#define MAX_NUMBER_OF_EVENTS SYSTEM_LIMIT_NUMBER_OF_EVENTS
 
 /**
  * @typename EVENT_ID_TYPE

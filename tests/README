@@ -322,6 +322,16 @@ processes
         That needs the whole area that the kernel shares with a partition: if
         it is too small, it overlaps the code of the partition.
 
+objects
+        One partition with 256 buffers, blackboards, semaphores, events and
+        mutexes, as many of each kind as a partition may have
+        (MAX_NUMBER_OF_BUFFERS, ...). It checks that all of them can be
+        created, and that one more of each kind is refused with
+        INVALID_CONFIG; that each keeps its content while all others have
+        theirs, so that no two share memory; and that each is found by its
+        name. The messages need exactly the memory that config.xml has for
+        them (Data_Size).
+
 ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
         other end of each channel: it does what P1 tells it to and sends back
         what came of it (ports.h). P1 checks: the creation of ports, with

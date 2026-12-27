@@ -1088,7 +1088,8 @@ is a GDB thread:
 
 The tests under `tests/` check the APEX services against ARINC 653, the
 ports between partitions (`tests/ports`), a partition with as many processes as
-possible (`tests/processes`), the memory blocks (`tests/memblocks`), the wait
+possible (`tests/processes`) or with as many buffers, events, ... as possible
+(`tests/objects`), the memory blocks (`tests/memblocks`), the wait
 queues of critical sections (`tests/msections`), the C library (`tests/libc`)
 and the mathematical library (`tests/libm`). They are built like the examples
 and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`

@@ -29,6 +29,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/include/arinc653/semaphore.h; the comments name the files by their new
  * places.
+ * Modified by Kirill Brazhnikov, 2026-12-27: MAX_NUMBER_OF_SEMAPHORES is the
+ * system limit, 256, as for the other objects, instead of 63.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -80,9 +82,10 @@ extern pok_arinc653_semaphore_layer_t pok_arinc653_semaphores_layers[];
  * @macroname MAX_NUMBER_OF_SEMAPHORES
  *
  * @description
- * The maximum number of semaphores of a partition (implementation dependent).
+ * The maximum number of semaphores of a partition
+ * (SYSTEM_LIMIT_NUMBER_OF_SEMAPHORES).
  */
-#define MAX_NUMBER_OF_SEMAPHORES 63
+#define MAX_NUMBER_OF_SEMAPHORES SYSTEM_LIMIT_NUMBER_OF_SEMAPHORES
 
 /**
  * @macroname MAX_SEMAPHORE_VALUE

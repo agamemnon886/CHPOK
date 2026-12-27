@@ -1,0 +1,20 @@
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the largest number of objects, partition P1: 256 of each kind, as
+    many as a partition may have. The messages of the buffers and blackboards
+    need exactly the memory that they get here (see src/main.c).
+-->
+<Partition>
+    <Definition Identifier="1" Name="P1" />
+    <Memory Bytes="300K" />
+    <Threads Count="1" />
+
+    <ARINC653_Buffers Data_Size="6K" Count="256" />
+    <ARINC653_Blackboards Data_Size="2K" Count="256" />
+    <ARINC653_Events Count="256" />
+    <ARINC653_Semaphores Count="256" />
+    <ARINC653_Mutexes Count="256" />
+    <ARINC653_Ports />
+</Partition>
