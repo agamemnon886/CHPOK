@@ -369,7 +369,7 @@ There are these limits:
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
 | `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, 8 KiB of stack for each process, and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
 | The image of a partition, with its variables | `Bytes` of its `<Memory>` |
-| The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, and the page tables | 15 MiB, which are in front of the memory of the partitions on both boards |
+| The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, and 4 KiB for the console of each partition | 15 MiB, which are in front of the memory of the partitions on both boards |
 | `<Memory_Block>` | the addresses from 0x80000000 to 0xffffffff, from a multiple of 4096 on (see "Memory blocks") |
 
 For a new example, test, benchmark or configuration, a directory with such a

@@ -73,6 +73,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from kernel/core/printf.c;
  * the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: printf() waits until the main
+ * console has room for its message if interrupts are enabled when it is called.
  */
 
 /**
@@ -398,7 +401,8 @@ static void close_buffered_output(s_file_t *file)
  *
  * @description
  * Formatted output to the main console (C standard, with the conversions of
- * jet_format()), written as one message with preemption disabled.
+ * jet_format()), written as one message with preemption disabled. If preemption
+ * was enabled, it first waits until the message has room.
  *
  * @params
  * @table
@@ -424,7 +428,12 @@ static void close_buffered_output(s_file_t *file)
  *   message, with preemption disabled while it is formatted and written, and
  *   return 0.
  *   @traced_from{SRQ_JET_CONS_002, SRQ_JET_LIB_002}
- *   @traces_to{LLRQ_PRINTF_PRINTF_01, LLRQ_PRINTF_PRINTF_02}
+ *   @traces_to{LLRQ_PRINTF_PRINTF_01, LLRQ_PRINTF_PRINTF_02,
+ *     LLRQ_PRINTF_PRINTF_04}
+ * - @hlrid{HLRQ_PRINTF_PRINTF_02}: If preemption is enabled, @p printf() shall
+ *   wait, before it writes, until the main console has room for a message.
+ *   @traced_from{SRQ_JET_CONS_005}
+ *   @traces_to{LLRQ_PRINTF_PRINTF_03}
  *
  * @llr
  * - @llrid{LLRQ_PRINTF_PRINTF_01}: @p printf() shall call
@@ -436,37 +445,61 @@ static void close_buffered_output(s_file_t *file)
  *   @p ja_preempt_enable() at the end if and only if @p ja_preempt_enabled()
  *   returned true at entry.
  *   @traced_from{HLRQ_PRINTF_PRINTF_01}
+ * - @llrid{LLRQ_PRINTF_PRINTF_03}: If @p ja_preempt_enabled() returned true at
+ *   entry, @p printf() shall call, before @p init_buffered_output() and as long
+ *   as @p jet_console_has_room() returns false, @p jet_console_send(),
+ *   @p ja_preempt_enable() and @p ja_preempt_disable(), in this order.
+ *   @traced_from{HLRQ_PRINTF_PRINTF_02}
+ * - @llrid{LLRQ_PRINTF_PRINTF_04}: If @p ja_preempt_enabled() returned false at
+ *   entry, @p printf() shall not call @p jet_console_has_room().
+ *   @traced_from{HLRQ_PRINTF_PRINTF_01}
  *
  * @design
  * 1. Call @p ja_preempt_enabled(), and store the result in @p preempt_enabled.
- *    @llrref{LLRQ_PRINTF_PRINTF_02}
+ *    @llrref{LLRQ_PRINTF_PRINTF_02}, @llrref{LLRQ_PRINTF_PRINTF_03},
+ *    @llrref{LLRQ_PRINTF_PRINTF_04}
  * 2. Call @p ja_preempt_disable(). @llrref{LLRQ_PRINTF_PRINTF_01}
- * 3. Call @p init_buffered_output(), and store the result in @p out_file.
+ * 3. While @p preempt_enabled is true and @p jet_console_has_room() is false:
+ *    @llrref{LLRQ_PRINTF_PRINTF_03}, @llrref{LLRQ_PRINTF_PRINTF_04}
+ *    1. Call @p jet_console_send(). @llrref{LLRQ_PRINTF_PRINTF_03}
+ *    2. Call @p ja_preempt_enable(). @llrref{LLRQ_PRINTF_PRINTF_03}
+ *    3. Call @p ja_preempt_disable(). @llrref{LLRQ_PRINTF_PRINTF_03}
+ * 4. Call @p init_buffered_output(), and store the result in @p out_file.
  *    @llrref{LLRQ_PRINTF_PRINTF_01}
- * 4. Use the macro @p va_start() with the arguments @p args and @p format.
+ * 5. Use the macro @p va_start() with the arguments @p args and @p format.
  *    @llrref{LLRQ_PRINTF_PRINTF_01}
- * 5. Call @p jet_format() with the arguments @p{buf_putc}, @p out_file,
+ * 6. Call @p jet_format() with the arguments @p{buf_putc}, @p out_file,
  *    @p format and the address of @p args. @llrref{LLRQ_PRINTF_PRINTF_01}
- * 6. Use the macro @p va_end() with the argument @p args.
+ * 7. Use the macro @p va_end() with the argument @p args.
  *    @llrref{LLRQ_PRINTF_PRINTF_01}
- * 7. Call @p close_buffered_output() with the argument @p out_file.
+ * 8. Call @p close_buffered_output() with the argument @p out_file.
  *    @llrref{LLRQ_PRINTF_PRINTF_01}
- * 8. If @p preempt_enabled is true: @llrref{LLRQ_PRINTF_PRINTF_02}
+ * 9. If @p preempt_enabled is true: @llrref{LLRQ_PRINTF_PRINTF_02}
  *    1. Call @p ja_preempt_enable().
- * 9. Return @p 0. @llrref{LLRQ_PRINTF_PRINTF_01}
+ * 10. Return @p 0. @llrref{LLRQ_PRINTF_PRINTF_01}
  *
  * @calls
  * - ja_preempt_enabled()
  * - ja_preempt_disable()
+ * - jet_console_has_room()
+ * - jet_console_send()
+ * - ja_preempt_enable()
  * - init_buffered_output()
  * - jet_format()
  * - close_buffered_output()
- * - ja_preempt_enable()
  */
 int printf(const char *format, ...)
 {
     pok_bool_t preempt_enabled = ja_preempt_enabled();
+
     ja_preempt_disable();
+    // Without interrupts, it can't wait: a text that has no room is lost.
+    while(preempt_enabled && !jet_console_has_room())
+    {
+        jet_console_send();
+        ja_preempt_enable();
+        ja_preempt_disable();
+    }
 
     va_list args;
     s_file_t* out_file = init_buffered_output();

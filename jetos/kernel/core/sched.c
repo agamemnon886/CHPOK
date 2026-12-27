@@ -92,6 +92,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: the stack of the idle
  * partition has KERNEL_STACK_SIZE_DEFAULT bytes, as those of all others, and
  * idle_stack, which holds an address, is a jet_stack_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: pok_sched_slot_is_over().
  */
 
 /**
@@ -1473,6 +1475,59 @@ pok_time_t get_next_periodic_processing_start(void)
     /* MISRA C:2025 Rule 2.1 deviation: unreachable() never returns, but the
      * compiler isn't told so and needs a value here. */
     return offset;
+}
+
+/**
+ * @funcname pok_sched_slot_is_over
+ *
+ * @description
+ * Tells whether the current slot is over, so that the next call of the module
+ * scheduler begins the next one. The timer interrupt then does nothing else
+ * before that.
+ *
+ * @return TRUE if the slot is over, FALSE otherwise.
+ *
+ * @globals
+ * @table
+ * @row{pok_sched_next_deadline, pok_time_t, When the current slot ends}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}: If the system time has
+ *   reached the end of the current slot, @p pok_sched_slot_is_over() shall
+ *   return true.
+ *   @traced_from{SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}: If the system time has not
+ *   reached the end of the current slot, @p pok_sched_slot_is_over() shall
+ *   return false.
+ *   @traced_from{SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}: If @p pok_sched_next_deadline
+ *   is not greater than the result of @p jet_system_time(),
+ *   @p pok_sched_slot_is_over() shall return true.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}: If @p pok_sched_next_deadline
+ *   is greater than the result of @p jet_system_time(),
+ *   @p pok_sched_slot_is_over() shall return false.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}
+ *
+ * @design
+ * 1. Return @p{pok_sched_next_deadline <= jet_system_time()}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}
+ *
+ * @calls
+ * - ja_system_time()
+ */
+pok_bool_t pok_sched_slot_is_over(void)
+{
+    return pok_sched_next_deadline <= jet_system_time();
 }
 
 /**

@@ -59,6 +59,9 @@
  * nanoseconds for CLOCK_REALTIME and the system time for CLOCK_MONOTONIC;
  * jet_time() adds the system time to the calendar time at boot
  * (jet_boot_calendar_time()).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: jet_on_tick() gives the main
+ * console the next characters of its output buffer.
  */
 
 /**
@@ -75,6 +78,7 @@
 #include <core/time.h>
 #include <core/uaccess.h>
 #include <core/sched.h>
+#include <cons.h>
 
 #include <asp/entries.h> /* jet_on_tick() declaration. */
 
@@ -88,8 +92,9 @@
  * @funcname jet_on_tick
  *
  * @description
- * Called by the board's timer interrupt at each tick: lets the scheduler see
- * that the time changed.
+ * Called by the board's timer interrupt at each tick: gives the main console
+ * the next characters of its output buffer, unless a slot is over, and lets the
+ * scheduler see that the time changed.
  *
  * @globals
  * None.
@@ -102,20 +107,46 @@
  *   evaluate its decisions again at each tick of the timer of the board.
  *   @traced_from{SRQ_JET_TIME_004}
  *   @traces_to{LLRQ_TIME_JET_ON_TICK_01}
+ * - @hlrid{HLRQ_TIME_JET_ON_TICK_02}: If the current slot is not over,
+ *   @p jet_on_tick() shall first give the main console the next characters of
+ *   the output buffer that it takes without waiting.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_TIME_JET_ON_TICK_02}
+ * - @hlrid{HLRQ_TIME_JET_ON_TICK_03}: If the current slot is over,
+ *   @p jet_on_tick() shall write nothing to the main console, so that the next
+ *   slot begins at once.
+ *   @traced_from{SRQ_JET_CONS_012, SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_TIME_JET_ON_TICK_03}
  *
  * @llr
  * - @llrid{LLRQ_TIME_JET_ON_TICK_01}: @p jet_on_tick() shall call
  *   @p pok_sched_on_time_changed() once for each call.
  *   @traced_from{HLRQ_TIME_JET_ON_TICK_01}
+ * - @llrid{LLRQ_TIME_JET_ON_TICK_02}: If @p pok_sched_slot_is_over() returns
+ *   false, @p jet_on_tick() shall call @p jet_console_send() once before
+ *   @p pok_sched_on_time_changed().
+ *   @traced_from{HLRQ_TIME_JET_ON_TICK_02}
+ * - @llrid{LLRQ_TIME_JET_ON_TICK_03}: If @p pok_sched_slot_is_over() returns
+ *   true, @p jet_on_tick() shall not call @p jet_console_send().
+ *   @traced_from{HLRQ_TIME_JET_ON_TICK_03}
  *
  * @design
- * 1. Call @p pok_sched_on_time_changed(). @llrref{LLRQ_TIME_JET_ON_TICK_01}
+ * 1. If @p pok_sched_slot_is_over() is false:
+ *    @llrref{LLRQ_TIME_JET_ON_TICK_02}, @llrref{LLRQ_TIME_JET_ON_TICK_03}
+ *    1. Call @p jet_console_send(). @llrref{LLRQ_TIME_JET_ON_TICK_02}
+ * 2. Call @p pok_sched_on_time_changed(). @llrref{LLRQ_TIME_JET_ON_TICK_01}
  *
  * @calls
+ * - pok_sched_slot_is_over()
+ * - jet_console_send()
  * - pok_sched_on_time_changed()
  */
 void jet_on_tick(void)
 {
+    // Not at the end of a slot: the next one would start later.
+    if(!pok_sched_slot_is_over()) {
+        jet_console_send();
+    }
     pok_sched_on_time_changed();
 }
 

@@ -56,7 +56,7 @@
  * IDs are enumerators, so these lines did nothing.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
- * of the libraries.
+ * of the libraries. The console write system call.
  */
 
 /*
@@ -95,6 +95,26 @@
 #include <uapi/error_arinc_types.h>
 #include <uapi/memblock_types.h>
 #include <uapi/msection.h>
+
+#if defined (POK_NEEDS_CONSOLE) || defined (POK_NEEDS_DEBUG)
+/* POK_SYSCALL_CONSWRITE: jet_console_write_user() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_CONSWRITE(
+    const pok_syscall_args_t* args)
+{
+    return jet_console_write_user(
+        (const char* JET_USER)args->arg1,
+        (size_t)args->arg2);
+}
+#else
+static inline int32_t jet_console_write_user(const char* s, size_t length)
+{
+    return pok_syscall2(POK_SYSCALL_CONSWRITE,
+        (uintptr_t)s,
+        (uintptr_t)length);
+}
+#endif
+#endif /* POK_NEEDS_CONSOLE || POK_NEEDS_DEBUG */
 
 /* POK_SYSCALL_THREAD_CREATE: pok_thread_create() */
 #if defined(__JETOS_KERNEL__)

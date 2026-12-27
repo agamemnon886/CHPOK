@@ -72,6 +72,9 @@
  * spelling __asm__ of the keyword asm.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: an exception in the kernel is
+ * reported on the console directly, after the text in the output buffer.
  */
 
 /**
@@ -463,8 +466,9 @@ static void dump_registers(const interrupt_frame* frame)
  *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
  * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_02}: @p process_exception() shall
  *   stop the kernel after an exception in the kernel itself.
- *   @traced_from{SRQ_JET_INT_004}
- *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
+ *   @traced_from{SRQ_JET_INT_004, SRQ_JET_CONS_015}
+ *   @traces_to{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05,
+ *     LLRQ_INTERRUPT_PROCESS_EXCEPTION_06}
  * - @hlrid{HLRQ_INTERRUPT_PROCESS_EXCEPTION_03}: If the exception is a debug
  *   exception, an NMI, a breakpoint, an invalid opcode, an unavailable
  *   coprocessor or a general protection fault (vectors 1, 2, 3, 6, 7 and 13),
@@ -553,6 +557,10 @@ static void dump_registers(const interrupt_frame* frame)
  *   false, @p process_exception() shall call @p pok_fatal() with
  *   @p{"Unrecoverable exception in kernel"} after @p pok_raise_error().
  *   @traced_from{HLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
+ * - @llrid{LLRQ_INTERRUPT_PROCESS_EXCEPTION_06}: If and only if @p from_user is
+ *   false, @p process_exception() shall call @p jet_console_set_direct() with
+ *   @p{TRUE} before @p dump_registers().
+ *   @traced_from{HLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
  *
  * @design
  * 1. Set @p vector to @p{frame->vector}.
@@ -567,27 +575,30 @@ static void dump_registers(const interrupt_frame* frame)
  * 3. Otherwise: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
  *    1. Set @p name to @p{"reserved"}.
  *    2. Set @p error_id to @p{POK_ERROR_ID_UNHANDLED_INT}.
- * 4. Call @p dump_registers() with the argument @p frame.
+ * 4. If @p from_user is false: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_06}
+ *    1. Call @p jet_console_set_direct() with the argument @p{TRUE}.
+ * 5. Call @p dump_registers() with the argument @p frame.
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03},
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
- * 5. If @p vector is equal to @p{14U}:
+ * 6. If @p vector is equal to @p{14U}:
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_03}
  *    1. Call @p cpu_read_cr2(), and store the result in @p cr2.
  *    2. Evaluate @p{printf_debug("[KERNEL] Raise exception %%s at 0x%%lx.
  *       RIP=0x%%lx\n",}
  *       @p{name, (unsigned long)cr2, (unsigned long)frame->rip)}.
- * 6. Otherwise: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
+ * 7. Otherwise: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_04}
  *    1. Evaluate
  *       @p{printf_debug("[KERNEL] Raise exception %%s. RIP=0x%%lx\n", name,}
  *       @p{(unsigned long)frame->rip)}.
- * 7. Call @p pok_raise_error() with the arguments @p error_id, @p from_user and
+ * 8. Call @p pok_raise_error() with the arguments @p error_id, @p from_user and
  *    @p{(void*)frame->rip}. @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_01},
  *    @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_02}
- * 8. If @p from_user is false: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
+ * 9. If @p from_user is false: @llrref{LLRQ_INTERRUPT_PROCESS_EXCEPTION_05}
  *    1. Call @p pok_fatal() with the argument
  *       @p{"Unrecoverable exception in kernel"}.
  *
  * @calls
+ * - jet_console_set_direct()
  * - dump_registers()
  * - cpu_read_cr2()
  * - printf()
@@ -632,6 +643,11 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
       error_id = POK_ERROR_ID_UNHANDLED_INT;
    }
 
+   if (!from_user)
+   {
+      // The kernel stops: no timer interrupt empties the output buffer.
+      jet_console_set_direct(TRUE);
+   }
    dump_registers(frame);
    if (vector == 14U)
    {

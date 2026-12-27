@@ -50,6 +50,9 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: jet_boot() creates the output
+ * buffer of the main console before it starts the schedule.
  */
 
 /**
@@ -99,6 +102,10 @@
  *   are configured, the scheduler and the channels, in this order.
  *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_CFG_011}
  *   @traces_to{LLRQ_BOOT_JET_BOOT_01}
+ * - @hlrid{HLRQ_BOOT_JET_BOOT_03}: @p jet_boot() shall then create the output
+ *   buffer of the main console.
+ *   @traced_from{SRQ_JET_CONS_010, SRQ_JET_CONS_015}
+ *   @traces_to{LLRQ_BOOT_JET_BOOT_03}
  * - @hlrid{HLRQ_BOOT_JET_BOOT_02}: @p jet_boot() shall then start the schedule,
  *   without returning.
  *   @traced_from{SRQ_JET_BOOT_004, SRQ_JET_BOOT_007}
@@ -111,6 +118,9 @@
  *   @p pok_gdb_thread_init(), @p pok_sched_init(), @p pok_channels_init_all()
  *   and @p pok_cons_write() with @p{"JET OS kernel initialized\n"} and 26.
  *   @traced_from{HLRQ_BOOT_JET_BOOT_01}
+ * - @llrid{LLRQ_BOOT_JET_BOOT_03}: @p jet_boot() shall call
+ *   @p jet_console_start() once after that.
+ *   @traced_from{HLRQ_BOOT_JET_BOOT_03}
  * - @llrid{LLRQ_BOOT_JET_BOOT_02}: @p jet_boot() shall end with a call of
  *   @p pok_sched_start().
  *   @traced_from{HLRQ_BOOT_JET_BOOT_02}
@@ -126,7 +136,8 @@
  * 7. Call @p pok_cons_write() with the arguments
  *    @p{"JET OS kernel initialized\n"} and @p 26.
  *    @llrref{LLRQ_BOOT_JET_BOOT_01}
- * 8. Call @p pok_sched_start(). @llrref{LLRQ_BOOT_JET_BOOT_02}
+ * 8. Call @p jet_console_start(). @llrref{LLRQ_BOOT_JET_BOOT_03}
+ * 9. Call @p pok_sched_start(). @llrref{LLRQ_BOOT_JET_BOOT_02}
  *
  * @calls
  * - pok_partition_arinc_init_all()
@@ -135,6 +146,7 @@
  * - pok_sched_init()
  * - pok_channels_init_all()
  * - pok_cons_write()
+ * - jet_console_start()
  * - pok_sched_start()
  */
 void jet_boot (void)
@@ -184,6 +196,7 @@ void jet_boot (void)
   (void) printf("\n");
   pok_trap();
 #endif
+  jet_console_start();
   pok_sched_start();
 #else
   ja_preempt_enable();

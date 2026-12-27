@@ -65,7 +65,8 @@
  * places; the wrappers of the syscalls aren't generated any more (comments).
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
- * of the libraries.
+ * of the libraries. It includes <cons.h>, for the wrapper of the console write
+ * system call.
  */
 
 #ifndef POK_SYSCALL_H
@@ -86,6 +87,7 @@
 #include <core/error_arinc.h>
 #include <core/port.h>
 #include <core/memblocks.h>
+#include <cons.h>
 
 /*
  * Arguments are pointer-sized: user code passes pointers through them.

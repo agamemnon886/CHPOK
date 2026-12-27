@@ -45,6 +45,8 @@
  * kernel/bsps/x86_64-qemu/include/board/bsp.h; the comments name the files by
  * their new places; the package has documents of its own, so the definitions
  * that arm64-qemu has under the same names have a header in each package.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: COM_FIFO_SIZE.
  */
 
 #ifndef JET_X86_64_QEMU_BSP_H
@@ -141,6 +143,15 @@ typedef struct
  * and the bits of its line status register that the console uses.
  * @{
  */
+
+/**
+ * @macroname COM_FIFO_SIZE
+ *
+ * @description
+ * How many bytes the transmit FIFO of a 16550 has: when its transmit holding
+ * register is empty, it takes so many at once.
+ */
+#define COM_FIFO_SIZE	16U
 
 /**
  * @macroname COM_LSR

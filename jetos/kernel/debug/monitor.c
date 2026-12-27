@@ -86,6 +86,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: the stack of the monitor has
  * KERNEL_STACK_SIZE_DEFAULT bytes, as those of all others.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the reset command writes the
+ * output buffer of the main console before the reset.
  */
 
 /**
@@ -1350,23 +1353,31 @@ exit_from_monitor(int32_t argc, char **argv){
  * None.
  *
  * @hlr
- * - @hlrid{HLRQ_MONITOR_CPU_RESET_01}: @p cpu_reset() shall reset the module.
- *   @traced_from{SRQ_JET_DBG_008}
+ * - @hlrid{HLRQ_MONITOR_CPU_RESET_01}: @p cpu_reset() shall reset the module
+ *   after the main console has got all text of the output buffer.
+ *   @traced_from{SRQ_JET_DBG_008, SRQ_JET_CONS_014}
  *   @traces_to{LLRQ_MONITOR_CPU_RESET_01}
  *
  * @llr
  * - @llrid{LLRQ_MONITOR_CPU_RESET_01}: @p cpu_reset() shall call @p printf()
- *   with @p{"Rebooting\n"}, then @p ja_cpu_reset(), and return 0.
+ *   with @p{"Rebooting\n"}, then @p ja_preempt_disable(),
+ *   @p jet_console_set_direct() with @p{TRUE} and @p ja_cpu_reset(), and return
+ *   0.
  *   @traced_from{HLRQ_MONITOR_CPU_RESET_01}
  *
  * @design
  * 1. Call @p printf() with the argument @p{"Rebooting\n"}.
  *    @llrref{LLRQ_MONITOR_CPU_RESET_01}
- * 2. Call @p ja_cpu_reset(). @llrref{LLRQ_MONITOR_CPU_RESET_01}
- * 3. Return @p 0. @llrref{LLRQ_MONITOR_CPU_RESET_01}
+ * 2. Call @p ja_preempt_disable(). @llrref{LLRQ_MONITOR_CPU_RESET_01}
+ * 3. Call @p jet_console_set_direct() with the argument @p{TRUE}.
+ *    @llrref{LLRQ_MONITOR_CPU_RESET_01}
+ * 4. Call @p ja_cpu_reset(). @llrref{LLRQ_MONITOR_CPU_RESET_01}
+ * 5. Return @p 0. @llrref{LLRQ_MONITOR_CPU_RESET_01}
  *
  * @calls
  * - printf()
+ * - ja_preempt_disable()
+ * - jet_console_set_direct()
  * - ja_cpu_reset()
  */
 int32_t cpu_reset(int32_t argc, char **argv)
@@ -1374,6 +1385,9 @@ int32_t cpu_reset(int32_t argc, char **argv)
     (void) argc;
     (void) argv;
     (void) printf("Rebooting\n");
+    // The reset would come before the output buffer is empty.
+    ja_preempt_disable();
+    jet_console_set_direct(TRUE);
     ja_cpu_reset();
 
     return 0;

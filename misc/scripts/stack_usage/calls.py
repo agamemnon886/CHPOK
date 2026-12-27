@@ -57,6 +57,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: this was in stack_usage.py; written
 # anew in simple steps with comments, for readers who know C better than Python.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: jet_console_send() calls the
+# console of the board, too.
 
 import bisect
 import os
@@ -139,6 +142,7 @@ POINTERS = {
         'iostream_init': CONSOLES,
         'jet_console_read_common': CONSOLES,
         'jet_console_write_common': CONSOLES,
+        'jet_console_send': CONSOLES,
     },
     'jetos/kernel/core/delayed_event.c': {
         'delayed_event_queue_check': Given(['delayed_event_add']),

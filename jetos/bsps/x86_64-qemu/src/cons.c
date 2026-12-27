@@ -79,6 +79,10 @@
  * binary operators.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE). Long lines are wrapped at 80 columns.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the main stream takes only as many
+ * bytes as the serial port takes without waiting, and none after the VGA screen
+ * has scrolled.
  */
 
 /**
@@ -527,6 +531,8 @@ static void pok_cons_clear (void)
  * @row{c, const char, [in] The character to write.}
  * @endtable
  *
+ * @return TRUE if the screen has scrolled, FALSE otherwise.
+ *
  * @globals
  * @table
  * @row{g_cons, s_cons_t, The cursor position and character attribute}
@@ -542,6 +548,7 @@ static void pok_cons_clear (void)
  * @row{local_curs, static s_cons_t, Copy of the cursor being updated}
  * @row{i, int32_t, The column of the last row being cleared}
  * @row{row_bytes, const size_t, The size of one row of the text buffer}
+ * @row{scrolled, pok_bool_t, Whether the screen has scrolled}
  * @endtable
  *
  * @hlr
@@ -558,6 +565,14 @@ static void pok_cons_clear (void)
  *   @traces_to{LLRQ_CONS_POK_WRITE_VGA_01, LLRQ_CONS_POK_WRITE_VGA_02,
  *     LLRQ_CONS_POK_WRITE_VGA_03, LLRQ_CONS_POK_WRITE_VGA_05,
  *     LLRQ_CONS_POK_WRITE_VGA_06}
+ * - @hlrid{HLRQ_CONS_POK_WRITE_VGA_03}: If the screen has scrolled,
+ *   @p pok_write_vga() shall return true.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_POK_WRITE_VGA_07}
+ * - @hlrid{HLRQ_CONS_POK_WRITE_VGA_04}: If the screen has not scrolled,
+ *   @p pok_write_vga() shall return false.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_POK_WRITE_VGA_08}
  *
  * @llr
  * - @llrid{LLRQ_CONS_POK_WRITE_VGA_01}: If @p c is @p{'\r'}, @p pok_write_vga()
@@ -586,20 +601,27 @@ static void pok_cons_clear (void)
  *   and @p cur_attr in the two bytes of each of the @p screen_w cells of the
  *   last row, and set the row to @p screen_h minus 1.
  *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_01, HLRQ_CONS_POK_WRITE_VGA_02}
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_07}: If the row was @p screen_h or more
+ *   there, @p pok_write_vga() shall return @p{TRUE}.
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_03}
+ * - @llrid{LLRQ_CONS_POK_WRITE_VGA_08}: If the row was less than @p screen_h
+ *   there, @p pok_write_vga() shall return @p{FALSE}.
+ *   @traced_from{HLRQ_CONS_POK_WRITE_VGA_04}
  *
  * @design
- * 1. Set @p local_curs to @p g_cons. @llrref{LLRQ_CONS_POK_WRITE_VGA_01},
+ * 1. Set @p scrolled to @p{FALSE}. @llrref{LLRQ_CONS_POK_WRITE_VGA_08}
+ * 2. Set @p local_curs to @p g_cons. @llrref{LLRQ_CONS_POK_WRITE_VGA_01},
  *    @llrref{LLRQ_CONS_POK_WRITE_VGA_02}, @llrref{LLRQ_CONS_POK_WRITE_VGA_03},
  *    @llrref{LLRQ_CONS_POK_WRITE_VGA_04}, @llrref{LLRQ_CONS_POK_WRITE_VGA_05},
  *    @llrref{LLRQ_CONS_POK_WRITE_VGA_06}
- * 2. If @p c is equal to @p{'\r'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_01}
+ * 3. If @p c is equal to @p{'\r'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_01}
  *    1. Set @p local_curs.col to @p 0.
- * 3. If @p c is equal to @p{'\n'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_02}
+ * 4. If @p c is equal to @p{'\n'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_02}
  *    1. Set @p local_curs.col to @p 0.
  *    2. Increment @p local_curs.row.
- * 4. If @p c is equal to @p{'\t'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_03}
+ * 5. If @p c is equal to @p{'\t'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_03}
  *    1. Add @p{tab_size - (local_curs.col % tab_size)} to @p local_curs.col.
- * 5. If @p c is not equal to @p{'\r'} and @p c is not equal to @p{'\n'} and
+ * 6. If @p c is not equal to @p{'\r'} and @p c is not equal to @p{'\n'} and
  *    @p c is not equal to @p{'\t'}: @llrref{LLRQ_CONS_POK_WRITE_VGA_04}
  *    1. Set @p ptr to
  *       @p{vga_base + (2 * screen_w * local_curs.row) + (2 * local_curs.col)}.
@@ -607,12 +629,12 @@ static void pok_cons_clear (void)
  *    3. Set @p{*ptr} to @p c.
  *    4. Increment @p ptr.
  *    5. Set @p{*ptr} to @p local_curs.cur_attr.
- * 6. If @p local_curs.col is greater than or equal to @p{screen_w}:
+ * 7. If @p local_curs.col is greater than or equal to @p{screen_w}:
  *    @llrref{LLRQ_CONS_POK_WRITE_VGA_05}
  *    1. Set @p local_curs.col to @p 0.
  *    2. Increment @p local_curs.row.
- * 7. If @p local_curs.row is greater than or equal to @p{screen_h}:
- *    @llrref{LLRQ_CONS_POK_WRITE_VGA_06}
+ * 8. If @p local_curs.row is greater than or equal to @p{screen_h}:
+ *    @llrref{LLRQ_CONS_POK_WRITE_VGA_06}, @llrref{LLRQ_CONS_POK_WRITE_VGA_07}
  *    1. Set @p row_bytes to @p{(size_t) screen_w * 2U}.
  *    2. Call @p memmove() with the arguments @p vga_base,
  *       @p{vga_base + row_bytes} and @p{row_bytes * ((size_t) screen_h - 1U)}.
@@ -623,21 +645,25 @@ static void pok_cons_clear (void)
  *       2. Set @p{*(vga_base + (2 * screen_w * (screen_h - 1)) + (2 * i) + 1)}
  *          to @p local_curs.cur_attr.
  *    4. Set @p local_curs.row to @p{screen_h - 1}.
- * 8. Set @p g_cons to @p local_curs. @llrref{LLRQ_CONS_POK_WRITE_VGA_01},
+ *    5. Set @p scrolled to @p{TRUE}. @llrref{LLRQ_CONS_POK_WRITE_VGA_07}
+ * 9. Set @p g_cons to @p local_curs. @llrref{LLRQ_CONS_POK_WRITE_VGA_01},
  *    @llrref{LLRQ_CONS_POK_WRITE_VGA_02}, @llrref{LLRQ_CONS_POK_WRITE_VGA_03},
  *    @llrref{LLRQ_CONS_POK_WRITE_VGA_04}, @llrref{LLRQ_CONS_POK_WRITE_VGA_05},
  *    @llrref{LLRQ_CONS_POK_WRITE_VGA_06}
+ * 10. Return @p scrolled. @llrref{LLRQ_CONS_POK_WRITE_VGA_07},
+ *     @llrref{LLRQ_CONS_POK_WRITE_VGA_08}
  *
  * @calls
  * - memmove()
  */
-static void pok_write_vga (const char c)
+static pok_bool_t pok_write_vga (const char c)
 {
    static const int32_t tab_size = 8;
 
    char*                ptr;
    static s_cons_t local_curs; /* Local copy of the curent cursor position */
    int32_t              i;
+   pok_bool_t           scrolled = FALSE;
 
    local_curs = g_cons;
 
@@ -686,19 +712,23 @@ static void pok_write_vga (const char c)
              local_curs.cur_attr;
       }
       local_curs.row = screen_h - 1;
+      scrolled = TRUE;
    }
 
    // Reset the global cursor to the new position
    g_cons = local_curs;
-
+   return scrolled;
 }
 
 /**
  * @funcname iostream_write_common
  *
  * @description
- * Writes bytes to a serial port and to the VGA screen, sending each line
- * feed as a carriage return and a line feed.
+ * Gives a serial port the next bytes of a text, without waiting: none if its
+ * transmit FIFO isn't empty, or else as many as the FIFO has room for. A line
+ * feed is sent as a carriage return and a line feed. The bytes also go to the
+ * VGA screen; after a byte that scrolls the screen, which takes long, the
+ * function takes no more.
  *
  * @params
  * @table
@@ -707,82 +737,115 @@ static void pok_write_vga (const char c)
  * @row{length, size_t, [in] The number of bytes.}
  * @endtable
  *
- * @return length: every byte is written.
+ * @return The number of bytes taken, from 0 to length.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{c, char, The byte being written}
- * @row{rest, size_t, The number of bytes left to write}
+ * @row{cr_sent, static pok_bool_t, Whether the carriage return of the next line
+ *   feed is sent already}
+ * @row{written, size_t, The number of bytes taken so far}
+ * @row{room, uint32_t, How many bytes the FIFO still takes}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: @p iostream_write_common()
- *   shall write all the bytes to a serial port, each line feed as a carriage
- *   return and a line feed, and to the VGA screen, and return their number.
- *   @traced_from{SRQ_JET_CONS_003, SRQ_JET_CONS_005}
+ * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: If the serial port can take
+ *   bytes, @p iostream_write_common() shall write the first bytes of the text
+ *   to it, each line feed as a carriage return and a line feed, and to the VGA
+ *   screen, at most 16 on the line and none after the screen has scrolled, and
+ *   return the number of bytes of the text that it has written.
+ *   @traced_from{SRQ_JET_CONS_003, SRQ_JET_CONS_012}
  *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01,
- *     LLRQ_CONS_IOSTREAM_WRITE_COMMON_02, LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ *     LLRQ_CONS_IOSTREAM_WRITE_COMMON_02, LLRQ_CONS_IOSTREAM_WRITE_COMMON_03,
+ *     LLRQ_CONS_IOSTREAM_WRITE_COMMON_05}
+ * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_COMMON_02}: If the serial port can take no
+ *   byte, @p iostream_write_common() shall return 0 without waiting.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_COMMON_04}
  *
  * @llr
- * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: For each of the @p length bytes
- *   of @p s, in their order, that is not @p{'\n'}, @p iostream_write_common()
- *   shall call @p write_serial() once with @p port and the byte.
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}: If @p is_transmit_empty()
+ *   returns true for @p port, @p iostream_write_common() shall write bytes to
+ *   @p port with @p outb() until it has written @p{COM_FIFO_SIZE} or has taken
+ *   all @p length bytes of @p s, and return the number of the bytes taken.
  *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
- * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}: For each of the @p length bytes
- *   of @p s, in their order, that is @p{'\n'}, @p iostream_write_common() shall
- *   call @p write_serial() with @p port and @p{'\r'}, and then with @p port and
- *   @p{'\n'}.
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}: If the next byte of @p s is
+ *   @p{'\n'} and @p cr_sent is false, @p iostream_write_common() shall write
+ *   @p{'\r'} and set @p cr_sent to @p{TRUE}, without taking the byte.
  *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
- * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}: @p iostream_write_common()
- *   shall call @p pok_write_vga() once with each of the @p length bytes of
- *   @p s, after the calls of @p write_serial() for it, and return @p length.
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}: If the next byte of @p s is not
+ *   @p{'\n'}, or @p cr_sent is true, @p iostream_write_common() shall write the
+ *   byte, set @p cr_sent to @p{FALSE}, call @p pok_write_vga() once with the
+ *   byte, and take it.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_04}: If @p is_transmit_empty()
+ *   returns false for @p port, @p iostream_write_common() shall return 0
+ *   without calling @p outb() or @p pok_write_vga().
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_02}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_COMMON_05}: If @p pok_write_vga() returns
+ *   true, @p iostream_write_common() shall write no byte after this one.
  *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
  *
  * @design
- * 1. Set @p rest to @p length. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
- *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02},
- *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
- * 2. While @p rest is greater than @p{0U}, repeat (after each pass: decrement
- *    @p rest): @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
- *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02},
- *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
- *    1. Set @p c to @p{s[length - rest]}.
- *    2. If @p c is not equal to @p{'\n'}:
- *       @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
- *       1. Call @p write_serial() with the arguments @p port and @p c.
- *    3. Otherwise: @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}
- *       1. Call @p write_serial() with the arguments @p port and @p{'\r'}.
- *       2. Call @p write_serial() with the arguments @p port and @p{'\n'}.
- *    4. Call @p pok_write_vga() with the argument @p c.
- *       @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
- * 3. Return @p length. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ * 1. Set @p written to @p{0U}. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_04}
+ * 2. Set @p room to @p{0U}. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_04}
+ * 3. If @p{is_transmit_empty(port)} is true:
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_04}
+ *    1. Set @p room to @p{COM_FIFO_SIZE}.
+ * 4. While @p written is less than @p length and @p room is greater than
+ *    @p{0U}: @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_04}
+ *    1. Decrement @p room. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01}
+ *    2. If @p{s[written]} is equal to @p{'\n'} and @p cr_sent is false:
+ *       @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_02}
+ *       1. Use the macro @p{outb(port, '\r')}.
+ *       2. Set @p cr_sent to @p{TRUE}.
+ *    3. Otherwise: @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03}
+ *       1. Use the macro @p{outb(port, s[written])}.
+ *       2. Set @p cr_sent to @p{FALSE}.
+ *       3. If @p{pok_write_vga(s[written])} is true:
+ *          @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_03},
+ *          @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_05}
+ *          1. Set @p room to @p{0U}.
+ *             @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_05}
+ *       4. Increment @p written.
+ * 5. Return @p written. @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_01},
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_COMMON_04}
  *
  * @calls
- * - write_serial()
+ * - is_transmit_empty()
+ * - x86_outb()
  * - pok_write_vga()
  */
 static size_t iostream_write_common (int32_t port, const char *s, size_t length)
 {
-    char c;
-    size_t rest = length;
-    for (; rest > 0U; rest--) {
-        c = s[length - rest];
-        if (c != '\n') {
-            write_serial(port, c);
-        } else {
-            write_serial(port, '\r');
-            write_serial(port, '\n');
-        }
-	pok_write_vga(c);
+    // Whether the carriage return of the next line feed is sent already.
+    static pok_bool_t cr_sent = FALSE;
+    size_t written = 0U;
+    uint32_t room = 0U;
+
+    if (is_transmit_empty(port)) {
+        room = COM_FIFO_SIZE;
     }
-
-
-
-
-   return length;
+    while ((written < length) && (room > 0U)) {
+        room--;
+        if ((s[written] == '\n') && !cr_sent) {
+            outb(port, '\r');
+            cr_sent = TRUE;
+        } else {
+            outb(port, s[written]);
+            cr_sent = FALSE;
+            if (pok_write_vga(s[written])) {
+                room = 0U; // Scrolling takes long: once is enough.
+            }
+            written++;
+        }
+    }
+    return written;
 }
 
 /**
@@ -907,7 +970,7 @@ static size_t iostream_read_main(char* s, size_t length)
  *
  * @description
  * The write operation of the main stream: writes to the first serial port
- * and the VGA screen.
+ * and the VGA screen what the port takes without waiting.
  *
  * @params
  * @table
@@ -915,7 +978,7 @@ static size_t iostream_read_main(char* s, size_t length)
  * @row{length, size_t, [in] The number of bytes.}
  * @endtable
  *
- * @return length.
+ * @return The number of bytes taken, from 0 to length.
  *
  * @globals
  * None.
@@ -925,8 +988,9 @@ static size_t iostream_read_main(char* s, size_t length)
  *
  * @hlr
  * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_MAIN_01}: @p iostream_write_main() shall
- *   write the main console to the first serial port and the VGA screen.
- *   @traced_from{SRQ_JET_CONS_005, SRQ_JET_CONS_003}
+ *   write the main console to the first serial port and the VGA screen, without
+ *   waiting, and return the number of bytes written.
+ *   @traced_from{SRQ_JET_CONS_012, SRQ_JET_CONS_003}
  *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_MAIN_01}
  *
  * @llr

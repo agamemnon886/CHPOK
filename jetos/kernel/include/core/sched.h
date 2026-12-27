@@ -54,6 +54,7 @@
  * kernel/include/core/sched.h; the comments name the files by their new places.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: JET_KERNEL_STACKS.
+ * Pok_sched_slot_is_over().
  */
 
 
@@ -247,6 +248,9 @@ void pok_sched_restart(void);
  * Called with disabled interrupts.
  */
 void pok_sched_on_time_changed(void);
+
+/* Whether the current slot is over, so that the next one has to begin. */
+pok_bool_t pok_sched_slot_is_over(void);
 
 /*
  * Return next release point for periodic process in current partition.

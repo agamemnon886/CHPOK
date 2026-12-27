@@ -75,6 +75,9 @@
  * code of a partition while it is being loaded (jet_gdb_space_loading()). If
  * GDB set or removed a breakpoint at that time, the instruction under it got
  * lost.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: gdb_stop() writes the output
+ * buffer of the main console, so that it shows all text up to the stop.
  */
 
 /**
@@ -8054,6 +8057,15 @@ static pok_bool_t gdb_handle_packet(void)
  *   resumes it, the time stopped not being counted.
  *   @traced_from{SRQ_JET_DBG_003, SRQ_JET_DBG_013}
  *   @traces_to{LLRQ_GDBSERVER_GDB_STOP_01}
+ * - @hlrid{HLRQ_GDBSERVER_GDB_STOP_04}: If the module has stopped in a
+ *   partition or on request, @p gdb_stop() shall first write the whole output
+ *   buffer to the main console, in the time that is not counted.
+ *   @traced_from{SRQ_JET_CONS_014}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_STOP_11}
+ * - @hlrid{HLRQ_GDBSERVER_GDB_STOP_05}: If the module has stopped in the kernel
+ *   and not on request, @p gdb_stop() shall leave the output buffer as it is.
+ *   @traced_from{SRQ_JET_CONS_014}
+ *   @traces_to{LLRQ_GDBSERVER_GDB_STOP_12}
  * - @hlrid{HLRQ_GDBSERVER_GDB_STOP_02}: @p gdb_stop() shall send the stop reply
  *   that is owed and handle requests of the debugger until it resumes the
  *   module, starting a session at the first request.
@@ -8074,6 +8086,15 @@ static pok_bool_t gdb_handle_packet(void)
  *   @p ja_gdb_hw_enter(), and at the end call @p ja_gdb_hw_leave() and
  *   @p ja_system_time_resume() and set @p gdb_in_server to @p{FALSE}.
  *   @traced_from{HLRQ_GDBSERVER_GDB_STOP_01}
+ * - @llrid{LLRQ_GDBSERVER_GDB_STOP_11}: If @p ja_gdb_context_is_user() returns
+ *   true for @p ctx or @p reason is @p{JET_GDB_STOP_REQUEST}, @p gdb_stop()
+ *   shall call @p jet_console_flush() once after @p ja_gdb_hw_enter(), which
+ *   has switched the hardware breakpoints and the stepping off.
+ *   @traced_from{HLRQ_GDBSERVER_GDB_STOP_04}
+ * - @llrid{LLRQ_GDBSERVER_GDB_STOP_12}: If @p ja_gdb_context_is_user() returns
+ *   false for @p ctx and @p reason is not @p{JET_GDB_STOP_REQUEST},
+ *   @p gdb_stop() shall not call @p jet_console_flush().
+ *   @traced_from{HLRQ_GDBSERVER_GDB_STOP_05}
  * - @llrid{LLRQ_GDBSERVER_GDB_STOP_02}: @p gdb_stop() shall call
  *   @p jet_fp_sync() once after @p ja_gdb_hw_enter().
  *   @traced_from{HLRQ_GDBSERVER_GDB_STOP_03}
@@ -8119,18 +8140,22 @@ static pok_bool_t gdb_handle_packet(void)
  * 2. Set @p gdb_in_server to @p{TRUE}. @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
  * 3. Call @p ja_system_time_stop(). @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
  * 4. Call @p ja_gdb_hw_enter(). @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
- * 5. Call @p jet_fp_sync(). @llrref{LLRQ_GDBSERVER_GDB_STOP_02}
- * 6. Set @p gdb_stop_ctx to @p ctx. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
- * 7. Set @p gdb_current to the value at @p current.
+ * 5. If @p{ja_gdb_context_is_user(ctx)} is true or @p reason is equal to
+ *    @p{JET_GDB_STOP_REQUEST}: @llrref{LLRQ_GDBSERVER_GDB_STOP_11},
+ *    @llrref{LLRQ_GDBSERVER_GDB_STOP_12}
+ *    1. Call @p jet_console_flush(). @llrref{LLRQ_GDBSERVER_GDB_STOP_11}
+ * 6. Call @p jet_fp_sync(). @llrref{LLRQ_GDBSERVER_GDB_STOP_02}
+ * 7. Set @p gdb_stop_ctx to @p ctx. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
+ * 8. Set @p gdb_current to the value at @p current.
  *    @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
- * 8. Set @p gdb_selected to the value at @p current.
+ * 9. Set @p gdb_selected to the value at @p current.
  *    @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
- * 9. Set @p gdb_stop_signal to @p signal. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
- * 10. Set @p gdb_stop_reason to @p reason. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
- * 11. Set @p gdb_stop_addr to @p addr. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
- * 12. Set @p gdb_registers_changed to @p{FALSE}.
+ * 10. Set @p gdb_stop_signal to @p signal. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
+ * 11. Set @p gdb_stop_reason to @p reason. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
+ * 12. Set @p gdb_stop_addr to @p addr. @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
+ * 13. Set @p gdb_registers_changed to @p{FALSE}.
  *     @llrref{LLRQ_GDBSERVER_GDB_STOP_04}
- * 13. If @p gdb_step_pending is true: @llrref{LLRQ_GDBSERVER_GDB_STOP_05},
+ * 14. If @p gdb_step_pending is true: @llrref{LLRQ_GDBSERVER_GDB_STOP_05},
  *     @llrref{LLRQ_GDBSERVER_GDB_STOP_06}, @llrref{LLRQ_GDBSERVER_GDB_STOP_07}
  *     1. If @p reason is equal to @p{JET_GDB_STOP_STEP} and
  *        @p{gdb_thread_equal(current, &gdb_step_thread)} is true:
@@ -8138,27 +8163,29 @@ static pok_bool_t gdb_handle_packet(void)
  *        1. Set @p gdb_step_pending to @p{FALSE}.
  *     2. Otherwise: @llrref{LLRQ_GDBSERVER_GDB_STOP_06}
  *        1. Set @p gdb_step_cancelled to @p{TRUE}.
- * 14. If @p gdb_stop_reply_pending is true: @llrref{LLRQ_GDBSERVER_GDB_STOP_08}
+ * 15. If @p gdb_stop_reply_pending is true: @llrref{LLRQ_GDBSERVER_GDB_STOP_08}
  *     1. Call @p out_reset().
  *     2. Call @p gdb_out_stop_reply().
  *     3. Call @p gdb_put_packet().
  *     4. Set @p gdb_stop_reply_pending to @p{FALSE}.
- * 15. While @p resume is false: @llrref{LLRQ_GDBSERVER_GDB_STOP_09},
+ * 16. While @p resume is false: @llrref{LLRQ_GDBSERVER_GDB_STOP_09},
  *     @llrref{LLRQ_GDBSERVER_GDB_STOP_10}
  *     1. Call @p gdb_get_packet(). @llrref{LLRQ_GDBSERVER_GDB_STOP_09}
  *     2. If @p gdb_session is false: @llrref{LLRQ_GDBSERVER_GDB_STOP_10}
  *        1. Call @p gdb_session_start().
  *     3. Call @p gdb_handle_packet(), and store the result in @p resume.
  *        @llrref{LLRQ_GDBSERVER_GDB_STOP_09}
- * 16. If @p gdb_registers_changed is true: @llrref{LLRQ_GDBSERVER_GDB_STOP_03}
+ * 17. If @p gdb_registers_changed is true: @llrref{LLRQ_GDBSERVER_GDB_STOP_03}
  *     1. Call @p jet_fp_reload().
- * 17. Call @p ja_gdb_hw_leave(). @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
- * 18. Call @p ja_system_time_resume(). @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
- * 19. Set @p gdb_in_server to @p{FALSE}. @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
+ * 18. Call @p ja_gdb_hw_leave(). @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
+ * 19. Call @p ja_system_time_resume(). @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
+ * 20. Set @p gdb_in_server to @p{FALSE}. @llrref{LLRQ_GDBSERVER_GDB_STOP_01}
  *
  * @calls
  * - ja_system_time_stop()
  * - ja_gdb_hw_enter()
+ * - ja_gdb_context_is_user()
+ * - jet_console_flush()
  * - jet_fp_sync()
  * - gdb_thread_equal()
  * - out_reset()
@@ -8180,6 +8207,12 @@ static void gdb_stop(interrupt_frame* ctx,
     gdb_in_server = TRUE;
     ja_system_time_stop();
     ja_gdb_hw_enter();
+    // Only now: a breakpoint or a step in the code of the console would be a
+    // trap inside the server. The console gets all text up to this stop. If the
+    // kernel was stopped, it may be using the output buffer.
+    if (ja_gdb_context_is_user(ctx) || (reason == JET_GDB_STOP_REQUEST)) {
+        jet_console_flush();
+    }
     jet_fp_sync();
 
     gdb_stop_ctx = ctx;

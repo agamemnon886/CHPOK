@@ -71,6 +71,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: pok_fatal() is defined without
  * _Noreturn, a promise that nothing would check.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: pok_fatal() writes the output
+ * buffer of the main console, and then its message directly.
  */
 
 /**
@@ -224,7 +227,8 @@ void pok_debug_print_current_state (void)
  * @funcname pok_fatal
  *
  * @description
- * Stops the kernel after a fatal error: prints the message and loops forever.
+ * Stops the kernel after a fatal error: prints the text that is still in the
+ * output buffer and the message, and loops forever.
  * It can be called from a kernel thread with preemption enabled.
  *
  * @params
@@ -242,7 +246,8 @@ void pok_debug_print_current_state (void)
  * - @hlrid{HLRQ_DEBUG_POK_FATAL_01}: @p pok_fatal() shall write
  *   @p{"FATAL ERROR: "} and the message of a fatal error to the main console,
  *   from any context of the kernel.
- *   @traced_from{SRQ_JET_DBG_011, SRQ_JET_BOOT_005, SRQ_JET_INT_004}
+ *   @traced_from{SRQ_JET_DBG_011, SRQ_JET_BOOT_005, SRQ_JET_INT_004,
+ *     SRQ_JET_CONS_014, SRQ_JET_CONS_015}
  *   @traces_to{LLRQ_DEBUG_POK_FATAL_01}
  * - @hlrid{HLRQ_DEBUG_POK_FATAL_02}: @p pok_fatal() shall then stop the kernel,
  *   halting the processor for good.
@@ -251,25 +256,29 @@ void pok_debug_print_current_state (void)
  *
  * @llr
  * - @llrid{LLRQ_DEBUG_POK_FATAL_01}: @p pok_fatal() shall call, in this order,
- *   @p ja_preempt_disable(), @p jet_console_write() with @p{"FATAL ERROR: \n"}
- *   and 13 (without the line feed), @p jet_console_write() with @p message and
- *   the result of @p debug_strlen() for it, @p pok_debug_print_current_state()
- *   (the macro @p{POK_DEBUG_PRINT_CURRENT_STATE}, with @p{POK_NEEDS_DEBUG}
- *   only) and @p ja_inf_loop().
+ *   @p ja_preempt_disable(), @p jet_console_set_direct() with @p{TRUE},
+ *   @p jet_console_write() with @p{"FATAL ERROR: \n"} and 13 (without the line
+ *   feed), @p jet_console_write() with @p message and the result of
+ *   @p debug_strlen() for it, @p pok_debug_print_current_state() (the macro
+ *   @p{POK_DEBUG_PRINT_CURRENT_STATE}, with @p{POK_NEEDS_DEBUG} only) and
+ *   @p ja_inf_loop().
  *   @traced_from{HLRQ_DEBUG_POK_FATAL_01, HLRQ_DEBUG_POK_FATAL_02}
  *
  * @design
  * 1. Call @p ja_preempt_disable(). @llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 2. Call @p jet_console_write() with the arguments @p{"FATAL ERROR: \n"} and
- *    @p 13. @llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 3. Call @p jet_console_write() with the arguments @p message and
- *    @p{debug_strlen(message)}. @llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 4. Use the macro @p{POK_DEBUG_PRINT_CURRENT_STATE}.
+ * 2. Call @p jet_console_set_direct() with the argument @p{TRUE}.
  *    @llrref{LLRQ_DEBUG_POK_FATAL_01}
- * 5. Call @p ja_inf_loop(). @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 3. Call @p jet_console_write() with the arguments @p{"FATAL ERROR: \n"} and
+ *    @p 13. @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 4. Call @p jet_console_write() with the arguments @p message and
+ *    @p{debug_strlen(message)}. @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 5. Use the macro @p{POK_DEBUG_PRINT_CURRENT_STATE}.
+ *    @llrref{LLRQ_DEBUG_POK_FATAL_01}
+ * 6. Call @p ja_inf_loop(). @llrref{LLRQ_DEBUG_POK_FATAL_01}
  *
  * @calls
  * - ja_preempt_disable()
+ * - jet_console_set_direct()
  * - jet_console_write()
  * - debug_strlen()
  * - pok_debug_print_current_state()
@@ -282,6 +291,8 @@ void pok_fatal (const char* message)
   // also, some bugs somehow reenable preemption
   // where it shouldn't be enabled
   ja_preempt_disable();
+  // From now on, no timer interrupt empties the output buffer.
+  jet_console_set_direct(TRUE);
 
   (void) jet_console_write ("FATAL ERROR: \n", 13);
   (void) jet_console_write (message , debug_strlen(message));

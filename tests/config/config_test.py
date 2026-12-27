@@ -51,6 +51,9 @@
 #   element.set(name, text)      gives an attribute another text
 #   element.addnext(other)       puts another element behind this one
 #   element.getparent()          the element that this one is in
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the memory of the kernel has the
+# output buffer of the console.
 
 import contextlib
 import copy
@@ -713,8 +716,9 @@ def test_kernel_memory():
     # The heap of the kernel begins with a new page. This is the last possible
     # one. If the kernel ends one byte behind its start, the heap begins with
     # the next page, which is too late.
-    tables, stacks, messages, end = elfcheck.read_kernel_memory(link_kernel(0))
-    heap = tables + stacks + messages
+    tables, stacks, messages, console, end = elfcheck.read_kernel_memory(
+        link_kernel(0))
+    heap = tables + stacks + messages + console
     last = (end - heap) // config_data.PAGE_SIZE * config_data.PAGE_SIZE
     missing = last + config_data.PAGE_SIZE + heap - end
     for more, message in ((0, ''), (1, '%d bytes too few' % missing)):

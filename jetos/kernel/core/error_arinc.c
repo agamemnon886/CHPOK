@@ -96,6 +96,11 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: pok_error_thread_create() no
  * longer fails for want of a place: pok_thread_create() keeps one free for the
  * error handler.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: an application message, and the
+ * line about the restart of a partition, are one text for the console, which no
+ * other one splits; the partition waits for the console with interrupts
+ * enabled.
  */
 
 /**
@@ -618,7 +623,6 @@ int32_t pok_error_thread_configure (uint32_t concurrency_control,
  *
  * @locals
  * @table
- * @row{msg, const char *, The error's description}
  * @row{part, pok_partition_arinc_t *, The current partition}
  * @endtable
  *
@@ -666,12 +670,11 @@ int32_t pok_error_thread_configure (uint32_t concurrency_control,
  * @llr
  * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}: If @p action is
  *   @p{POK_ERROR_ACTION_COLD_START} or @p{POK_ERROR_ACTION_WARM_START},
- *   @p take_fixed_action() shall first call @p pok_cons_write() with
- *   @p{"[KERNEL] Restarting partition "} and 30, with @p name of the base
- *   partition and its length (@p strlen()), with @p{" due to: "} and 9, with
- *   the result of @p get_error_description() for @p error_id and its length,
- *   and with @p{"\n"} and 1, and then set @p start_condition of the base
- *   partition to @p{POK_START_CONDITION_HM_PARTITION_RESTART}.
+ *   @p take_fixed_action() shall first call @p printf() once with
+ *   @p{"[KERNEL] Restarting partition %%s due to: %%s\n"}, @p name of the base
+ *   partition and the result of @p get_error_description() for @p error_id, and
+ *   then set @p start_condition of the base partition to
+ *   @p{POK_START_CONDITION_HM_PARTITION_RESTART}.
  *   @traced_from{HLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_06}
  * - @llrid{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02}: If @p action is
  *   @p{POK_ERROR_ACTION_IGNORE}, @p take_fixed_action() shall return without
@@ -711,16 +714,10 @@ int32_t pok_error_thread_configure (uint32_t concurrency_control,
  *    equal to @p{POK_ERROR_ACTION_WARM_START}:
  *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_01}
  *    1. Set @p part to @p{current_partition_arinc}.
- *    2. Call @p pok_cons_write() with the arguments
- *       @p{"[KERNEL] Restarting partition "} and @p 30.
- *    3. Call @p pok_cons_write() with the arguments @p{part->base_part.name}
- *       and @p{strlen(part->base_part.name)}.
- *    4. Call @p pok_cons_write() with the arguments @p{" due to: "} and @p 9.
- *    5. Call @p get_error_description() with the argument @p error_id, and
- *       store the result in @p msg.
- *    6. Call @p pok_cons_write() with the arguments @p msg and @p{strlen(msg)}.
- *    7. Call @p pok_cons_write() with the arguments @p{"\n"} and @p 1.
- *    8. Set @p{part->base_part.start_condition} to
+ *    2. Call @p printf() with the arguments
+ *       @p{"[KERNEL] Restarting partition %%s due to: %%s\n"},
+ *       @p{part->base_part.name} and @p{get_error_description(error_id)}.
+ *    3. Set @p{part->base_part.start_condition} to
  *       @p{POK_START_CONDITION_HM_PARTITION_RESTART}.
  * 2. Depending on @p{action}: @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_02},
  *    @llrref{LLRQ_ERROR_ARINC_TAKE_FIXED_ACTION_03},
@@ -760,9 +757,8 @@ int32_t pok_error_thread_configure (uint32_t concurrency_control,
  *       2. Leave the switch.
  *
  * @calls
- * - pok_cons_write()
- * - strlen()
  * - get_error_description()
+ * - printf()
  * - pok_partition_arinc_idle()
  * - pok_assertion_fail()
  * - pok_partition_arinc_reset()
@@ -774,13 +770,8 @@ static void take_fixed_action(pok_error_action_t action, pok_error_id_t error_id
     if((action == POK_ERROR_ACTION_COLD_START)
        || (action == POK_ERROR_ACTION_WARM_START)){
         pok_partition_arinc_t* part = current_partition_arinc;
-        (void) pok_cons_write("[KERNEL] Restarting partition ", 30);
-        (void) pok_cons_write(part->base_part.name,
-                              strlen(part->base_part.name));
-        (void) pok_cons_write(" due to: ", 9);
-        const char *msg = get_error_description(error_id);
-        (void) pok_cons_write(msg, strlen(msg));
-        (void) pok_cons_write("\n", 1);
+        (void) printf("[KERNEL] Restarting partition %s due to: %s\n",
+                      part->base_part.name, get_error_description(error_id));
 
         // Reported by GET_PARTITION_STATUS after the restart.
         part->base_part.start_condition = POK_START_CONDITION_HM_PARTITION_RESTART;
@@ -1925,9 +1916,9 @@ int32_t pok_error_raise_application_error (const char* JET_USER msg,
  *
  * @locals
  * @table
+ * @row{line, char[CONS_WRITE_SIZE], The line for the console}
  * @row{k_msg, const char *, Kernel address of the message}
- * @row{part, pok_partition_arinc_t *, The current partition}
- * @row{prefix, static const char[41], The text before the partition's name}
+ * @row{length, size_t, The number of characters in the line}
  * @endtable
  *
  * @hlr
@@ -1967,30 +1958,26 @@ int32_t pok_error_raise_application_error (const char* JET_USER msg,
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}: If
  *   @p msg_size is 0, @p pok_error_report_application_message() shall call
- *   @p pok_preemption_local_disable(), then @p pok_cons_write() with
- *   @p{"[HM] Application message from partition "} and its length, with @p name
- *   of the base partition and its length, with @p{": "} and 2, and with
- *   @p{"\n"} and 1, and then @p pok_preemption_local_enable(), and return
- *   @p{EOK}, without calling @p jet_user_to_kernel_ro().
+ *   @p jet_console_write_partition() once with the text
+ *   @p{"[HM] Application message from partition <name>: \n"} and its length,
+ *   with @p name of the base partition for @p{<name>}, and return @p{EOK},
+ *   without calling @p jet_user_to_kernel_ro().
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}: If
  *   @p msg_size is greater than 0 and not greater than
  *   @p{POK_ERROR_MAX_MSG_SIZE} and @p jet_user_to_kernel_ro() returns an
- *   address, @p pok_error_report_application_message() shall write in the same
- *   way, with a call of @p pok_cons_write() with that address and @p msg_size
- *   between those with @p{": "} and with @p{"\n"}, and return @p{EOK}.
+ *   address, @p pok_error_report_application_message() shall write the same
+ *   text in the same way, with the @p msg_size bytes at that address between
+ *   @p{": "} and @p{"\n"}, and return @p{EOK}.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
  *
  * @design
- * 1. Set @p part to @p{current_partition_arinc}.
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 2. Set @p k_msg to @p NULL.
+ * 1. Set @p k_msg to @p NULL.
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03}
- * 3. If @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE}:
+ * 2. If @p msg_size is greater than @p{POK_ERROR_MAX_MSG_SIZE}:
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01}
  *    1. Return @p{EINVAL}.
- * 4. If @p msg_size is greater than @p{0U}:
+ * 3. If @p msg_size is greater than @p{0U}:
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02},
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
  *    1. Call @p jet_user_to_kernel_ro() with the arguments @p msg and
@@ -1998,48 +1985,46 @@ int32_t pok_error_raise_application_error (const char* JET_USER msg,
  *    2. If @p k_msg is NULL:
  *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_02}
  *       1. Return @p{EFAULT}.
- * 5. Call @p pok_preemption_local_disable().
+ * 4. Call @p snprintf() with the arguments @p line, @p{sizeof(line)},
+ *    @p{"[HM] Application message from partition %%s: "} and
+ *    @p{current_partition_arinc->base_part.name}, and store the result in
+ *    @p length.
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 6. Call @p pok_cons_write() with the arguments @p prefix and
- *    @p{sizeof(prefix) - 1U}.
+ * 5. If @p msg_size is greater than @p{0U}:
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 7. Call @p pok_cons_write() with the arguments @p{part->base_part.name} and
- *    @p{strlen(part->base_part.name)}.
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 8. Call @p pok_cons_write() with the arguments @p{": "} and @p 2.
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 9. If @p msg_size is greater than @p{0U}:
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- *    1. Call @p pok_cons_write() with the arguments @p k_msg and @p msg_size.
+ *    1. Call @p memcpy() with the arguments the address of @p{line[length]},
+ *       @p k_msg and @p msg_size.
  *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 10. Call @p pok_cons_write() with the arguments @p{"\n"} and @p 1.
- *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 11. Call @p pok_preemption_local_enable().
- *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
- * 12. Return @p{EOK}.
- *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
- *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ *    2. Add @p msg_size to @p length.
+ *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 6. Set @p{line[length]} to @p{'\n'}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 7. Increment @p length.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 8. Call @p jet_console_write_partition() with the arguments @p line and
+ *    @p length.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
+ * 9. Return @p{EOK}.
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_03},
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_04}
  *
  * @calls
  * - jet_user_to_kernel_ro()
- * - pok_preemption_local_disable()
- * - pok_cons_write()
- * - strlen()
- * - pok_preemption_local_enable()
+ * - snprintf()
+ * - memcpy()
+ * - jet_console_write_partition()
  */
 int32_t pok_error_report_application_message (const char* JET_USER msg,
                                                 size_t msg_size)
 {
-    static const char prefix[] = "[HM] Application message from partition ";
-    pok_partition_arinc_t* part = current_partition_arinc;
+    char line[CONS_WRITE_SIZE];
     const char* JET_KUSER k_msg = NULL;
+    size_t length;
 
     if (msg_size > POK_ERROR_MAX_MSG_SIZE) {
         return EINVAL;
@@ -2053,18 +2038,17 @@ int32_t pok_error_report_application_message (const char* JET_USER msg,
         }
     }
 
-    // Keep the record on one line even if other partitions print.
-    pok_preemption_local_disable();
-
-    (void) pok_cons_write(prefix, sizeof(prefix) - 1U);
-    (void) pok_cons_write(part->base_part.name, strlen(part->base_part.name));
-    (void) pok_cons_write(": ", 2);
+    // One text, so that it stays on one line even if other partitions print.
+    length = (size_t) snprintf(line, sizeof(line),
+        "[HM] Application message from partition %s: ",
+        current_partition_arinc->base_part.name);
     if (msg_size > 0U) {
-        (void) pok_cons_write(k_msg, msg_size);
+        (void) memcpy(&line[length], k_msg, msg_size);
+        length += msg_size;
     }
-    (void) pok_cons_write("\n", 1);
-
-    pok_preemption_local_enable();
+    line[length] = '\n';
+    length++;
+    jet_console_write_partition(line, length);
 
     return EOK;
 }
@@ -2122,11 +2106,11 @@ int32_t pok_error_report_application_message (const char* JET_USER msg,
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}: If @p msg_size is not
  *   0 and @p jet_user_to_kernel_ro() returns an address for @p msg and
  *   @p msg_size, @p pok_error_raise_os_error() shall call
- *   @p jet_console_write() once with that address and @p msg_size.
+ *   @p jet_console_write_partition() once with that address and @p msg_size.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}: If @p msg_size is 0,
  *   or @p jet_user_to_kernel_ro() returns NULL, @p pok_error_raise_os_error()
- *   shall not call @p jet_console_write().
+ *   shall not call @p jet_console_write_partition().
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03}: If
  *   @p process_error_partition() then returns true for
@@ -2154,8 +2138,8 @@ int32_t pok_error_report_application_message (const char* JET_USER msg,
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
  *    1. Go to the label @p out.
  *       @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_02}
- * 4. Call @p jet_console_write() with the arguments @p k_msg and @p msg_size.
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
+ * 4. Call @p jet_console_write_partition() with the arguments @p k_msg and
+ *    @p msg_size. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_01}
  * 5. Label @p{out}: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_03},
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_RAISE_OS_ERROR_04}
  * 6. If @p{process_error_partition(POK_SYSTEM_STATE_OS_PART,}
@@ -2171,7 +2155,7 @@ int32_t pok_error_report_application_message (const char* JET_USER msg,
  *
  * @calls
  * - jet_user_to_kernel_ro()
- * - jet_console_write()
+ * - jet_console_write_partition()
  * - process_error_partition()
  */
 int32_t pok_error_raise_os_error (const char* JET_USER msg, size_t msg_size)
@@ -2188,7 +2172,7 @@ int32_t pok_error_raise_os_error (const char* JET_USER msg, size_t msg_size)
         goto out; // Cannot return. Just ignore message.
     }
 
-    (void) jet_console_write(k_msg, msg_size);
+    jet_console_write_partition(k_msg, msg_size);
 
 out:
     if(process_error_partition(POK_SYSTEM_STATE_OS_PART,

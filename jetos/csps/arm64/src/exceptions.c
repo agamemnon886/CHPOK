@@ -86,6 +86,9 @@
  * number of a register with two digits (%02d): the printf() of the kernel
  * has no flag -, so "%-2d" was written as it is and every value after it was
  * taken from the wrong argument.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: an exception in the kernel is
+ * reported on the console directly, after the text in the output buffer.
  */
 
 /**
@@ -514,7 +517,7 @@ void ja_exception_sync_user(interrupt_frame* frame)
  *   @p ja_exception_sync_kernel() shall report a synchronous exception in the
  *   kernel that is not a trap of the debugger, with the registers, and stop the
  *   kernel.
- *   @traced_from{SRQ_JET_INT_004}
+ *   @traced_from{SRQ_JET_INT_004, SRQ_JET_CONS_015}
  *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
  * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}:
  *   @p ja_exception_sync_kernel() shall give the debugger the traps in the
@@ -538,7 +541,8 @@ void ja_exception_sync_user(interrupt_frame* frame)
  *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
  * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}: If @p ja_gdb_trap()
  *   returns false, @p ja_exception_sync_kernel() shall call, in this order,
- *   @p ja_gdb_exception_unmask(), @p printf() with
+ *   @p ja_gdb_exception_unmask(), @p jet_console_set_direct() with @p{TRUE},
+ *   @p printf() with
  *   @p{"[KERNEL] Exception in kernel: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"},
  *   ESR_EL1, FAR_EL1 and @p elr of @p frame, @p dump_registers() with @p frame,
  *   @p pok_raise_error() with the result of @p error_id_for() for the class,
@@ -569,17 +573,19 @@ void ja_exception_sync_user(interrupt_frame* frame)
  *    3. Return. @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_02}
  * 7. Call @p ja_gdb_exception_unmask().
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 8. Call @p printf() with the arguments
+ * 8. Call @p jet_console_set_direct() with the argument @p{TRUE}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 9. Call @p printf() with the arguments
  *    @p{"[KERNEL] Exception in kernel: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"},
  *    @p{(unsigned long)esr}, @p{(unsigned long)read_sysreg(far_el1)} and
  *    @p{(unsigned long)frame->elr}.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 9. Call @p dump_registers() with the argument @p frame.
- *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 10. Call @p pok_raise_error() with the arguments @p{error_id_for(ec)},
+ * 10. Call @p dump_registers() with the argument @p frame.
+ *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
+ * 11. Call @p pok_raise_error() with the arguments @p{error_id_for(ec)},
  *     @p{FALSE} and @p{(void*)frame->elr}.
  *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
- * 11. Call @p pok_fatal() with the argument
+ * 12. Call @p pok_fatal() with the argument
  *     @p{"Unrecoverable exception in kernel"}.
  *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_03}
  *
@@ -588,6 +594,7 @@ void ja_exception_sync_user(interrupt_frame* frame)
  * - ja_gdb_trap()
  * - ja_gdb_exception_leave()
  * - ja_gdb_exception_unmask()
+ * - jet_console_set_direct()
  * - printf()
  * - dump_registers()
  * - pok_raise_error()
@@ -616,6 +623,8 @@ void ja_exception_sync_kernel(interrupt_frame* frame)
     ja_gdb_exception_unmask();
 #endif /* POK_NEEDS_GDB */
 
+    // The kernel stops: no timer interrupt empties the output buffer.
+    jet_console_set_direct(TRUE);
     (void) printf(
         "[KERNEL] Exception in kernel: ESR=0x%lx FAR=0x%lx ELR=0x%lx\n",
         (unsigned long)esr, (unsigned long)read_sysreg(far_el1),
@@ -808,12 +817,13 @@ void ja_exception_irq_user(interrupt_frame* frame)
  *   @p ja_exception_unexpected() shall report an unexpected exception (one with
  *   SP_EL0 in the kernel, an FIQ, a system error, or one from 32-bit code),
  *   with the registers, and stop the kernel.
- *   @traced_from{SRQ_JET_INT_004}
+ *   @traced_from{SRQ_JET_INT_004, SRQ_JET_CONS_015}
  *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
  *
  * @llr
  * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}:
- *   @p ja_exception_unexpected() shall call, in this order, @p printf() with
+ *   @p ja_exception_unexpected() shall call, in this order,
+ *   @p jet_console_set_direct() with @p{TRUE}, @p printf() with
  *   @p{"[KERNEL] Unexpected %%s: ESR=0x%%lx FAR=0x%%lx\n"}, the name
  *   @p{names[kind]}, ESR_EL1 and FAR_EL1, @p dump_registers() with @p frame,
  *   and @p pok_fatal() with @p{"Unexpected exception"}; the names are
@@ -824,17 +834,20 @@ void ja_exception_irq_user(interrupt_frame* frame)
  *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
  *
  * @design
- * 1. Call @p printf() with the arguments
+ * 1. Call @p jet_console_set_direct() with the argument @p{TRUE}.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
+ * 2. Call @p printf() with the arguments
  *    @p{"[KERNEL] Unexpected %%s: ESR=0x%%lx FAR=0x%%lx\n"}, @p{names[kind]},
  *    @p{(unsigned long)read_sysreg(esr_el1)} and
  *    @p{(unsigned long)read_sysreg(far_el1)}.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
- * 2. Call @p dump_registers() with the argument @p frame.
+ * 3. Call @p dump_registers() with the argument @p frame.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
- * 3. Call @p pok_fatal() with the argument @p{"Unexpected exception"}.
+ * 4. Call @p pok_fatal() with the argument @p{"Unexpected exception"}.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01}
  *
  * @calls
+ * - jet_console_set_direct()
  * - printf()
  * - dump_registers()
  * - pok_fatal()
@@ -850,6 +863,8 @@ void ja_exception_unexpected(interrupt_frame* frame, int32_t kind)
         "exception from AArch32 user space",
     };
 
+    // The kernel stops: no timer interrupt empties the output buffer.
+    jet_console_set_direct(TRUE);
     (void) printf("[KERNEL] Unexpected %s: ESR=0x%lx FAR=0x%lx\n", names[kind],
         (unsigned long)read_sysreg(esr_el1), (unsigned long)read_sysreg(far_el1));
     dump_registers(frame);

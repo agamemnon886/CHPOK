@@ -47,7 +47,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: a check that the board has enough
  * RAM for the partitions and the memory blocks. jet_kernel_memory: what the
- * kernel itself takes from its heap for the configuration.
+ * kernel itself takes from its heap for the configuration, with the output
+ * buffer of the console.
  */
 
 #include <config.h>
@@ -58,6 +59,7 @@
 #include <core/partition.h>
 #include <core/memblocks_config.h>
 #include <core/channel.h>
+#include <cons.h>
 #include <core/sched.h>
 #include <asp/deployment.h>
 #include <bsp/bsp.h>
@@ -400,6 +402,7 @@ const jet_kernel_memory_t jet_kernel_memory = {
         + JET_CHANNEL_SAMPLING_MEMORY({{channel.max_message_size}}U)
 {%endfor%}
         , JA_STACK_ALIGN),
+    .console = JET_CONSOLE_MEMORY({{conf.partitions | length}}U),
     .end = BOARD_PARTITION_PHYS_START,
 };
 

@@ -65,7 +65,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-27: with the option --libraries, it can
 # also be started for the check of defined_twice(). The version of LLVM and the
 # options are in the top-level Makefile. check_memory(): if the memory of the
-# kernel was too small, only the kernel noticed it, when it started.
+# kernel was too small, only the kernel noticed it, when it started. The memory
+# of the kernel has the output buffer of the console.
 
 import hashlib
 import os
@@ -205,9 +206,9 @@ PARTITION = 'part.elf'
 # How the names of the images of the kernel end.
 KERNEL = 'pok.elf'
 
-# The structure jet_kernel_memory_t (<asp/deployment.h>): four numbers with 64
-# bits, tables, stacks, messages and end.
-KERNEL_MEMORY = struct.Struct('<QQQQ')
+# The structure jet_kernel_memory_t (<asp/deployment.h>): five numbers with 64
+# bits, tables, stacks, messages, console and end.
+KERNEL_MEMORY = struct.Struct('<QQQQQ')
 
 # The size of a page. The heap of the kernel begins with a new one.
 PAGE_SIZE = 4096
@@ -331,9 +332,10 @@ def address_of(elf, name):
 # Reads what the kernel takes from its heap when it starts: deployment.c has
 # worked it out for the configuration.
 #
-#   returns    the four numbers of jet_kernel_memory, in bytes: for the page
-#              tables, for the stacks and for the messages of the ports, and the
-#              address where the memory of the partitions begins
+#   returns    the five numbers of jet_kernel_memory, in bytes: for the page
+#              tables, for the stacks, for the messages of the ports and for the
+#              output buffer of the console, and the address where the memory of
+#              the partitions begins
 def read_kernel_memory(elf):
     address = address_of(elf, 'jet_kernel_memory')
     for section in elf.sections:
@@ -348,21 +350,23 @@ def read_kernel_memory(elf):
 # COVERAGE=1, the kernel needs more, for the sums of the counters: this isn't
 # checked.
 def check_memory(elf):
-    tables, stacks, messages, end = read_kernel_memory(elf)
+    tables, stacks, messages, console, end = read_kernel_memory(elf)
 
     # The first page of the image, and the first one behind it. The operator //
     # of Python is the division of integers, / in C.
     start = address_of(elf, '__pok_begin') // PAGE_SIZE * PAGE_SIZE
     heap = (address_of(elf, '__pok_end') + PAGE_SIZE - 1) // PAGE_SIZE
     heap = heap * PAGE_SIZE
-    needed = heap + tables + stacks + messages
+    needed = heap + tables + stacks + messages + console
     if needed <= end:
         return []
     return ['the kernel has %d KiB of memory, %d bytes too few. Its image, '
             'with those of the partitions, takes %d KiB, the page tables take '
-            '%d KiB, the stacks %d KiB and the messages of the ports %d KiB'
+            '%d KiB, the stacks %d KiB, the messages of the ports %d KiB and '
+            'the console %d KiB'
             % ((end - start) // 1024, needed - end, (heap - start) // 1024,
-               tables // 1024, stacks // 1024, messages // 1024)]
+               tables // 1024, stacks // 1024, messages // 1024,
+               console // 1024)]
 
 
 # Checks where the code comes from: from files of the source tree, which the

@@ -67,7 +67,8 @@
 # breakpoints while a partition is being loaded.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the name of the workers has 30
-# characters. check_kernel_memory() is new.
+# characters. check_kernel_memory() is new. The memory of the kernel has the
+# output buffer of the console.
 
 import os
 import sys
@@ -613,7 +614,8 @@ def check_kernel_memory():
     end = value_of('(unsigned long) ja_mem_alloc_aligned::heap_end')
     needed = (value_of('jet_kernel_memory.tables')
               + value_of('jet_kernel_memory.stacks')
-              + value_of('jet_kernel_memory.messages'))
+              + value_of('jet_kernel_memory.messages')
+              + value_of('jet_kernel_memory.console'))
     is_ok = end - start == needed
     if gdb.lookup_global_symbol('__wrap_pok_sched_start') is not None:
         # COVERAGE=1: the sums of the counters need more memory.

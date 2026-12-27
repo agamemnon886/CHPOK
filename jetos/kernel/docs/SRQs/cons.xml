@@ -34,7 +34,8 @@
   <para>JetOS has a main console, a serial line that the kernel and the
     partitions write their messages to and that the monitor reads its
     commands from, and a debug console, a second serial line that is used
-    only by the GDB server.</para>
+    only by the GDB server. While the schedule runs, the text for the main
+    console goes through an output buffer.</para>
 
   <section xml:id="SRQ_JET_CONS_001" role="requirement">
     <title><phrase role="srq">SRQ_JET_CONS_001</phrase></title>
@@ -53,18 +54,20 @@
       <title>Traces To:</title>
       <para>HLRQ_CONS_JET_CONSOLE_WRITE_USER_01
         HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01
-        HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03</para>
+        HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_JET_CONS_008" role="requirement">
     <title><phrase role="srq">SRQ_JET_CONS_008</phrase></title>
-    <para>JetOS shall not lose the text of a write of a partition to the
-    console, nor mix it with that of another write.</para>
+    <para>JetOS shall not lose the text of a write of a partition to
+    the console, nor mix it with that of another write if it has at
+    most 256 characters.</para>
     <formalpara>
       <title>Rationale</title>
       <para>Partitions report their state and their errors on the
-        console.</para>
+        console. A longer text cannot be kept together: another
+        partition would have to wait for the one that writes it.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -73,7 +76,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_CONS_JET_CONSOLE_WRITE_USER_01
-        HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01</para>
+        HLRQ_ERROR_ARINC_POK_ERROR_REPORT_APPLICATION_MESSAGE_01
+        HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_01</para>
     </formalpara>
   </section>
 
@@ -189,10 +193,14 @@
   <section xml:id="SRQ_JET_CONS_005" role="requirement">
     <title><phrase role="srq">SRQ_JET_CONS_005</phrase></title>
     <para>JetOS shall write to a console all the bytes it is given,
-      waiting for the device as long as it must.</para>
+    waiting for the device as long as it must, except a text of the
+    kernel that has no room in the output buffer while the
+    interrupts are disabled.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>A console must not lose output.</para>
+      <para>A console must not lose output, but the kernel must not
+        wait for a serial line with the interrupts disabled either:
+        the slots of the partitions would not end in time.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -201,17 +209,23 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_CONS_UART_PUTC_01
-        HLRQ_CONS_IOSTREAM_WRITE_01
         HLRQ_CONS_IS_TRANSMIT_EMPTY_01
         HLRQ_CONS_WRITE_SERIAL_01
-        HLRQ_CONS_IOSTREAM_WRITE_COMMON_01
-        HLRQ_CONS_IOSTREAM_WRITE_MAIN_01
         HLRQ_CONS_JET_CONSOLE_WRITE_COMMON_01
         HLRQ_CONS_JET_CONSOLE_WRITE_01
         HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01
         HLRQ_CONS_POK_CONS_WRITE_01
         HLRQ_CONS_POK_CONS_WRITE_1_01
-        HLRQ_CONS_IS_TRANSMIT_EMPTY_02</para>
+        HLRQ_CONS_IS_TRANSMIT_EMPTY_02
+        HLRQ_CONS_UART_HAS_ROOM_01
+        HLRQ_CONS_UART_HAS_ROOM_02
+        HLRQ_CONS_JET_CONSOLE_WRITE_02
+        HLRQ_CONS_CONS_WRITE_NOW_01
+        HLRQ_CONS_CONS_WRITE_NOW_02
+        HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_01
+        HLRQ_CONS_JET_CONSOLE_HAS_ROOM_01
+        HLRQ_CONS_JET_CONSOLE_HAS_ROOM_02
+        HLRQ_PRINTF_PRINTF_02</para>
     </formalpara>
   </section>
 
@@ -261,6 +275,171 @@
         HLRQ_CONS_JET_CONSOLE_WRITE_DEBUG_01
         HLRQ_CONS_POK_CONS_WRITE_1_01
         HLRQ_CONS_DEBUG_WRITE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CONS_010" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CONS_010</phrase></title>
+    <para>While the schedule runs, JetOS shall keep the text for the
+    main console in an output buffer in which the kernel and each
+    partition have room for 2048 characters of their own.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A serial line is slow: at 38400 baud, 256 characters
+        take 67 ms, longer than many slots. No partition can take
+        the room of another one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_CONS_PUT_01
+        HLRQ_CONS_JET_CONSOLE_SEND_01
+        HLRQ_CONS_CONS_WRITE_NOW_01
+        HLRQ_CONS_JET_CONSOLE_WRITE_02
+        HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_01
+        HLRQ_CONS_JET_CONSOLE_START_01
+        HLRQ_CONS_JET_CONSOLE_SET_DIRECT_02
+        HLRQ_BOOT_JET_BOOT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CONS_011" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CONS_011</phrase></title>
+    <para>JetOS shall let a partition whose room in the output
+    buffer is taken wait in its own time, with the interrupts
+    enabled, until its text has room.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The slot of a partition that writes much ends in time,
+        so that it only delays itself.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_02
+        HLRQ_CONS_JET_CONSOLE_WRITE_USER_01
+        HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CONS_012" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CONS_012</phrase></title>
+    <para>JetOS shall send the text of the output buffer to the main
+    console in the order in which it was written, at most 16
+    characters at once and without waiting for the device, when
+    something is written and at the interrupts of the timer that do
+    not end a slot.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The time with the interrupts disabled is short and does
+        not depend on the serial line, and a slot does not begin
+        later because of the console.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_CONS_PUT_01
+        HLRQ_CONS_JET_CONSOLE_SEND_01
+        HLRQ_CONS_JET_CONSOLE_SEND_03
+        HLRQ_CONS_UART_HAS_ROOM_01
+        HLRQ_CONS_UART_HAS_ROOM_02
+        HLRQ_CONS_IOSTREAM_WRITE_01
+        HLRQ_CONS_IOSTREAM_WRITE_COMMON_01
+        HLRQ_CONS_IOSTREAM_WRITE_COMMON_02
+        HLRQ_CONS_IOSTREAM_WRITE_MAIN_01
+        HLRQ_CONS_POK_WRITE_VGA_03
+        HLRQ_CONS_POK_WRITE_VGA_04
+        HLRQ_TIME_JET_ON_TICK_02
+        HLRQ_TIME_JET_ON_TICK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CONS_013" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CONS_013</phrase></title>
+    <para>JetOS shall write on the main console how many characters
+    of the kernel are lost because they had no room in the output
+    buffer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Who reads the console has to know that something is
+        missing, and how much.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_CONS_REPORT_LOST_01
+        HLRQ_CONS_CONS_REPORT_LOST_02
+        HLRQ_CONS_JET_CONSOLE_SEND_02
+        HLRQ_CONS_CONS_WRITE_NOW_01
+        HLRQ_CONS_CONS_WRITE_NOW_02
+        HLRQ_CONS_JET_CONSOLE_WRITE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CONS_014" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CONS_014</phrase></title>
+    <para>JetOS shall write the whole output buffer to the main
+    console, waiting for the device, before the module stops or is
+    reset, and when the debugger holds the module in a partition or
+    on request.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The last messages are the most important ones after an
+        error, and a developer who has stopped a partition has to
+        see what it has written.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_JET_CONSOLE_FLUSH_01
+        HLRQ_CONS_JET_CONSOLE_SET_DIRECT_01
+        HLRQ_DEBUG_POK_FATAL_01
+        HLRQ_ERROR_PERFORM_MODULE_ACTION_01
+        HLRQ_MONITOR_CPU_RESET_01
+        HLRQ_GDBSERVER_GDB_STOP_04
+        HLRQ_GDBSERVER_GDB_STOP_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CONS_015" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CONS_015</phrase></title>
+    <para>JetOS shall write its own text to the main console
+    directly, waiting for the device, before the schedule starts and
+    from the moment on at which an error stops the module.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>No slot can be delayed then, and no interrupt of the
+        timer empties the output buffer.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CONS_JET_CONSOLE_WRITE_01
+        HLRQ_CONS_JET_CONSOLE_SET_DIRECT_01
+        HLRQ_BOOT_JET_BOOT_03
+        HLRQ_DEBUG_POK_FATAL_01
+        HLRQ_ERROR_PERFORM_MODULE_ACTION_01
+        HLRQ_INTERRUPT_PROCESS_EXCEPTION_02
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_UNEXPECTED_01
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_KERNEL_01</para>
     </formalpara>
   </section>
 </chapter>

@@ -47,7 +47,8 @@
  * pok_ret_e.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
- * of the libraries.
+ * of the libraries. The system call is made with jet_console_write_user() of
+ * <uapi/syscall_map_arinc.h>.
  */
 
 /**
@@ -111,7 +112,7 @@ FILE __libc_stderr = {
  *
  * @description
  * Writes bytes to the console of the partition, with the system call
- * @p{POK_SYSCALL_CONSWRITE}.
+ * jet_console_write_user().
  *
  * @params
  * @table
@@ -125,9 +126,7 @@ FILE __libc_stderr = {
  * None.
  *
  * @locals
- * @table
- * @row{ret, int32_t, The result of the system call}
- * @endtable
+ * None.
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_STREAM_CONSOLE_WRITE_01}: If the kernel accepts the bytes,
@@ -144,8 +143,8 @@ FILE __libc_stderr = {
  *
  * @llr
  * - @llrid{LLRQ_LIBC_STREAM_CONSOLE_WRITE_01}: @p console_write() shall make
- *   the system call @p{POK_SYSCALL_CONSWRITE} once with @p bytes and @p size,
- *   as @p{uintptr_t}.
+ *   the system call @p jet_console_write_user() once with @p bytes and
+ *   @p size.
  *   @traced_from{HLRQ_LIBC_STREAM_CONSOLE_WRITE_01,
  *     HLRQ_LIBC_STREAM_CONSOLE_WRITE_02}
  * - @llrid{LLRQ_LIBC_STREAM_CONSOLE_WRITE_02}: If the system call returns
@@ -156,15 +155,13 @@ FILE __libc_stderr = {
  *   @traced_from{HLRQ_LIBC_STREAM_CONSOLE_WRITE_02}
  *
  * @design
- * 1. Use the macro @p pok_syscall2() with the arguments
- *    @p{POK_SYSCALL_CONSWRITE}, @p{(uintptr_t)bytes} and @p{(uintptr_t)size},
- *    and store the result in @p ret. @llrref{LLRQ_LIBC_STREAM_CONSOLE_WRITE_01}
- * 2. Return @p{ret == EOK}.
+ * 1. Return @p{jet_console_write_user(bytes, size) == EOK}.
+ *    @llrref{LLRQ_LIBC_STREAM_CONSOLE_WRITE_01},
  *    @llrref{LLRQ_LIBC_STREAM_CONSOLE_WRITE_02},
  *    @llrref{LLRQ_LIBC_STREAM_CONSOLE_WRITE_03}
  *
  * @calls
- * - lja_do_syscall()
+ * - jet_console_write_user()
  */
 /*
  * MISRA C:2025 Rule 11.4 deviation: system call arguments are passed as
@@ -172,10 +169,7 @@ FILE __libc_stderr = {
  */
 static bool console_write(const char *bytes, size_t size)
 {
-    int32_t ret = pok_syscall2(POK_SYSCALL_CONSWRITE, (uintptr_t) bytes,
-                                 (uintptr_t) size);
-
-    return ret == EOK;
+    return jet_console_write_user(bytes, size) == EOK;
 }
 
 /**

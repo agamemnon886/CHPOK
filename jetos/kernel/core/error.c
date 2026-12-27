@@ -73,6 +73,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator; the last clause of a switch ends with break, not with a
  * call that doesn't return.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the shutdown of the module writes
+ * the output buffer of the main console, and then its message directly.
  */
 
 /**
@@ -210,7 +213,7 @@ static void set_hm_module_restart(pok_partition_t* part)
  *   shall perform a module action: ignore the error, restart the module, every
  *   partition starting again in @p{COLD_START} mode with the module restart as
  *   the reason, or shut the module down; each with a message on the console.
- *   @traced_from{SRQ_JET_HM_003}
+ *   @traced_from{SRQ_JET_HM_003, SRQ_JET_CONS_014, SRQ_JET_CONS_015}
  *   @traces_to{LLRQ_ERROR_PERFORM_MODULE_ACTION_01,
  *     LLRQ_ERROR_PERFORM_MODULE_ACTION_02, LLRQ_ERROR_PERFORM_MODULE_ACTION_03,
  *     LLRQ_ERROR_PERFORM_MODULE_ACTION_04}
@@ -229,15 +232,16 @@ static void set_hm_module_restart(pok_partition_t* part)
  *   @traced_from{HLRQ_ERROR_PERFORM_MODULE_ACTION_01}
  * - @llrid{LLRQ_ERROR_PERFORM_MODULE_ACTION_03}: If @p action is
  *   @p{POK_ERROR_MODULE_ACTION_SHUTDOWN}, @p perform_module_action() shall
- *   call, in this order, @p ja_preempt_disable(), @p pok_cons_write() with
+ *   call, in this order, @p ja_preempt_disable(), @p jet_console_set_direct()
+ *   with @p{TRUE}, @p pok_cons_write() with
  *   @p{"[KERNEL] Module HM: shutting down module\n"} and its length, and
  *   @p ja_inf_loop().
  *   @traced_from{HLRQ_ERROR_PERFORM_MODULE_ACTION_01}
  * - @llrid{LLRQ_ERROR_PERFORM_MODULE_ACTION_04}: If @p action is none of
  *   @p{POK_ERROR_MODULE_ACTION_IGNORE}, @p{POK_ERROR_MODULE_ACTION_RESET} and
  *   @p{POK_ERROR_MODULE_ACTION_SHUTDOWN}, @p perform_module_action() shall call
- *   @p ja_preempt_disable() and then @p ja_inf_loop(), without calling
- *   @p pok_cons_write().
+ *   @p ja_preempt_disable(), @p jet_console_set_direct() with @p{TRUE} and
+ *   then @p ja_inf_loop(), without calling @p pok_cons_write().
  *   @traced_from{HLRQ_ERROR_PERFORM_MODULE_ACTION_01}
  *
  * @design
@@ -261,19 +265,22 @@ static void set_hm_module_restart(pok_partition_t* part)
  *       4. Leave the switch.
  *    2. Case @p{POK_ERROR_MODULE_ACTION_SHUTDOWN}:
  *       @llrref{LLRQ_ERROR_PERFORM_MODULE_ACTION_03}
- *       1. Call @p pok_cons_write() with the arguments @p msg_shutdown and
+ *       1. Call @p jet_console_set_direct() with the argument @p{TRUE}.
+ *       2. Call @p pok_cons_write() with the arguments @p msg_shutdown and
  *          @p{sizeof(msg_shutdown) - 1U}.
+ *       3. Call @p ja_inf_loop().
+ *       4. Leave the switch.
+ *    3. Otherwise (default): @llrref{LLRQ_ERROR_PERFORM_MODULE_ACTION_04}
+ *       1. Call @p jet_console_set_direct() with the argument @p{TRUE}.
  *       2. Call @p ja_inf_loop().
  *       3. Leave the switch.
- *    3. Otherwise (default): @llrref{LLRQ_ERROR_PERFORM_MODULE_ACTION_04}
- *       1. Call @p ja_inf_loop().
- *       2. Leave the switch.
  *
  * @calls
  * - ja_preempt_disable()
  * - pok_cons_write()
  * - for_each_partition()
  * - pok_sched_restart()
+ * - jet_console_set_direct()
  * - ja_inf_loop()
  */
 static void perform_module_action(pok_error_module_action_t action)
@@ -301,6 +308,7 @@ static void perform_module_action(pok_error_module_action_t action)
         break;
 
     case POK_ERROR_MODULE_ACTION_SHUTDOWN:
+        jet_console_set_direct(TRUE);
         (void) pok_cons_write(msg_shutdown, sizeof(msg_shutdown) - 1U);
         ja_inf_loop();
         break;
@@ -314,6 +322,7 @@ static void perform_module_action(pok_error_module_action_t action)
          * Forse shutdown.
          */
         // TODO: Force shutdown
+        jet_console_set_direct(TRUE);
         ja_inf_loop();
         break;
     }

@@ -93,6 +93,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the wrappers of the syscalls
  * (<uapi/syscall_map_arinc.h>) aren't generated any more (comments).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the console write system call runs
+ * with interrupts enabled, like the others (SYSCALL_ENTRY).
  */
 
 #include <config.h>
@@ -193,7 +196,7 @@ static int32_t unprotected_syscall(
  * @funcname pok_core_syscall_internal
  *
  * @description
- * Dispatches a syscall by its ID: the console, clock and time syscalls
+ * Dispatches a syscall by its ID: the clock and time syscalls
  * directly, the others through their wrappers (SYSCALL_ENTRY), and the address
  * translation syscalls. An unknown ID is an illegal request.
  *
@@ -228,13 +231,17 @@ static int32_t unprotected_syscall(
  *   @traced_from{SRQ_JET_SYS_004}
  *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}:
- *   @p pok_core_syscall_internal() shall handle the console write, clock and
- *   time calls itself.
- *   @traced_from{SRQ_JET_CONS_001, SRQ_JET_TIME_002, SRQ_JET_TIME_007,
- *     SRQ_JET_TIME_003, SRQ_JET_TIME_009}
- *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01,
- *     LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02,
+ *   @p pok_core_syscall_internal() shall handle the clock and time calls
+ *   itself.
+ *   @traced_from{SRQ_JET_TIME_002, SRQ_JET_TIME_007, SRQ_JET_TIME_003,
+ *     SRQ_JET_TIME_009}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02,
  *     LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
+ * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}:
+ *   @p pok_core_syscall_internal() shall run the console write call with
+ *   preemption enabled, and give its result.
+ *   @traced_from{SRQ_JET_CONS_001, SRQ_JET_CONS_011}
+ *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
  * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}:
  *   @p pok_core_syscall_internal() shall convert addresses of the calling
  *   partition between virtual and physical on request.
@@ -245,9 +252,9 @@ static int32_t unprotected_syscall(
  * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}: If @p syscall_id is
  *   @p{POK_SYSCALL_CONSWRITE} (built in with @p{POK_NEEDS_CONSOLE} or
  *   @p{POK_NEEDS_DEBUG}), @p pok_core_syscall_internal() shall return the
- *   result of @p jet_console_write_user() for @p arg1 of @p args as a user
- *   address and @p arg2 of @p args.
- *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
+ *   result of @p unprotected_syscall() for the wrapper of that identifier
+ *   (@p pok_syscall_wrapper_POK_SYSCALL_CONSWRITE()) and @p args.
+ *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
  * - @llrid{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}: If @p syscall_id is
  *   @p{POK_SYSCALL_CLOCK_GETTIME} (built in with @p{POK_NEEDS_GETTICK}),
  *   @p pok_core_syscall_internal() shall return the result of
@@ -316,11 +323,10 @@ static int32_t unprotected_syscall(
  *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04},
  *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05},
  *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
- *    1. Case @p{POK_SYSCALL_CONSWRITE}:
+ *    1. Case @p{SYSCALL_ENTRY(POK_SYSCALL_CONSWRITE)}:
  *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
- *       1. Call @p jet_console_write_user() with the arguments
- *          @p{(const char* JET_USER)args->arg1} and @p{args->arg2}, and return
- *          its result.
+ *       1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *          @p{POK_SYSCALL_CONSWRITE}.
  *       2. Leave the switch.
  *    2. Case @p{POK_SYSCALL_CLOCK_GETTIME}:
  *       @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02}
@@ -568,10 +574,9 @@ static int32_t unprotected_syscall(
  *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *
  * @calls
- * - jet_console_write_user()
+ * - unprotected_syscall()
  * - pok_clock_gettime()
  * - jet_time()
- * - unprotected_syscall()
  * - pok_virt_to_phys()
  * - pok_phys_to_virt()
  * - printf()
@@ -593,10 +598,7 @@ static inline int32_t pok_core_syscall_internal (
    switch (syscall_id)
    {
 #if defined (POK_NEEDS_CONSOLE) || defined (POK_NEEDS_DEBUG)
-      case POK_SYSCALL_CONSWRITE:
-         return jet_console_write_user((const char* JET_USER)args->arg1,
-                                       args->arg2);
-         break;
+      SYSCALL_ENTRY(POK_SYSCALL_CONSWRITE)
 #endif
 
 #if defined POK_NEEDS_GETTICK

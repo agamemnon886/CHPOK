@@ -54,6 +54,7 @@
  * was cr3 and ttbr0).
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: jet_kernel_memory_t.
+ * Jet_kernel_memory_t has the output buffer of the main console.
  */
 
 /* Definitions which are used in deployment.c */
@@ -153,6 +154,7 @@ typedef struct {
      */
     uint64_t stacks;
     uint64_t messages; /**< The messages in the channels between ports. */
+    uint64_t console; /**< The output buffer of the main console. */
     uint64_t end; /**< Where the memory of the partitions begins. */
 } jet_kernel_memory_t;
 

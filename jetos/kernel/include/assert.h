@@ -48,6 +48,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: pok_assertion_fail()
  * disables the interrupts before it prints its message.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a failed assertion writes the
+ * output buffer of the main console, and then its message directly.
  */
 
 #ifndef POK_KERNEL_ASSERT_H
@@ -55,6 +58,7 @@
 
 #include <asp/arch.h>
 #include <core/debug.h>
+#include <cons.h>
 
 /*
  * Reports a false assertion and stops the kernel (assert()). It never returns.
@@ -66,6 +70,8 @@ static inline void pok_assertion_fail(const char *expression,
                                       const char *file, int32_t line)
 {
     ja_preempt_disable();
+    // No timer interrupt empties the output buffer any more.
+    jet_console_set_direct(TRUE);
     (void) printf("Assertion failed (%s) in %s:%d\n", expression, file, line);
     pok_fatal("");
 }

@@ -215,6 +215,7 @@
 # only the examples; every directory between them and the projects has a
 # Makefile (misc/make/projects.mk is removed). make config-test checks that a
 # wrong config.xml stops the build. LIBPOK_FEATURES is renamed LIBS_FEATURES.
+# COVERAGE=1 wraps jet_console_write_partition() instead of jet_console_write().
 
 include misc/make/config.mk
 
@@ -416,7 +417,7 @@ COUNTERS := -fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc \
 JETOS_CFLAGS += $(COUNTERS)
 LIBS_CFLAGS += $(COUNTERS)
 JETOS_LDFLAGS += $(addprefix --wrap=,pok_sched_start jet_loader_elf_load \
-	jet_console_write jet_on_tick pok_fatal)
+	jet_console_write_partition jet_on_tick pok_fatal)
 endif
 
 # The functions of the kernel need larger stacks in both builds (<asp/arch.h>).

@@ -27,6 +27,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the write operation of a stream
+ * may take fewer characters than it is given, or none.
  */
 
 #ifndef JET_ASP_CONS_H
@@ -42,11 +45,12 @@
  */
 typedef struct {
     /**
-     * Write given string of given length into stream.
+     * Write the first characters of a string of the given length into the
+     * stream, as many as the device takes. The main console never waits for its
+     * device; the debug console does, and takes all of them.
      *
-     * Return number of characters which has been written.
-     *
-     * Never return 0.
+     * Return the number of characters which have been written; 0 if the device
+     * takes none now.
      *
      * TODO: Is returning error should be supported?
      *

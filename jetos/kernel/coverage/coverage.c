@@ -30,7 +30,9 @@
 	places.
 
 	Modified by Kirill Brazhnikov, 2026-12-27: the comments name the files
-	that have the options and the rules of the build now.
+	that have the options and the rules of the build now. The output of the
+	partitions is that of jet_console_write_partition(), and the counters go
+	past the output buffer of the console.
 */
 
 /*
@@ -71,9 +73,10 @@
 	   starts again is loaded again, and that overwrites its counters. They
 	   are added to the sums before. Nothing is printed: it would take time
 	   in the middle of the test.
-	3. jet_console_write(), all output of the system: looks for "DONE:", the
-	   last line of each partition of a test (tests/README). When all
-	   partitions have printed it, the test is over.
+	3. jet_console_write_partition(), all output of the partitions: looks
+	   for "DONE:", the last line of each partition of a test
+	   (tests/README). When all partitions have printed it, the test is
+	   over.
 	4. jet_on_tick(), the timer interrupt: half a second later, prints the
 	   counters. Then the system goes on, as it does without this file.
 	5. pok_fatal(), a fatal error: prints the counters before the kernel
@@ -234,8 +237,8 @@ void __real_jet_loader_elf_load(uint8_t elf_id, jet_space_id space_id,
                                 void (**entry)(void));
 void __wrap_jet_loader_elf_load(uint8_t elf_id, jet_space_id space_id,
                                 void (**entry)(void));
-size_t __real_jet_console_write(const char *s, size_t length);
-size_t __wrap_jet_console_write(const char *s, size_t length);
+void __real_jet_console_write_partition(const char *s, size_t length);
+void __wrap_jet_console_write_partition(const char *s, size_t length);
 void __real_jet_on_tick(void);
 void __wrap_jet_on_tick(void);
 void __real_pok_fatal(const char *message);
@@ -298,7 +301,7 @@ static void put_number(uint64_t number)
 static void end_line(void)
 {
     put_char('\n');
-    (void) __real_jet_console_write(line, line_length);
+    (void) jet_console_write(line, line_length);
     line_length = 0U;
 }
 
@@ -464,7 +467,9 @@ static void put_all(void)
         for (size_t i = 0U; i <= pok_partitions_arinc_n; i++) {
             add_up(&programs[i]);
         }
-        // The output runs code of the kernel, but its sums don't change now.
+        // The output runs code of the kernel, but its sums don't change now. It
+        // is long and the interrupts are disabled: it goes past the buffer.
+        jet_console_set_direct(TRUE);
         for (size_t i = 0U; i <= pok_partitions_arinc_n; i++) {
             if (programs[i].is_loaded) {
                 put_program(&programs[i]);
@@ -472,6 +477,7 @@ static void put_all(void)
         }
         put_text("@cov end");
         end_line();
+        jet_console_set_direct(FALSE);
         programs = NULL;
     }
 }
@@ -647,8 +653,8 @@ void __wrap_jet_loader_elf_load(uint8_t elf_id, jet_space_id space_id,
 }
 
 /*
-	STEP 3, instead of jet_console_write(): all output of the kernel and of
-	the partitions.
+	STEP 3, instead of jet_console_write_partition(): all output of the
+	partitions. It is called with interrupts enabled.
 
 	It is printed as always, and then searched for "DONE:". Each partition
 	of a test prints this once, in its last line. When there were as many as
@@ -658,13 +664,15 @@ void __wrap_jet_loader_elf_load(uint8_t elf_id, jet_space_id space_id,
 	A line may come in several pieces, so matched and partitions_done keep
 	their values from one call to the next.
 */
-size_t __wrap_jet_console_write(const char *s, size_t length)
+void __wrap_jet_console_write_partition(const char *s, size_t length)
 {
     static const char done[] = "DONE:";
     static size_t matched = 0U; // the characters of done that were written
     static uint32_t partitions_done = 0U;
-    size_t result = __real_jet_console_write(s, length);
 
+    __real_jet_console_write_partition(s, length);
+    // Another partition could print while this one is searched.
+    ja_preempt_disable();
     for (size_t i = 0U; i < length; i++) {
         if (s[i] == done[matched]) {
             matched++;
@@ -681,7 +689,7 @@ size_t __wrap_jet_console_write(const char *s, size_t length)
             }
         }
     }
-    return result;
+    ja_preempt_enable();
 }
 
 /*

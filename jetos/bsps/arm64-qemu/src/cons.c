@@ -75,6 +75,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; if and else instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the main stream takes only as many
+ * bytes as the UART takes without waiting.
  */
 
 /**
@@ -94,6 +97,57 @@
 #include <bsp/bsp.h>
 
 #ifdef POK_NEEDS_CONSOLE
+
+/**
+ * @funcname uart_has_room
+ *
+ * @description
+ * Tells whether the transmit FIFO of a PL011 UART can take the next byte.
+ *
+ * @params
+ * @table
+ * @row{base, uintptr_t, [in] The address of the UART.}
+ * @endtable
+ *
+ * @return TRUE if the transmit FIFO isn't full, FALSE if it is.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_CONS_UART_HAS_ROOM_01}: If the transmit FIFO of a PL011 UART is
+ *   not full, @p uart_has_room() shall return true.
+ *   @traced_from{SRQ_JET_CONS_005, SRQ_JET_CONS_012, SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_CONS_UART_HAS_ROOM_01}
+ * - @hlrid{HLRQ_CONS_UART_HAS_ROOM_02}: If the transmit FIFO of a PL011 UART is
+ *   full, @p uart_has_room() shall return false.
+ *   @traced_from{SRQ_JET_CONS_005, SRQ_JET_CONS_012, SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_CONS_UART_HAS_ROOM_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_CONS_UART_HAS_ROOM_01}: If @p{PL011_FR_TXFF} is not set in the
+ *   value that @p ja_mmio_read32() reads from @p{base + PL011_FR},
+ *   @p uart_has_room() shall return true.
+ *   @traced_from{HLRQ_CONS_UART_HAS_ROOM_01}
+ * - @llrid{LLRQ_CONS_UART_HAS_ROOM_02}: If @p{PL011_FR_TXFF} is set in the
+ *   value that @p ja_mmio_read32() reads from @p{base + PL011_FR},
+ *   @p uart_has_room() shall return false.
+ *   @traced_from{HLRQ_CONS_UART_HAS_ROOM_02}
+ *
+ * @design
+ * 1. Return @p{(ja_mmio_read32(base + PL011_FR) & PL011_FR_TXFF) == 0U}.
+ *    @llrref{LLRQ_CONS_UART_HAS_ROOM_01}, @llrref{LLRQ_CONS_UART_HAS_ROOM_02}
+ *
+ * @calls
+ * - ja_mmio_read32()
+ */
+static pok_bool_t uart_has_room(uintptr_t base)
+{
+    return (ja_mmio_read32(base + PL011_FR) & PL011_FR_TXFF) == 0U;
+}
 
 /**
  * @funcname uart_putc
@@ -120,25 +174,24 @@
  *   @traces_to{LLRQ_CONS_UART_PUTC_01}
  *
  * @llr
- * - @llrid{LLRQ_CONS_UART_PUTC_01}: @p uart_putc() shall read
- *   @p{base + PL011_FR} with @p ja_mmio_read32() until @p{PL011_FR_TXFF} is not
- *   set in the value read, and then call @p ja_mmio_write32() once with
- *   @p{base + PL011_DR} and @p c as an unsigned byte.
+ * - @llrid{LLRQ_CONS_UART_PUTC_01}: @p uart_putc() shall call
+ *   @p uart_has_room() with @p base until it returns true, and then call
+ *   @p ja_mmio_write32() once with @p{base + PL011_DR} and @p c as an unsigned
+ *   byte.
  *   @traced_from{HLRQ_CONS_UART_PUTC_01}
  *
  * @design
- * 1. While @p{(ja_mmio_read32(base + PL011_FR) & PL011_FR_TXFF)} is not equal
- *    to @p{0U}: @llrref{LLRQ_CONS_UART_PUTC_01}
+ * 1. While @p{uart_has_room(base)} is false: @llrref{LLRQ_CONS_UART_PUTC_01}
  * 2. Call @p ja_mmio_write32() with the arguments @p{base + PL011_DR} and
  *    @p{(uint8_t)c}. @llrref{LLRQ_CONS_UART_PUTC_01}
  *
  * @calls
- * - ja_mmio_read32()
+ * - uart_has_room()
  * - ja_mmio_write32()
  */
 static void uart_putc(uintptr_t base, char c)
 {
-    while ((ja_mmio_read32(base + PL011_FR) & PL011_FR_TXFF) != 0U) {
+    while (!uart_has_room(base)) {
         ;
     }
     ja_mmio_write32(base + PL011_DR, (uint8_t)c);
@@ -221,9 +274,10 @@ static size_t uart_read(uintptr_t base, char* s, size_t length)
  * @funcname iostream_write
  *
  * @description
- * The write operation of the main stream: writes bytes to the first UART,
- * with a carriage return before each line feed (as on x86, serial terminals
- * need "\r\n").
+ * The write operation of the main stream: gives the first UART the next bytes
+ * of a text, as many as its transmit FIFO takes without waiting, with a
+ * carriage return before each line feed (as on x86, serial terminals need
+ * "\r\n").
  *
  * @params
  * @table
@@ -231,58 +285,82 @@ static size_t uart_read(uintptr_t base, char* s, size_t length)
  * @row{length, size_t, [in] The number of bytes.}
  * @endtable
  *
- * @return length: every byte is written.
+ * @return The number of bytes taken, from 0 to length.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{i, size_t, The index of the byte being written}
+ * @row{cr_sent, static pok_bool_t, Whether the carriage return of the next line
+ *   feed is sent already}
+ * @row{written, size_t, The number of bytes taken so far}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_CONS_IOSTREAM_WRITE_01}: @p iostream_write() shall write the
- *   bytes of the main console to the first UART, with a carriage return before
- *   each line feed, and return their number.
- *   @traced_from{SRQ_JET_CONS_003, SRQ_JET_CONS_005}
- *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_01, LLRQ_CONS_IOSTREAM_WRITE_02}
+ *   first bytes of the text to the first UART, with a carriage return before
+ *   each line feed, as many as the UART takes without waiting, and return the
+ *   number of bytes of the text that it has written.
+ *   @traced_from{SRQ_JET_CONS_003, SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_IOSTREAM_WRITE_01, LLRQ_CONS_IOSTREAM_WRITE_02,
+ *     LLRQ_CONS_IOSTREAM_WRITE_03}
  *
  * @llr
- * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_01}: @p iostream_write() shall call
- *   @p uart_putc() with @p{BOARD_UART_BASE} and each of the @p length bytes of
- *   @p s, in their order, and return @p length.
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_01}: @p iostream_write() shall write bytes
+ *   to @p{BOARD_UART_BASE + PL011_DR} with @p ja_mmio_write32() until it has
+ *   taken all @p length bytes of @p s or @p uart_has_room() returns false for
+ *   @p{BOARD_UART_BASE}, and return the number of the bytes taken.
  *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_01}
- * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_02}: @p iostream_write() shall call
- *   @p uart_putc() once with @p{BOARD_UART_BASE} and @p{'\r'} before the call
- *   for a byte of @p s if and only if that byte is @p{'\n'}.
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_02}: If the next byte of @p s is @p{'\n'}
+ *   and @p cr_sent is false, @p iostream_write() shall write @p{'\r'} and set
+ *   @p cr_sent to @p{TRUE}, without taking the byte.
+ *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_01}
+ * - @llrid{LLRQ_CONS_IOSTREAM_WRITE_03}: If the next byte of @p s is not
+ *   @p{'\n'}, or @p cr_sent is true, @p iostream_write() shall write the byte,
+ *   as an unsigned one, set @p cr_sent to @p{FALSE}, and take the byte.
  *   @traced_from{HLRQ_CONS_IOSTREAM_WRITE_01}
  *
  * @design
- * 1. Set @p i to @p 0; then while @p i is less than @p length, repeat (after
- *    each pass: increment @p i): @llrref{LLRQ_CONS_IOSTREAM_WRITE_01},
- *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_02}
- *    1. If @p{s[i]} is equal to @p{'\n'}: @llrref{LLRQ_CONS_IOSTREAM_WRITE_02}
- *       1. Call @p uart_putc() with the arguments @p{BOARD_UART_BASE} and
- *          @p{'\r'}.
- *    2. Call @p uart_putc() with the arguments @p{BOARD_UART_BASE} and
- *       @p{s[i]}. @llrref{LLRQ_CONS_IOSTREAM_WRITE_01}
- * 2. Return @p length. @llrref{LLRQ_CONS_IOSTREAM_WRITE_01}
+ * 1. Set @p written to @p{0U}. @llrref{LLRQ_CONS_IOSTREAM_WRITE_01}
+ * 2. While @p written is less than @p length and
+ *    @p{uart_has_room(BOARD_UART_BASE)} is true:
+ *    @llrref{LLRQ_CONS_IOSTREAM_WRITE_01}
+ *    1. If @p{s[written]} is equal to @p{'\n'} and @p cr_sent is false:
+ *       @llrref{LLRQ_CONS_IOSTREAM_WRITE_02}
+ *       1. Call @p ja_mmio_write32() with the arguments
+ *          @p{BOARD_UART_BASE + PL011_DR} and @p{(uint8_t)'\r'}.
+ *       2. Set @p cr_sent to @p{TRUE}.
+ *    2. Otherwise: @llrref{LLRQ_CONS_IOSTREAM_WRITE_03}
+ *       1. Call @p ja_mmio_write32() with the arguments
+ *          @p{BOARD_UART_BASE + PL011_DR} and @p{(uint8_t)s[written]}.
+ *       2. Set @p cr_sent to @p{FALSE}.
+ *       3. Increment @p written.
+ * 3. Return @p written. @llrref{LLRQ_CONS_IOSTREAM_WRITE_01}
  *
  * @calls
- * - uart_putc()
+ * - uart_has_room()
+ * - ja_mmio_write32()
  */
 static size_t iostream_write(const char* s, size_t length)
 {
-    for (size_t i = 0; i < length; i++)
+    // Whether the carriage return of the next line feed is sent already.
+    static pok_bool_t cr_sent = FALSE;
+    size_t written = 0U;
+
+    while ((written < length) && uart_has_room(BOARD_UART_BASE))
     {
         // Same as on x86: serial terminals need "\r\n".
-        if (s[i] == '\n') {
-            uart_putc(BOARD_UART_BASE, '\r');
+        if ((s[written] == '\n') && !cr_sent) {
+            ja_mmio_write32(BOARD_UART_BASE + PL011_DR, (uint8_t)'\r');
+            cr_sent = TRUE;
+        } else {
+            ja_mmio_write32(BOARD_UART_BASE + PL011_DR, (uint8_t)s[written]);
+            cr_sent = FALSE;
+            written++;
         }
-        uart_putc(BOARD_UART_BASE, s[i]);
     }
-    return length;
+    return written;
 }
 
 /**

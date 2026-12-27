@@ -130,7 +130,9 @@
         HLRQ_CONS_FDT_BLOCK_HAS_NODE_02
         HLRQ_CONS_FDT_BLOCK_HAS_NODE_03
         HLRQ_CONS_FDT_HAS_NODE_02
-        HLRQ_CONS_FDT_HAS_NODE_03</para>
+        HLRQ_CONS_FDT_HAS_NODE_03
+        HLRQ_CONS_UART_HAS_ROOM_01
+        HLRQ_CONS_UART_HAS_ROOM_02</para>
     </formalpara>
   </section>
 

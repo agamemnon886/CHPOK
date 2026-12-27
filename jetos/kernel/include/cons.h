@@ -47,6 +47,9 @@
  * the results of the kernel's services are EOK and the error numbers of POSIX
  * (<errno.h>) instead of the POK_ERRNO_* codes, and their type is int32_t
  * instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the output buffer of the main
+ * console, its limits and its functions.
  */
 
 #ifndef JET_CONS_H
@@ -54,6 +57,7 @@
 
 #include <types.h>
 #include <asp/cons.h>
+#include <asp/stack.h>
 #include <common.h>
 #include <errno.h>
 #include <stdint.h>
@@ -102,11 +106,49 @@ extern jet_console_t jet_console_debug;
 size_t jet_console_read(char* s, size_t length);
 
 /*
- * Write characters into console until all of them will be written.
- * 
- * Currently always returns 'length'.
+ * Write a text of the kernel into the main console: through its output buffer,
+ * or directly (jet_console_set_direct()). It doesn't wait for room in the
+ * buffer: a text that has none is lost, and the console says later how many
+ * characters are. While the buffer is used, it has to be called with interrupts
+ * disabled.
+ *
+ * Always returns 'length'.
  */
 size_t jet_console_write(const char* s, size_t length);
+
+/*
+ * Write a text of the current partition into the output buffer of the main
+ * console. Waits, with interrupts enabled, until the buffer has taken the whole
+ * text. Has to be called with interrupts enabled.
+ */
+void jet_console_write_partition(const char* s, size_t length);
+
+/* Create the output buffer of the main console, and use it from now on. */
+void jet_console_start(void);
+
+/*
+ * Whether the main console is written directly, waiting for the device, instead
+ * of through its output buffer. Has to be called with interrupts disabled.
+ */
+void jet_console_set_direct(pok_bool_t is_direct);
+
+/*
+ * Wait until the device has taken the whole output buffer. Has to be called
+ * with interrupts disabled.
+ */
+void jet_console_flush(void);
+
+/*
+ * Give the device what it can take now from the output buffer, at most
+ * CONS_SEND_SIZE characters. Has to be called with interrupts disabled.
+ */
+void jet_console_send(void);
+
+/*
+ * Whether the kernel can write CONS_KERNEL_ROOM characters without losing any.
+ * Has to be called with interrupts disabled.
+ */
+pok_bool_t jet_console_has_room(void);
 
 /* 
  * Read characters from debug console until 'length' characters has been read
@@ -138,6 +180,139 @@ int32_t data_to_read_1(void);
 int32_t read_serial_1(void);
 
 /** @endprototypes */
+
+/**
+ * @name Output buffer of the main console
+ * Its shares, and how much is done at once with interrupts disabled.
+ * @{
+ */
+/**
+ * @macroname CONS_SHARE_SIZE
+ *
+ * @description
+ * How many characters the kernel can have in the output buffer of the main
+ * console at most, and so can each partition: its share. The buffer has room
+ * for all shares, so that a partition which writes much takes no room from the
+ * others. At 38400 baud, a serial line needs half a second for a share.
+ */
+#define CONS_SHARE_SIZE 2048U
+
+/**
+ * @macroname CONS_KERNEL_SHARE
+ *
+ * @description
+ * The number of the share of the kernel. The share of a partition has the
+ * number of its space (space_id), which begins with 1.
+ */
+#define CONS_KERNEL_SHARE 0U
+
+/**
+ * @macroname CONS_WRITE_SIZE
+ *
+ * @description
+ * How many characters go into the output buffer at once, with interrupts
+ * disabled. A text of a partition that isn't longer stays in one piece on the
+ * console. The buffer of a stream of libc has as many (BUFSIZ).
+ */
+#define CONS_WRITE_SIZE 256U
+
+/**
+ * @macroname CONS_SEND_SIZE
+ *
+ * @description
+ * How many characters the device gets at once, with interrupts disabled: as
+ * many as the transmit FIFO of a 16550 has.
+ */
+#define CONS_SEND_SIZE 16U
+
+/**
+ * @macroname CONS_KERNEL_ROOM
+ *
+ * @description
+ * How many characters have room in the share of the kernel when printf() begins
+ * with interrupts enabled (jet_console_has_room()): half of the share, more
+ * than any message of the kernel has.
+ */
+#define CONS_KERNEL_ROOM (CONS_SHARE_SIZE / 2U)
+
+/**
+ * @macroname CONS_LOST_SIZE
+ *
+ * @description
+ * The room that the share of the kernel must have for the line which says how
+ * many characters of the kernel are lost: it is longer than this line can be.
+ */
+#define CONS_LOST_SIZE 64U
+
+/**
+ * @macroname CONS_LOST_DIGITS
+ *
+ * @description
+ * The most digits that the number in this line can have: it has 32 bits.
+ */
+#define CONS_LOST_DIGITS 10U
+
+/**
+ * @macroname CONS_LOST_BASE
+ *
+ * @description
+ * The base of the number in this line: it is decimal.
+ */
+#define CONS_LOST_BASE 10U
+/** @} */
+
+/**
+ * @typename cons_char_t
+ *
+ * @description
+ * A character in the output buffer of the main console.
+ */
+typedef struct {
+    char c; /**< The character. */
+    uint8_t share; /**< The number of the share that it is in. */
+} cons_char_t;
+
+/**
+ * @typename cons_output_t
+ *
+ * @description
+ * The output buffer of the main console: the characters that the device hasn't
+ * taken yet, in the order in which they were written. It is only used with
+ * interrupts disabled.
+ */
+typedef struct {
+    cons_char_t* chars; /**< The ring buffer. */
+    uint32_t* used; /**< How many characters each share has in it. */
+    uint32_t size; /**< The room for characters in the ring buffer. */
+    uint32_t count; /**< The number of characters in it. */
+    uint32_t rpos; /**< Where the next character is read. */
+    uint32_t wpos; /**< Where the next character is written. */
+    /**
+     * How many characters of the kernel had no room since the last line which
+     * said so.
+     */
+    uint32_t lost;
+    /**
+     * Whether the console is written directly: before the schedule starts, and
+     * when the module stops.
+     */
+    pok_bool_t is_direct;
+} cons_output_t;
+
+/**
+ * @macroname JET_CONSOLE_MEMORY
+ *
+ * @description
+ * How many bytes jet_console_start() takes from the heap of the kernel.
+ *
+ * @params_macro
+ * @row{partitions, @d{The number of the ARINC 653 partitions.}}
+ * @endtable
+ */
+#define JET_CONSOLE_MEMORY(partitions) \
+    JET_ROUND_UP(((partitions) + 1U) \
+        * ((CONS_SHARE_SIZE * sizeof(cons_char_t)) + sizeof(uint32_t)), \
+        JA_STACK_ALIGN)
 
 /**
  * @macroname CONSBUFSIZE
