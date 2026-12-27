@@ -23,6 +23,9 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
+# Modified by Kirill Brazhnikov, 2026-12-27: LIBPOK_FEATURES is renamed
+# LIBS_FEATURES.
+#
 # The configuration of build/docs/libcore_SRD.pdf, the Software Requirements
 # Document of what the other libraries and the partitions need to run on the
 # kernel: the description, the parameters and the high level requirements of its
@@ -42,15 +45,15 @@ WARN_LOGFILE           = build/docs/libcore_SRD/warnings.log
 # The C files and the assembly files (.S).
 INPUT                  = jetos/libs/libcore
 
-# Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
-# passes): code under any other feature is built by no configuration and is not
-# documented.
+# Only the features of the libraries (LIBS_FEATURES, which the Makefile lists
+# and passes): code under any other feature is built by no configuration and is
+# not documented.
 PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
                          __DOXYGEN__ \
-                         $(LIBPOK_FEATURES)
+                         $(LIBS_FEATURES)
 
 # The LLRs that the HLRs trace to are in build/docs/libcore_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{libcore_SDD.pdf}"

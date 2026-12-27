@@ -21,7 +21,7 @@ JetOS supports x86_64 and arm64 (AArch64).
       csps/<arch>/        CPU support packages: x86_64, arm64
       csps/common/        their code that is the same on both
       bsps/<board>/       board support packages: x86_64-qemu, arm64-qemu
-      libs/               the libraries of the partitions, called libpok
+      libs/               the libraries of the partitions
         libarinc653/      the ARINC 653 APEX
         libcore/          the system calls, the start of a partition
         libc/, libm/      the C library and the mathematical library
@@ -85,8 +85,8 @@ hypervisor has the GPL.
 The headers of the system calls, `jetos/kernel/include/uapi`, are also there for
 the partitions: `jetos/libs/include/uapi` has links to them.
 `syscall_map_arinc.h` has both sides of each system call, that of the kernel and
-that of libpok, next to each other: they must have the same arguments, in the
-same order, and no tool compares them. A new system call needs its ID in
+that of the libraries, next to each other: they must have the same arguments, in
+the same order, and no tool compares them. A new system call needs its ID in
 `syscall_types.h`, both sides in `syscall_map_arinc.h`, and a line
 `SYSCALL_ENTRY` in `jetos/kernel/core/syscall.c`.
 
@@ -95,9 +95,9 @@ symbolic links, as those of Linux and macOS.
 
 The services of the kernel return `EOK` (0) or an error number of POSIX,
 defined in `jetos/libs/include/posix/errno.h`, the `<errno.h>` of the kernel, of
-libpok and of the partitions; the ARINC 653 APEX services of libpok turn
-them into the return codes of ARINC 653, and the functions of the system
-partitions' components return them as well.
+the libraries and of the partitions; the ARINC 653 APEX services of
+`libarinc653` turn them into the return codes of ARINC 653, and the functions of
+the system partitions' components return them as well.
 
 ### Where the files were before
 
@@ -484,10 +484,11 @@ not the source:
 - It follows the calls. For a call through a pointer, it finds the functions
   that the callers give as an argument (`qsort()`, the system calls), or those
   that a table holds (the operations of a partition, the consoles of a board).
-  If it can't find them in the kernel, the hypervisor or libpok, this is an
-  error: the table `POINTERS` in `calls.py`, next to the script, needs an entry.
-  In the other code of a partition, it takes every function whose address is
-  taken; the calls between the components of syspart are listed as not counted.
+  If it can't find them in the kernel, the hypervisor or the libraries, this is
+  an error: the table `POINTERS` in `calls.py`, next to the script, needs an
+  entry. In the other code of a partition, it takes every function whose address
+  is taken; the calls between the components of syspart are listed as not
+  counted.
 - It adds the interrupts. An interrupt of the kernel uses the stack of the code
   that it interrupts, and at most two are on top of each other: the handler of
   the first one may call the scheduler of the partition with the interrupts on,
@@ -507,10 +508,10 @@ it uses itself and those with all functions that it calls. In the kernel of
 `SANITIZE=1` and `COVERAGE=1`, whose functions use much more, the stacks have
 32 KB instead of 8.
 
-## libpok and POSIX.1-2024
+## The libraries and POSIX.1-2024
 
-The partitions are linked with libpok, whose C library (`jetos/libs/libc`)
-and mathematical library (`jetos/libs/libm`) follow POSIX.1-2024 (IEEE Std
+The partitions are linked with the libraries of `jetos/libs`. The C library
+`libc` and the mathematical library `libm` follow POSIX.1-2024 (IEEE Std
 1003.1-2024, The Open Group Base Specifications Issue 8, aligned with
 C17) as a subprofile: the interfaces that need no service of the
 operating system beyond the syscalls of JetOS. `<unistd.h>` says so with
@@ -550,7 +551,7 @@ with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
   arm64, which has no instruction for it: `jetos/libs/libm/arm64/softfloat`
   adds, subtracts, multiplies, divides, compares and converts it in
   software, in the current rounding direction and with the exceptions, so
-  libpok needs no function of a compiler's run-time library. It is ported
+  `libm` needs no function of a compiler's run-time library. It is ported
   from Berkeley SoftFloat 3e, by John R. Hauser,
   under its 3-clause BSD licence (in the header of each file). The
   compiler calls the comparisons through `jetos/libs/libm/arm64/tf.c`.
@@ -566,7 +567,7 @@ with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
   `_LIBJET_<NAME>_H`); `_XOPEN_SOURCE` defined as 800, or no such macro,
   adds the XSI names of `<math.h>`. The configuration header
   `jetos/libs/include/config.h`, which the build includes in every file of a
-  partition, and the APEX interface of libpok are extensions.
+  partition, and the APEX interface (`libarinc653`) are extensions.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
@@ -1130,7 +1131,7 @@ must be installed:
 
 See `tests/README` for what each test covers and how to add one.
 
-`SANITIZE=1` builds the C code of the kernel, libpok, the partitions and
+`SANITIZE=1` builds the C code of the kernel, the libraries, the partitions and
 the hypervisor with the checks of `-fsanitize=undefined`, for
 testing only:
 
@@ -1149,8 +1150,8 @@ This build has a directory of its own, `build/<board>-sanitize`.
 
 ### Coverage
 
-`make coverage` measures which parts of the kernel and of libpok the tests
-execute, for the analysis of the structural coverage:
+`make coverage` measures which parts of the kernel and of the libraries the
+tests execute, for the analysis of the structural coverage:
 
     make coverage                   # x86_64
     make BSP=arm64-qemu coverage    # arm64
@@ -1228,10 +1229,10 @@ scripts, as those of the other boards have them, and memory for images that are
 up to three times larger.
 
 The tools of LLVM add up the counters of all tests
-(`misc/scripts/coverage/coverage_report.py`). The kernel and libpok have
+(`misc/scripts/coverage/coverage_report.py`). The kernel and the libraries have
 separate reports, because both have a `memcpy()`, a `printf()`, ... The report
-of libpok is about the whole library, also about the files that no test uses,
-and that the linker therefore leaves out of the images.
+of the libraries is about all of their code, also about the files that no test
+uses, and that the linker therefore leaves out of the images.
 
 A few things aren't measured: the assembly files, which have no counters, the
 hypervisor, and a test that hangs, which prints nothing. The failure of an
@@ -1305,17 +1306,16 @@ The system requirements (SRQs) are written in DocBook 5, in the directory
 | `build/docs/Libc_SRQs.pdf` | `jetos/libs/libc/docs` | the C library of the partitions (`jetos/libs/libc`) |
 | `build/docs/Libm_SRQs.pdf` | `jetos/libs/libm/docs` | the mathematical library of the partitions (`jetos/libs/libm`) |
 
-The C library and the mathematical library of libpok follow POSIX.1-2024
-(IEEE Std 1003.1-2024) as a subprofile (see "libpok and POSIX.1-2024").
-Their two documents state that profile and require each of its
-interfaces with the behaviour that the standard specifies, and the
-choices that the standard leaves to the implementation. The standard may
-be read and kept only for personal use: the documents, the requirements
-and the comments are written in our own words and refer to it by volume
-and name (`XSH strlen()`, `XBD <string.h>`), and no text of it goes into
-the repository. The rest of libpok (the ARINC 653 APEX interface and its
-core) and the system partitions (`jetos/syspart`) are not covered by these
-documents.
+The C library `libc` and the mathematical library `libm` follow POSIX.1-2024
+(IEEE Std 1003.1-2024) as a subprofile (see "The libraries and POSIX.1-2024").
+Their two documents state that profile and require each of its interfaces with
+the behaviour that the standard specifies, and the choices that the standard
+leaves to the implementation. The standard may be read and kept only for
+personal use: the documents, the requirements and the comments are written in
+our own words and refer to it by volume and name (`XSH strlen()`, `XBD
+<string.h>`), and no text of it goes into the repository. The other libraries
+(`libarinc653`, the ARINC 653 APEX interface, and `libcore`) and the system
+partitions (`jetos/syspart`) are not covered by these documents.
 
     make docs                    # these documents, then the function
                                  # documentation
@@ -1442,16 +1442,14 @@ and low level requirements (LLRs), which are written in the `@hlr` and
     predefine `JETOS_FEATURES`). `make docs-trace` accepts `None.`,
     alone, in all three fields and lists the function as outside the
     requirements; it doesn't check that the function is not compiled
-    (a review does). The list is used only for the documents: it
-    doesn't change how the kernel is built. libpok follows the same
-    rule with its own features, the list `LIBPOK_FEATURES` in the
-    `Makefile` (those that `jetos/libs/include/config.h` and
-    `jetos/libs/include/core/dependencies.h` define), and the libpok
-    documents show only the code of these features. Its C library and
-    its mathematical library (`jetos/libs/libc`, `jetos/libs/libm`) have
-    requirements, as the kernel has, and a function of theirs that no
-    configuration compiles has `None.` in all three fields. The rest of
-    libpok has no requirements: a function of it that no configuration
+    (a review does). The list is used only for the documents: it doesn't change
+    how the kernel is built. The libraries follow the same rule with their own
+    features, the list `LIBS_FEATURES` in the `Makefile` (those that
+    `jetos/libs/include/config.h` and `jetos/libs/include/core/dependencies.h`
+    define), and their documents show only the code of these features. `libc`
+    and `libm` have requirements, as the kernel has, and a function of theirs
+    that no configuration compiles has `None.` in all three fields. The other
+    libraries have no requirements: a function of theirs that no configuration
     compiles (`pok_time_get()`, `pok_time_compute_deadline()`, ...) has
     `None.` in `@design`.
   - A loop is one LLR (its tests take no, one and several rounds); the
@@ -1475,14 +1473,13 @@ and low level requirements (LLRs), which are written in the `@hlr` and
   HLR to SRQ, HLR to LLR and LLR to HLR in the function
   documentation.
 - Every function that is compiled (with the features of the kernel,
-  `JETOS_FEATURES`, and for libpok's two libraries `LIBPOK_FEATURES`)
-  has HLRs and LLRs; a function that is not compiled has none. Every SRQ
-  has HLRs, except an SRQ that is a constraint on the whole software
-  (the same behaviour on both architectures, the coding rules, the
-  licence, the build) and an SRQ that declarations alone meet (the
-  types, constants and macros of a header of libpok's libraries, whose
-  `Traces To:` is `Not applicable: met by the declarations of ...`):
-  its `Traces To:` is `Not applicable: ...`, and no HLR is traced from
+  `JETOS_FEATURES`, and for `libc` and `libm` `LIBS_FEATURES`) has HLRs and
+  LLRs; a function that is not compiled has none. Every SRQ has HLRs, except an
+  SRQ that is a constraint on the whole software (the same behaviour on both
+  architectures, the coding rules, the licence, the build) and an SRQ that
+  declarations alone meet (the types, constants and macros of a header of `libc`
+  or `libm`, whose `Traces To:` is `Not applicable: met by the declarations of
+  ...`): its `Traces To:` is `Not applicable: ...`, and no HLR is traced from
   it. It is verified by its verification method (analysis, review or
   test) of the whole software.
 
@@ -1498,16 +1495,15 @@ architecture after the name of the file:
 `HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01` and
 `HLRQ_SPACE_ARM64_JA_SPACE_SWITCH_01`; the code that is the same on
 both is in `jetos/csps/common/src` (`hypervisor/csps/common/src`), with one
-identifier (`HLRQ_SPACE_JA_USTACK_ALLOC_01`). The identifiers of the
-functions of libpok's C library and mathematical library have the name of
-their library first: `HLRQ_LIBC_<FILE>_<FUNCTION>_<NN>` and
-`HLRQ_LIBM_<FILE>_<FUNCTION>_<NN>` (`LLRQ_LIBC_...`, `LLRQ_LIBM_...`), as
-`HLRQ_LIBC_MEMCPY_MEMCPY_01` for `memcpy()` in
-`jetos/libs/libc/string/memcpy.c`, which `jetos/kernel/core/memcpy.c`
-(`HLRQ_MEMCPY_MEMCPY_01`) would otherwise repeat. An identifier changes
-only with the name of its function or file (and then in the `Traces To:`
-of its SRQs too), and the number of a removed requirement is not used
-again.
+identifier (`HLRQ_SPACE_JA_USTACK_ALLOC_01`). The identifiers of the functions
+of `libc` and `libm` have the name of their library first:
+`HLRQ_LIBC_<FILE>_<FUNCTION>_<NN>` and `HLRQ_LIBM_<FILE>_<FUNCTION>_<NN>`
+(`LLRQ_LIBC_...`, `LLRQ_LIBM_...`), as `HLRQ_LIBC_MEMCPY_MEMCPY_01` for
+`memcpy()` in `jetos/libs/libc/string/memcpy.c`, which
+`jetos/kernel/core/memcpy.c` (`HLRQ_MEMCPY_MEMCPY_01`) would otherwise repeat.
+An identifier changes only with the name of its function or file (and then in
+the `Traces To:` of its SRQs too), and the number of a removed requirement is
+not used again.
 
 `make docs-trace` (also run by `make docs`) checks the trace with
 `misc/scripts/check_source/trace.py` (Python 3, on the host), which reads
@@ -1516,7 +1512,7 @@ the code is in no document or in two of the same kind, an
 identifier is defined twice, an SRQ, an HLR or an LLR doesn't have exactly
 one "shall" in its statement, an SRQ has no `Traces To:` field, an HLR
 is traced from no SRQ or from one that doesn't exist or belongs to
-another program, an identifier of libpok's libraries lacks the name of
+another program, an identifier of `libc` or `libm` lacks the name of
 its library, an LLR is traced from no HLR or from an HLR of another
 function, an LLR has `Traces To:`, an HLR has no LLR, the `Traces To:`
 of an HLR and the `Traced From:` of its LLRs disagree, a step of
@@ -1596,25 +1592,23 @@ title, its signature, its "Description:", "Parameters:" and "High Level
 Requirements:" fields, whose requirements have no bullets and start
 where the text of the other fields does, with their "Traced From:" and
 "Traces To:" and the lists of these shifted right, under the requirement
-they belong to, and an empty line before "Traced From:". The functions
-of `jetos/syspart`, and those of libpok outside its C library and its
-mathematical library, have no high level requirements (the field
-shows "None."): their SRDs give the description and the parameters of
-each function. The SDD is the whole documentation without the high level
-requirements, with the low level requirements set as the SRD sets its
-high level ones. The configurations of a component, `Doxyfile.<component>_SRD`
-and `Doxyfile.<component>_SDD` in its directory `docs/`,
-include `misc/configs/docs/Doxyfile.srd` or `Doxyfile.sdd`, which redefine some
-fields with Doxygen's `\internal`, whose text Doxygen leaves out up to
-`\endinternal` or up to the end of the comment (an `\internal` in that
-text is left out with it). In the SRD, `@return`, `@globals` and
-`@locals` start the text left out, `@hlr` ends it, and `@llr` leaves out
-the rest of the header; in the SDD, `@hlr` starts the text left out and
-`@llr` ends it. So the fields of a header are in their order (below),
-with `@description`, `@hlr` and `@llr`, which `make docs-trace` checks.
-The SRD reads only the C files, so it has no types and no macros (they
-are defined in headers). An HLR links its LLRs to the SDD and an LLR its
-HLRs to the SRD (see "Requirements traceability").
+they belong to, and an empty line before "Traced From:". The functions of
+`jetos/syspart`, and those of `libarinc653` and `libcore`, have no high level
+requirements (the field shows "None."): their SRDs give the description and the
+parameters of each function. The SDD is the whole documentation without the high
+level requirements, with the low level requirements set as the SRD sets its high
+level ones. The configurations of a component, `Doxyfile.<component>_SRD` and
+`Doxyfile.<component>_SDD` in its directory `docs/`, include
+`misc/configs/docs/Doxyfile.srd` or `Doxyfile.sdd`, which redefine some fields
+with Doxygen's `\internal`, whose text Doxygen leaves out up to `\endinternal`
+or up to the end of the comment (an `\internal` in that text is left out with
+it). In the SRD, `@return`, `@globals` and `@locals` start the text left out,
+`@hlr` ends it, and `@llr` leaves out the rest of the header; in the SDD, `@hlr`
+starts the text left out and `@llr` ends it. So the fields of a header are in
+their order (below), with `@description`, `@hlr` and `@llr`, which `make
+docs-trace` checks. The SRD reads only the C files, so it has no types and no
+macros (they are defined in headers). An HLR links its LLRs to the SDD and an
+LLR its HLRs to the SRD (see "Requirements traceability").
 
     make docs                    # build all documents
     make docs-<name>             # build build/docs/<name>.pdf only
@@ -2160,9 +2154,9 @@ guards:
   an `#if`) has a header in each branch; the document shows the one of
   the configuration that Doxygen reads (`PREDEFINED`: the features of
   the kernel, `JETOS_FEATURES` in the `Makefile`, for the documents of the
-  kernel and of its packages; those of libpok, `LIBPOK_FEATURES`, for those of
-  the libraries; all `POK_NEEDS_*` macros, in
-  `misc/configs/docs/Doxyfile.common`, for the others).
+  kernel and of its packages; those of the libraries, `LIBS_FEATURES`, for their
+  documents; all `POK_NEEDS_*` macros, in `misc/configs/docs/Doxyfile.common`,
+  for the others).
 - A macro that a library defines under the same name for each architecture (in
   `x86_64/` and `arm64/`) has one header, at its x86_64 definition, which says
   what both are; the arm64 one has a plain comment pointing to it (Doxygen would
@@ -2177,8 +2171,9 @@ LaTeX style, with the rest of the documents', is in
 
 ## MISRA C:2025
 
-JetOS (the kernel with its CPU and board support packages, libpok, syspart)
-and the hypervisor follow MISRA C:2025. Where a guideline can't be followed,
-a comment that starts with `MISRA C:2025` names it and gives the reason:
+JetOS (the kernel with its CPU and board support packages, the libraries,
+syspart) and the hypervisor follow MISRA C:2025. Where a guideline can't be
+followed, a comment that starts with `MISRA C:2025` names it and gives the
+reason:
 
     grep -rn "MISRA C:2025" jetos hypervisor misc

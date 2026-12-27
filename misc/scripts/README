@@ -9,8 +9,8 @@ Each directory has one job, and a README that says what its files do:
                     headers of the functions
     check_image/    checks the machine code of an image after its link
     stack_usage/    works out how much of its stacks an image needs
-    coverage/       reports which code of the kernel and of libpok the tests
-                    have run
+    coverage/       reports which code of the kernel and of the libraries the
+                    tests have run
     network_demo/   the part of the example syspart-net-demo that runs on the
                     computer
     common/         what the scripts of several directories use

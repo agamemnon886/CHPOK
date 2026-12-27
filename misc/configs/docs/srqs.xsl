@@ -55,6 +55,9 @@
   Modified by Kirill Brazhnikov, 2026-12-06: the HLRs of libpok's C library
   and mathematical library are in libpok_SRD.pdf; a Traces To: field may be
   empty while the HLRs of its requirement are written.
+
+  Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+  of the libraries.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 version="1.0">
@@ -97,8 +100,8 @@
   </xsl:template>
   <!-- The list of the HLRs and their documents, written by make (the
        absolute path of build/docs/<book>/hlrdocs.xml):
-       <hlrs><h id="HLRQ_..." d="kernel_SRD"/>...</hlrs>, d being kernel,
-       boards, shared, hypervisor or libpok followed by _SRD (the
+       <hlrs><h id="HLRQ_..." d="kernel_SRD"/>...</hlrs>, d being the
+       component (kernel, csp_arm64, libc, ...) followed by _SRD (the
        document, without .pdf). -->
   <xsl:param name="jetos.hlrdocs"/>
   <xsl:variable name="jetos.hlrs"

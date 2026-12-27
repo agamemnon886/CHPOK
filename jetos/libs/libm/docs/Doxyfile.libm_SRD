@@ -23,6 +23,9 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
+# Modified by Kirill Brazhnikov, 2026-12-27: LIBPOK_FEATURES is renamed
+# LIBS_FEATURES.
+#
 # The configuration of build/docs/libm_SRD.pdf, the Software Requirements
 # Document of the mathematical library of the partitions, with the third-party
 # code in it: the description, the parameters and the high level requirements of
@@ -42,15 +45,15 @@ WARN_LOGFILE           = build/docs/libm_SRD/warnings.log
 # The C files and the assembly files (.S).
 INPUT                  = jetos/libs/libm
 
-# Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
-# passes): code under any other feature is built by no configuration and is not
-# documented.
+# Only the features of the libraries (LIBS_FEATURES, which the Makefile lists
+# and passes): code under any other feature is built by no configuration and is
+# not documented.
 PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
                          __DOXYGEN__ \
-                         $(LIBPOK_FEATURES)
+                         $(LIBS_FEATURES)
 
 # The LLRs that the HLRs trace to are in build/docs/libm_SDD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetosllrpdf}{libm_SDD.pdf}"

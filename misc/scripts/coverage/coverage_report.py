@@ -24,9 +24,9 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # Reports the coverage of the tests: which statements, branches and conditions
-# (MC/DC) of the kernel and of libpok they have run. A system that is built with
-# COVERAGE=1 prints its counters on the console after the last test. It doesn't
-# matter where it has run: on a board, in QEMU or in a VM. The steps:
+# (MC/DC) of the kernel and of the libraries they have run. A system that is
+# built with COVERAGE=1 prints its counters on the console after the last test.
+# It doesn't matter where it has run: on a board, in QEMU or in a VM. The steps:
 #
 #   1. console_log.py reads the counters from the text of the console
 #   2. llvm_profile.py finds the images that they are of, and writes a profile
@@ -35,10 +35,10 @@
 #      with the sources (llvm-cov)
 #   4. this file writes the summary
 #
-# The kernel and libpok (jetos/libs) are two reports: both have functions with
-# the same name (memcpy(), printf(), ...), whose counters mustn't be added. The
-# report of libpok is about the whole library, also about the files that the
-# linker leaves out of the tests because none of them uses them.
+# The kernel and the libraries (jetos/libs) are two reports: both have functions
+# with the same name (memcpy(), printf(), ...), whose counters mustn't be added.
+# The report of the libraries is about all of their code, also about the files
+# that the linker leaves out of the tests because none of them uses them.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the images and libpok.a are in
 # build/<board>-coverage; moved from tests/coverage/report.py; the report of
@@ -48,6 +48,9 @@
 # scripts (__pycache__) there; common/elf_file.py reads the ELF files; written
 # anew in simple steps with comments, for readers who know C better than Python,
 # in three files; the last message names the directory libs.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the libraries are called by their
+# present names.
 
 import glob
 import json
@@ -81,7 +84,7 @@ It is written into build/coverage/BOARD, in place of the last one:
 
   summary.txt                   the coverage of each directory and file
   kernel/index.html             the sources of the kernel with their coverage
-  libs/index.html               the same for libpok
+  libs/index.html               the same for the libraries
   kernel.lcov, libs.lcov        the same for other tools, in the format of lcov
 
 How to measure the coverage in QEMU, from the top-level directory:
@@ -104,7 +107,7 @@ TOOLS = ['ld.lld', 'llvm-cov', 'llvm-profdata', 'llvm-symbolizer']
 
 # The two reports, and the libraries that the second one is about.
 KERNEL = 'kernel'
-LIBPOK = 'libs'
+LIBS = 'libs'
 LIBRARIES = ['libarinc653.a', 'libcore.a', 'libc.a', 'libm.a']
 
 # What is counted: its name in the output of llvm-cov, and the title of its
@@ -151,7 +154,7 @@ class SourceFile:
 # One of the two reports.
 class Report:
     def __init__(self, name, files):
-        self.name = name            # KERNEL or LIBPOK
+        self.name = name            # KERNEL or LIBS
         self.files = files          # its source files (class SourceFile)
 
 
@@ -160,8 +163,8 @@ class Report:
 # ----------------------------------------------------------------------------
 
 # Writes a profile for each program in the logs, into the directory raw/kernel
-# or raw/libs of the report. In a partition, only libpok has counters: the code
-# of the tests has none.
+# or raw/libs of the report. In a partition, only the libraries have counters:
+# the code of the tests has none.
 #
 #   board        the board
 #   logs         the names of the logs
@@ -183,7 +186,7 @@ def write_profiles(board, logs, directory):
             for i in range(len(programs)):
                 image = llvm_profile.image_with_code(images[project],
                                                      programs[i].code)
-                name = LIBPOK
+                name = LIBS
                 if image.is_kernel():
                     name = KERNEL
                     kernels.add(image.path)
@@ -194,13 +197,13 @@ def write_profiles(board, logs, directory):
     return runs, sorted(kernels)
 
 
-# Links all of libpok into one object. The images don't have all of it: the
+# Links all libraries into one object. The images don't have all of them: the
 # linker leaves out what a test doesn't use.
 #
 #   directory    where the object goes
 #   returns      its name
-def link_libpok(board, directory):
-    path = os.path.join(directory, LIBPOK + '.o')
+def link_libraries(board, directory):
+    path = os.path.join(directory, LIBS + '.o')
     command = ['ld.lld', '-r', '--whole-archive', '-o', path]
     for library in LIBRARIES:
         command.append(os.path.join(llvm_profile.build_directory(board), 'lib',
@@ -211,9 +214,9 @@ def link_libpok(board, directory):
 
 # Makes one of the two reports.
 #
-#   name         KERNEL or LIBPOK
+#   name         KERNEL or LIBS
 #   code         the files with its code: the images of the kernel, or the
-#                object with all of libpok
+#                object with all libraries
 #   directory    the directory of both reports
 #   returns      the report (class Report)
 def make_report(name, code, directory):
@@ -372,7 +375,7 @@ def make_reports(board, logs):
     runs, kernels = write_profiles(board, logs, directory)
     reports = [
         make_report(KERNEL, kernels, directory),
-        make_report(LIBPOK, [link_libpok(board, directory)], directory),
+        make_report(LIBS, [link_libraries(board, directory)], directory),
     ]
 
     start = overview(board, reports, runs)

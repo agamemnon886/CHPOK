@@ -54,7 +54,8 @@
 # directories docs of the packages and libraries.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: make docs-trace runs in the build
-# image too, not with the Python of the host.
+# image too, not with the Python of the host. LIBPOK_FEATURES is renamed
+# LIBS_FEATURES.
 
 DOCS_DIRS := $(wildcard jetos/*/docs jetos/*/*/docs hypervisor/docs \
 	hypervisor/*/*/docs)
@@ -84,7 +85,7 @@ $(DOCS_TARGETS): docs-%: $(PREPARE)
 	@$(INSIDE) 'o=$(DOCS_OUT)/$*; rm -rf $$o; mkdir -p $$o; \
 	echo "==== $$o.pdf"; \
 	JETOS_FEATURES="$(JETOS_FEATURES)" \
-		LIBPOK_FEATURES="$(LIBPOK_FEATURES)" \
+		LIBS_FEATURES="$(LIBS_FEATURES)" \
 		doxygen $(filter %/Doxyfile.$*,$(DOXYFILES)); \
 	make -C $$o/latex > $$o/latex.log 2>&1 || \
 		{ tail -20 $$o/latex.log; exit 1; }; \

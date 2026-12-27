@@ -66,8 +66,8 @@
 #   make docs-srqs       # build the system requirements documents only
 #   make docs-trace      # check the traceability SRQ - HLR - LLR
 #   make coverage        # measure what the tests run of the kernel and of
-#                        # libpok (statements, branches, MC/DC); TESTS=<name>
-#                        # for only one test
+#                        # the libraries (statements, branches, MC/DC);
+#                        # TESTS=<name> for only one test
 #   make coverage-report LOGS="<file> ..."
 #                        # the same for tests that have run elsewhere (on a
 #                        # board): LOGS are the texts of their consoles
@@ -93,8 +93,8 @@
 #                        # its processors)
 #   SANITIZE=1           # the C code traps on undefined behaviour
 #                        # (-fsanitize=undefined, for testing only)
-#   COVERAGE=1           # the code of the kernel and of libpok counts what
-#                        # runs of it (make coverage sets it)
+#   COVERAGE=1           # the code of the kernel and of the libraries counts
+#                        # what runs of it (make coverage sets it)
 #   HV=<name>            # hypervisor configuration
 #                        # hypervisor/examples/<name>/config.xml (default
 #                        # hv-two-vms); HV_CONFIG=<file> gives any other one
@@ -214,7 +214,7 @@
 # haven't changed. make builds the directories jetos, hypervisor and tests, not
 # only the examples; every directory between them and the projects has a
 # Makefile (misc/make/projects.mk is removed). make config-test checks that a
-# wrong config.xml stops the build.
+# wrong config.xml stops the build. LIBPOK_FEATURES is renamed LIBS_FEATURES.
 
 include misc/make/config.mk
 
@@ -601,10 +601,10 @@ $(TESTS:%=run-%): run-%:
 gdb-test: run-gdbserver
 	@$(RUN_GDB_TEST)
 
-# What the tests run of the kernel and of libpok (jetos/kernel/coverage): builds
-# them with COVERAGE=1 and runs them, tests/gdbserver also with GDB; the kernel
-# then prints its counters on the console. The report is made from that text
-# (LOGS, in the repository: only that is mounted in Docker), in
+# What the tests run of the kernel and of the libraries (jetos/kernel/coverage):
+# builds them with COVERAGE=1 and runs them, tests/gdbserver also with GDB; the
+# kernel then prints its counters on the console. The report is made from that
+# text (LOGS, in the repository: only that is mounted in Docker), in
 # build/coverage/<BSP>.
 WITH_GDB := $(filter gdbserver,$(TESTS))
 COVERAGE_OUT := build/$(BSP)-coverage
@@ -664,14 +664,14 @@ JETOS_FEATURES := \
 	POK_NEEDS_THREAD_SLEEP \
 	POK_NEEDS_THREAD_SUSPEND \
 	POK_NEEDS_TIME
-# The features of libpok (POK_NEEDS_*, POK_CONFIG_NEEDS_*,
+# The features of the libraries (POK_NEEDS_*, POK_CONFIG_NEEDS_*,
 # POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE): those that
 # jetos/libs/include/config.h and jetos/libs/include/core/dependencies.h define,
 # written out here; keep the list equal to them. Code under any other
-# feature has no design, and the libpok documents don't show it (their
+# feature has no design, and the documents of the libraries don't show it (their
 # Doxyfiles predefine only these features). The list is used only for the
-# documents: libpok is built with the features of the headers.
-LIBPOK_FEATURES := \
+# documents: the libraries are built with the features of the headers.
+LIBS_FEATURES := \
 	POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE \
 	POK_NEEDS_ARINC653_BLACKBOARD \
 	POK_NEEDS_ARINC653_BUFFER \
@@ -736,8 +736,9 @@ help:
 	@echo "                       build (tests/config)"
 	@echo "  make gdb-test        Run tests/gdbserver with GDB"
 	@echo "  make coverage        Measure what the tests run of the kernel"
-	@echo "                       and of libpok (MC/DC): build/coverage;"
-	@echo "                       TESTS=<name> for only one test"
+	@echo "                       and of the libraries (MC/DC), in"
+	@echo "                       build/coverage; TESTS=<name> for only"
+	@echo "                       one test"
 	@echo "  make coverage-report LOGS=<files>"
 	@echo "                       The report from the console output of"
 	@echo "                       tests that have run on a board"

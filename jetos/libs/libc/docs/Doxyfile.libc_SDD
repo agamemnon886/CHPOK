@@ -46,6 +46,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the comments say that the documents
 # are written into build/docs; moved from misc/docs/Doxyfile.libpok_SDD; only
 # for the C library, each library has a document of its own.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: LIBPOK_FEATURES is renamed
+# LIBS_FEATURES.
 
 @INCLUDE               = misc/configs/docs/Doxyfile.sdd
 
@@ -74,15 +77,15 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/posix \
                          misc/configs/docs/groups.dox
 
-# Only the features of libpok (LIBPOK_FEATURES, which the Makefile lists and
-# passes): code under any other feature is built by no configuration and is not
-# documented.
+# Only the features of the libraries (LIBS_FEATURES, which the Makefile lists
+# and passes): code under any other feature is built by no configuration and is
+# not documented.
 PREDEFINED             = __STDC__=1 \
                          "__attribute__(x)=" \
                          JET_USER= \
                          JET_KUSER= \
                          __DOXYGEN__ \
-                         $(LIBPOK_FEATURES)
+                         $(LIBS_FEATURES)
 
 # The HLRs that the LLRs are traced from are in build/docs/libc_SRD.pdf.
 EXTRA_PACKAGES += "{xcolor}\renewcommand{\jetoshlrpdf}{libc_SRD.pdf}"
