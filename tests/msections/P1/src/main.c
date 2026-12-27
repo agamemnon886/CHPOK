@@ -23,6 +23,9 @@
 	THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 	(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 	OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+	Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present
+	names of the libraries.
 */
 
 /*
@@ -44,8 +47,9 @@
 	msection_notify(), so that nothing depends on the time.
 
 	A process removes itself from the queue at the end of its wait, as the
-	services of ARINC 653 do in libpok. DRIVER or the kernel may have removed
-	it before: then msection_wq_del() has to leave the queue as it is.
+	services of ARINC 653 do in libarinc653. DRIVER or the kernel may have
+	removed it before: then msection_wq_del() has to leave the queue as it
+	is.
 
 	The kernel looks at no more processes than the partition has created: 6,
 	which are the main process, the error handler, A, B, C and DRIVER.

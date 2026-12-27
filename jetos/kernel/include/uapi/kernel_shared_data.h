@@ -42,6 +42,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: JET_KERNEL_SHARED_SIZE: the area
  * has 8192 bytes. It had 4096, enough for 82 processes: with more of them, the
  * kernel wrote into the code of the partition.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 #ifndef JET_UAPI_KERNEL_SHARED_DATA_H
@@ -91,10 +94,10 @@ typedef struct {
      */
     uint16_t msection_count;
     /**
-     * The value of errno of the thread for libpok's C library (the kernel
-     * doesn't use it): libpok's errno of the current thread is the
-     * errno_value of its element of the array tshd. It fills what was
-     * padding after msection_count, so the structure keeps its size.
+     * The value of errno of the thread for libc (the kernel doesn't use it):
+     * the errno of the current thread is the errno_value of its element of the
+     * array tshd. It fills what was padding after msection_count, so the
+     * structure keeps its size.
      */
     int32_t errno_value;
     /**

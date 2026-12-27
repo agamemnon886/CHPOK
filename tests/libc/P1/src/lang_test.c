@@ -30,15 +30,18 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
  * their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * Checks of the headers of C that jetos/libs/include/posix has for the kernel,
- * the hypervisor, libpok and the partitions, for the libc test (partition P1):
- * <float.h>, <iso646.h>, <stdalign.h>, <stdarg.h>, <stdbool.h>, <stddef.h>,
- * <stdint.h> and <stdnoreturn.h>. Each check is named after the requirement
- * that it verifies. They are in a file of their own because <iso646.h> makes
- * macros of words such as and and not.
+ * the hypervisor, the libraries and the partitions, for the libc test
+ * (partition P1): <float.h>, <iso646.h>, <stdalign.h>, <stdarg.h>, <stdbool.h>,
+ * <stddef.h>, <stdint.h> and <stdnoreturn.h>. Each check is named after the
+ * requirement that it verifies. They are in a file of their own because
+ * <iso646.h> makes macros of words such as and and not.
  *
  * MISRA C:2025 Rule 17.1 deviation (this file): the test checks <stdarg.h>, so
  * it has a function with a variable number of arguments.

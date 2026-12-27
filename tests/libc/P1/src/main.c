@@ -83,21 +83,23 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the two checks of the conversion
  * %mls call scan_v() instead of sscanf(): no warning has to be turned off.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * libc test, partition P1.
  *
- * Checks libpok's C library: string and memory functions, snprintf()
- * formats, sscanf(), ctype, the time functions, the locale, setjmp() and
- * longjmp(), errno, strerror() and strerror_r(), and the macros and types
- * of the profile (<unistd.h>, <sys/types.h>, <limits.h>). The checks of
- * <float.h>, <stddef.h>, <stdint.h> and the like are in lang_test.c.
- * The comparisons use local helpers, not the functions under test. The main
- * process runs the checks, then starts the process ERRNO and sets the
- * partition to NORMAL mode; ERRNO checks that its errno is its own and
- * prints the last line, "P1 DONE: <n> failure(s)" (see tests/README).
- * Checks named after a requirement (HLRQ_...) verify it.
+ * Checks libc: string and memory functions, snprintf() formats, sscanf(),
+ * ctype, the time functions, the locale, setjmp() and longjmp(), errno,
+ * strerror() and strerror_r(), and the macros and types of the profile
+ * (<unistd.h>, <sys/types.h>, <limits.h>). The checks of <float.h>, <stddef.h>,
+ * <stdint.h> and the like are in lang_test.c. The comparisons use local
+ * helpers, not the functions under test. The main process runs the checks, then
+ * starts the process ERRNO and sets the partition to NORMAL mode; ERRNO checks
+ * that its errno is its own and prints the last line, "P1 DONE: <n> failure(s)"
+ * (see tests/README). Checks named after a requirement (HLRQ_...) verify it.
  */
 
 #include <errno.h>
@@ -110,8 +112,8 @@
 #include <float.h>
 #include <stdarg.h>
 /*
- * MISRA C:2025 Rule 21.10 deviation: the test checks libpok's <time.h>
- * functions, so it has to use them.
+ * MISRA C:2025 Rule 21.10 deviation: the test checks the functions of <time.h>
+ * of libc, so it has to use them.
  */
 #include <time.h>
 #include <stdint.h>
@@ -123,7 +125,7 @@
  */
 #include <fenv.h>
 /*
- * MISRA C:2025 Rule 21.4 deviation: the test checks libpok's setjmp() and
+ * MISRA C:2025 Rule 21.4 deviation: the test checks libc's setjmp() and
  * longjmp().
  */
 #include <setjmp.h>
@@ -609,7 +611,7 @@ static pok_bool_t ascending(const int *a, size_t n)
 
 /*
  * MISRA C:2025 Rule 21.7, Rule 21.9, Rule 22.8 and Rule 22.9 deviation (this
- * function): it checks libpok's atoi(), atol(), atoll(), bsearch() and qsort(),
+ * function): it checks libc's atoi(), atol(), atoll(), bsearch() and qsort(),
  * so it calls them, and it checks how the strto*() functions set errno,
  * setting errno before a call and testing it after only where a check needs
  * it.
@@ -868,7 +870,7 @@ static pok_bool_t aligned_to(const void *p, uintptr_t align)
 }
 
 /*
- * MISRA C:2025 Rule 21.3 deviation (this function): it checks libpok's
+ * MISRA C:2025 Rule 21.3 deviation (this function): it checks libc's
  * malloc(), calloc(), realloc(), reallocarray(), aligned_alloc() and free().
  */
 

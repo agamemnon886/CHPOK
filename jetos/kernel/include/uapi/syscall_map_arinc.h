@@ -54,21 +54,24 @@
  * in jetos/libs/include/uapi, which is a link to this one now. It has an
  * include guard. The #undef lines for the IDs of the syscalls are removed: the
  * IDs are enumerators, so these lines did nothing.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * The syscalls that have functions of their own, each with both of its sides:
- * that of the kernel and that of libpok (jetos/libs/include/uapi has a link to
- * this header). The two sides stand next to each other because they have to
- * agree: the same arguments, in the same order, with the same types. No tool
- * compares them.
+ * that of the kernel and that of the libraries (jetos/libs/include/uapi has a
+ * link to this header). The two sides stand next to each other because they
+ * have to agree: the same arguments, in the same order, with the same types. No
+ * tool compares them.
  *
  * - The kernel, which is compiled with __JETOS_KERNEL__, has a wrapper: it
  *   calls the function that implements the syscall, with the arguments of the
  *   syscall converted to their types. The dispatcher calls the wrapper
  *   (SYSCALL_ENTRY, <core/syscall.h>).
- * - libpok has a function with the name of that function: it performs the
- *   syscall, with its arguments converted to uintptr_t.
+ * - The libraries have a function with the name of that function: it performs
+ *   the syscall, with its arguments converted to uintptr_t.
  *
  * A new syscall also needs its ID in <uapi/syscall_types.h> and a line
  * SYSCALL_ENTRY in jetos/kernel/core/syscall.c.
@@ -77,7 +80,7 @@
 /*
  * MISRA C:2025 Rule 11.4, Rule 11.6 and Rule 10.5 deviation (this header): the
  * arguments of a syscall go to the kernel as uintptr_t (pok_syscall_args_t), so
- * libpok converts pointers and Boolean values to integers, and the kernel
+ * the libraries convert pointers and Boolean values to integers, and the kernel
  * converts them back.
  */
 
@@ -155,8 +158,8 @@ static inline int32_t pok_thread_sleep_until(const pok_time_t* until)
 #endif /* POK_NEEDS_THREAD_SLEEP_UNTIL */
 
 /*
- * POK_SYSCALL_THREAD_PERIOD: pok_sched_end_period(), which libpok also calls
- * pok_thread_period() (<core/thread.h>)
+ * POK_SYSCALL_THREAD_PERIOD: pok_sched_end_period(), which the libraries also
+ * call pok_thread_period() (<core/thread.h>)
  */
 #if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_PERIOD(
@@ -301,8 +304,8 @@ static inline int32_t pok_thread_yield(void)
 #endif
 
 /*
- * POK_SYSCALL_THREAD_REPLENISH: pok_sched_replenish(), which libpok also calls
- * pok_thread_replenish() (<core/time.h>)
+ * POK_SYSCALL_THREAD_REPLENISH: pok_sched_replenish(), which the libraries also
+ * call pok_thread_replenish() (<core/time.h>)
  */
 #if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_REPLENISH(
@@ -484,8 +487,8 @@ static inline int32_t jet_msection_wq_size(msection_t* section,
 
 #ifdef POK_NEEDS_PARTITIONS
 /*
- * POK_SYSCALL_PARTITION_SET_MODE: pok_partition_set_mode_current(), which
- * libpok also calls pok_partition_set_mode() (<core/partition.h>)
+ * POK_SYSCALL_PARTITION_SET_MODE: pok_partition_set_mode_current(), which the
+ * libraries also call pok_partition_set_mode() (<core/partition.h>)
  */
 #if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_SET_MODE(
@@ -521,7 +524,8 @@ static inline int32_t pok_current_partition_get_status(
 
 /*
  * POK_SYSCALL_PARTITION_INC_LOCK_LEVEL: pok_current_partition_inc_lock_level(),
- * which libpok also calls pok_partition_inc_lock_level() (<core/partition.h>)
+ * which the libraries also call pok_partition_inc_lock_level()
+ * (<core/partition.h>)
  */
 #if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_INC_LOCK_LEVEL(
@@ -540,7 +544,8 @@ static inline int32_t pok_current_partition_inc_lock_level(int32_t* lock_level)
 
 /*
  * POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL: pok_current_partition_dec_lock_level(),
- * which libpok also calls pok_partition_dec_lock_level() (<core/partition.h>)
+ * which the libraries also call pok_partition_dec_lock_level()
+ * (<core/partition.h>)
  */
 #if defined(__JETOS_KERNEL__)
 static inline int32_t pok_syscall_wrapper_POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL(

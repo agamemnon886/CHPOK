@@ -80,6 +80,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: thread_create() sets
  * thread_kernel_flags and priority of the thread's shared data. The main
  * process and the error handler had there what was in the RAM.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
@@ -107,7 +110,7 @@
  * Initializes a thread whose name, entry, priority, period, time capacity,
  * deadline and stack size are set already: allocates its user stack and puts it
  * in the STOPPED state, in no queue. Sets the fields of its shared data that
- * libpok reads: for the main process and the error handler, which aren't
+ * the libraries read: for the main process and the error handler, which aren't
  * started by START or DELAYED_START, nothing else does it.
  *
  * @params

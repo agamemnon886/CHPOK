@@ -32,7 +32,7 @@
          xml:id="jet-lib">
   <title>Support routines</title>
   <para>The kernel carries the routines of the C library that it needs,
-    since it cannot use the library of a partition.</para>
+    since it cannot use the libraries of the partitions.</para>
 
   <section xml:id="SRQ_JET_LIB_001" role="requirement">
     <title><phrase role="srq">SRQ_JET_LIB_001</phrase></title>

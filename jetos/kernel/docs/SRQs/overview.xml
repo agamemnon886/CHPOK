@@ -38,7 +38,7 @@
     <para>JetOS runs on a module, which it shares between partitions
     as the configuration says. The partitions are the applications; the
     ARINC 653 application executive interface that they use, and the C
-    library, are in the library of the partitions, which asks the kernel
+    library, are in the libraries of the partitions, which ask the kernel
     for its services through system calls. The configuration of the
     module is made when JetOS is built, and the kernel, the
     configuration and the images of the partitions are one kernel

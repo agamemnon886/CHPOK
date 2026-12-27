@@ -41,10 +41,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/include/uapi/time.h; the comments name the files by their new places;
  * libpok has a link to it, no longer a copy.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * MISRA C:2025 Rule 20.15 deviation (this header): libpok's <time.h>
+ * MISRA C:2025 Rule 20.15 deviation (this header): the <time.h> of libc
  * includes this header (a link in jetos/libs/include/uapi), so its include
  * guard is a name reserved for the implementation, so that an application
  * may use every other name.

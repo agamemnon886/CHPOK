@@ -47,6 +47,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: written anew in simple steps with
 # comments, for readers who know C better than Python.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+# of the libraries.
 
 import fractions
 import os
@@ -616,7 +619,7 @@ START = '''
  * from tests/libm/tf_operands.txt, DO NOT MODIFY.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the references name the
- * rounding directions and the exceptions of libpok's <fenv.h>.
+ * rounding directions and the exceptions of libm's <fenv.h>.
  */
 
 #include <fenv.h>

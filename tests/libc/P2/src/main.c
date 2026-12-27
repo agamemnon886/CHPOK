@@ -26,18 +26,21 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the entry points of processes and
  * the error handler are converted to SYSTEM_ADDRESS_TYPE with a cast.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * libc test, partition P2.
  *
- * Checks assert() and abort() of libpok's C library. The main process
- * checks that assert() with NDEBUG doesn't evaluate its expression, that
- * it does without NDEBUG, and static_assert; it gives stderr a buffer of
- * the test (setvbuf(), fully buffered), starts the processes ABORT and
- * ALIVE and sets the partition to NORMAL mode. ABORT calls assert() with
- * an expression that is false: __assert_fail() writes the message into the
- * buffer of stderr and calls abort(), which reports the application error
+ * Checks assert() and abort() of libc. The main process checks that assert()
+ * with NDEBUG doesn't evaluate its expression, that it does without NDEBUG, and
+ * static_assert; it gives stderr a buffer of the test (setvbuf(), fully
+ * buffered), starts the processes ABORT and ALIVE and sets the partition to
+ * NORMAL mode. ABORT calls assert() with an expression that is false:
+ * __assert_fail() writes the message into the buffer of stderr and calls
+ * abort(), which reports the application error
  * "Aborted". The error handler checks the error and the message, prints
  * "P2 DONE: <n> failure(s)" and stops itself: the health monitor lets
  * ABORT go on, so abort() sets the partition to IDLE mode. ALIVE waits

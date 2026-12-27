@@ -46,6 +46,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: pok_port_id_t has 32 bits instead
  * of 8, as the identifiers of ARINC 653: one that is too large by 256 was taken
  * for another port.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 
@@ -131,7 +134,7 @@ typedef uint32_t pok_port_id_t;
  *
  * @description
  * A small size in bytes (at most 255). Not used: it was the size type of
- * the encryption protocols of libpok, which are removed.
+ * encryption protocols for the partitions, which are removed.
  */
 typedef uint8_t pok_size_t;
 

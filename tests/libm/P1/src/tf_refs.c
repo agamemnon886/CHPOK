@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -31,7 +34,7 @@
  * from tests/libm/tf_operands.txt, DO NOT MODIFY.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the references name the
- * rounding directions and the exceptions of libpok's <fenv.h>.
+ * rounding directions and the exceptions of libm's <fenv.h>.
  */
 
 #include <fenv.h>

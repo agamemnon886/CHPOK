@@ -63,6 +63,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/include/core/syscall.h; the comments name the files by their new
  * places; the wrappers of the syscalls aren't generated any more (comments).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 #ifndef POK_SYSCALL_H
@@ -87,14 +90,15 @@
 /*
  * Arguments are pointer-sized: user code passes pointers through them.
  *
- * Must match libpok's asp/syscall.h definition.
+ * Must match the definition in jetos/libs/include/asp/syscall.h.
  */
 /**
  * @typename pok_syscall_args_t
  *
  * @description
  * The arguments of a syscall. Arguments are pointer-sized: user code passes
- * pointers through them. Must match libpok's asp/syscall.h definition.
+ * pointers through them. Must match the definition in
+ * jetos/libs/include/asp/syscall.h.
  */
 typedef struct
 {

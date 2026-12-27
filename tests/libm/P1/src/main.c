@@ -135,36 +135,36 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
  * their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * libm test, partition P1.
  *
- * Checks libpok's mathematical library from the main process: the types,
- * constants and macros of <math.h>, the classification macros for float,
- * double and long double (each through its own function: a float
- * subnormal is not a double subnormal, a long double maximum is not a
- * double infinity), the comparison macros, and the floating-point
- * environment of <fenv.h>, which the processes ENV_A and ENV_B check per
- * process in NORMAL mode (ENV_A prints the DONE line), the
- * trigonometric, hyperbolic, exponential, logarithmic, power, error,
- * gamma and Bessel functions: their accuracy against the references of
- * refs.c, and their special values and exceptions (and the sign that
- * lgamma() stores),
- * and the functions with an exact result (fabs(), frexp(), ilogb(),
- * ldexp(), logb(), modf(), scalbn(), ceil(), floor(), rint(), round(),
- * trunc(), fmod(), remainder(), copysign(), nextafter(), nearbyint(),
- * lrint(), llrint(), lround(), llround()): their results, what they store
- * and their exceptions. The checks of the type-generic macros of <tgmath.h>
- * are in tgmath_test.c, those of the arithmetic, the comparisons and the
- * conversions of long double on arm64 in tf_test.c. The
- * other references are written with the compiler's built-in constants and
- * hexadecimal constants, not with the functions under test. The last line
- * is "P1 DONE: <n> failure(s)" (see tests/README). Checks named after a
- * requirement (HLRQ_..., SRQ_...) verify it.
+ * Checks libm from the main process: the types, constants and macros of
+ * <math.h>, the classification macros for float, double and long double (each
+ * through its own function: a float subnormal is not a double subnormal, a long
+ * double maximum is not a double infinity), the comparison macros, and the
+ * floating-point environment of <fenv.h>, which the processes ENV_A and ENV_B
+ * check per process in NORMAL mode (ENV_A prints the DONE line), the
+ * trigonometric, hyperbolic, exponential, logarithmic, power, error, gamma and
+ * Bessel functions: their accuracy against the references of refs.c, and their
+ * special values and exceptions (and the sign that lgamma() stores), and the
+ * functions with an exact result (fabs(), frexp(), ilogb(), ldexp(), logb(),
+ * modf(), scalbn(), ceil(), floor(), rint(), round(), trunc(), fmod(),
+ * remainder(), copysign(), nextafter(), nearbyint(), lrint(), llrint(),
+ * lround(), llround()): their results, what they store and their exceptions.
+ * The checks of the type-generic macros of <tgmath.h> are in tgmath_test.c,
+ * those of the arithmetic, the comparisons and the conversions of long double
+ * on arm64 in tf_test.c. The other references are written with the compiler's
+ * built-in constants and hexadecimal constants, not with the functions under
+ * test. The last line is "P1 DONE: <n> failure(s)" (see tests/README). Checks
+ * named after a requirement (HLRQ_..., SRQ_...) verify it.
  *
- * MISRA C:2025 Rule 21.12 deviation (this file): the test checks the
- * functions of libpok's <fenv.h>, so it has to use them.
+ * MISRA C:2025 Rule 21.12 deviation (this file): the test checks the functions
+ * of <fenv.h> of libm, so it has to use them.
  *
  * MISRA C:2025 Dir 1.2 deviation (this file): the reference values are
  * the compiler's built-in infinities and NaNs (__builtin_inff(),

@@ -32,13 +32,16 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the comments name the files by
  * their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * Checks of the arithmetic of long double on arm64 for the libm test
  * (partition P1): the operators +, -, * and /, for which the compiler calls
- * __addtf3(), __subtf3(), __multf3() and __divtf3() of libpok's mathematical
- * library (jetos/libs/libm/arm64/softfloat/f128.c), at the operands of
+ * __addtf3(), __subtf3(), __multf3() and __divtf3() of libm
+ * (jetos/libs/libm/arm64/softfloat/f128.c), at the operands of
  * tf_refs.c. Each check compares every bit of the result, the exceptions raised
  * and the rounding direction left behind with the references, and names the HLR
  * of the function that the case verifies. Then the operators ==, !=, <, <=, >
@@ -54,7 +57,7 @@
  * leaves the conversion operator undefined then.
  *
  * MISRA C:2025 Rule 21.12 deviation (this file): the test sets the rounding
- * direction and reads the exception flags with libpok's <fenv.h>.
+ * direction and reads the exception flags with libm's <fenv.h>.
  *
  * MISRA C:2025 Rule 19.2 deviation (this file): the test gives and reads the
  * bits of the numbers through a union; memcpy() between the two types would

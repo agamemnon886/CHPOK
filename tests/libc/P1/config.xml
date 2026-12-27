@@ -2,7 +2,7 @@
     Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
-    libc test, partition P1: libpok's C library, called from the main process.
+    libc test, partition P1: libc, called from the main process.
 
     Modified by Kirill Brazhnikov, 2026-12-06: two threads, for the process
     ERRNO that checks that each process has its own errno.
@@ -19,6 +19,9 @@
     Modified by Kirill Brazhnikov, 2026-12-13: 1M of memory: built with
     SANITIZE=1 (make SANITIZE=1 run), the image no longer fits in 500K on
     arm64.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present
+    names of the libraries.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />

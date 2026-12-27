@@ -51,7 +51,7 @@
 # and a memory block has to be used by a partition. Before, such a mistake gave
 # only a message of the compiler, or none. The direction of a port is one of the
 # two words that the schema config.xsd has. count_tables() is for the check of
-# the memory of the kernel.
+# the memory of the kernel. The comments use the present names of the libraries.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -162,7 +162,7 @@ MAX_PARTITION_MEMORY = 1024 * 1024 * 1024
 # How many bytes a partition has for the stack of each process.
 STACK_SIZE = 8 * 1024
 
-# How many bytes libpok needs in the heap of a partition for each buffer,
+# How many bytes libarinc653 needs in the heap of a partition for each buffer,
 # blackboard, ... of ARINC 653. The messages in buffers and blackboards come on
 # top of that: config.xml gives their size.
 BUFFER_SIZE = 150
@@ -222,7 +222,7 @@ class ConfigError(Exception):
 
 # Returns the form of a name that is used to compare it with another one: with
 # small letters. For ARINC 653, "Main" and "MAIN" are the same name. Only the
-# letters A to Z change, as in strncasecmp() of the kernel and of libpok.
+# letters A to Z change, as in strncasecmp() of the kernel and of libc.
 def name_key(name):
     key = ''
     for character in name:
@@ -457,8 +457,8 @@ class Partition:
     def get_needed_threads(self):
         return 1 + 1 + self.num_threads
 
-    # For the template: the size of its heap in bytes. libpok takes the memory
-    # for buffers, blackboards, ... from the heap too.
+    # For the template: the size of its heap in bytes. libarinc653 takes the
+    # memory for buffers, blackboards, ... from the heap too.
     def get_heap_size(self):
         size = self.buffer_data_size + self.blackboard_data_size
         size = size + self.num_arinc653_buffers * BUFFER_SIZE
