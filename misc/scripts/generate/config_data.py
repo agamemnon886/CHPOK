@@ -44,6 +44,10 @@
 # other ports. The limits of the numbers of a port and of the number of
 # processes, for config_reader.py.
 #
+# Modified by Kirill Brazhnikov, 2026-12-27: limits for the numbers of buffers,
+# events, ..., partitions, slots and channels, for the memory of a partition,
+# for the length of the schedule and for the addresses of the memory blocks.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # The configuration of a project as structures. config_reader.py fills them in
@@ -100,8 +104,27 @@ MILLISECOND = 1000 * 1000
 # The memory is mapped in pages of this size, in bytes.
 PAGE_SIZE = 4096
 
-# The largest memory block, in bytes: 256 GiB.
-MAX_BLOCK_SIZE = 256 * 1024 * 1024 * 1024
+# In the partitions, the memory blocks are between these two addresses. Below
+# are the memory of the partition (x86_64) and the RAM, which the kernel sees
+# there (arm64). The kernel has 32 bits for the address of a block, so it ends
+# at 4 GiB, where the memory of the partition begins on arm64.
+BLOCKS_START = 0x80000000
+BLOCKS_END = 0x100000000
+
+# The most partitions: SYSTEM_LIMIT_NUMBER_OF_PARTITIONS in
+# jetos/kernel/include/system_limits.h.
+MAX_PARTITIONS = 32
+
+# The most slots of the schedule, and the most channels between ports of each
+# kind: the kernel counts them in 8 bits (pok_module_sched_n,
+# pok_channels_queuing_n and pok_channels_sampling_n).
+MAX_SLOTS = 255
+MAX_CHANNELS = 255
+
+# The longest schedule: 365 days. The kernel adds the lengths of the slots to
+# the time since its start, in 64 bits. These have room for 292 years, so no sum
+# is ever too large for them.
+MAX_MAJOR_FRAME = 365 * 24 * 60 * 60 * 1000 * MILLISECOND
 
 # The most bytes of a message of a port, and the most messages that a queueing
 # port may hold. They are SYSTEM_LIMIT_MESSAGE_SIZE and
@@ -115,6 +138,19 @@ MAX_NB_MESSAGE = 512
 # partition has room for so many (JET_KERNEL_SHARED_SIZE).
 MAX_PROCESSES = 128
 
+# The most buffers of a partition, and also the most blackboards, semaphores,
+# events and mutexes: SYSTEM_LIMIT_NUMBER_OF_BUFFERS, ... in
+# jetos/libs/include/arinc653/types.h. tests/objects has so many of each.
+MAX_OBJECTS = 256
+
+# The most bytes of memory that a partition can have in all, with its heap and
+# its stacks: 1 GiB. It is POK_PARTITION_MEMORY_MAX_SIZE in
+# jetos/kernel/include/asp/space.h.
+MAX_PARTITION_MEMORY = 1024 * 1024 * 1024
+
+# How many bytes a partition has for the stack of each process.
+STACK_SIZE = 8 * 1024
+
 # How many bytes libpok needs in the heap of a partition for each buffer,
 # blackboard, ... of ARINC 653. The messages in buffers and blackboards come on
 # top of that: config.xml gives their size.
@@ -124,7 +160,8 @@ SEMAPHORE_SIZE = 50
 EVENT_SIZE = 50
 MUTEX_SIZE = 64
 
-# How many bytes are added to a heap so that it can start at an aligned address.
+# The heap and the stacks of a partition start at an address that this number
+# divides. So many bytes are added to a heap that config.xml asks for.
 HEAP_ALIGNMENT = 16
 
 # The two kinds of ports.
@@ -181,6 +218,22 @@ def name_key(name):
             character = character.lower()
         key = key + character
     return key
+
+
+# Returns the first number from a value on that another number divides. The
+# operator // of Python is the division of integers, / in C.
+def round_up(value, unit):
+    return (value + unit - 1) // unit * unit
+
+
+# Checks that there aren't too many of something.
+#
+#   what       what it is, for the message
+#   count      how many there are
+#   largest    how many there can be
+def check_count(what, count, largest):
+    if count > largest:
+        raise ConfigError('there can be %d %s, not %d' % (largest, what, count))
 
 
 # ----------------------------------------------------------------------------
@@ -397,6 +450,20 @@ class Space:
         self.size = size
         self.part = partition
 
+    # For the template: the size of its stacks in bytes.
+    def get_stack_size(self):
+        return self.part.get_needed_threads() * STACK_SIZE
+
+    # Returns how many bytes of memory the kernel takes for the partition. It
+    # puts the heap behind the variables and the stacks behind the heap, and
+    # gives it whole pages: this is what ja_space_init() works out, too.
+    def get_total_size(self):
+        size = self.size
+        if self.part.get_heap_size() > 0:
+            size = round_up(size, HEAP_ALIGNMENT) + self.part.get_heap_size()
+        size = round_up(size, HEAP_ALIGNMENT) + self.get_stack_size()
+        return round_up(size, PAGE_SIZE)
+
 
 # A slot of the schedule.
 class TimeSlot:
@@ -422,8 +489,8 @@ class TimeSlot:
 # A memory block that partitions can share.
 class MemoryBlock:
     def __init__(self, name, size):
-        if size < 1 or size > MAX_BLOCK_SIZE:
-            raise ConfigError('memory block %s: its size is 1 byte to 256 GiB, '
+        if size < 1 or size > BLOCKS_END - BLOCKS_START:
+            raise ConfigError('memory block %s: its size is 1 byte to 2 GiB, '
                               'not %d bytes' % (name, size))
         self.name = name
         self.actual_size = size
@@ -437,15 +504,31 @@ class MemoryBlock:
         # example 'READ_WRITE'. access[0] is the access of the kernel.
         self.access = {}
 
-    # The address of its first page: the kernel can only map whole pages. The
-    # operator // of Python is the division of integers, / in C.
+    # The address of its first page: the kernel can only map whole pages.
     def first_page(self):
         return self.virt_addr // PAGE_SIZE * PAGE_SIZE
 
     # The address after its last page.
     def end_of_pages(self):
-        end = self.virt_addr + self.actual_size
-        return (end + PAGE_SIZE - 1) // PAGE_SIZE * PAGE_SIZE
+        return round_up(self.virt_addr + self.actual_size, PAGE_SIZE)
+
+    # Checks its addresses, which are known now. The kernel would only refuse
+    # wrong ones when it starts.
+    def check_addresses(self):
+        # The operator % is the remainder of the division, as in C.
+        if self.virt_addr % PAGE_SIZE != 0:
+            raise ConfigError('memory block %s: its VirtualAddress is a '
+                              'multiple of %d, not 0x%x'
+                              % (self.name, PAGE_SIZE, self.virt_addr))
+        if self.virt_addr < BLOCKS_START or self.end_of_pages() > BLOCKS_END:
+            raise ConfigError('memory block %s: it can be from 0x%x to 0x%x in '
+                              'the partitions, not from 0x%x to 0x%x'
+                              % (self.name, BLOCKS_START, BLOCKS_END - 1,
+                                 self.virt_addr, self.end_of_pages() - 1))
+        if self.is_device and self.phys_addr % PAGE_SIZE != 0:
+            raise ConfigError('memory block %s: the PhysicalAddress of a '
+                              'device is a multiple of %d, not 0x%x'
+                              % (self.name, PAGE_SIZE, self.phys_addr))
 
     # Whether the partition number n (see access) sees it.
     def is_seen_by(self, n):
@@ -549,8 +632,36 @@ class Configuration:
                 block.access[partition.part_index + 1] = access
         self.memory_blocks.append(block)
 
+    # For the template: how many bytes of RAM the partitions and the memory
+    # blocks need. The memory of a device isn't RAM.
+    def get_needed_ram(self):
+        needed = 0
+        for space in self.spaces:
+            needed = needed + space.get_total_size()
+        for block in self.memory_blocks:
+            if not block.is_device:
+                needed = needed + round_up(block.actual_size, PAGE_SIZE)
+        return needed
+
     # Checks what can only be checked when the configuration is complete.
     def check(self):
+        check_count('partitions', len(self.partitions), MAX_PARTITIONS)
+        check_count('slots', len(self.slots), MAX_SLOTS)
+        check_count('channels between queueing ports',
+                    len(self.channels_queueing), MAX_CHANNELS)
+        check_count('channels between sampling ports',
+                    len(self.channels_sampling), MAX_CHANNELS)
+        if self.major_frame > MAX_MAJOR_FRAME:
+            raise ConfigError('the slots of the schedule take %d s together, '
+                              'more than 365 days'
+                              % (self.major_frame // (1000 * MILLISECOND)))
+        for space in self.spaces:
+            if space.get_total_size() > MAX_PARTITION_MEMORY:
+                raise ConfigError('partition %s: its memory, its heap and its '
+                                  'stacks have %d bytes together, more than %d'
+                                  % (space.part.name, space.get_total_size(),
+                                     MAX_PARTITION_MEMORY))
+
         if len(self.slots) == 0 or self.slots[0].kind != 'Partition':
             raise ConfigError('the first slot of the schedule has to be that '
                               'of a partition')

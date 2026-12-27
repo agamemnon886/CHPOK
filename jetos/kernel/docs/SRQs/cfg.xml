@@ -289,4 +289,94 @@
         HLRQ_ERROR_ARINC_TAKE_PARTITION_ACTION_01</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_013" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_013</phrase></title>
+    <para>JetOS shall be built only from a configuration in which the
+    module has at most 32 partitions, at most 255 slots, a major frame of at
+    most 365 days, at most 255 channels between queuing ports and at most 255
+    channels between sampling ports.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>ARINC 653 allows 32 partitions. The kernel counts slots and
+      channels in 8 bits, and adds times in 64 bits.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_014" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_014</phrase></title>
+    <para>JetOS shall be built only from a configuration in which no
+    partition has more than 256 buffers, 256 blackboards, 256 semaphores, 256
+    events or 256 mutexes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>These are the limits of ARINC 653. A wrong number, such as -1,
+      would make the objects of a partition share memory without a
+      message.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_015" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_015</phrase></title>
+    <para>JetOS shall be built only from a configuration in which the
+    memory of all partitions, with their heaps and stacks, and the memory
+    blocks that are RAM fit into the RAM that the board has behind the
+    kernel.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Otherwise the kernel would stop when it starts.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_016" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_016</phrase></title>
+    <para>JetOS shall be built only from a configuration in which every
+    memory block begins at a multiple of 4096 bytes and is between the
+    addresses 2 GiB and 4 GiB of the partitions.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Otherwise the kernel would stop when it starts: the other
+      addresses are those of the partition and of the kernel.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

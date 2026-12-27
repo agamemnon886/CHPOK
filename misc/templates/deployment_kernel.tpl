@@ -44,6 +44,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a check that the data shared with
  * each partition fit into their area.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a check that the board has enough
+ * RAM for the partitions and the memory blocks.
  */
 
 #include <config.h>
@@ -54,6 +57,7 @@
 #include <core/partition.h>
 #include <core/memblocks_config.h>
 #include <asp/deployment.h>
+#include <bsp/bsp.h>
 #include <uapi/kernel_shared_data.h>
 
 {# C has no arrays of size 0: an empty array has one unused element, and
@@ -365,10 +369,14 @@ ja_space_t ja_spaces[{{conf.spaces | length}}] =
         //.phys_base is filled upon initialization
         .size_normal = {{space.size}},
         .size_heap = {{space.part.get_heap_size()}},
-        // Currently stack size is hardcoded to 8K.
-        .size_stack = {{space.part.get_needed_threads()}} * 8 * 1024
+        .size_stack = {{space.get_stack_size()}}
     },
 {%endfor%}
 };
 
 uint32_t ja_spaces_n = {{conf.spaces | length}};
+
+// The kernel puts all partitions, and then the memory blocks, behind itself.
+_Static_assert({{conf.get_needed_ram()}}ULL
+    <= ((BOARD_RAM_BASE + BOARD_RAM_SIZE) - BOARD_PARTITION_PHYS_START),
+    "the partitions and the memory blocks need more RAM than the board has");

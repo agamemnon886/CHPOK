@@ -347,9 +347,19 @@ configuration gives: `deployment.c` for the kernel and for each partition,
 `GDB_commands`, and the archive of the partitions that is linked into the
 kernel's image. `make` runs it only if a `config.xml`, a template or a partition
 has changed. A mistake in the configuration stops the build with a message: a
-port, for example, has to be the end of exactly one `<Channel>`, and a partition
-has at most 128 processes (`Count` of `<Threads>`, which doesn't include its
-main process and its error handler).
+port, for example, has to be the end of exactly one `<Channel>`. The numbers
+have these limits:
+
+| In `config.xml` | At most |
+|---|---|
+| Partitions | 32 |
+| `<Slot>` | 255, each of at least 1 ms, and 365 days together |
+| `<Channel>` | 255 between queuing ports and 255 between sampling ports |
+| `Count` of `<Threads>` | 128 processes, without the main process and the error handler |
+| `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
+| `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
+| `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, 8 KiB of stack for each process, and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
+| `<Memory_Block>` | the addresses from 0x80000000 to 0xffffffff, from a multiple of 4096 on (see "Memory blocks") |
 
 For a new example, test, benchmark or configuration, a directory with such a
 Makefile is enough: `make` finds it. A new library also has to be in the lists

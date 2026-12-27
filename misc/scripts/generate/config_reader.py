@@ -40,6 +40,10 @@
 # message and the number of messages of a port, and the number of processes of a
 # partition, have to be within their limits.
 #
+# Modified by Kirill Brazhnikov, 2026-12-27: limits for the other numbers of a
+# partition, too. -1 buffers were a huge number for libarinc653: the objects of
+# the partition then shared memory, and nothing noticed it.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # Reads the configuration of a project, config.xml, into the structures of
@@ -172,9 +176,12 @@ def address(element, name):
     text = attribute(element, name)
     try:
         # With the 0, int() also knows numbers that start with 0x.
-        return int(text, 0)
+        value = int(text, 0)
     except ValueError:
+        value = -1
+    if value < 0:
         raise wrong_text(element, name, 'a number such as 4096 or 0x1000')
+    return value
 
 
 # Returns the value of an attribute that is a size, in bytes. The text may end
@@ -229,6 +236,18 @@ def boolean(element, name):
     raise wrong_text(element, name, 'true or false')
 
 
+# Checks that a number is in its range.
+#
+#   what        what the number is, for the message
+#   value       the number
+#   smallest    the smallest number that is allowed
+#   largest     the largest one
+def check_limits(what, value, smallest, largest):
+    if value < smallest or value > largest:
+        raise ConfigError('%s is from %d to %d, not %d'
+                          % (what, smallest, largest, value))
+
+
 # ----------------------------------------------------------------------------
 # Partitions
 # ----------------------------------------------------------------------------
@@ -263,42 +282,69 @@ def read_identifiers(elements):
     return identifiers
 
 
+# Returns the Count of an element of a partition: how many processes, buffers,
+# ... it creates at most.
+#
+#   partition    the name of the partition, for the message
+#   element      the element, such as <ARINC653_Buffers>
+#   largest      the largest number that is allowed
+def read_count(partition, element, largest):
+    count = number(element, 'Count')
+    check_limits('partition %s: the Count of <%s>' % (partition, element.tag),
+                 count, 0, largest)
+    return count
+
+
+# Returns how many bytes of memory a partition gets for something.
+#
+#   partition    the name of the partition, for the message
+#   element      the element, such as <Memory>
+#   name         its attribute with the size
+#   smallest     the smallest size that is allowed
+def read_memory(partition, element, name, smallest):
+    length = size(element, name)
+    check_limits('partition %s: the %s of <%s>'
+                 % (partition, name, element.tag),
+                 length, smallest, config_data.MAX_PARTITION_MEMORY)
+    return length
+
+
 # Reads a <Partition> and adds the partition to a configuration.
 def read_partition(conf, element, identifier):
     definition = child(element, 'Definition')
+    name = attribute(definition, 'Name')
     memory = child(element, 'Memory')
-    partition = conf.add_partition(attribute(definition, 'Name'), identifier,
-                                   size(memory, 'Bytes'))
+    partition = conf.add_partition(name, identifier,
+                                   read_memory(name, memory, 'Bytes', 1))
 
     # Two attributes that need not be there.
     if definition.get('System') is not None:
         partition.is_system = boolean(definition, 'System')
     if memory.get('Heap') is not None:
-        partition.heap = size(memory, 'Heap')
+        partition.heap = read_memory(name, memory, 'Heap', 0)
 
-    partition.num_threads = number(child(element, 'Threads'), 'Count')
-    if partition.num_threads < 0 \
-            or partition.num_threads > config_data.MAX_PROCESSES:
-        raise ConfigError('partition %s: the Count of <Threads> is from 0 to '
-                          '%d, not %d' % (partition.name,
-                                          config_data.MAX_PROCESSES,
-                                          partition.num_threads))
+    partition.num_threads = read_count(name, child(element, 'Threads'),
+                                       config_data.MAX_PROCESSES)
 
     # The objects of ARINC 653.
     buffers = child(element, 'ARINC653_Buffers')
-    partition.num_arinc653_buffers = number(buffers, 'Count')
-    partition.buffer_data_size = size(buffers, 'Data_Size')
+    partition.num_arinc653_buffers = read_count(
+        name, buffers, config_data.MAX_OBJECTS)
+    partition.buffer_data_size = read_memory(name, buffers, 'Data_Size', 0)
     blackboards = child(element, 'ARINC653_Blackboards')
-    partition.num_arinc653_blackboards = number(blackboards, 'Count')
-    partition.blackboard_data_size = size(blackboards, 'Data_Size')
-    partition.num_arinc653_events = number(
-        child(element, 'ARINC653_Events'), 'Count')
-    partition.num_arinc653_semaphores = number(
-        child(element, 'ARINC653_Semaphores'), 'Count')
+    partition.num_arinc653_blackboards = read_count(
+        name, blackboards, config_data.MAX_OBJECTS)
+    partition.blackboard_data_size = read_memory(name, blackboards,
+                                                 'Data_Size', 0)
+    partition.num_arinc653_events = read_count(
+        name, child(element, 'ARINC653_Events'), config_data.MAX_OBJECTS)
+    partition.num_arinc653_semaphores = read_count(
+        name, child(element, 'ARINC653_Semaphores'), config_data.MAX_OBJECTS)
     # Older configurations don't have this one: then there are no mutexes.
     mutexes = element.find('ARINC653_Mutexes')
     if mutexes is not None:
-        partition.num_arinc653_mutexes = number(mutexes, 'Count')
+        partition.num_arinc653_mutexes = read_count(name, mutexes,
+                                                    config_data.MAX_OBJECTS)
 
     read_ports(partition, child(element, 'ARINC653_Ports'))
 
@@ -325,11 +371,9 @@ def read_partition(conf, element, identifier):
 #   name       the attribute in config.xml that has the number
 #   value      the number
 #   largest    the largest number that is allowed
-def check_limits(port, name, value, largest):
-    if value < 1 or value > largest:
-        raise ConfigError('partition %s: the %s of the port %s is from 1 to '
-                          '%d, not %d' % (port.partition.name, name, port.name,
-                                          largest, value))
+def check_port(port, name, value, largest):
+    check_limits('partition %s: the %s of the port %s'
+                 % (port.partition.name, name, port.name), value, 1, largest)
 
 
 # Reads <ARINC653_Ports>: the ports of a partition. (The ports of some system
@@ -341,10 +385,10 @@ def read_ports(partition, element):
                                 size(item, 'MaxMessageSize'))
         port.max_nb_message = number(item, 'MaxNbMessage')
         partition.add_port(port)
-        check_limits(port, 'MaxMessageSize', port.max_message_size,
-                     config_data.MAX_MESSAGE_SIZE)
-        check_limits(port, 'MaxNbMessage', port.max_nb_message,
-                     config_data.MAX_NB_MESSAGE)
+        check_port(port, 'MaxMessageSize', port.max_message_size,
+                   config_data.MAX_MESSAGE_SIZE)
+        check_port(port, 'MaxNbMessage', port.max_nb_message,
+                   config_data.MAX_NB_MESSAGE)
 
     for item in element.findall('Sampling_Port'):
         port = config_data.Port(config_data.SAMPLING, attribute(item, 'Name'),
@@ -355,8 +399,8 @@ def read_ports(partition, element):
         if time(item, 'Refresh') < config_data.MILLISECOND:
             raise ConfigError('port %s: Refresh is at least 1 ms' % port.name)
         partition.add_port(port)
-        check_limits(port, 'MaxMessageSize', port.max_message_size,
-                     config_data.MAX_MESSAGE_SIZE)
+        check_port(port, 'MaxMessageSize', port.max_message_size,
+                   config_data.MAX_MESSAGE_SIZE)
 
 
 # Reads the <HM_Table> of a partition: what it does after an error in one of its
@@ -441,6 +485,7 @@ def read_memory_block(conf, element):
         if block.phys_addr + block.actual_size > DEVICE_MEMORY_END:
             raise ConfigError('memory block %s: the memory of a device has to '
                               'be below 4 GiB' % block.name)
+    block.check_addresses()
 
     conf.add_memory_block(block)
     # The access of the kernel itself.
