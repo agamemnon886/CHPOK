@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+  The schema of the configuration of a project: all elements and attributes
+  that a config.xml can have, with what they mean. There are two kinds of
+  files: that of the project (<chpok-configuration>), and one for each
+  partition (<Partition>), which the first one includes.
+
+  deployment.py checks every file against it, so a name with a typing mistake
+  stops the build. What a schema can't check is left to config_reader.py and
+  config_data.py: the limits of the numbers (README.md has a table), and
+  whether the names in different places fit together.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <!-- ================================================================== -->
+  <!-- The values of attributes                                           -->
+  <!-- ================================================================== -->
+
+  <!-- The name of a partition, a port or a memory block: 1 to 30
+       characters, as ARINC 653 has it (MAX_NAME_LENGTH). The pattern allows
+       all characters of ASCII from the space to ~, but not " and \, which
+       have a meaning of their own in the C text that is made of the name.
+       Capital and small letters are the same. -->
+  <xs:simpleType name="Name">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="30"/>
+      <xs:pattern value='[ -~-["\\]]*'/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- A size in bytes. With K behind it, it is in units of 1024 bytes, with
+       M in units of 1024 * 1024 bytes. -->
+  <xs:simpleType name="Size">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]+[KM]?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- An address, or the size of a memory block: a decimal or a hexadecimal
+       number. -->
+  <xs:simpleType name="Address">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="0|[1-9][0-9]*|0x[0-9A-Fa-f]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- A time, in nanoseconds if it has no unit. -->
+  <xs:simpleType name="Time">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]+(s|ms|ns)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Without spaces, which xs:boolean would allow. -->
+  <xs:simpleType name="Boolean">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="true"/>
+      <xs:enumeration value="false"/>
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Whether a partition sends messages through a port or receives them. -->
+  <xs:simpleType name="Direction">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="SOURCE"/>
+      <xs:enumeration value="DESTINATION"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- The errors that the health monitor knows. ERROR_IDS in config_data.py has
+       the same names. -->
+  <xs:simpleType name="ErrorId">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="MODPOSTPROCEVENT_ELIST"/>
+      <xs:enumeration value="ILLEGAL_REQUEST"/>
+      <xs:enumeration value="APPLICATION_ERROR"/>
+      <xs:enumeration value="PARTLOAD_ERROR"/>
+      <xs:enumeration value="NUMERIC_ERROR"/>
+      <xs:enumeration value="MEMORY_VIOLATION"/>
+      <xs:enumeration value="DEADLINE_MISSED"/>
+      <xs:enumeration value="HARDWARE_FAULT"/>
+      <xs:enumeration value="POWER_FAIL"/>
+      <xs:enumeration value="STACK_OVERFLOW"/>
+      <xs:enumeration value="PROCINIT_ERROR"/>
+      <xs:enumeration value="NOMEMORY_PROCDATA"/>
+      <xs:enumeration value="ASSERT"/>
+      <xs:enumeration value="CONFIG_ERROR"/>
+      <xs:enumeration value="CHECK_POOL"/>
+      <xs:enumeration value="UNHANDLED_INT"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- The states of the system in which an error can happen. SYSTEM_STATES in
+       config_data.py has the same names. -->
+  <xs:simpleType name="SystemState">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="INIT_PARTOS"/>
+      <xs:enumeration value="INIT_PARTUSER"/>
+      <xs:enumeration value="INTERRUPT_HANDLER"/>
+      <xs:enumeration value="OS_MOD"/>
+      <xs:enumeration value="OS_PART"/>
+      <xs:enumeration value="ERROR_HANDLER"/>
+      <xs:enumeration value="USER"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- The code that the error handler of a partition gets for an error.
+       ERROR_CODES in config_reader.py has a description for each. -->
+  <xs:simpleType name="ErrorKind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="POK_ERROR_KIND_DEADLINE_MISSED"/>
+      <xs:enumeration value="POK_ERROR_KIND_APPLICATION_ERROR"/>
+      <xs:enumeration value="POK_ERROR_KIND_NUMERIC_ERROR"/>
+      <xs:enumeration value="POK_ERROR_KIND_ILLEGAL_REQUEST"/>
+      <xs:enumeration value="POK_ERROR_KIND_STACK_OVERFLOW"/>
+      <xs:enumeration value="POK_ERROR_KIND_MEMORY_VIOLATION"/>
+      <xs:enumeration value="POK_ERROR_KIND_HARDWARE_FAULT"/>
+      <xs:enumeration value="POK_ERROR_KIND_POWER_FAIL"/>
+      <xs:enumeration value="POK_ERROR_KIND_PARTITION_CONFIGURATION"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- How many objects of a kind a partition creates at most. -->
+  <xs:complexType name="Objects">
+    <xs:attribute name="Count" type="xs:nonNegativeInteger" use="required"/>
+  </xs:complexType>
+
+  <!-- The same for objects with messages. Data_Size is the memory for the
+       messages of all of them together. -->
+  <xs:complexType name="MessageObjects">
+    <xs:attribute name="Count" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="Data_Size" type="Size" use="required"/>
+  </xs:complexType>
+
+  <!-- One end of a channel. -->
+  <xs:complexType name="ChannelEnd">
+    <xs:sequence>
+      <xs:element name="Standard_Partition">
+        <xs:complexType>
+          <xs:attribute name="PartitionName" type="Name" use="required"/>
+          <xs:attribute name="PortName" type="Name" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- ================================================================== -->
+  <!-- The configuration of a partition                                   -->
+  <!-- ================================================================== -->
+
+  <xs:element name="Partition">
+    <xs:complexType>
+      <!-- Each of these elements at most once, in any order. -->
+      <xs:all>
+        <xs:element name="Definition">
+          <xs:complexType>
+            <xs:attribute name="Name" type="Name" use="required"/>
+            <!-- The number that GET_PARTITION_STATUS returns. Without it, the
+                 partition gets the smallest one from 1 on that is free. -->
+            <xs:attribute name="Identifier" type="xs:nonNegativeInteger"/>
+            <!-- true: a system partition, which uses jetos/syspart. The
+                 Makefile has to name it in SYSTEM_PARTITIONS, too. -->
+            <xs:attribute name="System" type="Boolean"/>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- Bytes: the memory for the code and the variables. Heap: how much
+             the partition itself takes from the heap (malloc(), ...). The
+             memory for the objects below and 8 KiB for the stack of each
+             process come on top of that. -->
+        <xs:element name="Memory">
+          <xs:complexType>
+            <xs:attribute name="Bytes" type="Size" use="required"/>
+            <xs:attribute name="Heap" type="Size"/>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- The processes, without the main process and the error handler. -->
+        <xs:element name="Threads" type="Objects"/>
+        <xs:element name="ARINC653_Buffers" type="MessageObjects"/>
+        <xs:element name="ARINC653_Blackboards" type="MessageObjects"/>
+        <xs:element name="ARINC653_Events" type="Objects"/>
+        <xs:element name="ARINC653_Semaphores" type="Objects"/>
+        <xs:element name="ARINC653_Mutexes" type="Objects" minOccurs="0"/>
+
+        <xs:element name="ARINC653_Ports">
+          <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="Queueing_Port">
+                <xs:complexType>
+                  <xs:attribute name="Name" type="Name" use="required"/>
+                  <xs:attribute name="Direction" type="Direction"
+                                use="required"/>
+                  <xs:attribute name="MaxMessageSize" type="Size"
+                                use="required"/>
+                  <!-- The most messages that the port holds. -->
+                  <xs:attribute name="MaxNbMessage"
+                                type="xs:nonNegativeInteger" use="required"/>
+                  <!-- Only a remark for readers: what the messages of some
+                       system partitions are for, such as UDP. -->
+                  <xs:attribute name="Protocol" type="xs:string"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Sampling_Port">
+                <xs:complexType>
+                  <xs:attribute name="Name" type="Name" use="required"/>
+                  <xs:attribute name="Direction" type="Direction"
+                                use="required"/>
+                  <xs:attribute name="MaxMessageSize" type="Size"
+                                use="required"/>
+                  <!-- The refresh period, at least 1 ms. The partition gives
+                       it to the kernel itself when it creates the port. -->
+                  <xs:attribute name="Refresh" type="Time" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- What happens after an error in a process of the partition. After
+             an error that isn't here, the partition stops (IDLE). -->
+        <xs:element name="HM_Table" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Error" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="ErrorCode" type="ErrorId"
+                                use="required"/>
+                  <!-- PROCESS: the error handler of the partition gets the
+                       error. PARTITION: the partition does what Action
+                       says. -->
+                  <xs:attribute name="Level" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="PROCESS"/>
+                        <xs:enumeration value="PARTITION"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <!-- With the level PROCESS, it counts if there is no error
+                       handler or the partition isn't in the mode NORMAL. -->
+                  <xs:attribute name="Action" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="IGNORE"/>
+                        <xs:enumeration value="IDLE"/>
+                        <xs:enumeration value="COLD_START"/>
+                        <xs:enumeration value="WARM_START"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="Code" type="ErrorKind" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="ErrorCode_only_once">
+            <xs:selector xpath="Error"/>
+            <xs:field xpath="@ErrorCode"/>
+          </xs:unique>
+        </xs:element>
+
+        <!-- The memory blocks of the project that the partition uses.
+             UserAccess is READ_ONLY without the attribute. -->
+        <xs:element name="Memory_Blocks" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Memory_Block" minOccurs="0"
+                          maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="NameRef" type="Name" use="required"/>
+                  <xs:attribute name="UserAccess">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="NO_ACCESS"/>
+                        <xs:enumeration value="READ_ONLY"/>
+                        <xs:enumeration value="READ_WRITE"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- ================================================================== -->
+  <!-- The configuration of a project                                     -->
+  <!-- ================================================================== -->
+
+  <xs:element name="chpok-configuration">
+    <xs:complexType>
+      <!-- Each of these elements at most once, in any order. -->
+      <xs:all>
+        <!-- <xi:include href="P1/config.xml"/> for each partition, in the
+             order of PARTITIONS in the Makefile. deployment.py checks these
+             elements, which aren't of this schema. -->
+        <xs:element name="Partitions">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:any namespace="http://www.w3.org/2001/XInclude"
+                      processContents="skip" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- The slots, which are run through again and again. -->
+        <xs:element name="Schedule">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Slot" maxOccurs="unbounded">
+                <xs:complexType>
+                  <!-- Who runs: a partition, the monitor or the GDB server of
+                       the kernel, or nobody (Spare). -->
+                  <xs:attribute name="Type" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="Partition"/>
+                        <xs:enumeration value="Monitor"/>
+                        <xs:enumeration value="GDB"/>
+                        <xs:enumeration value="Spare"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="Duration" type="Time" use="required"/>
+                  <!-- Both only for the type Partition, which needs them: the
+                       partition, and whether its periodic processes can start
+                       at the beginning of the slot. -->
+                  <xs:attribute name="PartitionNameRef" type="Name"/>
+                  <xs:attribute name="PeriodicProcessingStart"
+                                type="Boolean"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- The channels between the ports of partitions. -->
+        <xs:element name="Connection_Table" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Channel" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Source" type="ChannelEnd"/>
+                    <xs:element name="Destination" type="ChannelEnd"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- Memory that partitions get besides their own (README.md, "Memory
+             blocks"). -->
+        <xs:element name="Memory_Blocks" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Memory_Block" minOccurs="0"
+                          maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Name" type="Name" use="required"/>
+                  <xs:attribute name="Size" type="Address" use="required"/>
+                  <!-- Where the partitions see it. -->
+                  <xs:attribute name="VirtualAddress" type="Address"
+                                use="required"/>
+                  <!-- The address of a device. Not used for RAM. -->
+                  <xs:attribute name="PhysicalAddress" type="Address"
+                                use="required"/>
+                  <!-- DATA, also without the attribute: RAM. INPUT_OUTPUT: the
+                       memory of a device. -->
+                  <xs:attribute name="Type">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="DATA"/>
+                        <xs:enumeration value="INPUT_OUTPUT"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- Who handles an error in a state of the system: the system itself
+             (MODULE) or the partition. PARTITION and PROCESS mean the same
+             here: the HM_Table of the partition chooses between the two.
+             Without an entry, it is the partition in the states USER and
+             ERROR_HANDLER, and the system in all others. -->
+        <xs:element name="System_HM_Table" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="System_State_Entry" minOccurs="0"
+                          maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Error_ID_Level" minOccurs="0"
+                                maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:attribute name="ErrorIdentifier" type="ErrorId"
+                                      use="required"/>
+                        <xs:attribute name="ErrorLevel" use="required">
+                          <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                              <xs:enumeration value="MODULE"/>
+                              <xs:enumeration value="PARTITION"/>
+                              <xs:enumeration value="PROCESS"/>
+                            </xs:restriction>
+                          </xs:simpleType>
+                        </xs:attribute>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="SystemState" type="SystemState"
+                                use="required"/>
+                </xs:complexType>
+                <xs:unique name="ErrorIdentifier_only_once_for_the_level">
+                  <xs:selector xpath="Error_ID_Level"/>
+                  <xs:field xpath="@ErrorIdentifier"/>
+                </xs:unique>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="SystemState_only_once_for_the_levels">
+            <xs:selector xpath="System_State_Entry"/>
+            <xs:field xpath="@SystemState"/>
+          </xs:unique>
+        </xs:element>
+
+        <!-- What the system does after an error that it handles itself: nothing
+             (IGNORE), it stops (SHUTDOWN, also without an entry), or it starts
+             anew (RESET); the partitions then get the start condition
+             HM_MODULE_RESTART. -->
+        <xs:element name="Module_HM_Table" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="System_State_Entry" minOccurs="0"
+                          maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Error_ID_Action" minOccurs="0"
+                                maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:attribute name="ErrorIdentifier" type="ErrorId"
+                                      use="required"/>
+                        <xs:attribute name="Action" use="required">
+                          <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                              <xs:enumeration value="IGNORE"/>
+                              <xs:enumeration value="SHUTDOWN"/>
+                              <xs:enumeration value="RESET"/>
+                            </xs:restriction>
+                          </xs:simpleType>
+                        </xs:attribute>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="SystemState" type="SystemState"
+                                use="required"/>
+                </xs:complexType>
+                <xs:unique name="ErrorIdentifier_only_once_for_the_action">
+                  <xs:selector xpath="Error_ID_Action"/>
+                  <xs:field xpath="@ErrorIdentifier"/>
+                </xs:unique>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="SystemState_only_once_for_the_actions">
+            <xs:selector xpath="System_State_Entry"/>
+            <xs:field xpath="@SystemState"/>
+          </xs:unique>
+        </xs:element>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

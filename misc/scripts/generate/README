@@ -3,6 +3,8 @@ generate: files made from config.xml
 
     deployment.py       makes the files; misc/make/RULES.project and
                         RULES.partition call it
+    config.xsd          the schema: all elements and attributes that a
+                        config.xml can have, with what they mean
     config_reader.py    reads config.xml
     config_data.py      the configuration that was read, as structures
     template.py         fills in a template of misc/templates
@@ -15,7 +17,9 @@ They make these files of a project, in build/<board>/<project>:
     partitions.bin      the images of all partitions in one file, and
     sizes.c             the size of each
 
-The data goes from config.xml through config_reader.py into the structures of
-config_data.py. template.py then writes it into a template.
+deployment.py checks config.xml with the schema. Then the data goes from it
+through config_reader.py into the structures of config_data.py, and template.py
+writes it into a template. A new element or attribute also needs its place in
+the schema, or the build stops.
 
     make mutex          makes the files of the example mutex

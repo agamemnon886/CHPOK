@@ -26,7 +26,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the comments name the rules by
 # their new names. The command archive also gets the configuration: the image of
-# each partition has to fit into its memory.
+# each partition has to fit into its memory. Each config.xml is checked with the
+# schema config.xsd: a name with a typing mistake was ignored.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -41,7 +42,8 @@
 #
 # The first three work in the same steps:
 #
-#   1. read_config() reads the text of config.xml
+#   1. read_config() reads the text of config.xml and checks its form with the
+#      schema config.xsd
 #   2. config_reader.py makes the structures of config_data.py from it
 #   3. template.py fills in a template with them
 #   4. write_files() writes the result
@@ -104,6 +106,9 @@ from generate import config_reader
 from generate import template
 from generate.config_data import ConfigError
 
+# The schema: which elements and attributes a config.xml can have.
+SCHEMA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.xsd')
+
 # The files that this script consists of. If one of them changes, make makes the
 # results anew.
 SCRIPTS = [
@@ -113,7 +118,12 @@ SCRIPTS = [
     os.path.abspath(template.__file__),
     os.path.abspath(settings.__file__),
     os.path.abspath(elf_file.__file__),
+    SCHEMA,
 ]
+
+# The outermost element of the config.xml of a project, and of a partition.
+PROJECT = 'chpok-configuration'
+PARTITION = 'Partition'
 
 # The element <xi:include href="P1/config.xml"/>, which stands for the contents
 # of another file. lxml writes the namespace "xi" with its full name.
@@ -123,20 +133,52 @@ INCLUDE = '{http://www.w3.org/2001/XInclude}include'
 MAX_PART_SIZE = 40 * 1024 * 1024
 
 
-# Reads a config.xml with the files that it includes.
+# Reads one file and checks its form with the schema.
 #
-#   config     the name of the file
-#   returns    its outermost element, and the names of all files: first config,
-#              then those that it includes
-def read_config(config):
-    tree = etree.parse(config)
+#   name         the name of the file
+#   outermost    the name that its outermost element has to have. The schema
+#                doesn't check it, because it is for both kinds of files
+#   returns      its elements, as lxml has them
+def read_file(name, outermost):
+    try:
+        tree = etree.parse(name)
+    except etree.XMLSyntaxError as error:
+        raise ConfigError('this isn\'t XML:\n%s:%d: %s'
+                          % (name, error.lineno, error.msg))
+    if tree.getroot().tag != outermost:
+        raise ConfigError('the outermost element of %s is <%s>, not <%s>'
+                          % (name, tree.getroot().tag, outermost))
+
+    schema = etree.XMLSchema(etree.parse(SCHEMA))
+    if not schema.validate(tree):
+        text = 'misc/scripts/generate/config.xsd doesn\'t allow this:'
+        for mistake in schema.error_log:
+            text = text + '\n%s:%d: %s' % (name, mistake.line, mistake.message)
+        raise ConfigError(text)
+    return tree
+
+
+# Reads a config.xml with the files that it includes. Each file is checked by
+# itself, so that a message has the name of the file with the mistake, and the
+# number of the line there.
+#
+#   config       the name of the file
+#   outermost    the name of its outermost element: PROJECT or PARTITION
+#   returns      this element, and the names of all files: first config, then
+#                those that it includes
+def read_config(config, outermost):
+    tree = read_file(config, outermost)
     files = [config]
-    for element in tree.iter(INCLUDE):
-        name = element.get('href')
-        if name is None:
-            raise ConfigError('<xi:include> has no attribute href')
+    # The config.xml of a partition has no <Partitions>, so it includes nothing.
+    for element in tree.iterfind('Partitions/*'):
+        if element.tag != INCLUDE or element.get('href') is None:
+            raise ConfigError('<Partitions> can only have elements such as '
+                              '<xi:include href="P1/config.xml"/>:\n%s:%d: <%s>'
+                              % (config, element.sourceline, element.tag))
         # The name is relative to the directory of config.xml.
-        files.append(os.path.join(os.path.dirname(config), name))
+        name = os.path.join(os.path.dirname(config), element.get('href'))
+        read_file(name, PARTITION)
+        files.append(name)
     # Put the contents of these files in the place of the elements.
     tree.xinclude()
     return tree.getroot(), files
@@ -182,7 +224,7 @@ def write_files(output, text, files):
 
 # The command "kernel": makes the deployment.c of the kernel.
 def make_kernel(config, output, directories):
-    root, files = read_config(config)
+    root, files = read_config(config, PROJECT)
     check_partitions(files, directories)
     conf = config_reader.read_project(root)
     text = template.render('deployment_kernel', {'conf': conf})
@@ -193,7 +235,7 @@ def make_kernel(config, output, directories):
 #
 #   system    whether the Makefile says that it is a system partition
 def make_partition(config, output, system):
-    root, files = read_config(config)
+    root, files = read_config(config, PARTITION)
     partition = config_reader.read_single_partition(root)
     if partition.is_system and not system:
         raise ConfigError('a system partition (System="true"), which '
@@ -209,7 +251,7 @@ def make_partition(config, output, system):
 #
 #   images    the images of the partitions, in the order of config.xml
 def make_gdb_commands(config, output, images):
-    root, files = read_config(config)
+    root, files = read_config(config, PROJECT)
     conf = config_reader.read_project(root)
     if len(images) != len(conf.partitions):
         raise ConfigError('%d partitions, but %d images'
@@ -258,7 +300,7 @@ def needed_memory(image, length):
 #   archive    the name of the file with all images
 #   images     the images of the partitions, in the order of config.xml
 def make_archive(config, sizes, archive, images):
-    root, files = read_config(config)
+    root, files = read_config(config, PROJECT)
     conf = config_reader.read_project(root)
     if len(images) != len(conf.partitions):
         raise ConfigError('%d partitions, but %d images'

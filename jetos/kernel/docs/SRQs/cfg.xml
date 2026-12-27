@@ -401,4 +401,72 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_018" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_018</phrase></title>
+    <para>JetOS shall be built only from a configuration in which every
+    element, every attribute and every value is one that the format of the
+    configuration has.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A name with a typing mistake would otherwise have no effect,
+      without a message: a partition would run without the heap or without the
+      health monitoring table that its configuration seems to give it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_019" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_019</phrase></title>
+    <para>JetOS shall be built only from a configuration in which every
+    name that refers to a partition, a port or a memory block is the name of
+    one, and every memory block is used by a partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A name that refers to nothing is a mistake, and so is memory
+      that no partition can use.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_020" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_020</phrase></title>
+    <para>JetOS shall be built only from a configuration in which the
+    names of partitions, ports and memory blocks have from 1 to 30
+    characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The names of ARINC 653 have up to 30 characters. The kernel
+      doesn't compare more: longer names could be different for a reader, but
+      the same for the kernel.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

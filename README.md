@@ -346,13 +346,20 @@ virtual machines are built first:
 configuration gives: `deployment.c` for the kernel and for each partition,
 `GDB_commands`, and the archive of the partitions that is linked into the
 kernel's image. `make` runs it only if a `config.xml`, a template or a partition
-has changed. A mistake in the configuration stops the build with a message: a
-port, for example, has to be the end of exactly one `<Channel>`. The numbers
-have these limits:
+has changed.
+
+The schema `misc/scripts/generate/config.xsd` has all elements and attributes
+of a `config.xml`, and says what each of them means. A file that doesn't fit it,
+for example because a name has a typing mistake, stops the build. The message
+has the name of the file and the number of the line. What a schema can't check
+is checked next: a port, for example, has to be the end of exactly one
+`<Channel>`, and a partition can only name memory blocks that the project has.
+There are these limits:
 
 | In `config.xml` | At most |
 |---|---|
 | Partitions | 32 |
+| The name of a partition, a port or a memory block | 30 characters |
 | `<Slot>` | 255, each of at least 1 ms, and 365 days together |
 | `<Channel>` | 255 between queuing ports and 255 between sampling ports |
 | `Count` of `<Threads>` | 128 processes, without the main process and the error handler |

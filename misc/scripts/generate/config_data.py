@@ -46,7 +46,11 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: limits for the numbers of buffers,
 # events, ..., partitions, slots and channels, for the memory of a partition,
-# for the length of the schedule and for the addresses of the memory blocks.
+# for the length of the schedule and for the addresses of the memory blocks. A
+# partition can only name memory blocks that the project has, each only once,
+# and a memory block has to be used by a partition. Before, such a mistake gave
+# only a message of the compiler, or none. The direction of a port is one of the
+# two words that the schema config.xsd has.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -60,6 +64,7 @@
 #     Channel           connects two ports; each of its ends is a Connection
 #     TimeSlot          a slot of the schedule
 #     MemoryBlock       a memory block that partitions can share
+#     BlockUse          a memory block that a partition uses
 #     Space             the memory of a partition
 #     ErrorTable        what the health monitor does after an error
 #
@@ -169,7 +174,8 @@ QUEUEING = 'queueing'
 SAMPLING = 'sampling'
 
 # The states in which an error can happen, in the order of their numbers in the
-# kernel. Their names there have POK_SYSTEM_STATE_ in front.
+# kernel. Their names there have POK_SYSTEM_STATE_ in front. The schema
+# config.xsd has the same names (SystemState).
 SYSTEM_STATES = [
     'INIT_PARTOS',
     'INIT_PARTUSER',
@@ -181,7 +187,7 @@ SYSTEM_STATES = [
 ]
 
 # The errors, in the order of their numbers in the kernel. Their names there
-# have POK_ERROR_ID_ in front.
+# have POK_ERROR_ID_ in front. The schema has the same names (ErrorId).
 ERROR_IDS = [
     'MODPOSTPROCEVENT_ELIST',
     'ILLEGAL_REQUEST',
@@ -287,7 +293,7 @@ class ErrorTable:
 
 # A port of a partition.
 class Port:
-    # kind is QUEUEING or SAMPLING, direction the word in config.xml.
+    # kind is QUEUEING or SAMPLING, direction is 'SOURCE' or 'DESTINATION'.
     def __init__(self, kind, name, direction, max_message_size):
         self.kind = kind
         self.name = name
@@ -302,13 +308,7 @@ class Port:
         self.channel_id = None
 
         # Does the partition send messages through it, or receive them?
-        if direction.lower() in ('source', 'out'):
-            self.sends = True
-        elif direction.lower() in ('destination', 'in'):
-            self.sends = False
-        else:
-            raise ConfigError('port %s: its direction is SOURCE or '
-                              'DESTINATION, not %s' % (name, direction))
+        self.sends = direction == 'SOURCE'
 
     # For the template: whether the partition sends messages through it.
     def is_src(self):
@@ -355,6 +355,15 @@ class Channel:
         self.max_nb_message_receive = destination.max_nb_message
 
 
+# A memory block that a partition uses.
+class BlockUse:
+    def __init__(self, name, access):
+        # Its name, as the config.xml of the partition writes it.
+        self.name = name
+        # The access that the partition has to it, such as 'READ_ONLY'.
+        self.access = access
+
+
 # A partition.
 class Partition:
     def __init__(self, name, identifier, index):
@@ -386,9 +395,8 @@ class Partition:
         self.ports_queueing = []
         self.ports_sampling = []
 
-        # block_access[name_key(name of a memory block)] is the access that it
-        # has to this block, such as 'READ_ONLY'.
-        self.block_access = {}
+        # The memory blocks that it uses, each as a BlockUse.
+        self.block_uses = []
 
         # What it does after an error that config.xml doesn't name: it stops
         # (goes into the mode IDLE).
@@ -422,6 +430,21 @@ class Partition:
             self.ports_queueing.append(port)
         else:
             self.ports_sampling.append(port)
+
+    # Returns the BlockUse with a name, or None if it doesn't use this block.
+    def find_block_use(self, name):
+        for use in self.block_uses:
+            if name_key(use.name) == name_key(name):
+                return use
+        return None
+
+    # Adds a memory block that it uses.
+    def add_block_use(self, name, access):
+        if self.find_block_use(name) is not None:
+            raise ConfigError('partition %s names the memory block %s twice '
+                              '(capital and small letters are the same)'
+                              % (self.name, name))
+        self.block_uses.append(BlockUse(name, access))
 
     # For the template: the number of its processes, with its main process and
     # its error handler.
@@ -501,7 +524,7 @@ class MemoryBlock:
         self.is_device = False
         self.phys_addr = 0
         # access[n] is the access of the partition number n, counted from 1, for
-        # example 'READ_WRITE'. access[0] is the access of the kernel.
+        # example 'READ_WRITE'. A partition that doesn't use it has no entry.
         self.access = {}
 
     # The address of its first page: the kernel can only map whole pages.
@@ -619,17 +642,22 @@ class Configuration:
         destination.channel_id = len(channels)
         channels.append(channel)
 
+    # Returns the memory block with a name, or None if there is none.
+    def find_memory_block(self, name):
+        for block in self.memory_blocks:
+            if name_key(block.name) == name_key(name):
+                return block
+        return None
+
     # Adds a memory block, with the access that the partitions have to it.
     def add_memory_block(self, block):
-        for other in self.memory_blocks:
-            if name_key(other.name) == name_key(block.name):
-                raise ConfigError('two memory blocks have the name %s (capital '
-                                  'and small letters are the same)'
-                                  % block.name)
+        if self.find_memory_block(block.name) is not None:
+            raise ConfigError('two memory blocks have the name %s (capital and '
+                              'small letters are the same)' % block.name)
         for partition in self.partitions:
-            if name_key(block.name) in partition.block_access:
-                access = partition.block_access[name_key(block.name)]
-                block.access[partition.part_index + 1] = access
+            use = partition.find_block_use(block.name)
+            if use is not None:
+                block.access[partition.part_index + 1] = use.access
         self.memory_blocks.append(block)
 
     # For the template: how many bytes of RAM the partitions and the memory
@@ -679,6 +707,18 @@ class Configuration:
                 if port.channel_id is None:
                     raise ConfigError('partition %s: no <Channel> connects the '
                                       'port %s' % (partition.name, port.name))
+
+        # A memory block that nobody uses is probably one with a wrong name in
+        # the config.xml of a partition.
+        for partition in self.partitions:
+            for use in partition.block_uses:
+                if self.find_memory_block(use.name) is None:
+                    raise ConfigError('partition %s: there is no memory block '
+                                      '"%s"' % (partition.name, use.name))
+        for block in self.memory_blocks:
+            if len(block.access) == 0:
+                raise ConfigError('memory block %s: no partition uses it'
+                                  % block.name)
 
         # Compare each memory block with all blocks after it.
         for i in range(len(self.memory_blocks)):

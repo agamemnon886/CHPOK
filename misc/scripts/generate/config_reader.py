@@ -42,7 +42,11 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: limits for the other numbers of a
 # partition, too. -1 buffers were a huge number for libarinc653: the objects of
-# the partition then shared memory, and nothing noticed it.
+# the partition then shared memory, and nothing noticed it. The schema
+# config.xsd checks the form of a config.xml, so this file doesn't check it any
+# more. A slot has the attributes of a partition only if it is one, and a
+# partition names a memory block only once. The attribute KernelAccess of a
+# memory block, which had no effect, is removed.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -78,6 +82,12 @@
 #   element.find(name)       the first element with this name in it, or None
 #   element.findall(name)    all of them
 #   element.get(name)        the text of an attribute, or None
+#
+# Before this file gets the elements, deployment.py has checked them with the
+# schema config.xsd. So here it is sure that each element has the elements and
+# the attributes that it needs, and no others, and that their texts have the
+# right form. This file and config_data.py check what a schema can't: the limits
+# of the numbers, and whether the names in different places fit together.
 
 import os
 import sys
@@ -111,7 +121,8 @@ MAX_IDENTIFIER = 0x7fffffff
 DEVICE_MEMORY_END = 4 * 1024 * 1024 * 1024
 
 # The codes that the error handler of a partition can get, with the description
-# that comes with them. Their names in the kernel have POK_ERROR_KIND_ in front.
+# that comes with them. Their names in config.xml and in the kernel have
+# POK_ERROR_KIND_ in front.
 ERROR_CODES = {
     'ILLEGAL_REQUEST': 'Illegal Request',
     'APPLICATION_ERROR': 'Application Error',
@@ -126,68 +137,25 @@ ERROR_CODES = {
 
 
 # ----------------------------------------------------------------------------
-# Reading elements and attributes
+# Reading attributes
 # ----------------------------------------------------------------------------
-
-# Returns the element with a name in another element, which has to have it.
-def child(element, name):
-    found = element.find(name)
-    if found is None:
-        raise ConfigError('<%s> has no <%s>' % (element.tag, name))
-    return found
-
-
-# Returns the text of an attribute that an element has to have.
-def attribute(element, name):
-    text = element.get(name)
-    if text is None:
-        raise ConfigError('<%s> has no attribute %s' % (element.tag, name))
-    return text
-
-
-# Makes a mistake of the text of an attribute, for "raise".
-#
-#   expected    what the attribute should be, for the message
-def wrong_text(element, name, expected):
-    return ConfigError('<%s>: %s is %s, not "%s"'
-                       % (element.tag, name, expected, element.get(name)))
-
-
-# Returns the value of an attribute that is one of some words.
-def word(element, name, words):
-    text = attribute(element, name)
-    if text not in words:
-        raise wrong_text(element, name, ' or '.join(words))
-    return text
-
 
 # Returns the value of an attribute that is a number, such as Count="4".
 def number(element, name):
-    text = attribute(element, name)
-    try:
-        return int(text)
-    except ValueError:
-        raise wrong_text(element, name, 'a number')
+    return int(element.get(name))
 
 
 # Returns the value of an attribute that is an address or the size of a memory
 # block. It may be a hexadecimal number, such as Size="0x1000".
 def address(element, name):
-    text = attribute(element, name)
-    try:
-        # With the 0, int() also knows numbers that start with 0x.
-        value = int(text, 0)
-    except ValueError:
-        value = -1
-    if value < 0:
-        raise wrong_text(element, name, 'a number such as 4096 or 0x1000')
-    return value
+    # With the 0, int() also knows numbers that start with 0x.
+    return int(element.get(name), 0)
 
 
 # Returns the value of an attribute that is a size, in bytes. The text may end
 # with K for 1024 bytes or with M for 1024 * 1024 bytes, such as Bytes="300K".
 def size(element, name):
-    text = attribute(element, name)
+    text = element.get(name)
     unit = 1
     if text.endswith('K'):
         unit = 1024
@@ -196,17 +164,14 @@ def size(element, name):
     if unit != 1:
         # The text without its last letter.
         text = text[:-1]
-    try:
-        return int(text) * unit
-    except ValueError:
-        raise wrong_text(element, name, 'a size such as 100, 300K or 1M')
+    return int(text) * unit
 
 
 # Returns the value of an attribute that is a time, in nanoseconds. The text may
 # end with s, ms or ns, such as Duration="50ms". Without a unit, it has
 # nanoseconds.
 def time(element, name):
-    text = attribute(element, name)
+    text = element.get(name)
     # "ms" and "ns" also end with "s", so they come first.
     if text.endswith('ns'):
         digits = text[:-2]
@@ -220,20 +185,27 @@ def time(element, name):
     else:
         digits = text
         unit = 1
-    try:
-        return int(digits) * unit
-    except ValueError:
-        raise wrong_text(element, name, 'a time such as 1s, 50ms or 100ns')
+    return int(digits) * unit
 
 
-# Returns the value of an attribute that is true or false.
+# Returns the value of an attribute that is true or false. Without the
+# attribute, it is false.
 def boolean(element, name):
-    text = attribute(element, name)
-    if text in ('true', '1'):
-        return True
-    if text in ('false', '0'):
-        return False
-    raise wrong_text(element, name, 'true or false')
+    return element.get(name) in ('true', '1')
+
+
+# Returns the value of an attribute that is one of the names in a list of
+# config_data.py. The schema has the same names. This check is for the case that
+# somebody adds one only there: the templates would leave out what belongs to
+# it, without a message.
+#
+#   names    the list, ERROR_IDS or SYSTEM_STATES
+def name_of_list(element, name, names):
+    text = element.get(name)
+    if text not in names:
+        raise ConfigError('<%s>: config.xsd has the %s "%s", but '
+                          'config_data.py doesn\'t' % (element.tag, name, text))
+    return text
 
 
 # Checks that a number is in its range.
@@ -262,14 +234,13 @@ def read_identifiers(elements):
     # First the partitions that have the attribute; None stands for the others.
     identifiers = []
     for element in elements:
-        definition = child(element, 'Definition')
+        definition = element.find('Definition')
         if definition.get('Identifier') is None:
             identifiers.append(None)
             continue
         identifier = number(definition, 'Identifier')
-        if identifier < 0 or identifier > MAX_IDENTIFIER:
-            raise ConfigError('partition %s: the Identifier %d is out of range'
-                              % (definition.get('Name'), identifier))
+        check_limits('partition %s: the Identifier' % definition.get('Name'),
+                     identifier, 0, MAX_IDENTIFIER)
         identifiers.append(identifier)
 
     # Then the others.
@@ -311,42 +282,41 @@ def read_memory(partition, element, name, smallest):
 
 # Reads a <Partition> and adds the partition to a configuration.
 def read_partition(conf, element, identifier):
-    definition = child(element, 'Definition')
-    name = attribute(definition, 'Name')
-    memory = child(element, 'Memory')
+    definition = element.find('Definition')
+    name = definition.get('Name')
+    memory = element.find('Memory')
     partition = conf.add_partition(name, identifier,
                                    read_memory(name, memory, 'Bytes', 1))
 
     # Two attributes that need not be there.
-    if definition.get('System') is not None:
-        partition.is_system = boolean(definition, 'System')
+    partition.is_system = boolean(definition, 'System')
     if memory.get('Heap') is not None:
         partition.heap = read_memory(name, memory, 'Heap', 0)
 
-    partition.num_threads = read_count(name, child(element, 'Threads'),
+    partition.num_threads = read_count(name, element.find('Threads'),
                                        config_data.MAX_PROCESSES)
 
     # The objects of ARINC 653.
-    buffers = child(element, 'ARINC653_Buffers')
+    buffers = element.find('ARINC653_Buffers')
     partition.num_arinc653_buffers = read_count(
         name, buffers, config_data.MAX_OBJECTS)
     partition.buffer_data_size = read_memory(name, buffers, 'Data_Size', 0)
-    blackboards = child(element, 'ARINC653_Blackboards')
+    blackboards = element.find('ARINC653_Blackboards')
     partition.num_arinc653_blackboards = read_count(
         name, blackboards, config_data.MAX_OBJECTS)
     partition.blackboard_data_size = read_memory(name, blackboards,
                                                  'Data_Size', 0)
     partition.num_arinc653_events = read_count(
-        name, child(element, 'ARINC653_Events'), config_data.MAX_OBJECTS)
+        name, element.find('ARINC653_Events'), config_data.MAX_OBJECTS)
     partition.num_arinc653_semaphores = read_count(
-        name, child(element, 'ARINC653_Semaphores'), config_data.MAX_OBJECTS)
+        name, element.find('ARINC653_Semaphores'), config_data.MAX_OBJECTS)
     # Older configurations don't have this one: then there are no mutexes.
     mutexes = element.find('ARINC653_Mutexes')
     if mutexes is not None:
         partition.num_arinc653_mutexes = read_count(name, mutexes,
                                                     config_data.MAX_OBJECTS)
 
-    read_ports(partition, child(element, 'ARINC653_Ports'))
+    read_ports(partition, element.find('ARINC653_Ports'))
 
     errors = element.find('HM_Table')
     if errors is not None:
@@ -357,8 +327,8 @@ def read_partition(conf, element, identifier):
     blocks = element.find('Memory_Blocks')
     if blocks is not None:
         for block in blocks.findall('Memory_Block'):
-            key = config_data.name_key(attribute(block, 'NameRef'))
-            partition.block_access[key] = block.get('UserAccess', 'READ_ONLY')
+            partition.add_block_use(block.get('NameRef'),
+                                    block.get('UserAccess', 'READ_ONLY'))
     return partition
 
 
@@ -380,8 +350,8 @@ def check_port(port, name, value, largest):
 # partitions also have an attribute Protocol. It is only a remark for readers.)
 def read_ports(partition, element):
     for item in element.findall('Queueing_Port'):
-        port = config_data.Port(config_data.QUEUEING, attribute(item, 'Name'),
-                                attribute(item, 'Direction'),
+        port = config_data.Port(config_data.QUEUEING, item.get('Name'),
+                                item.get('Direction'),
                                 size(item, 'MaxMessageSize'))
         port.max_nb_message = number(item, 'MaxNbMessage')
         partition.add_port(port)
@@ -391,8 +361,8 @@ def read_ports(partition, element):
                    config_data.MAX_NB_MESSAGE)
 
     for item in element.findall('Sampling_Port'):
-        port = config_data.Port(config_data.SAMPLING, attribute(item, 'Name'),
-                                attribute(item, 'Direction'),
+        port = config_data.Port(config_data.SAMPLING, item.get('Name'),
+                                item.get('Direction'),
                                 size(item, 'MaxMessageSize'))
         # The partition itself gives the refresh period to the kernel, when it
         # creates the port. Here it is only checked.
@@ -415,14 +385,12 @@ def read_ports(partition, element):
 #   Code         the code that the error handler gets for the error
 def read_partition_errors(table, element):
     for item in element.findall('Error'):
-        error = attribute(item, 'ErrorCode')
-        if attribute(item, 'Level') == 'PROCESS':
+        error = name_of_list(item, 'ErrorCode', config_data.ERROR_IDS)
+        if item.get('Level') == 'PROCESS':
             table.levels['USER'][error] = 1
-        table.actions['USER'][error] = attribute(item, 'Action')
+        table.actions['USER'][error] = item.get('Action')
 
-        code = attribute(item, 'Code').replace('POK_ERROR_KIND_', '')
-        if code not in ERROR_CODES:
-            raise wrong_text(item, 'Code', 'one of ' + ', '.join(ERROR_CODES))
+        code = item.get('Code').replace('POK_ERROR_KIND_', '')
         table.user_level_codes[error] = (code, ERROR_CODES[code])
 
 
@@ -430,16 +398,31 @@ def read_partition_errors(table, element):
 # The system as a whole
 # ----------------------------------------------------------------------------
 
+# Checks that a slot has the two attributes of the slot of a partition if it is
+# one, and only then. A schema can't check what depends on another attribute.
+def check_slot(element):
+    kind = element.get('Type')
+    for name in ('PartitionNameRef', 'PeriodicProcessingStart'):
+        if kind == 'Partition' and element.get(name) is None:
+            raise ConfigError('<Slot Type="Partition"> has no attribute %s'
+                              % name)
+        if kind != 'Partition' and element.get(name) is not None:
+            raise ConfigError('<Slot Type="%s"> has the attribute %s, which is '
+                              'only for the type Partition' % (kind, name))
+
+
 # Reads <Schedule>: the slots, which are run through again and again.
 def read_schedule(conf, element):
     for item in element.findall('Slot'):
-        kind = word(item, 'Type', ['Partition', 'Monitor', 'GDB', 'Spare'])
+        check_slot(item)
+        kind = item.get('Type')
         slot = config_data.TimeSlot(kind, time(item, 'Duration'))
         if kind == 'Partition':
-            name = attribute(item, 'PartitionNameRef')
+            name = item.get('PartitionNameRef')
             slot.partition = conf.find_partition(name)
             if slot.partition is None:
-                raise ConfigError('<Slot>: no partition has the name %s' % name)
+                raise ConfigError('<Slot>: no partition has the name "%s"'
+                                  % name)
             slot.periodic_processing_start = boolean(item,
                                                      'PeriodicProcessingStart')
         conf.add_time_slot(slot)
@@ -448,50 +431,43 @@ def read_schedule(conf, element):
 # Reads <Connection_Table>: the channels between the ports of partitions.
 def read_channels(conf, element):
     for item in element.findall('Channel'):
-        source = read_port_of_channel(conf, child(item, 'Source'))
-        destination = read_port_of_channel(conf, child(item, 'Destination'))
+        source = read_port_of_channel(conf, item.find('Source'))
+        destination = read_port_of_channel(conf, item.find('Destination'))
         conf.add_channel(source, destination)
 
 
 # Reads the <Source> or the <Destination> of a channel and returns its port.
 def read_port_of_channel(conf, element):
-    # Channels to other computers (<UDP>) aren't possible.
-    item = child(element, 'Standard_Partition')
-    partition_name = attribute(item, 'PartitionName')
-    port_name = attribute(item, 'PortName')
+    item = element.find('Standard_Partition')
+    partition_name = item.get('PartitionName')
+    port_name = item.get('PortName')
     partition = conf.find_partition(partition_name)
     if partition is None:
-        raise ConfigError('<Channel>: no partition has the name %s'
+        raise ConfigError('<Channel>: no partition has the name "%s"'
                           % partition_name)
     port = partition.find_port(port_name)
     if port is None:
-        raise ConfigError('<Channel>: the partition %s has no port %s'
+        raise ConfigError('<Channel>: the partition %s has no port "%s"'
                           % (partition_name, port_name))
     return port
 
 
 # Reads a <Memory_Block> of the project.
 def read_memory_block(conf, element):
-    block = config_data.MemoryBlock(attribute(element, 'Name'),
+    block = config_data.MemoryBlock(element.get('Name'),
                                     address(element, 'Size'))
     block.virt_addr = address(element, 'VirtualAddress')
     block.phys_addr = address(element, 'PhysicalAddress')
 
-    # DATA is normal memory, INPUT_OUTPUT the memory of a device.
-    if element.get('Type') is not None:
-        kind = word(element, 'Type', ['DATA', 'INPUT_OUTPUT'])
-        block.is_device = kind == 'INPUT_OUTPUT'
+    # DATA, also without the attribute, is normal memory, INPUT_OUTPUT the
+    # memory of a device.
+    block.is_device = element.get('Type') == 'INPUT_OUTPUT'
     if block.is_device:
         if block.phys_addr + block.actual_size > DEVICE_MEMORY_END:
             raise ConfigError('memory block %s: the memory of a device has to '
                               'be below 4 GiB' % block.name)
     block.check_addresses()
-
     conf.add_memory_block(block)
-    # The access of the kernel itself.
-    access = element.get('KernelAccess', 'NONE')
-    if access != 'NONE':
-        block.access[0] = access
 
 
 # Reads <System_HM_Table>, which says who handles an error: the system itself
@@ -499,11 +475,11 @@ def read_memory_block(conf, element):
 # <HM_Table> of the partition chooses between the two.
 def read_error_levels(table, element):
     for state_element in element.findall('System_State_Entry'):
-        state = word(state_element, 'SystemState', config_data.SYSTEM_STATES)
+        state = name_of_list(state_element, 'SystemState',
+                             config_data.SYSTEM_STATES)
         for item in state_element.findall('Error_ID_Level'):
-            error = word(item, 'ErrorIdentifier', config_data.ERROR_IDS)
-            level = word(item, 'ErrorLevel', ['MODULE', 'PARTITION', 'PROCESS'])
-            if level == 'MODULE':
+            error = name_of_list(item, 'ErrorIdentifier', config_data.ERROR_IDS)
+            if item.get('ErrorLevel') == 'MODULE':
                 table.levels[state][error] = 0
             else:
                 table.levels[state][error] = 1
@@ -513,14 +489,12 @@ def read_error_levels(table, element):
 # it handles itself: IGNORE, SHUTDOWN (it stops) or RESET (it starts anew, and
 # the partitions get the start condition HM_MODULE_RESTART).
 def read_error_actions(table, element):
-    if element.get('ModuleCallback') is not None:
-        raise ConfigError('<Module_HM_Table>: ModuleCallback isn\'t possible')
     for state_element in element.findall('System_State_Entry'):
-        state = word(state_element, 'SystemState', config_data.SYSTEM_STATES)
+        state = name_of_list(state_element, 'SystemState',
+                             config_data.SYSTEM_STATES)
         for item in state_element.findall('Error_ID_Action'):
-            error = word(item, 'ErrorIdentifier', config_data.ERROR_IDS)
-            table.actions[state][error] = word(
-                item, 'Action', ['IGNORE', 'SHUTDOWN', 'RESET'])
+            error = name_of_list(item, 'ErrorIdentifier', config_data.ERROR_IDS)
+            table.actions[state][error] = item.get('Action')
 
 
 # ----------------------------------------------------------------------------
@@ -532,18 +506,14 @@ def read_error_actions(table, element):
 #   root       its outermost element
 #   returns    the configuration
 def read_project(root):
-    if root.find('Network') is not None:
-        raise ConfigError('<Network>: the kernel has no network. A system '
-                          'partition can have one (jetos/syspart)')
-
     conf = config_data.Configuration()
-    elements = child(root, 'Partitions').findall('Partition')
+    elements = root.find('Partitions').findall('Partition')
     identifiers = read_identifiers(elements)
     for i in range(len(elements)):
         read_partition(conf, elements[i], identifiers[i])
 
     # These elements need the partitions, so they come after them.
-    read_schedule(conf, child(root, 'Schedule'))
+    read_schedule(conf, root.find('Schedule'))
     channels = root.find('Connection_Table')
     if channels is not None:
         read_channels(conf, channels)
