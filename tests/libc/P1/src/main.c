@@ -85,7 +85,8 @@
  * %mls call scan_v() instead of sscanf(): no warning has to be turned off.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
- * of the libraries.
+ * of the libraries. The checks of clock() don't depend on how long the calls
+ * take: clock_gettime() is called before and after it.
  */
 
 /*
@@ -2637,6 +2638,46 @@ static void test_time_strings(void)
               (int64_t) difftime(4, 10), -6);
 }
 
+/* Nanoseconds in a second and in a microsecond. */
+#define NSECS_PER_SEC 1000000000
+#define NSECS_PER_USEC 1000
+
+/* The time of the monotonic clock in nanoseconds, or -1 after an error. */
+static int64_t monotonic_time(void)
+{
+    struct timespec ts;
+    int64_t time_ns = -1;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0) {
+        time_ns = ((int64_t) ts.tv_sec * NSECS_PER_SEC) + ts.tv_nsec;
+    }
+    return time_ns;
+}
+
+/*
+ * Calls clock() and works out from it when the partition has started, in
+ * nanoseconds of the monotonic clock: later than *low and not later than
+ * *high. The partition may be interrupted between the calls, by the end of its
+ * time slot for example. So clock() is called between two readings of the
+ * monotonic clock: clock() has read it at some moment between them, and has
+ * cut the time since the start to whole microseconds. An interruption only
+ * makes the distance between the limits larger. Returns what clock() has
+ * returned, or -1 after an error of clock_gettime().
+ */
+static clock_t clock_and_start(int64_t *low, int64_t *high)
+{
+    const int64_t before = monotonic_time();
+    clock_t c = clock();
+    const int64_t after = monotonic_time();
+
+    *low = before - (((int64_t) c + 1) * NSECS_PER_USEC);
+    *high = after - ((int64_t) c * NSECS_PER_USEC);
+    if ((before < 0) || (after < 0)) {
+        c = -1;
+    }
+    return c;
+}
+
 /* The clocks: time(), clock(), clock_gettime(), clock_getres(), tzset(). */
 static void test_time_clocks(void)
 {
@@ -2647,8 +2688,10 @@ static void test_time_clocks(void)
     struct timespec mono1;
     clock_t c0;
     clock_t c1;
-    int64_t start0;
-    int64_t start1;
+    int64_t low0;
+    int64_t low1;
+    int64_t high0;
+    int64_t high1;
     int32_t i;
     volatile int32_t spin = 0;
     int ret;
@@ -2704,25 +2747,21 @@ static void test_time_clocks(void)
               timespec_get(&ts, 0), 0);
 
     /*
-     * clock() counts the microseconds from the start of the partition: the
-     * monotonic time minus clock() is that start, the same at two moments
-     * (within 10 ms, the calls between).
+     * clock() counts the microseconds from the start of the partition. Two
+     * calls at different moments give the limits of that start twice. It is
+     * the same start, so it lies between both pairs of limits: each lower
+     * limit is less than the upper limit of the other pair.
      */
-    c0 = clock();
-    ret = clock_gettime(CLOCK_MONOTONIC, &mono0);
+    c0 = clock_and_start(&low0, &high0);
     for (i = 0; i < 100000; i++) {
         spin = spin + 1;
     }
-    c1 = clock();
-    ret2 = clock_gettime(CLOCK_MONOTONIC, &mono1);
-    start0 = ((mono0.tv_sec * 1000000) + (mono0.tv_nsec / 1000)) - c0;
-    start1 = ((mono1.tv_sec * 1000000) + (mono1.tv_nsec / 1000)) - c1;
+    c1 = clock_and_start(&low1, &high1);
     check_true("HLRQ_LIBC_CLOCK_CLOCK_01: clock() is the time since the "
                "start", (CLOCKS_PER_SEC == 1000000) && (c0 >= 0)
-               && (c1 >= c0) && (ret == 0) && (ret2 == 0) && (start0 >= 0));
+               && (c1 >= c0) && (high0 >= 0));
     check_true("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01: clock() counts "
-               "from a fixed start", ((start1 - start0) < 10000)
-               && ((start0 - start1) < 10000));
+               "from a fixed start", (low0 < high1) && (low1 < high0));
 
     tzname[0] = NULL;
     tzname[1] = NULL;
