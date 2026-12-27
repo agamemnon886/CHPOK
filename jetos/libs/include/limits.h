@@ -35,6 +35,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/include/limits.h; the comments name the files by their new places; a
  * comment names the new place of the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a message names the file that
+ * has the options of the compiler now.
  */
 
 /*
@@ -93,7 +96,7 @@
 #define UCHAR_MAX ((SCHAR_MAX * 2) + 1)
 
 #ifdef __CHAR_UNSIGNED__
-#error "A char is signed in JetOS (-fsigned-char, misc/scripts/toolchain)"
+#error "A char is signed in JetOS (-fsigned-char in the top-level Makefile)"
 #endif
 
 /**

@@ -28,14 +28,17 @@
 	build with make instead of one of the build with SCons; moved from
 	tests/coverage/coverage.c; the comments name the files by their new
 	places.
+
+	Modified by Kirill Brazhnikov, 2026-12-27: the comments name the files
+	that have the options and the rules of the build now.
 */
 
 /*
 	WHAT THIS FILE DOES
 
 	With COVERAGE=1, the compiler adds counters to the code of the kernel
-	and of libpok (the options are in misc/scripts/toolchain): at the
-	start of each piece of the code, an instruction raises a counter in the
+	and of the libraries (COUNTERS in the top-level Makefile): at the start
+	of each piece of the code, an instruction raises a counter in the
 	memory. For each decision with several conditions there are also bits,
 	which note how the conditions came out (MC/DC). The code only counts:
 	something has to bring the counters out of the system at the end. That
@@ -52,12 +55,12 @@
 	HOW IT GETS CONTROL
 
 	The kernel, the BSPs and the partitions know nothing of this file. The
-	linker connects it (--wrap=<function>, COVERAGE_LINK in
-	misc/scripts/toolchain): each call of jet_on_tick() in the kernel,
-	for example, goes to __wrap_jet_on_tick() below, which does its part and
-	then calls __real_jet_on_tick(), the function of the kernel. So no
-	source of the kernel is changed for the measurement, and its object
-	files are the same as without this file.
+	linker connects it (--wrap=<function>, JETOS_LDFLAGS in the top-level
+	Makefile): each call of jet_on_tick() in the kernel, for example, goes
+	to __wrap_jet_on_tick() below, which does its part and then calls
+	__real_jet_on_tick(), the function of the kernel. So no source of the
+	kernel is changed for the measurement, and its object files are the same
+	as without this file.
 
 	Only five functions are wrapped. They are the moments at which something
 	has to be done, in this order:
@@ -80,8 +83,8 @@
 
 	The report has to show what the tests have run, not what this file runs:
 
-	- this file is compiled without counters (the component "coverage" of
-	  misc/scripts/toolchain);
+	- this file is compiled without counters (coverage.o in
+	  misc/make/RULES.project);
 	- it calls only functions of the kernel that run in every test anyway. A
 	  call of strcmp(), for example, would mark strcmp() as tested, although
 	  no test calls it: is_same() below does its work;
@@ -526,9 +529,9 @@ static pok_bool_t is_same(const char *a, const char *b)
 /*
 	Finds a section in the ELF file of a partition by its name; NULL if
 	there is none. The files in the kernel have no symbols any more
-	(llvm-objcopy --strip-all, misc/make/project.mk), but still the headers
-	of their sections: a table, whose place is in the header of the file.
-	The names are in a section of their own.
+	(llvm-objcopy --strip-all, misc/make/RULES.partition), but still the
+	headers of their sections: a table, whose place is in the header of the
+	file. The names are in a section of their own.
 */
 static const elf_section_t *section_of(const char *image, const char *name)
 {

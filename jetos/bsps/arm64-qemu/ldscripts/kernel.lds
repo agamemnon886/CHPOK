@@ -30,6 +30,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/bsps/arm64-qemu/ldscripts/kernel.lds; the comments name the files by
  * their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a comment names the file that
+ * has the options of the linker now.
  */
 
 OUTPUT_FORMAT("elf64-littleaarch64");
@@ -93,7 +96,7 @@ SECTIONS
 	/*
 	 * The sections that aren't loaded: the debug information and the symbols.
 	 * The linker reports every section that this script doesn't name
-	 * (--orphan-handling=error, misc/scripts/toolchain): the compiler
+	 * (--orphan-handling=error in the top-level Makefile): the compiler
 	 * makes none for exceptions (.eh_frame), addresses of objects (.got) or
 	 * notes.
 	 */

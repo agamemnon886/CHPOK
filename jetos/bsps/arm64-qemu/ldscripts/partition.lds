@@ -35,6 +35,9 @@
  * kernel/bsps/arm64-qemu/ldscripts/partition.lds; the comments name the files
  * by their new places. The area that the kernel shares with the partition has
  * 0x2000 bytes instead of 0x1000.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a comment names the file that
+ * has the options of the linker now.
  */
 
 OUTPUT_FORMAT("elf64-littleaarch64");
@@ -96,7 +99,7 @@ SECTIONS
 	/*
 	 * The sections that aren't loaded: the debug information and the symbols.
 	 * The linker reports every section that this script doesn't name
-	 * (--orphan-handling=error, misc/scripts/toolchain): the compiler
+	 * (--orphan-handling=error in the top-level Makefile): the compiler
 	 * makes none for exceptions (.eh_frame), addresses of objects (.got) or
 	 * notes.
 	 */

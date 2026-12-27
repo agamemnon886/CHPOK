@@ -38,6 +38,9 @@
  * build with make instead of one of the build with SCons; moved from
  * libpok/include/fenv.h; the comments name the files by their new places; a
  * comment names the new place of the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a comment names the file that
+ * has the options of the compiler now.
  */
 
 /*
@@ -49,9 +52,10 @@
  * The types, the exceptions and the rounding directions differ on x86_64 and
  * arm64: each architecture defines them in its <arch/fenv.h>
  * (jetos/libs/include/x86_64 and jetos/libs/include/arm64). A build has only
- * the directory of its own architecture on the include path (HEADERS_user in
- * misc/make/config.mk). The functions and the default environment are in
- * jetos/libs/libm/x86_64/fenv.c and jetos/libs/libm/arm64/fenv.c.
+ * the directory of its own architecture on the include path (LIBS_CFLAGS and
+ * PARTITION_CFLAGS in the top-level Makefile). The functions and the default
+ * environment are in jetos/libs/libm/x86_64/fenv.c and
+ * jetos/libs/libm/arm64/fenv.c.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
  * <fenv.h> header of libpok's own mathematical library (partitions are built
