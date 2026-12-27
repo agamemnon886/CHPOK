@@ -31,13 +31,16 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the requirements of a wide
  * character that is none are traced from SRQ_LIBC_LOCALE_006, split from
  * SRQ_LIBC_LOCALE_005.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The conversion engine of the functions of formatted output of libpok's C
- * library (printf(), snprintf(), sprintf() and their v forms): it checks a
- * format, takes the arguments of its conversion specifications, in their order
- * or by their numbers, and writes its output with the integer, character,
+ * The conversion engine of the functions of formatted output of libc (printf(),
+ * snprintf(), sprintf() and their v forms): it checks a format, takes the
+ * arguments of its conversion specifications, in their order or by their
+ * numbers, and writes its output with the integer, character,
  * string, pointer and count conversions; format_float.c writes the floating
  * ones.
  */

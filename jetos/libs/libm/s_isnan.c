@@ -33,13 +33,16 @@
  * isnanf of __isnanf() is left out; the unions are the typedefs of
  * libpok/libm/fpmath.h (ieee_d2bits_t, ieee_f2bits_t, ieee_l2bits_t); the file
  * and the functions have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__isnan()}, @p{__isnanf()} and @p{__isnanl()} of libpok's mathematical
- * library (from FreeBSD), which the macro isnan() of <math.h> calls for a
- * double, a float and a long double.
+ * @p{__isnan()}, @p{__isnanf()} and @p{__isnanl()} of libm (from FreeBSD),
+ * which the macro isnan() of <math.h> calls for a double, a float and a long
+ * double.
  */
 
 #include <math.h>

@@ -23,15 +23,18 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * nanl() of libpok's math library: a quiet NaN.
+ * nanl() of libm: a quiet NaN.
  */
 
 /**
  * @file
- * nanl() of libpok's math library.
+ * nanl() of libm.
  */
 
 #include <math.h>

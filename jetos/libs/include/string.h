@@ -41,11 +41,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the include guard is a name
  * reserved for the implementation, _LIBJET_STRING_H, so that an application may
  * use every other name.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <string.h> header of libpok's own C library (partitions are built
+ * <string.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard names. Its
  * include guard is a name reserved for the implementation, so that an
  * application may use every other name.

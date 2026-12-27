@@ -23,12 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The numbers of the functions of formatted input of libpok's C library
- * (sscanf() and vsscanf()): the input items of their integer and floating
- * conversions, and the conversion of a floating item to its type.
+ * The numbers of the functions of formatted input of libc (sscanf() and
+ * vsscanf()): the input items of their integer and floating conversions, and
+ * the conversion of a floating item to its type.
  */
 
 /**

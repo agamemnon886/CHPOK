@@ -25,16 +25,19 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-10: imaxdiv() is added.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * div(), ldiv(), lldiv() and imaxdiv() of libpok's C library: the
- * quotient and the remainder of the division of two signed integers.
+ * div(), ldiv(), lldiv() and imaxdiv() of libc: the quotient and the remainder
+ * of the division of two signed integers.
  */
 
 /**
  * @file
- * div(), ldiv(), lldiv() and imaxdiv() of libpok.
+ * div(), ldiv(), lldiv() and imaxdiv() of libc.
  */
 
 #include <stdlib.h>

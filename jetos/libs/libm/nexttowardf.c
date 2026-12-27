@@ -26,16 +26,19 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the header names the functions
  * that the macros isless() and isgreater() call for a long double.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * nexttowardf() of libpok's math library: the next float after x in the
- * direction of a long double y.
+ * nexttowardf() of libm: the next float after x in the direction of a long
+ * double y.
  */
 
 /**
  * @file
- * nexttowardf() of libpok's math library.
+ * nexttowardf() of libm.
  */
 
 #include <math.h>

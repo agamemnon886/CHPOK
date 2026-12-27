@@ -46,10 +46,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the tag of FILE is
  * __libc_stream, a name reserved for the implementation, which <stdio.h>
  * makes visible.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The streams of libpok's C library: the type FILE and the functions with
+ * The streams of libc: the type FILE and the functions with
  * which the output functions write to a stream.
  */
 
@@ -58,7 +61,7 @@
 
 /*
  * MISRA C:2025 Rule 21.6 and Rule 5.10 deviation: this header is internal
- * to the <stdio.h> implementation of libpok's C library; its functions are
+ * to the <stdio.h> implementation of libc; its functions are
  * called from several files of it, so they have names reserved for the
  * implementation (__libc_), as has the tag of FILE, which <stdio.h> makes
  * visible to the application.

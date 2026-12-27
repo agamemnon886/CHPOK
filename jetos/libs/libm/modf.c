@@ -32,6 +32,8 @@
  * 2813ca7d2514) (a NaN gave 0); high and low level requirements of modf().
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -50,7 +52,7 @@
 
 /**
  * @file
- * modf() of libpok's math library (fdlibm, from Sun Microsystems).
+ * modf() of libm (fdlibm, from Sun Microsystems).
  */
 /*
  * modf(double x, double *iptr)

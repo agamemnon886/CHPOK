@@ -30,11 +30,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
  * links of strstr().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * strstr() of libpok.
+ * strstr() of libc.
  */
 
 #include <string.h>

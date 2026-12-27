@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -40,8 +43,8 @@
 /**
  * @file
  * @p{__isgreaterl()}, @p{__isgreaterequall()}, @p{__islessl()},
- * @p{__islessequall()} and @p{__islessgreaterl()} of libpok's math library,
- * which the comparison macros of <math.h> call for a long double.
+ * @p{__islessequall()} and @p{__islessgreaterl()} of libm, which the comparison
+ * macros of <math.h> call for a long double.
  */
 
 #include <math.h>

@@ -47,12 +47,15 @@
  * each side of the binary operators, also in the code that the comments quote;
  * the bodies of if, else and loops are in braces; if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
  * The steps of the arithmetic of binary128 numbers: the magnitudes, the
- * rounding and the NaNs (libpok's math library, from Berkeley SoftFloat 3e).
+ * rounding and the NaNs (libm, from Berkeley SoftFloat 3e).
  */
 
 #include <fenv.h>

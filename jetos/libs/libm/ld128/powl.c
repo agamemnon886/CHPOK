@@ -37,6 +37,9 @@
  * overflow and underflow are in if statements. The bodies of these statements
  * are in braces. The bodies of if, else and loops are in braces; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -57,7 +60,7 @@
 
 /**
  * @file
- * powl() of libpok's math library for the long double of arm64 (FreeBSD msun,
+ * powl() of libm for the long double of arm64 (FreeBSD msun,
  * from Stephen L. Moshier and fdlibm of Sun Microsystems).
  */
 

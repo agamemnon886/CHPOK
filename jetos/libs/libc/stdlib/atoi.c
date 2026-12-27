@@ -25,16 +25,19 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-11: atof() is added.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * atoi(), atol(), atoll() and atof() of libpok's C library: the conversion of
+ * atoi(), atol(), atoll() and atof() of libc: the conversion of
  * the decimal integer, or of the number, at the start of a string.
  */
 
 /**
  * @file
- * atoi(), atol(), atoll() and atof() of libpok.
+ * atoi(), atol(), atoll() and atof() of libc.
  */
 
 #include <stdlib.h>

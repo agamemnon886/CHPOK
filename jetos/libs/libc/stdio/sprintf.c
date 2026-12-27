@@ -42,11 +42,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: snprintf() and vsnprintf() write
  * with the new conversion engine, __libc_format(), and return -1 with errno set
  * on an error; sprintf() and vsprintf() are added.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * snprintf(), sprintf() and their v forms of libpok: formatted output to an
+ * snprintf(), sprintf() and their v forms of libc: formatted output to an
  * array.
  */
 
@@ -56,7 +59,7 @@
 
 /*
  * MISRA C:2025 Rule 21.6 deviation: this file implements snprintf(),
- * sprintf(), vsnprintf() and vsprintf() of libpok's C library. Rule 17.1:
+ * sprintf(), vsnprintf() and vsprintf() of libc. Rule 17.1:
  * these functions take variable arguments, as in the C standard. Rule
  * 11.5: string_emit() gets its output as a pointer to void, which points to
  * a format_string_t.

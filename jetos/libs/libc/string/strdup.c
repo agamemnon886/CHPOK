@@ -23,16 +23,19 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * strdup() and strndup() of libpok's C library: the copy of a string in
- * memory that malloc() allocates.
+ * strdup() and strndup() of libc: the copy of a string in memory that malloc()
+ * allocates.
  */
 
 /**
  * @file
- * strdup() and strndup() of libpok.
+ * strdup() and strndup() of libc.
  */
 
 #include <string.h>

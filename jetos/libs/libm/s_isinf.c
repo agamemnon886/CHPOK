@@ -33,13 +33,16 @@
  * weak alias isinf of __isinf() is left out, as is the branch for a long double
  * of 53 bits, which neither x86_64 nor arm64 has; the file and the functions
  * have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__isinf()}, @p{__isinff()} and @p{__isinfl()} of libpok's mathematical
- * library (from FreeBSD), which the macro isinf() of <math.h> calls for a
- * double, a float and a long double.
+ * @p{__isinf()}, @p{__isinff()} and @p{__isinfl()} of libm (from FreeBSD),
+ * which the macro isinf() of <math.h> calls for a double, a float and a long
+ * double.
  */
 
 #include <math.h>

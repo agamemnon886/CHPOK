@@ -36,10 +36,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator; the requirement of div10() that had two "shall" is
  * split.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The decimal numbers of libpok's C library: the exact multiplication and
+ * The decimal numbers of libc: the exact multiplication and
  * division of a decimal number by powers of 2, and its rounding, with which
  * strtod(), strtof() and strtold() convert decimal digits to a floating type,
  * and printf() and the like a floating value to decimal digits.
@@ -47,7 +50,7 @@
 
 /**
  * @file
- * The decimal numbers of libpok: their shifts by powers of 2 and their
+ * The decimal numbers of libc: their shifts by powers of 2 and their
  * rounding.
  */
 

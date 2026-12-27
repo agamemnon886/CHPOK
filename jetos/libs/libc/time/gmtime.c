@@ -37,11 +37,14 @@
  * year fits in tm_year, before 1970 too, in constant time, with EOVERFLOW if
  * the year doesn't fit, and sets tm_gmtoff and tm_zone; the functions have
  * their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * gmtime() and gmtime_r() of libpok.
+ * gmtime() and gmtime_r() of libc.
  */
 
 #include <errno.h>
@@ -52,8 +55,8 @@
 #include "time_internal.h"
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements some of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements some of the
+ * <time.h> functions of libc.
  */
 
 /**

@@ -23,24 +23,26 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <errno.h> of POSIX.1-2024 (XBD <errno.h>) for the kernel, libpok and
- * the partitions: the error numbers E2BIG to EXDEV and EOK, which the
- * kernel returns for a service (EOK when it succeeds), and, for libpok's C
- * library, errno, the error number of the calling process. The kernel,
- * which is built with __JETOS_KERNEL__ defined, has no errno: only libpok
- * defines __errno_location().
+ * The <errno.h> of POSIX.1-2024 (XBD <errno.h>) for the kernel, the libraries
+ * and the partitions: the error numbers E2BIG to EXDEV and EOK, which the
+ * kernel returns for a service (EOK when it succeeds), and, for libc, errno,
+ * the error number of the calling process. The kernel, which is built with
+ * __JETOS_KERNEL__ defined, has no errno: only libc defines __errno_location().
  *
  * The error numbers were the POK_ERRNO_* codes of
- * kernel/include/uapi/jetos_errno.h in the kernel, and the macros of
- * libpok/include/errno.h, which this header replaces, in the C library.
+ * kernel/include/uapi/jetos_errno.h in the kernel, and macros of an <errno.h>
+ * of its own in libc: this header replaces both.
  */
 
 /*
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <errno.h> header of the standard library (the kernel, libpok and the
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <errno.h> header of the standard library (the kernel, the libraries and the
  * partitions are built freestanding, without the system one), so it defines
  * the standard names errno and E2BIG to EXDEV, and EOK, and declares
  * __errno_location() and __errno_init(), names that the standard reserves
@@ -71,8 +73,8 @@ void __errno_init(void);
  * @macroname EOK
  *
  * @description
- * The result of a service of the kernel, or of a function of libpok, that
- * succeeds: 0, which no error number is.
+ * The result of a service of the kernel, or of a function of the libraries,
+ * that succeeds: 0, which no error number is.
  */
 #define EOK 0
 

@@ -35,11 +35,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the comments speak of the
  * compiler, which is clang now, instead of GCC.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * memset() of libpok (the compiler requires it even for a freestanding
+ * memset() of libc (the compiler requires it even for a freestanding
  * environment).
  */
 

@@ -33,6 +33,8 @@
  * of round().
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
  * are in braces.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -65,7 +67,7 @@
 
 /**
  * @file
- * round() of libpok's math library (fdlibm, from Sun Microsystems).
+ * round() of libm (fdlibm, from Sun Microsystems).
  */
 
 #include <math.h>

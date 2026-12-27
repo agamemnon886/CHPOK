@@ -35,6 +35,8 @@
  * and for tiny negative x), so sin_pif() and the constants of the float
  * algorithm are removed; its Doxygen header and its high and low level
  * requirements are written anew.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -56,8 +58,8 @@
 
 /**
  * @file
- * @p{__ieee754_lgammaf_r()} of libpok's math library (from fdlibm, Sun
- * Microsystems), computed through @p{__ieee754_lgamma_r()}.
+ * @p{__ieee754_lgammaf_r()} of libm (from fdlibm, Sun Microsystems), computed
+ * through @p{__ieee754_lgamma_r()}.
  */
 
 #include <math.h>

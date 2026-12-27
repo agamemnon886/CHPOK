@@ -28,19 +28,22 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the local time is UTC:
  * localtime_r() gives the time of gmtime_r() and localtime() calls tzset()
  * first; the functions have their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * localtime() and localtime_r() of libpok.
+ * localtime() and localtime_r() of libc.
  */
 
 #include <time.h>
 #include "time_internal.h"
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements some of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements some of the
+ * <time.h> functions of libc.
  */
 
 /**

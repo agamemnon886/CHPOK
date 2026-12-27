@@ -23,16 +23,19 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * qsort() and qsort_r() of libpok's C library: the sort of an array, with a
+ * qsort() and qsort_r() of libc: the sort of an array, with a
  * heap sort.
  */
 
 /**
  * @file
- * qsort() and qsort_r() of libpok.
+ * qsort() and qsort_r() of libc.
  */
 
 #include <stdlib.h>
@@ -43,8 +46,8 @@
  * qsort_r() take the array as a pointer to void; the elements are accessed
  * through pointers to unsigned char.
  *
- * MISRA C:2025 Rule 21.9 deviation (this file): this is the qsort() of
- * libpok's C library, which the standard requires it to define.
+ * MISRA C:2025 Rule 21.9 deviation (this file): this is the qsort() of libc,
+ * which the standard requires it to define.
  */
 
 /**

@@ -56,6 +56,9 @@
  * for a positive argument, which neg_gam() calls too: it called tgamma() again
  * (no recursion). At -2 raised to the power -56, tgamma() returns 1/x as it
  * does near 0.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -73,8 +76,7 @@
 
 /**
  * @file
- * tgamma() of libpok's math library (FreeBSD msun, from 4.4BSD): the gamma
- * function.
+ * tgamma() of libm (FreeBSD msun, from 4.4BSD): the gamma function.
  */
 
 #include <float.h>

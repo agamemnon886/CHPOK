@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -37,13 +40,13 @@
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this file): the compiler
  * calls these functions by these names, which are reserved for the
- * implementation; libpok's mathematical library is that implementation.
+ * implementation; libm is that implementation.
  */
 
 /**
  * @file
  * The functions that the compiler calls for the comparisons of long double on
- * arm64: libpok's math library.
+ * arm64: libm.
  */
 
 #include <stdbool.h>

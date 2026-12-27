@@ -50,6 +50,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: heap_exhausted() is defined
  * without _Noreturn, a promise that nothing would check.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
@@ -62,7 +65,7 @@
 #include <kernel_shared_data.h>
 #include <core/assert_os.h>
 /*
- * MISRA C:2025 Rule 21.6 deviation: printf() is libpok's own console output
+ * MISRA C:2025 Rule 21.6 deviation: printf() is JetOS's own console output
  * (a syscall to the JetOS console); no streams or files are used.
  */
 #include <stdio.h>

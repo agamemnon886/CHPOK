@@ -35,11 +35,14 @@
  * binary operators, also in the code that the comments quote; the bodies of if,
  * else and loops are in braces; if and else instead of the conditional
  * operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * tanhl() of libpok's math library for the long double of arm64 (FreeBSD msun,
+ * tanhl() of libm for the long double of arm64 (FreeBSD msun,
  * from fdlibm of Sun Microsystems).
  */
 

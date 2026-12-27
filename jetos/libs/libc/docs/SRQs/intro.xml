@@ -48,20 +48,19 @@
 
   <section xml:id="libc-intro-scope">
     <title>Scope: the profile</title>
-    <para>The C library is a part of libpok, the library that every
-    partition is linked with. It provides the interfaces of POSIX.1-2024
-    that need no service of the operating system beyond the syscalls of
-    JetOS: the general C library (strings, characters, numbers, memory
-    allocation, sorting and searching, time, the C locale), its
-    thread-safe variants, the string extensions of POSIX, non-local
-    jumps, and the output to the standard streams. It is a subprofile of
-    POSIX.1-2024 (XBD 2.1.5.1): it doesn't provide the other interfaces
-    of the standard (files, processes, signals, threads, wide
+    <para>The C library is one of the libraries that every partition is linked
+    with. It provides the interfaces of POSIX.1-2024 that need no service of the
+    operating system beyond the syscalls of JetOS: the general C library
+    (strings, characters, numbers, memory allocation, sorting and searching,
+    time, the C locale), its thread-safe variants, the string extensions of
+    POSIX, non-local jumps, and the output to the standard streams. It is a
+    subprofile of POSIX.1-2024 (XBD 2.1.5.1): it doesn't provide the other
+    interfaces of the standard (files, processes, signals, threads, wide
     characters, complex numbers, the environment), and its header
     <literal>&lt;unistd.h&gt;</literal> says so with the macro
     <literal>_POSIX_SUBPROFILE</literal>. The floating-point environment
-    (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions
-    are required by the document <citetitle>libm System
+    (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions are
+    required by the document <citetitle>libm System
     Requirements</citetitle>.</para>
     <para>A process of POSIX.1-2024 is a partition of JetOS, and a thread
     is an ARINC 653 process of the partition: what the standard says of
@@ -69,11 +68,12 @@
     partition. The standard output and standard error streams write to
     the console of the partition; there is no input device, no file
     system and no environment.</para>
-    <para>The rest of libpok (the ARINC 653 APEX interface and the core
-    of libpok) is not in the scope of this document. Its names, and the
-    configuration header <filename>jetos/libs/include/config.h</filename>
-    that the build includes in every source file of a partition, are
-    extensions of the implementation (XBD 2.1.1).</para>
+    <para>The other libraries (the ARINC 653 APEX interface libarinc653, the
+    core libcore and the mathematical library libm) are not in the scope of this
+    document. Their names, and the configuration header
+    <filename>jetos/libs/include/config.h</filename> that the build includes in
+    every source file of a partition, are extensions of the implementation (XBD
+    2.1.1).</para>
   </section>
 
   <section xml:id="libc-intro-references">

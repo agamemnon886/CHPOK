@@ -45,11 +45,14 @@
  * of the kernel's services are EOK and the error numbers of POSIX (<errno.h>)
  * instead of the POK_ERRNO_* codes, and their type is int32_t instead of
  * pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * The streams of libpok (stdin, and stdout and stderr, which write to the
+ * The streams of libc (stdin, and stdout and stderr, which write to the
  * console) and the functions with which the output functions write to them.
  */
 

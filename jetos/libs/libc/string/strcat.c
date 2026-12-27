@@ -31,11 +31,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: the parameters have the names of
  * the standard (s1, s2); the requirements and the design links of the
  * functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * strcat() and strncat() of libpok.
+ * strcat() and strncat() of libc.
  */
 
 #include <string.h>

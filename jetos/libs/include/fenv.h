@@ -40,13 +40,14 @@
  * comment names the new place of the documents of the library.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: a comment names the file that
- * has the options of the compiler now.
+ * has the options of the compiler now. The comments use the present names of
+ * the libraries.
  */
 
 /*
- * The <fenv.h> header of libpok's mathematical library: the floating-point
- * environment of the calling process, its rounding direction, exception
- * flags and masks (jetos/libs/libm/docs, chapter "Floating-point environment:
+ * The <fenv.h> header of libm: the floating-point environment of the calling
+ * process, its rounding direction, exception flags and masks
+ * (jetos/libs/libm/docs, chapter "Floating-point environment:
  * <fenv.h>").
  *
  * The types, the exceptions and the rounding directions differ on x86_64 and
@@ -58,7 +59,7 @@
  * jetos/libs/libm/arm64/fenv.c.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <fenv.h> header of libpok's own mathematical library (partitions are built
+ * <fenv.h> header of JetOS's own mathematical library (partitions are built
  * freestanding, without the system one), so it declares the standard names. The
  * default environment has a name reserved for the implementation, __fe_dfl_env,
  * so that it takes no name of the application. The include guard is a name

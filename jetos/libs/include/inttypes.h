@@ -30,18 +30,21 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <inttypes.h> header of libpok's C library: the conversions of the
- * integer types of <stdint.h> for printf() and scanf(), and the functions of
- * the greatest-width integers (jetos/libs/libc/docs, chapter "Integer types").
- * The integer types are the same on x86_64 and arm64: 8 and 16 bits are char
- * and short, 32 bits int, and 64 bits, the fast types of 16 bits or more,
- * intmax_t and intptr_t are long.
+ * The <inttypes.h> header of libc: the conversions of the integer types of
+ * <stdint.h> for printf() and scanf(), and the functions of the greatest-width
+ * integers (jetos/libs/libc/docs, chapter "Integer types"). The integer types
+ * are the same on x86_64 and arm64: 8 and 16 bits are char and short, 32 bits
+ * int, and 64 bits, the fast types of 16 bits or more, intmax_t and intptr_t
+ * are long.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <inttypes.h> header of libpok's own C library, so it defines and declares the
+ * <inttypes.h> header of JetOS's own C library, so it defines and declares the
  * standard names (PRI*, SCN*, imaxdiv_t, imaxabs(), ...). Its include guard is
  * a name reserved for the implementation, so that an application may use every
  * other name.

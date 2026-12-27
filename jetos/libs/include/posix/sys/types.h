@@ -30,20 +30,23 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <sys/types.h> of POSIX.1-2024 (XBD <sys/types.h>) for the kernel,
- * libpok and the partitions: the one definition of the types of the
- * profile that more than one header defines. The kernel, built with
- * __JETOS_KERNEL__ defined, takes only time_t and clockid_t from it,
- * through <uapi/time.h>, the types of its clock services; libpok's C
- * library takes all of them (jetos/libs/libc/docs, chapter "Profile").
+ * The <sys/types.h> of POSIX.1-2024 (XBD <sys/types.h>) for the kernel, the
+ * libraries and the partitions: the one definition of the types of the profile
+ * that more than one header defines. The kernel, built with __JETOS_KERNEL__
+ * defined, takes only time_t and clockid_t from it, through <uapi/time.h>, the
+ * types of its clock services; libc takes all of them (jetos/libs/libc/docs,
+ * chapter "Profile").
  */
 
 /*
- * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <sys/types.h> header of the standard library (the kernel, libpok and
+ * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
+ * <sys/types.h> header of the standard library (the kernel, the libraries and
  * the partitions are built freestanding, without the system one), so it
  * defines the standard names, and its include guard is a name reserved for
  * the implementation, so that an application may use every other name.

@@ -28,12 +28,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/include/core/dependencies.h; the comments name the files by their new
  * places.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the include guard and the comments
+ * use the present name of the libraries.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
-#ifndef LIBPOK_DEPENDENCIES_H
-#define LIBPOK_DEPENDENCIES_H
+#ifndef LIBJET_DEPENDENCIES_H
+#define LIBJET_DEPENDENCIES_H
 
 #include <config.h>
 
@@ -120,7 +122,7 @@
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
- * buffers, blackboards and time services; libpok's code doesn't test it.
+ * buffers, blackboards and time services; the libraries don't test it.
  */
    #define POK_NEEDS_FUNCTION_TIME_GETTICK
    #endif
@@ -134,7 +136,7 @@
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
- * buffers, blackboards and time services; libpok's code doesn't test it.
+ * buffers, blackboards and time services; the libraries don't test it.
  */
    #define POK_NEEDS_FUNCTION_TIME_GETTICK
    #endif
@@ -148,7 +150,7 @@
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
- * buffers, blackboards and time services; libpok's code doesn't test it.
+ * buffers, blackboards and time services; the libraries don't test it.
  */
    #define POK_NEEDS_FUNCTION_TIME_GETTICK
    #endif
@@ -162,7 +164,7 @@
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
- * buffers, blackboards and time services; libpok's code doesn't test it.
+ * buffers, blackboards and time services; the libraries don't test it.
  */
    #define POK_NEEDS_FUNCTION_TIME_GETTICK
    #endif
@@ -176,7 +178,7 @@
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
- * buffers, blackboards and time services; libpok's code doesn't test it.
+ * buffers, blackboards and time services; the libraries don't test it.
  */
    #define POK_NEEDS_FUNCTION_TIME_GETTICK 1
    #endif
@@ -190,7 +192,7 @@
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
- * buffers, blackboards and time services; libpok's code doesn't test it.
+ * buffers, blackboards and time services; the libraries don't test it.
  */
    #define POK_NEEDS_FUNCTION_TIME_GETTICK 1
    #endif
@@ -209,7 +211,7 @@
  *
  * @description
  * The time services of POK, needed by the error handling, mutexes, events,
- * buffers, blackboards and time services; libpok's code doesn't test it.
+ * buffers, blackboards and time services; the libraries don't test it.
  */
 #define POK_NEEDS_FUNCTION_TIME_GETTICK 1
 #endif

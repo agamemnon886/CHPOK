@@ -23,15 +23,18 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * ldexpl() of libpok's math library: x multiplied by 2 raised to the power n.
+ * ldexpl() of libm: x multiplied by 2 raised to the power n.
  */
 
 /**
  * @file
- * ldexpl() of libpok's math library.
+ * ldexpl() of libm.
  */
 
 #include <math.h>

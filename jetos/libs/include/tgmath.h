@@ -30,31 +30,34 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <tgmath.h> header of libpok's mathematical library (jetos/libs/libm/docs,
- * chapter "Type-generic macros: <tgmath.h>"): for each function of <math.h>
- * that has a parameter of type double, except modf() and the Bessel functions,
- * a macro of the same name that calls the version of the function for float,
- * double or long double. The sizes of its arguments for those parameters choose
- * the version, as in the classification macros of <math.h>: the version for
- * long double if one of them is larger than a double, else the one for double
- * if one is larger than a float, else the one for float. An argument of an
- * integer type counts by its size: an int (the size of a float on x86_64 and
- * arm64) calls the version for float, a long or a long long (the size of a
- * double) the version for double. sizeof gives the sizes without evaluating the
- * arguments, and only the call evaluates them, once. A macro is a conditional
- * expression with a call of each version as an operand, so the value of a macro
- * whose function returns a floating type is a long double: the value that the
- * version called returns, converted exactly. Each branch casts the arguments to
- * the type of its version, so an argument should be an object or a constant: a
- * composite expression would be cast to a wider type in a branch that isn't
- * taken (MISRA C:2025 Rule 10.8), and one with side effects is not allowed in
- * sizeof (Rule 13.6).
+ * The <tgmath.h> header of libm (jetos/libs/libm/docs, chapter "Type-generic
+ * macros: <tgmath.h>"): for each function of <math.h> that has a parameter of
+ * type double, except modf() and the Bessel functions, a macro of the same name
+ * that calls the version of the function for float, double or long double. The
+ * sizes of its arguments for those parameters choose the version, as in the
+ * classification macros of <math.h>: the version for long double if one of them
+ * is larger than a double, else the one for double if one is larger than a
+ * float, else the one for float. An argument of an integer type counts by its
+ * size: an int (the size of a float on x86_64 and arm64) calls the version for
+ * float, a long or a long long (the size of a double) the version for double.
+ * sizeof gives the sizes without evaluating the arguments, and only the call
+ * evaluates them, once. A macro is a conditional expression with a call of each
+ * version as an operand, so the value of a macro whose function returns a
+ * floating type is a long double: the value that the version called returns,
+ * converted exactly. Each branch casts the arguments to the type of its
+ * version, so an argument should be an object or a constant: a composite
+ * expression would be cast to a wider type in a branch that isn't taken (MISRA
+ * C:2025 Rule 10.8), and one with side effects is not allowed in sizeof (Rule
+ * 13.6).
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <tgmath.h> header of libpok's own mathematical library (partitions are built
+ * <tgmath.h> header of JetOS's own mathematical library (partitions are built
  * freestanding, without the system one), so it defines the standard names as
  * macros; the macros that choose the version have names reserved to the
  * implementation, so that they take no name of the application. Its include

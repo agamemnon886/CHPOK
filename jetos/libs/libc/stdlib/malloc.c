@@ -31,19 +31,22 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * malloc(), calloc(), realloc(), reallocarray(), aligned_alloc() and free()
- * of libpok's C library: a TLSF allocator (two-level segregated fit), whose
+ * of libc: a TLSF allocator (two-level segregated fit), whose
  * calls take a time that doesn't depend on the earlier allocations, on the
  * arena of the heap of the partition that grows down from its end.
  */
 
 /**
  * @file
- * malloc(), calloc(), realloc(), reallocarray(), aligned_alloc() and
- * free() of libpok.
+ * malloc(), calloc(), realloc(), reallocarray(), aligned_alloc() and free() of
+ * libc.
  */
 
 #include <stdlib.h>
@@ -58,9 +61,8 @@
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 21.3 deviation (this file): this is the
- * allocator of libpok's C library, which defines and calls the standard
- * allocation functions, and __malloc_init(), a name reserved for the
- * implementation.
+ * allocator of libc, which defines and calls the standard allocation functions,
+ * and __malloc_init(), a name reserved for the implementation.
  */
 
 /* The state of the allocator: its lock, its arena and its free lists. */

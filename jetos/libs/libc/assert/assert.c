@@ -26,16 +26,19 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: __assert_fail() is defined without
  * _Noreturn, a promise that nothing would check.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * __assert_fail() of libpok's C library: the function that the macro
- * assert() of <assert.h> calls when its expression is false.
+ * __assert_fail() of libc: the function that the macro assert() of <assert.h>
+ * calls when its expression is false.
  */
 
 /**
  * @file
- * __assert_fail() of libpok, called by assert().
+ * __assert_fail() of libc, called by assert().
  */
 
 #include <assert.h>

@@ -34,11 +34,14 @@
  * the alias of the binary128 name (__weak_reference), which libpok doesn't
  * have, is left out; the file and the function have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * fabsl() of libpok's math library (FreeBSD msun).
+ * fabsl() of libm (FreeBSD msun).
  */
 
 #include <math.h>

@@ -46,13 +46,15 @@
  * have Doxygen headers, with their requirements. One space on each side of the
  * binary operators, also in the code that the comments quote; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
  * The operations on integers of 128, 64 and 32 bits for the arithmetic and the
- * conversions of binary128 numbers (libpok's math library, from Berkeley
- * SoftFloat 3e).
+ * conversions of binary128 numbers (libm, from Berkeley SoftFloat 3e).
  */
 
 #include <stdbool.h>

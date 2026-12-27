@@ -45,13 +45,15 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/arch/x86_64/syscall.c; the comments name the files by their new
  * places.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
 
 /**
  * @file
- * Syscalls of libpok on x86_64.
+ * Syscalls of libcore on x86_64.
  */
 
 #include <asp/syscall.h>

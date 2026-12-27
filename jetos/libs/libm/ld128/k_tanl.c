@@ -20,12 +20,15 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__kernel_tanl()} of libpok's math library for the long double of arm64
- * (FreeBSD msun, from fdlibm of Sun Microsystems).
+ * @p{__kernel_tanl()} of libm for the long double of arm64 (FreeBSD msun, from
+ * fdlibm of Sun Microsystems).
  */
 
 #include <math.h>

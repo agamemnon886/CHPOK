@@ -36,10 +36,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/include/setjmp.h; the comments name the files by their new places; a
  * comment names the new place of the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <setjmp.h> header of libpok's C library: the type jmp_buf, and setjmp()
+ * The <setjmp.h> header of libc: the type jmp_buf, and setjmp()
  * and longjmp() (jetos/libs/libc/docs, chapter "Non-local jumps"). setjmp() is
  * a function, not a macro. The signal masks of XSH sigsetjmp() and siglongjmp()
  * are not in the profile: a partition has no signals.
@@ -51,7 +54,7 @@
  * header for the macros; its C declarations are left out there (__ASSEMBLER__).
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <setjmp.h> header of libpok's own C library (partitions are built
+ * <setjmp.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard names. Its
  * macros have names reserved for the implementation, so that they take no name
  * of the application. Its include guard is a name reserved for the

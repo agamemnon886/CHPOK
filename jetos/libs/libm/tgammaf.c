@@ -31,12 +31,15 @@
  * argument to a double and of the result to a float are written out; the
  * comment that described the function is in its Doxygen header; the file and
  * the function have Doxygen headers, with their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * tgammaf() of libpok's math library (FreeBSD msun): the gamma function in
- * float, computed with tgamma().
+ * tgammaf() of libm (FreeBSD msun): the gamma function in float, computed with
+ * tgamma().
  */
 
 #include <math.h>

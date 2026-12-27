@@ -30,12 +30,15 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * strerror() and strerror_r() of libpok's C library: the messages of the
- * error numbers (jetos/libs/libc/docs, chapter "Strings and memory").
+ * strerror() and strerror_r() of libc: the messages of the error numbers
+ * (jetos/libs/libc/docs, chapter "Strings and memory").
  */
 
 #include <errno.h>

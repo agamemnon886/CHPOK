@@ -38,11 +38,14 @@
  * reads CLOCK_MONOTONIC, the system time, as CLOCK_REALTIME gives the calendar
  * time now. clock() counts the microseconds since the start of the partition
  * (CLOCKS_PER_SEC is one million) and has its requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * clock() of libpok.
+ * clock() of libc.
  */
 
 #include <stdint.h>
@@ -52,8 +55,8 @@
 #include "time_internal.h"
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of the
+ * <time.h> functions of libc.
  */
 
 /**

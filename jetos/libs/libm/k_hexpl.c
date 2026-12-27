@@ -47,11 +47,14 @@
  * these functions is left out; the first line of the file, past 80 columns, is
  * on two lines; the file and the functions have Doxygen headers, with their
  * requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__k_hexpl()} and @p{__hexpl()} of libpok's math library (FreeBSD msun):
+ * @p{__k_hexpl()} and @p{__hexpl()} of libm (FreeBSD msun):
  * half the exponential, for the long double hyperbolic functions.
  */
 

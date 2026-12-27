@@ -22,11 +22,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__kernel_cosl()} of libpok's math library for the long double of x86_64
+ * @p{__kernel_cosl()} of libm for the long double of x86_64
  * (FreeBSD msun, from fdlibm of Sun Microsystems).
  */
 

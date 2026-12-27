@@ -27,13 +27,16 @@
  * POK_CONFIG_NEEDS_FUNC_STRNCASECMP and POK_CONFIG_NEEDS_FUNC_UDIVDI3 are
  * removed: the C library and the mathematical library are always built,
  * and __udivdi3(), which the 64-bit targets don't call, is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @macroname POK_NEEDS_THREADS
  *
  * @description
- * Builds the thread services of libpok (core/thread.h).
+ * Builds the thread services of the libraries (core/thread.h).
  */
 #define POK_NEEDS_THREADS 1
 
@@ -41,8 +44,8 @@
  * @macroname POK_NEEDS_PARTITIONS
  *
  * @description
- * Builds the partition services of libpok (the partition system calls and
- * core/partition.h).
+ * Builds the partition services of the libraries (the partition system calls
+ * and core/partition.h).
  */
 #define POK_NEEDS_PARTITIONS 1
 
@@ -50,7 +53,7 @@
  * @macroname POK_NEEDS_DEBUG
  *
  * @description
- * Debugging output; libpok's code doesn't test it (the kernel has a switch of
+ * Debugging output; the libraries don't test it (the kernel has a switch of
  * the same name).
  */
 #define POK_NEEDS_DEBUG 1
@@ -59,7 +62,7 @@
  * @macroname POK_NEEDS_CONSOLE
  *
  * @description
- * The console; libpok's code doesn't test it (the kernel has a switch of the
+ * The console; the libraries don't test it (the kernel has a switch of the
  * same name).
  */
 #define POK_NEEDS_CONSOLE 1
@@ -82,7 +85,7 @@
  * @macroname POK_NEEDS_MIDDLEWARE
  *
  * @description
- * The intra-partition communication of POK; libpok's code doesn't test it.
+ * The intra-partition communication of POK; the libraries don't test it.
  */
 #define POK_NEEDS_MIDDLEWARE 1
 
@@ -139,8 +142,8 @@
  *
  * @description
  * Builds only the services that the configuration needs (core/dependencies.h
- * derives the switches of libpok from the APEX ones); without it, the core
- * services are all built.
+ * derives the switches of the libraries from the APEX ones); without it, the
+ * core services are all built.
  */
 #define POK_CONFIG_OPTIMIZE_FOR_GENERATED_CODE 1
 
@@ -148,7 +151,7 @@
  * @macroname POK_NEEDS_BUFFERS
  *
  * @description
- * The buffers of POK's middleware; libpok's code doesn't test it (the kernel
+ * The buffers of POK's middleware; the libraries don't test it (the kernel
  * has a switch of the same name).
  */
 #define POK_NEEDS_BUFFERS 1
@@ -165,7 +168,7 @@
  * @macroname POK_NEEDS_BLACKBOARDS
  *
  * @description
- * The blackboards of POK's middleware; libpok's code doesn't test it (the
+ * The blackboards of POK's middleware; the libraries don't test it (the
  * kernel has a switch of the same name).
  */
 #define POK_NEEDS_BLACKBOARDS 1
@@ -198,7 +201,7 @@
  * @macroname POK_NEEDS_EVENTS
  *
  * @description
- * The events of POK; libpok's code doesn't test it (the kernel has a switch of
+ * The events of POK; the libraries don't test it (the kernel has a switch of
  * the same name).
  */
 #define POK_NEEDS_EVENTS 1

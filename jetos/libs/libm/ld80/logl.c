@@ -59,11 +59,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * logl(), log10l(), log2l() and log1pl() of libpok's math library for the long
+ * logl(), log10l(), log2l() and log1pl() of libm for the long
  * double of x86_64 (FreeBSD msun).
  */
 

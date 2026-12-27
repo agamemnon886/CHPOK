@@ -26,11 +26,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The conversion engine of the functions of formatted input of libpok's C
- * library (sscanf() and vsscanf()): it checks a format, takes the arguments of
+ * The conversion engine of the functions of formatted input of libc (sscanf()
+ * and vsscanf()): it checks a format, takes the arguments of
  * its conversion specifications, in their order or by their numbers, and
  * executes its directives on the input string; scan_number.c reads the numbers.
  */

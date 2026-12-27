@@ -70,11 +70,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/libm/ld128/logl.c; the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * logl(), log10l(), log2l() and log1pl() of libpok's math library for the long
+ * logl(), log10l(), log2l() and log1pl() of libm for the long
  * double of arm64 (FreeBSD msun).
  */
 

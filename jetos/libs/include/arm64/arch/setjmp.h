@@ -34,6 +34,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/arch/arm64/include/arch/setjmp.h; the comments name the files by their
  * new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -42,7 +45,7 @@
  * jetos/libs/libc/setjmp/arm64.S stores and loads in pairs, and its size.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
- * the <setjmp.h> header of libpok's own C library; its macros and its include
+ * the <setjmp.h> header of JetOS's own C library; its macros and its include
  * guard have names reserved for the implementation, so that an application may
  * use every other name.
  */

@@ -998,7 +998,8 @@
     <formalpara>
       <title>Rationale</title>
       <para>Applications may allocate memory at any time; the allocator of
-        libpok for its own objects works only during initialization.</para>
+        libcore for the objects of the libraries works only during
+        initialization.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

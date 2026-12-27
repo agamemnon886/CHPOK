@@ -32,6 +32,8 @@
  * number that can't be a process of the partition, not only 0. The
  * modifications are distributed under the POK licence (BSD-2-Clause, see
  * POK-LICENSE).
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 #ifndef LIBJET_ARINC_ARINCUTILS_H
@@ -52,9 +54,9 @@
  * @typename ARINC_ATTRIBUTE
  *
  * @description
- * The attributes of a process that the kernel doesn't keep, saved by libpok:
- * the kernel changes the priority of a thread, so the base priority is saved
- * here.
+ * The attributes of a process that the kernel doesn't keep, saved by
+ * libarinc653: the kernel changes the priority of a thread, so the base
+ * priority is saved here.
  */
 typedef struct {
   PROCESS_NAME_TYPE       NAME; /**< The name of the process (not used). */

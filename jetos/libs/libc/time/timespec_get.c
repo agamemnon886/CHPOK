@@ -23,23 +23,26 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * timespec_get() of libpok's C library: the calendar time in seconds and
- * nanoseconds, for the time base TIME_UTC.
+ * timespec_get() of libc: the calendar time in seconds and nanoseconds, for the
+ * time base TIME_UTC.
  */
 
 /**
  * @file
- * timespec_get() of libpok.
+ * timespec_get() of libc.
  */
 
 #include <time.h>
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of the
+ * <time.h> functions of libc.
  */
 
 /**

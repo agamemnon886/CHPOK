@@ -23,11 +23,14 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The functions of formatted input from a string of libpok's C library:
- * sscanf() and vsscanf(), which scan.c carries out.
+ * The functions of formatted input from a string of libc: sscanf() and
+ * vsscanf(), which scan.c carries out.
  */
 
 /**
@@ -40,9 +43,9 @@
 #include "scan.h"
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this file implements sscanf() and
- * vsscanf() of libpok's C library. Rule 17.1: these functions take
- * variable arguments, as in the C standard.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements sscanf() and vsscanf()
+ * of libc. Rule 17.1: these functions take variable arguments, as in the C
+ * standard.
  */
 
 /**

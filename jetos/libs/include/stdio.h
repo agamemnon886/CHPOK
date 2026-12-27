@@ -40,11 +40,14 @@
  * use every other name. The header makes visible only the names that the
  * standard allows it to: it takes va_list from <stdarg.h> (posix/include),
  * without the macros of <stdarg.h>, and the tag of FILE is __libc_stream.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <stdio.h> header of libpok's own C library (partitions are built
+ * the <stdio.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
  * names and defines BUFSIZ, EOF, the _IO*BF buffering modes, va_list and
  * stdin, stdout and stderr, whose streams and the tag of FILE have names

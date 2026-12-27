@@ -39,11 +39,14 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  * clock_gettime() sets errno when it fails, clock_getres() gives 1 nanosecond
  * for the two clocks, and both have their requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * clock_gettime() and clock_getres() of libpok.
+ * clock_gettime() and clock_getres() of libc.
  */
 
 #include <stddef.h>
@@ -54,8 +57,8 @@
 #include "time_internal.h"
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements some of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements some of the
+ * <time.h> functions of libc.
  */
 
 /**

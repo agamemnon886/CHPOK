@@ -31,11 +31,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: the state is a uint64_t,
  * rand_state (was unsigned long next); the requirements and the design links of
  * the functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * rand() and srand() of libpok (the generator of the example of the C
+ * rand() and srand() of libc (the generator of the example of the C
  * standard, with a state of 64 bits).
  */
 

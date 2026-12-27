@@ -51,13 +51,16 @@
  * space on each side of the binary operators, also in the code that the
  * comments quote; the bodies of if, else and loops are in braces; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
  * The conversions of long double on arm64, binary128 numbers, in software: the
  * functions that the compiler calls to convert them from and to float, double
- * and the integers (libpok's math library, from Berkeley SoftFloat 3e).
+ * and the integers (libm, from Berkeley SoftFloat 3e).
  */
 
 #include <fenv.h>

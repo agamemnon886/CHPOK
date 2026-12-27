@@ -37,17 +37,18 @@
  * comment names the new place of the documents of the library.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: a message names the file that
- * has the options of the compiler now.
+ * has the options of the compiler now. The comments use the present names of
+ * the libraries.
  */
 
 /*
- * The <limits.h> header of libpok's C library: the limits of the integer
- * types and the limits of the interfaces of the library (jetos/libs/libc/docs,
- * chapter "Limits"). The code is built without the headers of the compiler
- * and of the system (-nostdinc).
+ * The <limits.h> header of libc: the limits of the integer types and the limits
+ * of the interfaces of the library (jetos/libs/libc/docs, chapter "Limits").
+ * The code is built without the headers of the compiler and of the system
+ * (-nostdinc).
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <limits.h> header of libpok's own C library, so it defines the standard
+ * <limits.h> header of JetOS's own C library, so it defines the standard
  * names; their values come from the macros that the compiler predefines for the
  * target (__CHAR_BIT__, __INT_MAX__, __CHAR_UNSIGNED__, ...). Its include guard
  * is a name reserved for the implementation, so that an application may use

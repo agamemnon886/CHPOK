@@ -32,10 +32,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the include guard uses the present
+ * name of the libraries.
  */
 
-#ifndef LIBPOK_SYSCALL_H
-#define LIBPOK_SYSCALL_H
+#ifndef LIBJET_SYSCALL_H
+#define LIBJET_SYSCALL_H
 
 #include <config.h>
 
@@ -100,4 +103,4 @@
 // This should come after pok_syscall* definitions
 #include <uapi/syscall_map_arinc.h>
 
-#endif /* LIBPOK_SYSCALL_H */
+#endif /* LIBJET_SYSCALL_H */

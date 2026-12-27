@@ -26,12 +26,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * The data and the date computations shared by the <time.h> functions of
- * libpok's C library.
+ * The data and the date computations shared by the <time.h> functions of libc.
  */
 
 #include <stdint.h>
@@ -41,7 +43,7 @@
 
 /*
  * MISRA C:2025 Rule 21.10 deviation (this file): it implements the internals of
- * the <time.h> functions of libpok's C library.
+ * the <time.h> functions of libc.
  */
 
 /*

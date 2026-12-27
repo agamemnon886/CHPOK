@@ -43,6 +43,8 @@
  * are in braces. One space on each side of the binary operators, also in the
  * code that the comments quote; the bodies of if, else and loops are in braces;
  * if and else instead of the conditional operator.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -61,7 +63,7 @@
 
 /**
  * @file
- * @p{__ieee754_pow()} of libpok's math library (fdlibm, from Sun Microsystems).
+ * @p{__ieee754_pow()} of libm (fdlibm, from Sun Microsystems).
  */
 /* __ieee754_pow(x,y) return x**y
  *

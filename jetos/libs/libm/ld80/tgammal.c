@@ -80,6 +80,9 @@
  * for a positive argument, which neg_gam() calls too: it called tgammal() again
  * (no recursion). At -2 raised to the power -116, tgammal() returns 1/x as it
  * does near 0.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -100,8 +103,8 @@
 
 /**
  * @file
- * tgammal() of libpok's math library for the long double of x86_64 (FreeBSD
- * msun, from 4.4BSD): the gamma function.
+ * tgammal() of libm for the long double of x86_64 (FreeBSD msun, from 4.4BSD):
+ * the gamma function.
  */
 
 #include <float.h>

@@ -26,23 +26,26 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: FLT_ROUNDS is the current rounding
  * direction, which clang can give, instead of 1.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <float.h> of C17 (XBD <float.h>) for the kernel, the hypervisor, libpok
- * and the partitions: the characteristics of the floating-point types: binary32
- * for float, binary64 for double, and for long double the 80-bit format of the
- * x87 on x86_64 and binary128 on arm64. The kernel and the hypervisor don't
- * compute with them.
+ * The <float.h> of C17 (XBD <float.h>) for the kernel, the hypervisor, the
+ * libraries and the partitions: the characteristics of the floating-point
+ * types: binary32 for float, binary64 for double, and for long double the
+ * 80-bit format of the x87 on x86_64 and binary128 on arm64. The kernel and the
+ * hypervisor don't compute with them.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <float.h> header of the standard library (the kernel, the hypervisor, libpok
- * and the partitions are built freestanding, without the system one and without
- * the compiler's own), so it defines the standard names, and its include guard
- * is a name reserved for the implementation, so that an application may use
- * every other name.
+ * <float.h> header of the standard library (the kernel, the hypervisor, the
+ * libraries and the partitions are built freestanding, without the system one
+ * and without the compiler's own), so it defines the standard names, and its
+ * include guard is a name reserved for the implementation, so that an
+ * application may use every other name.
  *
  * MISRA C:2025 Dir 1.2 deviation (this header): the values are those that the
  * compiler defines by itself (__FLT_MAX__, ...), so that they agree with its

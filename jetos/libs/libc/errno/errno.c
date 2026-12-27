@@ -26,13 +26,16 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * errno of libpok's C library: the error number of each process of the
- * partition, kept in the data that the kernel shares with the partition
- * (jetos/libs/libc/docs, chapter "Error numbers").
+ * errno of libc: the error number of each process of the partition, kept in the
+ * data that the kernel shares with the partition (jetos/libs/libc/docs, chapter
+ * "Error numbers").
  */
 
 #include <errno.h>

@@ -33,11 +33,14 @@
  * put_scientific() that said what is written after the call of
  * __libc_format_begin() are requirements of their own; the requirements of
  * exponent_width() and __libc_format_float() that had two "shall" are split.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The floating conversions of the functions of formatted output of libpok's C
- * library (%a, %e, %f, %g and their uppercase forms): a value is taken apart
+ * The floating conversions of the functions of formatted output of libc (%a,
+ * %e, %f, %g and their uppercase forms): a value is taken apart
  * from its bytes; it is written in hexadecimal from its bits, or in decimal
  * from its exact decimal form, which decimal.c makes, rounded in the current
  * rounding direction.

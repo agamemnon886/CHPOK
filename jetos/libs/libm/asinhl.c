@@ -30,6 +30,9 @@
  * binary operators, also in the code that the comments quote; the bodies of if,
  * else and loops are in braces; if and else instead of the conditional
  * operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -41,8 +44,8 @@
 
 /**
  * @file
- * asinhl() of libpok's math library, for both long double formats (FreeBSD
- * msun, from fdlibm of Sun Microsystems).
+ * asinhl() of libm, for both long double formats (FreeBSD msun, from fdlibm of
+ * Sun Microsystems).
  */
 
 #include <float.h>

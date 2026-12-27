@@ -18,12 +18,14 @@
  * it in the file; the alias of the binary128 name (__weak_reference), which
  * libpok doesn't have, is left out; the file and the function have Doxygen
  * headers, with their requirements.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * lgammal() of libpok's math library, for both long double formats (FreeBSD
- * msun, from fdlibm of Sun Microsystems).
+ * lgammal() of libm, for both long double formats (FreeBSD msun, from fdlibm of
+ * Sun Microsystems).
  */
 
 #include <float.h>

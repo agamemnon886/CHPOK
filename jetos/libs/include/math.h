@@ -73,20 +73,23 @@
  * of the library for a long double (__isgreaterl() ... __islessgreaterl()),
  * which raises no exception for a quiet NaN whatever the compiler. The comments
  * speak of the compiler, which is clang now, instead of GCC.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <math.h> header of libpok's mathematical library: its types, macros
- * and constants and the declarations of its functions (jetos/libs/libm/docs).
- * The classification macros call a function for each type, which the size
- * of their argument chooses. The comparison macros use the comparisons of the
- * compiler, which raise no exception for a NaN, or functions for a long double.
- * The XSI names (the constants M_*, the Bessel functions, signgam) are visible
- * when the application defines _XOPEN_SOURCE or neither _POSIX_C_SOURCE nor
+ * The <math.h> header of libm: its types, macros and constants and the
+ * declarations of its functions (jetos/libs/libm/docs). The classification
+ * macros call a function for each type, which the size of their argument
+ * chooses. The comparison macros use the comparisons of the compiler, which
+ * raise no exception for a NaN, or functions for a long double. The XSI names
+ * (the constants M_*, the Bessel functions, signgam) are visible when the
+ * application defines _XOPEN_SOURCE or neither _POSIX_C_SOURCE nor
  * _XOPEN_SOURCE.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <math.h> header of libpok's own mathematical library (partitions are built
+ * <math.h> header of JetOS's own mathematical library (partitions are built
  * freestanding, without the system one), so it declares and defines the
  * standard names; the functions that the classification macros call have names
  * reserved to the implementation, so that they take no name of the application.

@@ -37,12 +37,15 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
  * are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__fpclassifyl()} of libpok's mathematical library (from FreeBSD), which
- * the macro fpclassify() of <math.h> calls for a long double.
+ * @p{__fpclassifyl()} of libm (from FreeBSD), which the macro fpclassify() of
+ * <math.h> calls for a long double.
  */
 
 #include <math.h>

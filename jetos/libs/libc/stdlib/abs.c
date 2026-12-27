@@ -25,16 +25,19 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-10: imaxabs() is added.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * abs(), labs(), llabs() and imaxabs() of libpok's C library: the
- * absolute values of the signed integers.
+ * abs(), labs(), llabs() and imaxabs() of libc: the absolute values of the
+ * signed integers.
  */
 
 /**
  * @file
- * abs(), labs(), llabs() and imaxabs() of libpok.
+ * abs(), labs(), llabs() and imaxabs() of libc.
  */
 
 #include <stdlib.h>

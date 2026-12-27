@@ -42,11 +42,14 @@
  * standard allows it to: clock_t is defined in <sys/types.h> (with time_t and
  * clockid_t, its one definition), <stdint.h> is no longer included, and only
  * size_t and NULL are taken from <stddef.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <time.h> header of libpok's own C library (partitions are built freestanding,
+ * <time.h> header of JetOS's own C library (partitions are built freestanding,
  * without the system one), so it declares the standard names and defines
  * CLOCKS_PER_SEC and TIME_UTC. Its include guard is a name reserved for the
  * implementation, so that an application may use every other name.

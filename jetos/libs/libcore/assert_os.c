@@ -34,11 +34,14 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
  * The file is moved from libpok/core/ to libpok/libcore/.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * assert_os() of libpok: a false assertion raises an OS error of the
+ * assert_os() of libcore: a false assertion raises an OS error of the
  * partition.
  */
 
@@ -46,7 +49,7 @@
 
 #include <core/syscall.h>
 /*
- * MISRA C:2025 Rule 21.6 deviation: snprintf() is libpok's own formatting
+ * MISRA C:2025 Rule 21.6 deviation: snprintf() is JetOS's own formatting
  * function; no streams or files are used.
  */
 #include <stdio.h>

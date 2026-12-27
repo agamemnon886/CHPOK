@@ -63,11 +63,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * expl() and expm1l() of libpok's math library for the long double of x86_64,
+ * expl() and expm1l() of libm for the long double of x86_64,
  * with their kernel @p{__k_expl()} (FreeBSD msun).
  */
 

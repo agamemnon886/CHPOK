@@ -27,16 +27,18 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
  * the phrases of README.md ("is greater than or equal to", "is less than
  * or equal to", "and return its result").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * memmem() of libpok's C library: finds a sequence of bytes in an
- * area of memory.
+ * memmem() of libc: finds a sequence of bytes in an area of memory.
  */
 
 /**
  * @file
- * memmem() of libpok.
+ * memmem() of libc.
  */
 
 #include <string.h>

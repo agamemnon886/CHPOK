@@ -40,11 +40,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
  * are in braces; if and else instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * tanl() of libpok's math library (FreeBSD msun).
+ * tanl() of libm (FreeBSD msun).
  */
 
 #include <float.h>

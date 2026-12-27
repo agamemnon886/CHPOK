@@ -48,14 +48,17 @@
  * TIME_MAX_WIDTH caps the widths of strftime(). The constants of the dates,
  * times and strings of dates are macros with their descriptions
  * (TIME_SECS_PER_DAY, TIME_DAYS_PER_ERA, ...).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 #ifndef LIBJET_TIME_TIME_INTERNAL_H
 #define LIBJET_TIME_TIME_INTERNAL_H
 
 /*
- * MISRA C:2025 Rule 21.10 deviation: this header is internal to the
- * <time.h> implementation of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation: this header is internal to the <time.h>
+ * implementation of libc.
  */
 #include <time.h>
 #include <stdbool.h>

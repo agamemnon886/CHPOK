@@ -41,11 +41,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the requirement of puts() that had
  * two "shall" is split.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * puts() of libpok.
+ * puts() of libc.
  */
 
 #include <stdio.h>
@@ -54,8 +57,7 @@
 #include "stream.h"
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this file implements puts() of
- * libpok's C library.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements puts() of libc.
  */
 
 /**

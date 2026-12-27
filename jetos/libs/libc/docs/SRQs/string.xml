@@ -95,7 +95,8 @@
       <literal>s2</literal>.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications and libpok copy messages and other objects.</para>
+      <para>Applications and the libraries copy messages and other
+      objects.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -772,7 +773,7 @@
       uppercase letters were converted to lowercase.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>libpok compares ARINC 653 names, arrays of a fixed size, with
+      <para>libarinc653 compares ARINC 653 names, arrays of a fixed size, with
         it.</para>
     </formalpara>
     <formalpara>

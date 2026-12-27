@@ -35,18 +35,20 @@
  * @funcname, @typename, @macroname and @calls without backticks.
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: putchar() writes as fputc() does.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * putchar() of libpok.
+ * putchar() of libc.
  */
 
 #include <stdio.h>
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this file implements putchar() of
- * libpok's C library.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements putchar() of libc.
  */
 
 /**

@@ -23,12 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The conversion engine of the functions of formatted input of libpok's C
- * library (sscanf() and vsscanf()): the conversion specifications, the
- * arguments that receive the results and the state of a conversion.
+ * The conversion engine of the functions of formatted input of libc (sscanf()
+ * and vsscanf()): the conversion specifications, the arguments that receive the
+ * results and the state of a conversion.
  *
  * MISRA C:2025 Rule 5.10 deviation (this header): the functions of the
  * engine are called from several files of the C library, so they have

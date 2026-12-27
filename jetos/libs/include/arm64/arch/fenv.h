@@ -43,6 +43,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/arch/arm64/include/arch/fenv.h; the comments name the files by their
  * new places; a comment names the new place of the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -52,7 +55,7 @@
  * <fenv.h>").
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
- * the <fenv.h> header of libpok's own mathematical library, so it defines the
+ * the <fenv.h> header of JetOS's own mathematical library, so it defines the
  * standard names. Its include guard is a name reserved for the implementation,
  * so that an application may use every other name.
  */

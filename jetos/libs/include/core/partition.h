@@ -29,6 +29,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -54,7 +56,8 @@
  * @macroname pok_partition_set_mode
  *
  * @description
- * The name of the system call pok_partition_set_mode_current() in libpok.
+ * The name of the system call pok_partition_set_mode_current() in the
+ * libraries.
  */
 #define pok_partition_set_mode pok_partition_set_mode_current
 
@@ -62,7 +65,8 @@
  * @macroname pok_partition_inc_lock_level
  *
  * @description
- * The name of the system call pok_current_partition_inc_lock_level() in libpok.
+ * The name of the system call pok_current_partition_inc_lock_level() in the
+ * libraries.
  */
 #define pok_partition_inc_lock_level pok_current_partition_inc_lock_level
 
@@ -70,7 +74,8 @@
  * @macroname pok_partition_dec_lock_level
  *
  * @description
- * The name of the system call pok_current_partition_dec_lock_level() in libpok.
+ * The name of the system call pok_current_partition_dec_lock_level() in the
+ * libraries.
  */
 #define pok_partition_dec_lock_level pok_current_partition_dec_lock_level
 

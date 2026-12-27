@@ -32,11 +32,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: mktime() takes every member as it
  * is, before 1970 too, sets them in their ranges through gmtime_r(), and gives
  * EOVERFLOW if the year doesn't fit in tm_year; it has its requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * mktime() of libpok.
+ * mktime() of libc.
  */
 
 #include <stdint.h>
@@ -44,8 +47,8 @@
 #include "time_internal.h"
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of the
+ * <time.h> functions of libc.
  */
 
 /**

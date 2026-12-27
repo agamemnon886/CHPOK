@@ -23,16 +23,19 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * fflush() of libpok's C library: the bytes buffered in a stream written to the
+ * fflush() of libc: the bytes buffered in a stream written to the
  * console.
  */
 
 /**
  * @file
- * fflush() of libpok.
+ * fflush() of libc.
  */
 
 #include <stdio.h>
@@ -41,8 +44,7 @@
 #include "stream.h"
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this file implements fflush() of
- * libpok's C library.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements fflush() of libc.
  */
 
 /**

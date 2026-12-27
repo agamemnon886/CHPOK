@@ -48,7 +48,7 @@
 
   <section xml:id="libm-intro-scope">
     <title>Scope: the profile</title>
-    <para>The mathematical library is a part of libpok, the library that
+    <para>The mathematical library is one of the libraries that
     every partition is linked with. It provides the real functions and
     macros of <literal>&lt;math.h&gt;</literal> in
     <literal>float</literal>, <literal>double</literal> and

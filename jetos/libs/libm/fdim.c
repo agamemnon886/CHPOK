@@ -23,15 +23,18 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * fdim() of libpok's math library: the positive difference of x and y.
+ * fdim() of libm: the positive difference of x and y.
  */
 
 /**
  * @file
- * fdim() of libpok's math library.
+ * fdim() of libm.
  */
 
 #include <math.h>

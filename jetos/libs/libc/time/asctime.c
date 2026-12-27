@@ -34,11 +34,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: asctime() gives a null pointer and
  * EOVERFLOW for a member out of its range or a year outside 1000 to 9999,
  * instead of reading outside its tables; it has its requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * asctime() of libpok.
+ * asctime() of libc.
  */
 
 #include <errno.h>
@@ -48,9 +51,8 @@
 #include "time_internal.h"
 
 /*
- * MISRA C:2025 Rule 21.6 and Rule 21.10 deviation (this file): it
- * implements asctime() of libpok's C library, which formats with
- * snprintf().
+ * MISRA C:2025 Rule 21.6 and Rule 21.10 deviation (this file): it implements
+ * asctime() of libc, which formats with snprintf().
  */
 
 /**

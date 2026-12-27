@@ -25,6 +25,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; the bodies of if,
  * else and loops are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -40,8 +43,7 @@
 
 /**
  * @file
- * fmodl() of libpok's math library (FreeBSD msun, from fdlibm of Sun
- * Microsystems).
+ * fmodl() of libm (FreeBSD msun, from fdlibm of Sun Microsystems).
  */
 
 #include <float.h>

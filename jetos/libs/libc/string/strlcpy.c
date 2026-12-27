@@ -23,17 +23,19 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * strlcpy() and strlcat() of libpok's C library: the copy and the
- * concatenation of strings that end the result within the size of
- * the array.
+ * strlcpy() and strlcat() of libc: the copy and the concatenation of strings
+ * that end the result within the size of the array.
  */
 
 /**
  * @file
- * strlcpy() and strlcat() of libpok.
+ * strlcpy() and strlcat() of libc.
  */
 
 #include <string.h>

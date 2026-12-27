@@ -44,12 +44,15 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: it includes fpmath.h, which has
  * _ROUND_MASK now and includes _fpmath.h.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
  * The functions of <fenv.h> for arm64, which read and write FPCR and FPSR:
- * libpok's mathematical library, from FreeBSD.
+ * libm, from FreeBSD.
  */
 
 #include <stdint.h>

@@ -23,16 +23,19 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * localeconv() of libpok's C library: the conventions of the C locale, the
+ * localeconv() of libc: the conventions of the C locale, the
  * only locale, for the format of numbers and amounts of money.
  */
 
 /**
  * @file
- * localeconv() of libpok.
+ * localeconv() of libc.
  */
 
 #include <limits.h>

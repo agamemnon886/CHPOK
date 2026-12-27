@@ -43,11 +43,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: pok_partition_start() records the
  * start of the partition for clock() (__libc_time_init()).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * The start of a partition: libpok's entry, which calls main().
+ * The start of a partition: its entry, which calls main().
  */
 
 #include <errno.h>

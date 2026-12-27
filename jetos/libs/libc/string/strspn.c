@@ -31,11 +31,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: the functions walk the string with
  * an index, not with pointers (the deviation from Rule 18.4 is removed); the
  * requirements and the design links of the functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * strcspn() and strspn() of libpok.
+ * strcspn() and strspn() of libc.
  */
 
 #include <string.h>

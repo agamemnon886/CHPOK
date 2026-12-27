@@ -41,11 +41,14 @@
  * the new conversion engine, __libc_format(), and return -1 with errno set on
  * an error. fprintf() and vfprintf() are added; the functions write as one call
  * that holds the lock of the stream.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * printf(), vprintf(), fprintf() and vfprintf() of libpok: formatted output to
+ * printf(), vprintf(), fprintf() and vfprintf() of libc: formatted output to
  * a stream.
  */
 
@@ -56,9 +59,9 @@
 #include "stream.h"
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this file implements printf(),
- * vprintf(), fprintf() and vfprintf() of libpok's C library. Rule 17.1:
- * these functions take variable arguments, as in the C standard.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements printf(), vprintf(),
+ * fprintf() and vfprintf() of libc. Rule 17.1: these functions take variable
+ * arguments, as in the C standard.
  */
 
 /**

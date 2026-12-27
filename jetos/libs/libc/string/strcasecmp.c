@@ -46,11 +46,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
  * the phrases of README.md ("is greater than or equal to", "is less than
  * or equal to", "and return its result").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * strcasecmp() and strncasecmp() of libpok.
+ * strcasecmp() and strncasecmp() of libc.
  */
 
 #include <strings.h>

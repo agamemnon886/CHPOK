@@ -29,17 +29,20 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * strtol(), strtoll(), strtoul() and strtoull() of libpok's C library: the
+ * strtol(), strtoll(), strtoul() and strtoull() of libc: the
  * conversion of the integer of a base at the start of a string.
  */
 
 /**
  * @file
- * strtol(), strtoll(), strtoul(), strtoull(), strtoimax() and
- * strtoumax() of libpok.
+ * strtol(), strtoll(), strtoul(), strtoull(), strtoimax() and strtoumax() of
+ * libc.
  */
 
 #include <stdlib.h>

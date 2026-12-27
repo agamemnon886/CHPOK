@@ -33,14 +33,16 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/libc/setjmp/x86_64.S; the comments name the files by their new places;
  * a comment names the new place of the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * setjmp() and longjmp() of libpok's C library on x86_64, in assembly
- * (AT&T syntax): they work on the registers that a C function would change
- * itself. The places of the registers in a jump buffer are the macros
- * __JB_* of <arch/setjmp.h> (jetos/libs/include/x86_64), which <setjmp.h>
- * includes.
+ * setjmp() and longjmp() of libc on x86_64, in assembly (AT&T syntax): they
+ * work on the registers that a C function would change itself. The places of
+ * the registers in a jump buffer are the macros __JB_* of <arch/setjmp.h>
+ * (jetos/libs/include/x86_64), which <setjmp.h> includes.
  *
  * Doxygen reads this file as C (Doxyfile.libc_SRD and Doxyfile.libc_SDD in
  * jetos/libs/libc/docs), with __DOXYGEN__ defined: it finds the header of
@@ -49,7 +51,7 @@
 
 /**
  * @file
- * setjmp() and longjmp() of libpok on x86_64.
+ * setjmp() and longjmp() of libc on x86_64.
  */
 
 #include <setjmp.h>

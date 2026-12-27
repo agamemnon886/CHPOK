@@ -34,11 +34,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__kernel_sinpi()} of libpok's math library (FreeBSD msun): the sine of pi
+ * @p{__kernel_sinpi()} of libm (FreeBSD msun): the sine of pi
  * times x for a magnitude of x less than 1/4.
  */
 

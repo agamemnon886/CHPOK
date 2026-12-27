@@ -33,6 +33,9 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 #ifndef LIBJET_ASSERT_OS_H
@@ -48,7 +51,7 @@ void assertion_os_fail(const char *expression, const char *file, int32_t line);
  * @macroname assert_os
  *
  * @description
- * Checks a condition of libpok itself: if @p expr is false, calls
+ * Checks a condition of the libraries themselves: if @p expr is false, calls
  * assertion_os_fail() with the expression, the file and the line.
  *
  * @params_macro

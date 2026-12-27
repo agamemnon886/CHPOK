@@ -23,11 +23,14 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <stddef.h> of C17 (XBD <stddef.h>) for the kernel, the hypervisor, libpok
- * and the partitions: common types and macros.
+ * The <stddef.h> of C17 (XBD <stddef.h>) for the kernel, the hypervisor, the
+ * libraries and the partitions: common types and macros.
  *
  * A header that may define only size_t or NULL (<string.h>, <time.h>, ...)
  * defines __need_size_t or __need_NULL, or both, before it includes this one,
@@ -36,9 +39,9 @@
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <stddef.h> header of the standard library (the kernel, the hypervisor, libpok
- * and the partitions are built freestanding, without the system one and without
- * the compiler's own), so it defines the standard names, and takes
+ * <stddef.h> header of the standard library (the kernel, the hypervisor, the
+ * libraries and the partitions are built freestanding, without the system one
+ * and without the compiler's own), so it defines the standard names, and takes
  * __need_size_t and __need_NULL, names reserved for the implementation, and its
  * include guard is a name reserved for the implementation, so that an
  * application may use every other name.

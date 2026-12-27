@@ -35,11 +35,14 @@
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e. time()
  * names its argument tloc and has its requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * time() of libpok.
+ * time() of libc.
  */
 
 #include <stddef.h>
@@ -49,8 +52,8 @@
 #include <core/syscall.h>
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of the
+ * <time.h> functions of libc.
  */
 
 /**

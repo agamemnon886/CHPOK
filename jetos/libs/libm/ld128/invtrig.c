@@ -46,13 +46,15 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
  * The tables and the polynomials of the long double inverse trigonometric
- * functions of libpok's math library for the long double of arm64 (FreeBSD
- * msun).
+ * functions of libm for the long double of arm64 (FreeBSD msun).
  */
 
 #include "math_private.h"

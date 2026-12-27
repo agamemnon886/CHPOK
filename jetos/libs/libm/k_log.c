@@ -17,6 +17,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -40,8 +43,7 @@
 
 /**
  * @file
- * @p{__kernel_log1p()} of libpok's math library (FreeBSD msun, from fdlibm
- * of Sun Microsystems).
+ * @p{__kernel_log1p()} of libm (FreeBSD msun, from fdlibm of Sun Microsystems).
  */
 
 #include "math_private.h"

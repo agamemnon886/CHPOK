@@ -44,6 +44,9 @@
  * binary operators, also in the code that the comments quote; the bodies of if,
  * else and loops are in braces; the requirement of poly() that had two "shall"
  * is split.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -58,7 +61,7 @@
 
 /**
  * @file
- * tgammal() of libpok's math library for the long double of arm64 (FreeBSD's
+ * tgammal() of libm for the long double of arm64 (FreeBSD's
  * copy of Arm's optimized routines): the gamma function.
  */
 

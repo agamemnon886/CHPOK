@@ -23,17 +23,20 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * setlocale() of libpok's C library: the only locale is the C locale, also
+ * setlocale() of libc: the only locale is the C locale, also
  * named POSIX, which a partition has from its start (there is no
  * environment from which a locale could be named).
  */
 
 /**
  * @file
- * setlocale() of libpok.
+ * setlocale() of libc.
  */
 
 #include <locale.h>

@@ -64,6 +64,9 @@ else and loops are in braces; if and else instead of the conditional operator.
 
 Modified by Kirill Brazhnikov, 2026-12-25: add_qint() and add_qint_22() exchange
 the operands instead of calling themselves with them exchanged (no recursion).
+
+Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names of
+the libraries.
 */
 
 /* Correctly-rounded power function for two binary64 values.
@@ -106,8 +109,7 @@ SOFTWARE.
 
 /**
  * @file
- * powl() of libpok's math library for the long double of x86_64 (CORE-MATH,
- * correctly rounded).
+ * powl() of libm for the long double of x86_64 (CORE-MATH, correctly rounded).
  */
 
 #include <fenv.h>
@@ -126,7 +128,7 @@ SOFTWARE.
  * Returns the state of every floating-point exception flag, for set_flag() to
  * restore it: powl() takes it before its fast path and restores it when the
  * result turns out exact, so that it raises no inexact exception for an exact
- * result (CORE-MATH's code for other architectures than x86_64, with libpok's
+ * result (CORE-MATH's code for other architectures than x86_64, with JetOS's
  * fenv, which covers the flags of the SSE and of the x87 units).
  *
  * @return The state of the exception flags.
@@ -173,7 +175,7 @@ get_flag (void)
  *
  * @description
  * Sets every floating-point exception flag to its state in flag, as get_flag()
- * took it (CORE-MATH's code for other architectures than x86_64, with libpok's
+ * took it (CORE-MATH's code for other architectures than x86_64, with JetOS's
  * fenv).
  *
  * @params
@@ -3528,7 +3530,7 @@ mul_qint_11 (qint64_t *r, const qint64_t *a, const qint64_t *b) {
  *
  * @description
  * Returns the current rounding direction (CORE-MATH's code for other
- * architectures than x86_64: fegetround() of libpok's fenv).
+ * architectures than x86_64: fegetround() of JetOS's fenv).
  *
  * @return The rounding direction: @p{FE_TONEAREST}, @p{FE_UPWARD},
  * @p{FE_DOWNWARD} or @p{FE_TOWARDZERO}.
@@ -3805,7 +3807,7 @@ void high_sum(double* rh, double* rl, double a, double bh, double bl) {
  * @description
  * Computes a*b exactly as the double-double rh + rl: rh the rounded product, rl
  * its rounding error, from a fused multiply-add (__builtin_fma(), the fma() of
- * libpok's libm on x86_64).
+ * this libm on x86_64).
  *
  * @params
  * @table

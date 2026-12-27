@@ -36,11 +36,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * @p{__kernel_cospil()} of libpok's math library for the long double of x86_64
+ * @p{__kernel_cospil()} of libm for the long double of x86_64
  * (FreeBSD msun): the cosine of pi times x for a magnitude of x less than 1/4.
  */
 

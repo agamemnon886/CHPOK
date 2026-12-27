@@ -29,10 +29,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the include guard uses the present
+ * name of the libraries.
  */
 
-#ifndef POK_LIBPOK_PORTS_H
-#define POK_LIBPOK_PORTS_H
+#ifndef LIBJET_PORTS_H
+#define LIBJET_PORTS_H
 
 #include <config.h>
 

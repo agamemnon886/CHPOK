@@ -23,12 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <stdarg.h> of C17 (XBD <stdarg.h>) for the kernel, the hypervisor, libpok
- * and the partitions: the arguments of a function with a variable number of
- * them.
+ * The <stdarg.h> of C17 (XBD <stdarg.h>) for the kernel, the hypervisor, the
+ * libraries and the partitions: the arguments of a function with a variable
+ * number of them.
  *
  * A header that may define va_list but not the macros, <stdio.h>, defines
  * __need_va_list before it includes this one, which then defines only va_list.
@@ -37,9 +40,9 @@
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <stdarg.h> header of the standard library (the kernel, the hypervisor, libpok
- * and the partitions are built freestanding, without the system one and without
- * the compiler's own), so it defines the standard names, and takes
+ * <stdarg.h> header of the standard library (the kernel, the hypervisor, the
+ * libraries and the partitions are built freestanding, without the system one
+ * and without the compiler's own), so it defines the standard names, and takes
  * __need_va_list, a name reserved for the implementation, and its include guard
  * is a name reserved for the implementation, so that an application may use
  * every other name.

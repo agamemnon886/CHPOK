@@ -31,10 +31,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-16: decimal_rounding_e and the member
  * rounding of decimal_t and float_parts_t, with __libc_decimal_rounding(), for
  * the rounding of the conversions in the current rounding direction.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The decimal numbers of libpok's C library, for the exact conversion between
+ * The decimal numbers of libc, for the exact conversion between
  * decimal digits and the floating types, by shifting a decimal number by
  * powers of 2 (strtod() and the like, printf() and the like), and the types
  * with which strtod(), strtof() and strtold() read a number and make a

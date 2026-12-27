@@ -27,19 +27,22 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-12: ctime() gives a null pointer if
  * localtime() fails; it has its requirements.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * ctime() of libpok.
+ * ctime() of libc.
  */
 
 #include <stddef.h>
 #include <time.h>
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of the
+ * <time.h> functions of libc.
  */
 
 /**

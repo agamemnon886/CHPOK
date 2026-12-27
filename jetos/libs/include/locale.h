@@ -30,16 +30,19 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <locale.h> header of libpok's C library: the categories of a locale,
+ * The <locale.h> header of libc: the categories of a locale,
  * the numeric and monetary conventions of struct lconv, setlocale() and
  * localeconv() (jetos/libs/libc/docs, chapter "Locale"). The only locale is the
  * C locale, also named POSIX.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <locale.h> header of libpok's own C library (partitions are built
+ * <locale.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard names and
  * defines the LC_ macros. Its include guard is a name reserved for the
  * implementation, so that an application may use every other name.

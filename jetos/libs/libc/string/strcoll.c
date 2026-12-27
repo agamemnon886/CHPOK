@@ -27,16 +27,19 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
  * the phrases of README.md ("is greater than or equal to", "is less than
  * or equal to", "and return its result").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * strcoll() and strxfrm() of libpok's C library: the collation of
- * strings in the C locale, the order of their bytes.
+ * strcoll() and strxfrm() of libc: the collation of strings in the C locale,
+ * the order of their bytes.
  */
 
 /**
  * @file
- * strcoll() and strxfrm() of libpok.
+ * strcoll() and strxfrm() of libc.
  */
 
 #include <string.h>

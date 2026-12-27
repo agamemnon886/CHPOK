@@ -23,24 +23,27 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * tzset() and tzname of libpok's C library: the time zone of a partition is
+ * tzset() and tzname of libc: the time zone of a partition is
  * UTC, without daylight saving time (there is no environment from which TZ
  * could be read).
  */
 
 /**
  * @file
- * tzset() and tzname of libpok.
+ * tzset() and tzname of libc.
  */
 
 #include <time.h>
 
 /*
- * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of
- * the <time.h> functions of libpok's C library.
+ * MISRA C:2025 Rule 21.10 deviation (this file): it implements one of the
+ * <time.h> functions of libc.
  */
 
 /*

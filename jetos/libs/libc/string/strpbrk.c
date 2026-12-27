@@ -29,11 +29,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
  * links of strpbrk().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * strpbrk() of libpok.
+ * strpbrk() of libc.
  */
 
 #include <string.h>

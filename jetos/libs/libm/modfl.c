@@ -50,11 +50,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the bodies of if, else and loops
  * are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * modfl() of libpok's math library (FreeBSD msun, derived from fdlibm of Sun
+ * modfl() of libm (FreeBSD msun, derived from fdlibm of Sun
  * Microsystems).
  */
 

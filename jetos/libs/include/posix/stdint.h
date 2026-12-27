@@ -23,12 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <stdint.h> of C17 (XBD <stdint.h>) for the kernel, the hypervisor, libpok
- * and the partitions: the integer types of given sizes, their limits and their
- * constants.
+ * The <stdint.h> of C17 (XBD <stdint.h>) for the kernel, the hypervisor, the
+ * libraries and the partitions: the integer types of given sizes, their limits
+ * and their constants.
  *
  * The types are the compiler's own for these sizes (__INT32_TYPE__, ...):
  * signed char, short, int and long on x86_64 and arm64. The fast types of 16
@@ -38,11 +41,11 @@
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
- * <stdint.h> header of the standard library (the kernel, the hypervisor, libpok
- * and the partitions are built freestanding, without the system one and without
- * the compiler's own), so it defines the standard names, and its include guard
- * is a name reserved for the implementation, so that an application may use
- * every other name.
+ * <stdint.h> header of the standard library (the kernel, the hypervisor, the
+ * libraries and the partitions are built freestanding, without the system one
+ * and without the compiler's own), so it defines the standard names, and its
+ * include guard is a name reserved for the implementation, so that an
+ * application may use every other name.
  *
  * MISRA C:2025 Dir 1.2 deviation (this header): the types and the limits are
  * those that the compiler defines by itself (__INT32_TYPE__, __INT32_MAX__,

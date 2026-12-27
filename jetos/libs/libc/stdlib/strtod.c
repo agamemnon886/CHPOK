@@ -32,10 +32,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: if and else instead of the
  * conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * strtod(), strtof() and strtold() of libpok's C library: the conversion of the
+ * strtod(), strtof() and strtold() of libc: the conversion of the
  * number at the start of a string to a floating type, decimal or hexadecimal,
  * an infinity or a NaN, correctly rounded in the current rounding direction,
  * with the exact decimal numbers of decimal.c.
@@ -43,7 +46,7 @@
 
 /**
  * @file
- * strtod(), strtof() and strtold() of libpok.
+ * strtod(), strtof() and strtold() of libc.
  */
 
 #include <stdlib.h>

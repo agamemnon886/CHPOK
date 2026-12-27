@@ -28,11 +28,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-07: the requirements and the design
  * links of the functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * strcmp() and strncmp() of libpok.
+ * strcmp() and strncmp() of libc.
  */
 
 #include <string.h>

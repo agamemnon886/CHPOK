@@ -33,10 +33,13 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * libpok/libc/setjmp/arm64.S; the comments name the files by their new places;
  * a comment names the new place of the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * setjmp() and longjmp() of libpok's C library on arm64, in assembly (the
+ * setjmp() and longjmp() of libc on arm64, in assembly (the
  * A64 syntax of GNU as): they work on the registers that a C function would
  * change itself. The places of the registers in a jump buffer are the
  * macros __JB_* of <arch/setjmp.h> (jetos/libs/include/arm64), which
@@ -49,7 +52,7 @@
 
 /**
  * @file
- * setjmp() and longjmp() of libpok on arm64.
+ * setjmp() and longjmp() of libc on arm64.
  */
 
 #include <setjmp.h>

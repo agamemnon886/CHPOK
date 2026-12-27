@@ -52,6 +52,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-06: it includes <uapi/jetos_errno.h>
  * for the POK_ERRNO_* codes instead of <errno.h>, which is now the <errno.h>
  * of POSIX.1-2024.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 
@@ -64,7 +66,7 @@
 #include <errno.h>
 #include <core/syscall.h>
 /*
- * MISRA C:2025 Rule 21.10 deviation: only CLOCK_REALTIME is used from libpok's
+ * MISRA C:2025 Rule 21.10 deviation: only CLOCK_REALTIME is used from JetOS's
  * own <time.h>; none of the time and date functions.
  */
 #include <time.h>
@@ -105,7 +107,7 @@ static inline pok_time_t pok_time_get(void)
  * @macroname pok_thread_replenish
  *
  * @description
- * The name of the system call pok_sched_replenish() in libpok.
+ * The name of the system call pok_sched_replenish() in the libraries.
  */
 #define pok_thread_replenish pok_sched_replenish
 

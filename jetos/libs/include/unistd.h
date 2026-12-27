@@ -26,10 +26,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The <unistd.h> header of libpok's C library: the macros that tell which
+ * The <unistd.h> header of libc: the macros that tell which
  * version of POSIX.1 the library follows and that it provides a subprofile
  * of it, and the types of the header (jetos/libs/libc/docs, chapter "Profile").
  * It declares no function: those of the standard's <unistd.h> need services
@@ -37,7 +40,7 @@
  * provide.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
- * the <unistd.h> header of libpok's own C library (partitions are built
+ * the <unistd.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it defines the standard names,
  * and its include guard is a name reserved for the implementation, so that
  * an application may use every other name.

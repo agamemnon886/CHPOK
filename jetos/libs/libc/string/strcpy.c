@@ -33,11 +33,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-07: stpcpy() and stpncpy() are added,
  * and strcpy() and strncpy() call them; the parameters have the names of the
  * standard (s1, s2, n); the requirements and the design links of the functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * stpcpy(), strcpy(), stpncpy() and strncpy() of libpok.
+ * stpcpy(), strcpy(), stpncpy() and strncpy() of libc.
  */
 
 #include <string.h>

@@ -39,14 +39,17 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: _ROUND_MASK, for fenv.c, is moved
  * here from the _fpmath.h of x86_64 and that of arm64, which defined it in the
  * same way.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The fields of the IEEE 754 formats, for the functions of libpok's
- * mathematical library that read the sign, the exponent and the
- * significand of a float, a double or a long double (the classification
- * functions, s_isnan.c, s_isinf.c, ...). The long double, whose format
- * differs on x86_64 and arm64, is in the _fpmath.h of each architecture.
+ * The fields of the IEEE 754 formats, for the functions of libm that read the
+ * sign, the exponent and the significand of a float, a double or a long double
+ * (the classification functions, s_isnan.c, s_isinf.c, ...). The long double,
+ * whose format differs on x86_64 and arm64, is in the _fpmath.h of each
+ * architecture.
  */
 #ifndef _FPMATH_H_
 #define _FPMATH_H_

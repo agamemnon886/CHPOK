@@ -23,16 +23,19 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * perror() of libpok's C library: the message of the error number in errno,
+ * perror() of libc: the message of the error number in errno,
  * written to stderr.
  */
 
 /**
  * @file
- * perror() of libpok.
+ * perror() of libc.
  */
 
 #include <stdio.h>
@@ -43,8 +46,7 @@
 #include "stream.h"
 
 /*
- * MISRA C:2025 Rule 21.6 deviation: this file implements perror() of
- * libpok's C library.
+ * MISRA C:2025 Rule 21.6 deviation: this file implements perror() of libc.
  */
 
 /**

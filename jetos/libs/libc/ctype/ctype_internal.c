@@ -43,11 +43,14 @@
  * Modified by Kirill Brazhnikov, 2026-12-10: the steps of the design use
  * the phrases of README.md ("is greater than or equal to", "is less than
  * or equal to", "and return its result").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * <ctype.h> of libpok: the character classes and case conversions, from
+ * <ctype.h> of libc: the character classes and case conversions, from
  * the tables of the C locale, the only locale (ctype_tables_c.c).
  */
 

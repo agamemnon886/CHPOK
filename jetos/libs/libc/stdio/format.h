@@ -29,13 +29,15 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-16: FORMAT_HEX_HALF_DIGIT, for the
  * rounding of the conversion %a in the current rounding direction.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
- * The conversion engine of the functions of formatted output of libpok's C
- * library (printf(), snprintf(), sprintf() and their v forms): the
- * conversion specifications, the arguments that they convert and the state of
- * a conversion.
+ * The conversion engine of the functions of formatted output of libc (printf(),
+ * snprintf(), sprintf() and their v forms): the conversion specifications, the
+ * arguments that they convert and the state of a conversion.
  *
  * MISRA C:2025 Rule 5.10 deviation (this header): the functions of the
  * engine are called from several files of the C library, so they have

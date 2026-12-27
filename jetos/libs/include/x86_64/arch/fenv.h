@@ -46,6 +46,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the documents of the library.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /*
@@ -55,7 +58,7 @@
  * <fenv.h>").
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): it is part of
- * the <fenv.h> header of libpok's own mathematical library, so it defines the
+ * the <fenv.h> header of JetOS's own mathematical library, so it defines the
  * standard names; the members of fenv_t have names reserved for the
  * implementation, so that they take no name of the application. Its include
  * guard is a name reserved for the implementation, so that an application may

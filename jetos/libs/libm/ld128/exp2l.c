@@ -41,11 +41,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators; the bodies of if, else and loops are in braces.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * exp2l() of libpok's math library for the long double of arm64 (FreeBSD msun).
+ * exp2l() of libm for the long double of arm64 (FreeBSD msun).
  */
 
 #include <float.h>

@@ -39,19 +39,21 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: abort() is defined without
  * _Noreturn, a promise that nothing would check.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
+ * of the libraries.
  */
 
 /**
  * @file
- * abort() of libpok.
+ * abort() of libc.
  */
 
 #include <stdlib.h>
 #include <core/syscall.h>
 
 /*
- * MISRA C:2025 Rule 21.8 deviation (this file): it implements abort() of
- * libpok's C library.
+ * MISRA C:2025 Rule 21.8 deviation (this file): it implements abort() of libc.
  */
 
 /**
