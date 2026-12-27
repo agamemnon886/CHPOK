@@ -6,6 +6,9 @@
     Modified by Kirill Brazhnikov, 2026-12-26: 3 threads (was 2): the partition
     creates three processes. The third one had the place of the error handler,
     which the kernel now keeps free.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: <ARINC653_Semaphores> was there
+    twice, with the same number; only the first one was read.
 -->
 <Partition>
     <Definition Identifier="2" Name="PROC_P" />
@@ -21,8 +24,6 @@
          NORMAL partition state.
         -->
     <Threads Count="3" />
-
-    <ARINC653_Semaphores Count="1" />
 
     <ARINC653_Buffers Data_Size="4096" Count="0" />
     <ARINC653_Blackboards Data_Size="4096" Count="0" />

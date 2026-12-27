@@ -2,6 +2,9 @@
     Modified by Kirill Brazhnikov, 2026-12-12: 256K of memory (was 150K): the
     kernel checks the whole image of the partition, with its debug
     information, which no longer fits since libpok has grown.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: <ARINC653_Semaphores> was there
+    twice, with the same number; only the first one was read.
 -->
 <Partition>
     <Definition Identifier="2" Name="SPDI_P" />
@@ -17,8 +20,6 @@
          NORMAL partition state.
         -->
     <Threads Count="2" />
-
-    <ARINC653_Semaphores Count="1" />
 
     <ARINC653_Buffers Data_Size="4096" Count="0" />
     <ARINC653_Blackboards Data_Size="4096" Count="0" />
