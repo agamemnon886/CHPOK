@@ -346,7 +346,10 @@ ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
         CLEAR_QUEUING_PORT, also while a process waits at either end and while
         the source still has messages; samples that are new, read again,
         replaced, and older than the refresh period; wrong identifiers,
-        lengths, directions and addresses. Both partitions restart: their
+        lengths, directions and addresses. P1 also has both ends of a channel:
+        it sends itself messages of 1 to 64 and of 8192 bytes, from and to each
+        place in a block of 16 bytes, to check the memcpy() of the kernel; on
+        x86_64 also with the direction flag set. Both partitions restart: their
         ports are gone until they create them again, messages for a port that
         is gone are lost, and a process that waits in the other partition goes
         on afterwards. The checks named after an HLR (HLRQ_PORT_... and

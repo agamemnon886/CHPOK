@@ -4,6 +4,8 @@
 
     Test of the ports, partition P1: the processes A, B, C, D and DRIVER, and an
     error handler (see src/main.c).
+
+    Modified by Kirill Brazhnikov, 2026-12-27: the ports LONG_OUT and LONG_IN.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
@@ -31,6 +33,10 @@
         <Sampling_Port Name="SOUT" MaxMessageSize="13"
                        Direction="SOURCE" Refresh="1s" />
         <Sampling_Port Name="SIN" MaxMessageSize="13"
+                       Direction="DESTINATION" Refresh="1s" />
+        <Sampling_Port Name="LONG_OUT" MaxMessageSize="8192"
+                       Direction="SOURCE" Refresh="1s" />
+        <Sampling_Port Name="LONG_IN" MaxMessageSize="8192"
                        Direction="DESTINATION" Refresh="1s" />
         <Sampling_Port Name="UNUSED_S" MaxMessageSize="13"
                        Direction="SOURCE" Refresh="1s" />

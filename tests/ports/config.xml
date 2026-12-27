@@ -4,9 +4,11 @@
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     Test of the queuing and sampling ports: two partitions. P1 checks the
-    ports, and P2 is the other end of each channel. The port at both ends of a
-    channel has the same name, but for UNUSED. See tests/README, ports.h,
-    P1/src/main.c and P2/src/main.c.
+    ports, and P2 is the other end of each channel but one. The port at both
+    ends of a channel has the same name, but for UNUSED and LONG. See
+    tests/README, ports.h, P1/src/main.c and P2/src/main.c.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: a channel with both ends in P1.
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
@@ -74,6 +76,17 @@
             </Source>
             <Destination>
                 <Standard_Partition PartitionName="P1" PortName="SIN" />
+            </Destination>
+        </Channel>
+
+        <!-- Both ends are in P1: long messages, to check how the kernel copies
+             them. -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="LONG_OUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="LONG_IN" />
             </Destination>
         </Channel>
 

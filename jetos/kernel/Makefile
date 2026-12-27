@@ -1,15 +1,15 @@
 # Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 # Distributed under the 2-clause BSD license (see the top-level Makefile).
 #
-# libkernel.a: the kernel proper, its GDB server and its monitor. format.c,
-# memcpy.c and memset.c are also in the hypervisor, which has links to them.
+# libkernel.a: the kernel proper, its GDB server and its monitor. format.c is
+# also in the hypervisor, which has a link to it.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from kernel/Makefile; it also
 # has the files that the hypervisor uses, which had a library of their own
 # (common/).
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
-# RULES.
+# RULES. memcpy(), memmove() and memset() are in the packages of the processors.
 
 LIBRARY := kernel
 CFLAGS := $(COMMON_CFLAGS) $(JETOS_CFLAGS)

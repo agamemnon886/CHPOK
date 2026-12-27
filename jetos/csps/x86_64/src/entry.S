@@ -31,6 +31,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the settings of Doxygen.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: _core_entry() clears the direction
+ * flag, on which memcpy(), memmove() and memset() depend now.
  */
 
 /*
@@ -87,9 +90,10 @@ multiboot_header:
  *
  * @description
  * The entry of the kernel, where the Multiboot loader starts it in 32-bit
- * protected mode with paging off: masks interrupts, sets the boot stack,
- * enables PAE and global pages, loads the boot page tables (the first GiB
- * identity-mapped with large pages), enables long mode and no-execute
+ * protected mode with paging off: masks interrupts, clears the direction flag
+ * (Multiboot leaves it undefined, and C code expects it clear), sets the boot
+ * stack, enables PAE and global pages, loads the boot page tables (the first
+ * GiB identity-mapped with large pages), enables long mode and no-execute
  * pages, enables paging with write protection, which activates long mode,
  * loads ja_gdt and goes on at @p long_mode_entry() in 64-bit mode.
  *
@@ -108,51 +112,53 @@ multiboot_header:
  * - @hlrid{HLRQ_ENTRY_X86_64__CORE_ENTRY_01}: When the Multiboot loader
  *   enters it, @p{_core_entry()} shall go on at @p long_mode_entry() in
  *   64-bit mode, with the kernel code segment, interrupts masked, the
- *   first GiB of memory identity-mapped, PAE, global pages, no-execute
- *   pages and write protection enabled, and the stack pointer at the top
- *   of the boot stack.
+ *   direction flag clear, the first GiB of memory identity-mapped, PAE,
+ *   global pages, no-execute pages and write protection enabled, and the
+ *   stack pointer at the top of the boot stack.
  *   @traced_from{SRQ_JET_BOOT_001, SRQ_JET_BOOT_002}
  *   @traces_to{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
  *
  * @llr
  * - @llrid{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}: @p{_core_entry()} shall clear
- *   the interrupt flag, set esp to boot_stack plus @p{JA_BOOT_STACK_SIZE},
- *   set @p{CR4_PAE} and @p{CR4_PGE} in cr4, write the address of boot_pml4
- *   to cr3, set @p{EFER_LME} and @p{EFER_NXE} in the MSR @p{MSR_EFER}, set
- *   @p{CR0_PG}, @p{CR0_WP} and @p{CR0_PE} in cr0, load the GDT with
- *   boot_gdt_desc and jump to @p long_mode_entry() with the selector
+ *   the interrupt and direction flags, set esp to boot_stack plus
+ *   @p{JA_BOOT_STACK_SIZE}, set @p{CR4_PAE} and @p{CR4_PGE} in cr4, write the
+ *   address of boot_pml4 to cr3, set @p{EFER_LME} and @p{EFER_NXE} in the MSR
+ *   @p{MSR_EFER}, set @p{CR0_PG}, @p{CR0_WP} and @p{CR0_PE} in cr0, load the
+ *   GDT with boot_gdt_desc and jump to @p long_mode_entry() with the selector
  *   @p{GDT_KERNEL_CODE}.
  *   @traced_from{HLRQ_ENTRY_X86_64__CORE_ENTRY_01}
  *
  * @design
  * 1. Clear the interrupt flag (@p{cli}).
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
- * 2. Set @p esp to the address of boot_stack plus
+ * 2. Clear the direction flag (@p{cld}).
+ *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
+ * 3. Set @p esp to the address of boot_stack plus
  *    @p{JA_BOOT_STACK_SIZE}, the top of the boot stack.
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
- * 3. Enable PAE and global pages:
+ * 4. Enable PAE and global pages:
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
  *    1. Read @p cr4 into @p{eax}.
  *    2. Set @p{CR4_PAE} and @p{CR4_PGE} in @p{eax}.
  *    3. Write @p eax to @p{cr4}.
- * 4. Load the boot page tables:
+ * 5. Load the boot page tables:
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
  *    1. Set @p eax to the address of boot_pml4.
  *    2. Write @p eax to @p{cr3}.
- * 5. Enable long mode and no-execute pages:
+ * 6. Enable long mode and no-execute pages:
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
  *    1. Set @p ecx to @p{MSR_EFER}.
  *    2. Read the MSR (@p{rdmsr}) into @p edx and @p{eax}.
  *    3. Set @p{EFER_LME} and @p{EFER_NXE} in @p{eax}.
  *    4. Write @p edx and @p eax to the MSR (@p{wrmsr}).
- * 6. Enable paging, which activates long mode (in compatibility mode):
+ * 7. Enable paging, which activates long mode (in compatibility mode):
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
  *    1. Read @p cr0 into @p{eax}.
  *    2. Set @p{CR0_PG}, @p{CR0_WP} and @p{CR0_PE} in @p{eax}.
  *    3. Write @p eax to @p{cr0}.
- * 7. Load the GDT with boot_gdt_desc (@p{lgdt}).
+ * 8. Load the GDT with boot_gdt_desc (@p{lgdt}).
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
- * 8. Jump to @p long_mode_entry() with the selector @p{GDT_KERNEL_CODE}
+ * 9. Jump to @p long_mode_entry() with the selector @p{GDT_KERNEL_CODE}
  *    (@p{ljmp}), which enters 64-bit mode.
  *    @llrref{LLRQ_ENTRY_X86_64__CORE_ENTRY_01}
  *
@@ -167,6 +173,7 @@ void _core_entry(void);
 .type _core_entry, @function
 _core_entry:
   cli
+  cld
   movl $(boot_stack + JA_BOOT_STACK_SIZE), %esp
 
   movl %cr4, %eax

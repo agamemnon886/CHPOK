@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: long messages, from and to each
+ * alignment, for the kernel's memcpy() in assembly.
  */
 
 /*
@@ -42,8 +45,9 @@
 
 	  first start    the creation of the ports, messages, full and
 	                 empty queues, waiting processes (first come, first
-	                 served at QOUT, by priority at QIN), samples, wrong
-	                 arguments, CLEAR_QUEUING_PORT(), a restart of P2
+	                 served at QOUT, by priority at QIN), samples, long
+	                 messages, wrong arguments, CLEAR_QUEUING_PORT(), a
+	                 restart of P2
 	  second start   the ports are gone; waiting processes, with the
 	                 other discipline at each queue; P2 clears its port,
 	                 and restarts, while a process of P1 waits
@@ -135,12 +139,39 @@
 #define SAME_8_BITS 256
 #define SAME_16_BITS 65536
 
+/*
+	The kernel copies messages in pieces of several bytes where it can, and
+	in single bytes at the ends. So the test sends messages of each length
+	up to four blocks of 16 bytes, from and to each place in such a block:
+	the places cover every alignment.
+*/
+#define SHORT_SIZE 64
+#define PLACES 16U
+
+// The bytes of a long message: no value is there a second time 16 bytes later.
+#define LONG_VALUES 251U
+
+/*
+	The requirement of the function with which the kernel copies a message.
+	Each architecture has its own one, in assembly.
+*/
+#if defined(__aarch64__)
+#define HLR_COPY "HLRQ_MEMCPY_ARM64_MEMCPY_01"
+#else
+#define HLR_COPY "HLRQ_MEMCPY_X86_64_MEMCPY_01"
+#endif
+
 static QUEUING_PORT_ID_TYPE commands;
 static QUEUING_PORT_ID_TYPE answers;
 static QUEUING_PORT_ID_TYPE qout;
 static QUEUING_PORT_ID_TYPE qin;
 static SAMPLING_PORT_ID_TYPE sout;
 static SAMPLING_PORT_ID_TYPE sin;
+static SAMPLING_PORT_ID_TYPE long_out;
+static SAMPLING_PORT_ID_TYPE long_in;
+
+// A long message, with space for PLACES bytes before it.
+static APEX_BYTE long_message[PLACES + (size_t) LONG_SIZE];
 
 static const QUEUING_PORT_NAME_TYPE qout_name = "QOUT";
 static const QUEUING_PORT_NAME_TYPE qin_name = "QIN";
@@ -572,6 +603,8 @@ static void create_ports(QUEUING_DISCIPLINE_TYPE qout_discipline,
 {
     static const QUEUING_PORT_NAME_TYPE qout_small = "qout";
     static const SAMPLING_PORT_NAME_TYPE sin_small = "sin";
+    static const SAMPLING_PORT_NAME_TYPE long_out_name = "LONG_OUT";
+    static const SAMPLING_PORT_NAME_TYPE long_in_name = "LONG_IN";
     QUEUING_PORT_ID_TYPE q_id = 0;
     SAMPLING_PORT_ID_TYPE s_id = 0;
     RETURN_CODE_TYPE ret;
@@ -589,6 +622,12 @@ static void create_ports(QUEUING_DISCIPLINE_TYPE qout_discipline,
     CREATE_SAMPLING_PORT(sin_small, MESSAGE_SIZE, DESTINATION, REFRESH, &sin,
                          &ret);
     check_service("HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01: SIN", ret);
+    CREATE_SAMPLING_PORT(long_out_name, LONG_SIZE, SOURCE, REFRESH, &long_out,
+                         &ret);
+    check_service("HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01: LONG_OUT", ret);
+    CREATE_SAMPLING_PORT(long_in_name, LONG_SIZE, DESTINATION, REFRESH,
+                         &long_in, &ret);
+    check_service("HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01: LONG_IN", ret);
 
     subject = "the port exists already";
     CREATE_QUEUING_PORT(qout_name, MESSAGE_SIZE, QOUT_SOURCE, SOURCE,
@@ -1256,6 +1295,108 @@ static void samples_of_p1(void)
     check_p2_reads("HLRQ_PORT_POK_PORT_SAMPLING_WRITE_03", "hello");
 }
 
+/*
+	Reads the message that is in the channel of P1 into the place `to` of a
+	buffer. Returns whether it is the long message from the place `from` on,
+	with `length` bytes, and the bytes before and behind it are untouched.
+*/
+static bool is_received(size_t from, size_t to, MESSAGE_SIZE_TYPE length)
+{
+    static APEX_BYTE long_buffer[PLACES + (size_t) LONG_SIZE + PLACES];
+    // Behind the bytes that are compared.
+    const size_t end = to + (size_t) length + PLACES;
+    MESSAGE_SIZE_TYPE got = 0;
+    VALIDITY_TYPE validity = INVALID;
+    RETURN_CODE_TYPE ret;
+    bool is_same;
+
+    for (size_t i = 0U; i < end; i++) {
+        long_buffer[i] = (APEX_BYTE) UNTOUCHED;
+    }
+    READ_SAMPLING_MESSAGE(long_in, &long_buffer[to], &got, &validity, &ret);
+    is_same = (ret == NO_ERROR) && (got == length);
+    for (size_t i = 0U; i < end; i++) {
+        APEX_BYTE want = (APEX_BYTE) UNTOUCHED;
+
+        if ((i >= to) && (i < (to + (size_t) length))) {
+            want = long_message[from + i - to];
+        }
+        if (long_buffer[i] != want) {
+            is_same = false;
+        }
+    }
+    return is_same;
+}
+
+/*
+	Sends a message of P1 to itself, from the place `from` of the message to
+	the place `to` of the buffer. The kernel copies it twice.
+*/
+static bool is_copied(size_t from, size_t to, MESSAGE_SIZE_TYPE length)
+{
+    RETURN_CODE_TYPE ret;
+
+    WRITE_SAMPLING_MESSAGE(long_out, &long_message[from], length, &ret);
+    return (ret == NO_ERROR) && is_received(from, to, length);
+}
+
+#if defined(__x86_64__)
+/*
+	A partition can set the direction flag of the processor before it calls
+	the kernel: the instructions with which the kernel copies a message
+	would go downwards. The kernel has to clear the flag.
+
+	MISRA C:2025 Dir 1.2 and Dir 4.3 deviation: C knows nothing of this
+	flag, so the function sets and clears it in assembly.
+*/
+static void direction_flag(void)
+{
+    const pok_port_id_t id = kernel_id(long_out);
+    int32_t ret;
+
+    subject = "the direction flag is set";
+    __asm__ volatile("std" : : : "cc");
+    ret = pok_port_sampling_write(id, long_message, LONG_SIZE);
+    __asm__ volatile("cld" : : : "cc");
+    check("LLRQ_INTERRUPT_ENTRIES_INTERRUPT_COMMON_01", ret, EOK);
+    check_true("LLRQ_INTERRUPT_ENTRIES_INTERRUPT_COMMON_01: the message",
+               is_received(0U, 0U, LONG_SIZE));
+}
+#endif
+
+// Messages of many lengths, from and to many places.
+static void long_messages(void)
+{
+    int32_t wrong = 0;
+
+    for (size_t i = 0U; i < sizeof(long_message); i++) {
+        long_message[i] = (APEX_BYTE) (i % LONG_VALUES);
+    }
+
+    subject = "1 to 64 bytes, from and to each place";
+    for (MESSAGE_SIZE_TYPE length = 1; length <= SHORT_SIZE; length++) {
+        for (size_t place = 0U; place < PLACES; place++) {
+            if (!is_copied(place, PLACES - 1U - place, length)) {
+                wrong++;
+            }
+        }
+    }
+    check(HLR_COPY, wrong, 0);
+
+    subject = "8192 bytes, from and to each place";
+    wrong = 0;
+    for (size_t place = 0U; place < PLACES; place++) {
+        if (!is_copied(place, PLACES - 1U - place, LONG_SIZE)) {
+            wrong++;
+        }
+    }
+    check(HLR_COPY, wrong, 0);
+
+#if defined(__x86_64__)
+    direction_flag();
+#endif
+}
+
 // Identifiers of no created sampling port.
 static void wrong_sampling_identifiers(void)
 {
@@ -1547,6 +1688,7 @@ static void first_start(void)
     status_of_samples();
     samples_of_p2();
     samples_of_p1();
+    long_messages();
     wrong_sampling_identifiers();
     wrong_sampling_addresses();
 

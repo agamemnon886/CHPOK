@@ -74,6 +74,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * hypervisor/core/include/hv/hv.h; the comments name the files by their new
  * places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a comment names the new links to
+ * memcpy() and memset().
  */
 
 /*
@@ -132,7 +135,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* memcpy() and memset(), shared with the kernel (links in core/). */
+/* memcpy() and memset(), shared with the kernel (links in csps/<arch>/src). */
 #include <common/string.h>
 
 #include <hv/config.h>

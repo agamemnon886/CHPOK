@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the ports LONG_OUT and LONG_IN.
  */
 
 /*
@@ -41,6 +43,12 @@
 	bytes: the kernel lets each message of a queue begin at such a multiple.
 */
 #define MESSAGE_SIZE 13
+
+/*
+	The longest message of LONG_OUT and LONG_IN. These are the two ends of a
+	channel that P1 has for itself: P1 can read at once what it has written.
+*/
+#define LONG_SIZE 8192
 
 /*
 	The most messages at each end of the queues. The end that sends holds
@@ -65,7 +73,7 @@
 	has.
 */
 #define UNUSED_Q_ID 5
-#define UNUSED_S_ID 3
+#define UNUSED_S_ID 5
 #define NO_Q_ID (UNUSED_Q_ID + 1)
 #define NO_S_ID (UNUSED_S_ID + 1)
 

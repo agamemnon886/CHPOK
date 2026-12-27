@@ -75,10 +75,11 @@
       </listitem>
       <listitem>
         <para>The library that the kernel shares with the hypervisor
-        (<filename>format.c</filename>, <filename>memcpy.c</filename> and
-        <filename>memset.c</filename> of
-        <filename>jetos/kernel/core</filename>) holds the memory
-        routines and the formatter of the output.</para>
+        (<filename>format.c</filename> of
+        <filename>jetos/kernel/core</filename>, <filename>memcpy.S</filename>
+        and <filename>memset.S</filename> of each CPU support package) holds
+        the memory routines, in assembly, and the formatter of the
+        output.</para>
       </listitem>
     </itemizedlist>
   </section>

@@ -72,7 +72,8 @@ it:
 
 | What they share | Place | Link in `hypervisor/` |
 |---|---|---|
-| `memcpy()`, `memset()` and the formatter of `printf()` | `jetos/kernel/core/memcpy.c`, `memset.c`, `format.c` | `core/` |
+| the formatter of `printf()` | `jetos/kernel/core/format.c` | `core/format.c` |
+| `memcpy()` and `memset()`, in assembly | `jetos/csps/<arch>/src/memcpy.S`, `memset.S` | `csps/<arch>/src/` |
 | their headers, those of the device tree and of Multiboot | `jetos/kernel/include/common/` | `include/common` |
 | the registers and instructions of the processor | `jetos/csps/<arch>/include/cpu/` | `csps/<arch>/include/cpu` |
 | the registers of the devices of the board | `jetos/bsps/<board>/include/dev/` | `bsps/<board>/include/dev` |
@@ -1234,7 +1235,7 @@ up to three times larger.
 
 The tools of LLVM add up the counters of all tests
 (`misc/scripts/coverage/coverage_report.py`). The kernel and the libraries have
-separate reports, because both have a `memcpy()`, a `printf()`, ... The report
+separate reports, because both have a `strlen()`, a `printf()`, ... The report
 of the libraries is about all of their code, also about the files that no test
 uses, and that the linker therefore leaves out of the images.
 
@@ -1502,9 +1503,9 @@ both is in `jetos/csps/common/src` (`hypervisor/csps/common/src`), with one
 identifier (`HLRQ_SPACE_JA_USTACK_ALLOC_01`). The identifiers of the functions
 of `libc` and `libm` have the name of their library first:
 `HLRQ_LIBC_<FILE>_<FUNCTION>_<NN>` and `HLRQ_LIBM_<FILE>_<FUNCTION>_<NN>`
-(`LLRQ_LIBC_...`, `LLRQ_LIBM_...`), as `HLRQ_LIBC_MEMCPY_MEMCPY_01` for
-`memcpy()` in `jetos/libs/libc/string/memcpy.c`, which
-`jetos/kernel/core/memcpy.c` (`HLRQ_MEMCPY_MEMCPY_01`) would otherwise repeat.
+(`LLRQ_LIBC_...`, `LLRQ_LIBM_...`), as `HLRQ_LIBC_STRLEN_STRLEN_01` for
+`strlen()` in `jetos/libs/libc/string/strlen.c`, which
+`jetos/kernel/core/strlen.c` (`HLRQ_STRLEN_STRLEN_01`) would otherwise repeat.
 An identifier changes only with the name of its function or file (and then in
 the `Traces To:` of its SRQs too), and the number of a removed requirement is
 not used again.

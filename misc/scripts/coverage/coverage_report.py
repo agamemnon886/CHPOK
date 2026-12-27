@@ -36,7 +36,7 @@
 #   4. this file writes the summary
 #
 # The kernel and the libraries (jetos/libs) are two reports: both have functions
-# with the same name (memcpy(), printf(), ...), whose counters mustn't be added.
+# with the same name (strlen(), printf(), ...), whose counters mustn't be added.
 # The report of the libraries is about all of their code, also about the files
 # that the linker leaves out of the tests because none of them uses them.
 #
@@ -50,7 +50,7 @@
 # in three files; the last message names the directory libs.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the libraries are called by their
-# present names.
+# present names. A comment has another example, because memcpy() is in assembly.
 
 import glob
 import json
