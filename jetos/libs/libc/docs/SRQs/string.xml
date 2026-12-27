@@ -104,7 +104,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_MEMCPY_MEMCPY_01</para>
+      <para>HLRQ_LIBC_MEMCPY_X86_64_MEMCPY_01
+        HLRQ_LIBC_MEMCPY_ARM64_MEMCPY_01</para>
     </formalpara>
   </section>
 
@@ -149,7 +150,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_MEMMOVE_MEMMOVE_01</para>
+      <para>HLRQ_LIBC_MEMMOVE_X86_64_MEMMOVE_01
+        HLRQ_LIBC_MEMMOVE_ARM64_MEMMOVE_01</para>
     </formalpara>
   </section>
 
@@ -170,7 +172,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_MEMSET_MEMSET_01</para>
+      <para>HLRQ_LIBC_MEMSET_X86_64_MEMSET_01
+        HLRQ_LIBC_MEMSET_ARM64_MEMSET_01</para>
     </formalpara>
   </section>
 

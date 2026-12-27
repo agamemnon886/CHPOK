@@ -1567,7 +1567,7 @@ The files that the hypervisor shares with JetOS (see "Source tree") are in
 the documents of both.
 
 A routine written in assembly (the `.S` files of `jetos/csps`,
-`hypervisor/csps` and `jetos/libs/libc/setjmp`) has its header in its `.S`
+`hypervisor/csps` and `jetos/libs/libc`) has its header in its `.S`
 file, followed by its prototype under `#ifdef __DOXYGEN__` and its code
 under `#else` (up to `#endif`); a local routine has a `static`
 prototype, and the entries that an assembler macro makes for several

@@ -43,15 +43,17 @@
  * use every other name.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
- * of the libraries.
+ * of the libraries. memcpy(), memmove() and memset() are written in assembly,
+ * for each architecture, and include this header for the new macros
+ * __LIBC_MEM_*; its C declarations are left out there.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
  * <string.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard names. Its
- * include guard is a name reserved for the implementation, so that an
- * application may use every other name.
+ * include guard and its macros __LIBC_MEM_* are names reserved for the
+ * implementation, so that an application may use every other name.
  *
  * MISRA C:2025 Rule 20.15 deviation: __need_size_t and __need_NULL are the
  * names that <stddef.h> takes to define only size_t and NULL, so that
@@ -60,6 +62,65 @@
  */
 #ifndef _LIBJET_STRING_H
 #define _LIBJET_STRING_H
+
+/**
+ * @name Steps of the memory functions
+ * How memcpy(), memmove() and memset() go through the memory (memcpy.S,
+ * memmove.S and memset.S of each architecture): in pieces of several bytes
+ * where they can, and in single bytes at the ends.
+ * @{
+ */
+
+/**
+ * @macroname __LIBC_MEM_WORD
+ *
+ * @description
+ * The size of a 64-bit register, in bytes: 8. x86_64 copies and sets the memory
+ * in pieces of this size. On arm64, two 32-bit registers have this size, too,
+ * and memset() sets blocks that begin at multiples of it.
+ */
+#define __LIBC_MEM_WORD 8U
+
+/**
+ * @macroname __LIBC_MEM_WORD_SHIFT
+ *
+ * @description
+ * The number of bits by which x86_64 shifts a number of bytes to the right to
+ * get the number of whole pieces of @p{__LIBC_MEM_WORD} bytes in it: 3, because
+ * 8 is 2 to the power of 3.
+ */
+#define __LIBC_MEM_WORD_SHIFT 3U
+
+/**
+ * @macroname __LIBC_MEM_BLOCK
+ *
+ * @description
+ * What one pass of a loop of arm64 copies or sets, in bytes: 16, which are four
+ * 32-bit registers or two 64-bit ones.
+ */
+#define __LIBC_MEM_BLOCK 16U
+
+/**
+ * @macroname __LIBC_MEM_ALIGN
+ *
+ * @description
+ * The size of a 32-bit register, in bytes: 4. arm64 copies blocks only from and
+ * to multiples of it, so an unaligned address costs time.
+ */
+#define __LIBC_MEM_ALIGN 4U
+
+/**
+ * @macroname __LIBC_MEM_BYTES
+ *
+ * @description
+ * A 64-bit number with the value 1 in each of its bytes. The product of it and
+ * a byte has this byte eight times: memset() stores it.
+ */
+#define __LIBC_MEM_BYTES 0x0101010101010101UL
+
+/** @} */
+
+#ifndef __ASSEMBLER__
 
 #define __need_size_t
 #define __need_NULL
@@ -100,5 +161,7 @@ char *strtok(char *s, const char *sep);
 char *strtok_r(char *s, const char *sep, char **state);
 size_t strxfrm(char *s1, const char *s2, size_t n);
 /** @endprototypes */
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* _LIBJET_STRING_H */

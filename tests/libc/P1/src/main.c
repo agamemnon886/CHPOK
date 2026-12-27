@@ -86,7 +86,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries. The checks of clock() don't depend on how long the calls
- * take: clock_gettime() is called before and after it.
+ * take: clock_gettime() is called before and after it. memcpy(), memmove() and
+ * memset() have more checks, in mem_test.c.
  */
 
 /*
@@ -96,11 +97,13 @@
  * ctype, the time functions, the locale, setjmp() and longjmp(), errno,
  * strerror() and strerror_r(), and the macros and types of the profile
  * (<unistd.h>, <sys/types.h>, <limits.h>). The checks of <float.h>, <stddef.h>,
- * <stdint.h> and the like are in lang_test.c. The comparisons use local
- * helpers, not the functions under test. The main process runs the checks, then
- * starts the process ERRNO and sets the partition to NORMAL mode; ERRNO checks
- * that its errno is its own and prints the last line, "P1 DONE: <n> failure(s)"
- * (see tests/README). Checks named after a requirement (HLRQ_...) verify it.
+ * <stdint.h> and the like are in lang_test.c, and those of memcpy(), memmove()
+ * and memset() with many lengths and addresses in mem_test.c. The comparisons
+ * use local helpers, not the functions under test. The main process runs the
+ * checks, then starts the process ERRNO and sets the partition to NORMAL mode;
+ * ERRNO checks that its errno is its own and prints the last line, "P1 DONE: <n>
+ * failure(s)" (see tests/README). Checks named after a requirement (HLRQ_...)
+ * verify it.
  */
 
 #include <errno.h>
@@ -139,6 +142,7 @@
 #include <arinc653/error.h>
 #include <arinc653/time.h>
 #include "lang_test.h"
+#include "mem_test.h"
 
 /*
  * The time that the process ERRNO waits before the DONE line: 500 ms, in
@@ -349,9 +353,9 @@ static void test_string_hlr(void)
               memcmp(m_abc, m_abd, 3U), -1);
 
     (void) memset(buf, 'x', sizeof(buf));
-    check_true("HLRQ_LIBC_MEMCPY_MEMCPY_01: memcpy() returns s1",
+    check_true(HLR_MEMCPY ": memcpy() returns s1",
                memcpy(buf, "abcd", 3U) == buf);
-    check_true("HLRQ_LIBC_MEMCPY_MEMCPY_01: memcpy() copies n bytes",
+    check_true(HLR_MEMCPY ": memcpy() copies n bytes",
                same_bytes(buf, "abcx", 4U));
 
     check_true("HLRQ_LIBC_MEMMEM_MEMMEM_01: memmem() of an empty needle",
@@ -368,19 +372,19 @@ static void test_string_hlr(void)
                memmem("ab", 2U, "abc", 3U) == NULL);
 
     (void) strcpy(buf, "abcdef");
-    check_true("HLRQ_LIBC_MEMMOVE_MEMMOVE_01: memmove() returns s1",
+    check_true(HLR_MEMMOVE ": memmove() returns s1",
                memmove(&buf[1], buf, 4U) == &buf[1]);
-    check_str("HLRQ_LIBC_MEMMOVE_MEMMOVE_01: memmove() to a later area",
+    check_str(HLR_MEMMOVE ": memmove() to a later area",
               buf, "aabcdf");
     (void) strcpy(buf, "abcdef");
     (void) memmove(buf, &buf[2], 4U);
-    check_str("HLRQ_LIBC_MEMMOVE_MEMMOVE_01: memmove() to an earlier area",
+    check_str(HLR_MEMMOVE ": memmove() to an earlier area",
               buf, "cdefef");
 
     (void) memset(buf, 'x', sizeof(buf));
-    check_true("HLRQ_LIBC_MEMSET_MEMSET_01: memset() returns s",
+    check_true(HLR_MEMSET ": memset() returns s",
                memset(buf, 0x141, 3U) == buf);
-    check_true("HLRQ_LIBC_MEMSET_MEMSET_01: memset() stores c as a byte",
+    check_true(HLR_MEMSET ": memset() stores c as a byte",
                same_bytes(buf, "AAAx", 4U));
 
     (void) strcpy(buf, "ab");
@@ -3422,6 +3426,7 @@ void main(void)
     test_setjmp();
     test_profile();
     fails += lang_test();
+    fails += mem_test();
     CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, 8192, &ret);
     check_int("CREATE_ERROR_HANDLER()", ret, NO_ERROR);
     CREATE_PROCESS(&attrs, &pid, &ret);

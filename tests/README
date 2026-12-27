@@ -68,6 +68,10 @@ apex    Two partitions. P1 is started four times and checks: APEX type
 libc    Two partitions, each with an error handler. P1 checks libc: every
         string and memory function of <string.h> and <strings.h> (padding and
         truncation, overlapping memmove, bytes above 127, strtok_r states),
+        memcpy(), memmove() and memset() with each length up to 64 bytes at
+        each place in a block of 16 bytes, memmove() with each distance up to
+        20 bytes, and all three with 8192 bytes (mem_test.c: these functions
+        are in assembly, which has no counters for the coverage),
         the integer, conversion, search, sort and random functions of
         <stdlib.h> (limits, division by 0, bases 0 to 36, ERANGE and EINVAL,
         calls of the comparison), the allocation of memory (malloc() and the
@@ -378,15 +382,19 @@ timing  Two partitions. P1 measures how late its slots start, while P2 does
         "timing: ..." have more.
 
 memblocks
-        Two partitions and three memory blocks: RAM that both share, RAM
+        Two partitions and four memory blocks: RAM that both share, RAM
         of P1 only, whose name has 30 characters, the most that a name
-        can have, and the memory of a device, the HPET (a timer) on
-        x86_64 and the PL031 (a clock) on arm64, each with a
-        configuration of its own (config-<board>.xml). P1 may write to all
+        can have, the memory of a device, the HPET (a timer) on
+        x86_64 and the PL031 (a clock) on arm64, and a flash memory, which
+        only P1 has, too. Each board has a configuration of its own
+        (config-<board>.xml). P1 may write to all
         of them and checks: GET_MEMORY_BLOCK_STATUS, that the blocks of
         RAM are cleared and are not the same memory, the identification
         of the device, that the kernel hasn't written to it, and that
-        what the partition writes has an effect in it. P2 may only read
+        what the partition writes has an effect in it. It also copies from
+        and to the flash memory with memcpy(), memmove() and memset() of
+        libc: they must make no unaligned access, which faults in the
+        memory of a device on arm64. P2 may only read
         and checks that it sees what P1 has written and the same device,
         that a write to either is a MEMORY_VIOLATION of the process, and
         that it doesn't get P1's block. That the device isn't cached

@@ -25,13 +25,14 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
- * characters.
+ * characters; the block Flash.
  */
 
 /*
  * The memory blocks of the test (config-<board>.xml), for both partitions, and
  * the registers of its device: the HPET on x86_64, the PL031 on arm64. QEMU has
- * both without an option, and JetOS uses neither.
+ * both without an option, and JetOS uses neither. The same is true of the flash
+ * memory, a second device.
  */
 #ifndef TESTS_MEMBLOCKS_BLOCKS_H
 #define TESTS_MEMBLOCKS_BLOCKS_H
@@ -44,6 +45,8 @@
 #define RAM_SIZE 0x1800U
 #define DEVICE_ADDRESS 0xe1000000UL
 #define DEVICE_SIZE 0x1000U
+#define FLASH_ADDRESS 0xe3000000UL
+#define FLASH_SIZE 0x1000U
 #define P1_RAM_ADDRESS 0xe2000000UL
 #define P1_RAM_SIZE 0x1000U
 #define P1_RAM_WORDS (P1_RAM_SIZE / sizeof(uint32_t))

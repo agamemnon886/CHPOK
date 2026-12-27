@@ -5,7 +5,7 @@
     Test of memory blocks, partition P1: it may write to every block.
 
     Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
-    characters.
+    characters; the block Flash.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
@@ -25,6 +25,7 @@
         <Memory_Block NameRef="RAM_that_only_partition_P1_has"
             UserAccess="READ_WRITE"/>
         <Memory_Block NameRef="Device" UserAccess="READ_WRITE"/>
+        <Memory_Block NameRef="Flash" UserAccess="READ_WRITE"/>
     </Memory_Blocks>
 
     <!-- In NORMAL mode the errors go to the error handler. -->
