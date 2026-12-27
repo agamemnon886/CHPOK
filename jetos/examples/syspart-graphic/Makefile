@@ -4,10 +4,14 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from
 # examples/syspart-graphic/Makefile; the comments name the files by their new
 # places.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
+# RULES.
 
 PARTITIONS := P1 P2
+CFLAGS := $(COMMON_CFLAGS) $(PARTITION_CFLAGS)
 SYSTEM_PARTITIONS := P2
 # The drivers of jetos/syspart/ are only for x86_64.
 BOARDS := x86_64-qemu
 
-include ../../../misc/make/project.mk
+include ../../../misc/make/RULES

@@ -26,18 +26,18 @@
 # Checks the machine code of an image (pok.elf, part.elf, hv.elf) and writes
 # down what a review of the machine code against the source needs.
 #
-# misc/scripts/toolchain/toolchain.py runs it after every link of an image. The
-# build stops unless
+# The build runs it after every link of an image (misc/make/RULES.project,
+# RULES.partition and RULES.hypervisor). It stops unless
 # - the image has only the sections and the one segment of its linker script,
 #   and no undefined symbol: check_file();
 # - every file that is linked into it is of the source tree, and its code was
-#   compiled by the LLVM of misc/scripts/toolchain from the sources of the
-#   source tree as they are (the debug information has their checksums):
-#   check_origin();
+#   compiled by the LLVM of the top-level Makefile (LLVM_VERSION) from the
+#   sources of the source tree as they are (the debug information has their
+#   checksums): check_origin();
 # - every byte of the code belongs to a function or to an object in the code, or
 #   fills the space between two of them: check_bytes();
-# - the machine code is the one that the options of misc/scripts/toolchain ask
-#   for: check_function().
+# - the machine code is the one that the options of the top-level Makefile
+#   (COMMON_CFLAGS, ...) ask for: check_function().
 #
 # The other files of this directory do the rest of the work:
 #
@@ -61,7 +61,8 @@
 # who know C better than Python, in seven files and common/elf_file.py.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: with the option --libraries, it can
-# also be started for the check of defined_twice().
+# also be started for the check of defined_twice(). The version of LLVM and the
+# options are in the top-level Makefile.
 
 import hashlib
 import os
@@ -85,7 +86,8 @@ from common import command_line
 from common import elf_file
 from common import settings
 from common.elf_file import ImageError
-from toolchain import options
+
+LLVM_VERSION = settings.llvm_version()
 
 HELP = '''\
 Usage: python3 misc/scripts/check_image/elfcheck.py [--list]
@@ -120,7 +122,7 @@ llvm-symbolizer of LLVM %s. With them on the PATH, it runs without Docker:
 
 Exit status: 0 if every image is as it should be, or the libraries are, 1 if not
 (the messages say why), 2 if nothing was checked.
-''' % options.LLVM_VERSION
+''' % LLVM_VERSION
 
 
 # ----------------------------------------------------------------------------
@@ -202,7 +204,7 @@ ASSEMBLY = '.S'
 
 
 # ----------------------------------------------------------------------------
-# What toolchain.py calls
+# Checking an image, and the libraries of one
 # ----------------------------------------------------------------------------
 
 # Checks an image. If it is as it should be, its report is written.
@@ -315,7 +317,7 @@ def check_origin(image):
                 and NOT_LOADED.fullmatch(name) is None):
             messages.append('the linker added the section %s' % name)
 
-    version = 'clang version %s ' % options.LLVM_VERSION
+    version = 'clang version %s ' % LLVM_VERSION
     for unit in debug_info.read_compile_units(image.elf):
         if not unit.compiler.startswith(version):
             messages.append('%s was compiled by %s' % (unit.source,
@@ -370,8 +372,8 @@ def check_bytes(image, sanitize):
     return messages
 
 
-# Checks the machine code of a function against the options of
-# misc/scripts/toolchain:
+# Checks the machine code of a function against the options of the top-level
+# Makefile:
 # - every instruction is from a line of the source (-g), or it only moves a
 #   value between the registers and the frame or goes on in the function;
 # - no instruction that the processor doesn't have (-march, -mcpu) or that only

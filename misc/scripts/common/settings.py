@@ -24,6 +24,9 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # What several scripts have to know about the source tree.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: llvm_version() reads the version
+# from the top-level Makefile (it was in misc/scripts/toolchain/options.py).
 
 import os
 import sys
@@ -53,6 +56,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 # the place of the source tree. GDB gets the real name from the GDB_commands of
 # the build (set substitute-path).
 MAPPED_ROOT = '/src'
+
+
+# Returns the release of LLVM that the images are built with. The top-level
+# Makefile has it in this line:
+#
+#   LLVM_VERSION := 23.1.8
+def llvm_version():
+    name = os.path.join(ROOT, 'Makefile')
+    with open(name, encoding='utf-8') as file:
+        for line in file:
+            # split() splits the line at its spaces.
+            words = line.split()
+            if words[:2] == ['LLVM_VERSION', ':=']:
+                return words[2]
+    sys.exit('%s has no line LLVM_VERSION := ...' % name)
 
 
 # These lines run only if somebody starts this file, not if another script uses

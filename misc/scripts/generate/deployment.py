@@ -24,10 +24,14 @@
 # comments, for readers who know C better than Python. The option --arch, which
 # made no difference, is removed.
 #
+# Modified by Kirill Brazhnikov, 2026-12-27: the comments name the rules by
+# their new names.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # Makes the files of a project that its configuration, config.xml, gives.
-# misc/make/project.mk calls it with one of these commands:
+# misc/make/RULES.project and RULES.partition call it with one of these
+# commands:
 #
 #   kernel       make_kernel()          deployment.c of the kernel
 #   partition    make_partition()       deployment.c of a partition
@@ -58,9 +62,9 @@ HELP = '''\
 Usage: python3 misc/scripts/generate/deployment.py COMMAND
        python3 misc/scripts/generate/deployment.py -h | --help
 
-Makes the files of a project that its configuration gives. The Makefiles of the
-build (misc/make/project.mk) call it; it needs the packages of the build image.
-The commands:
+Makes the files of a project that its configuration gives. The rules of the
+build (misc/make/RULES.project) call it; it needs the packages of the build
+image. The commands:
 
   kernel CONFIG OUTPUT DIR...
              deployment.c of the kernel, from the config.xml of the project; DIR

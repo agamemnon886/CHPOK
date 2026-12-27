@@ -23,13 +23,13 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# What every Makefile of the build needs: the board, the directories, the
-# headers of each component, and how the tools are run. library.mk, project.mk
-# and hypervisor.mk include it.
+# What every Makefile of the build needs to know: the board, the directories,
+# the libraries, and how the rules show what they do. The top-level Makefile and
+# the rules include this file.
 #
 # The rules are for the GNU Make of the build image (4.3). The make of the host
-# only starts the container, so it may be any other: it doesn't read what is
-# behind READY in the files that include this one.
+# only starts the container, so it may be any other: it reads this file, but not
+# what is behind IN_DOCKER in the files that include it.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
 # tree; the files that the kernel and the hypervisor share are in libkernel.a,
@@ -39,7 +39,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the rules no longer have to work
 # with the make of the host (GNU Make 3.81 of macOS): everything is built in
-# Docker.
+# Docker. The options and the directories of headers are in the top-level
+# Makefile; csps/common and the parts of the hypervisor are libraries of their
+# own.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -67,65 +69,63 @@ SUFFIX := $(SUFFIX)$(if $(filter 1,$(COVERAGE)),-coverage)
 
 # Everything that a build makes is in OUT: the libraries in lib/, the rest in
 # the directory that its source has in the source tree. (A project with a kernel
-# of its own gives another OUT for it, see project.mk.)
+# of its own gives another OUT for it, see RULES.project.)
 OUT ?= $(ROOT)/build/$(BSP)$(SUFFIX)
 LIB = $(OUT)/lib
 
-# The directories of headers of each component (misc/scripts/toolchain has
-# their options and macros). coverage: jetos/kernel/coverage/coverage.c, which
-# is linked into the kernel. Of the headers of the libraries, the kernel sees
-# only the directory posix: others have the same names as its own (types.h,
-# config.h).
-HEADERS_kernel := $(addprefix $(ROOT)/jetos/,kernel/include \
-	csps/$(ARCH)/include bsps/$(BSP)/include libs/include/posix)
-HEADERS_coverage := $(HEADERS_kernel)
-HEADERS_hypervisor := $(addprefix $(ROOT)/hypervisor/,include \
-	csps/$(ARCH)/include bsps/$(BSP)/include)
-HEADERS_user := $(addprefix $(ROOT)/jetos/libs/,include include/posix \
-	include/$(ARCH))
-HEADERS_partition := $(HEADERS_user)
-# The header that every file of a partition includes first.
-FIRST_partition := -include $(ROOT)/jetos/libs/include/config.h
+# The directory of the Makefile, as it is seen from the top-level directory, and
+# where everything goes that is made of its files.
+HERE := $(CURDIR:$(ROOT)/%=%)
+OBJ := $(OUT)/$(HERE)
 
 # The libraries of the kernel, in the order in which it is linked, and their
-# directories. Then those of the partitions; syspart is only for x86_64.
-KERNEL_LIBS := kernel csp_$(ARCH) bsp_$(BSP)
-KERNEL_DIRS := jetos/kernel jetos/csps/$(ARCH) jetos/bsps/$(BSP)
+# directories. Then those of the partitions (syspart is only for x86_64) and
+# those of the hypervisor.
+KERNEL_LIBS := kernel csp_$(ARCH) csp_common bsp_$(BSP)
+KERNEL_DIRS := $(addprefix jetos/,kernel csps/$(ARCH) csps/common bsps/$(BSP))
 USER_LIBS := arinc653 core c m
 USER_DIRS := $(USER_LIBS:%=jetos/libs/lib%) \
 	$(if $(filter x86_64,$(ARCH)),jetos/syspart)
+HV_LIBS := hv_core hv_csp_$(ARCH) hv_csp_common hv_bsp_$(BSP)
+HV_DIRS := $(addprefix hypervisor/,core csps/$(ARCH) csps/common bsps/$(BSP))
 
-# The scripts of the build. toolchain.py runs the tools of LLVM.
+# The scripts of the build. constructs.py checks the C files of each library and
+# of each image, elfcheck.py the machine code of each image. If one of these
+# scripts changes (CHECKS), the images are made and checked again.
 SCRIPTS := $(ROOT)/misc/scripts
-TOOL := python3 $(SCRIPTS)/toolchain/toolchain.py --arch=$(ARCH) \
-	$(if $(filter 1,$(SANITIZE)),--sanitize) \
+CONSTRUCTS := python3 $(SCRIPTS)/check_source/constructs.py
+ELFCHECK := python3 $(SCRIPTS)/check_image/elfcheck.py
+ELFCHECK_FLAGS := $(if $(filter 1,$(SANITIZE)),--sanitize) \
 	$(if $(filter 1,$(COVERAGE)),--coverage)
-# What an object depends on, and what an image also depends on: if one of these
-# scripts changes, the objects or the images are made again.
-TOOLCHAIN := $(wildcard $(SCRIPTS)/toolchain/*.py) \
-	$(SCRIPTS)/common/settings.py
-CHECKS := $(TOOLCHAIN) $(SCRIPTS)/check_source/constructs.py \
-	$(wildcard $(SCRIPTS)/check_image/*.py) $(SCRIPTS)/common/elf_file.py
+CHECKS := $(SCRIPTS)/check_source/constructs.py \
+	$(wildcard $(SCRIPTS)/check_image/*.py $(SCRIPTS)/common/*.py)
 # Python keeps its compiled scripts here, not next to the scripts.
 export PYTHONPYCACHEPREFIX := $(ROOT)/build/pycache
 
-# V=1 shows the commands of the tools.
+# V=1 shows the commands. Without it, there is a short line for each file:
+# $(call say,CC,file).
 V ?= 0
 export V
+ifeq ($(V),1)
+Q :=
+say =
+else
+Q := @
+say = @printf '  %-7s %s\n' $(1) $(patsubst $(ROOT)/%,%,$(2))
+endif
 
-# $(call COMPILE,component,directories of headers,macros): the command that
-# makes an object ($@) of its source ($<).
-COMPILE = $(TOOL) cc $(1) $(FIRST_$(1)) $(addprefix -I,$(2) $(HEADERS_$(1))) \
-	$(addprefix -D,$(3)) -o $@ $(abspath $<)
+# $(call keep,text): writes a text into the file $@, but only if it has changed.
+# What depends on the file is made again when, for example, an option changes or
+# a source is removed.
+keep = @mkdir -p $(@D); echo '$(1)' | cmp -s - $@ || echo '$(1)' > $@
 
-# $(eval $(call KEPT,file,text)): a file with a text, written only when the text
-# has changed. What depends on the file is then made again when, for example, a
-# source is removed or a macro is added.
-define KEPT
-$(1): FORCE
-	@mkdir -p $$(@D)
-	@echo '$(2)' | cmp -s - $$@ || echo '$(2)' > $$@
-endef
+# $(call link,files): the command that links the image $@. The linker runs in
+# the top-level directory and gets every name as it is seen from there, so the
+# map of the image doesn't depend on the place of the source tree. An image also
+# depends on its linker script, which LDFLAGS names (-T).
+link = cd $(ROOT) && $(LD) $(LDFLAGS) \
+	$(patsubst $(ROOT)/%,%,-Map $@.map -o $@ $(1))
+LDSCRIPT = $(addprefix $(ROOT)/,$(filter %.lds,$(LDFLAGS)))
 
 .PHONY: FORCE
 FORCE:

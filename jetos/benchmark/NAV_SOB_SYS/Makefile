@@ -3,7 +3,11 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from
 # benchmark/NAV_SOB_SYS/Makefile.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
+# RULES.
 
 PARTITIONS := GPS_P PROC_P SOBE_P
+CFLAGS := $(COMMON_CFLAGS) $(PARTITION_CFLAGS)
 
-include ../../../misc/make/project.mk
+include ../../../misc/make/RULES

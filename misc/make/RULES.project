@@ -1,0 +1,189 @@
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# A project: an image of the kernel (pok.elf) with the images of its partitions
+# (part.elf). RULES includes this file for a Makefile that sets
+#
+#   PARTITIONS         the directories of the partitions, in the order of
+#                      config.xml; each has its own config.xml
+#   CFLAGS             the options of the C files of the partitions:
+#                      $(COMMON_CFLAGS) $(PARTITION_CFLAGS)
+#   <partition>_DIRS   the directories with the C files of a partition; by
+#                      default <partition>/src
+#   SYSTEM_PARTITIONS  the partitions that use jetos/syspart/ (System="true" in
+#                      their config.xml)
+#   CONFIG             the configuration; by default config.xml
+#   BOARDS             the boards that it is for; by default all
+#   KERNEL_DEFINES     macros for the kernel: the project then gets a kernel of
+#                      its own, compiled with them
+#
+# All but the first two are only set where they are needed.
+#
+# make builds the project (what it makes is in build/<board>/<directory of the
+# project>), make run also runs it in QEMU. The other targets are at the end.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
+# tree; a partition has only the objects of libsyspart.a that it uses; the
+# components of syspart are found by their headers; deployment.py no longer has
+# the option --arch.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: renamed from project.mk. The rules
+# of a partition are in RULES.partition; the tools of LLVM are called here, with
+# the options of the top-level Makefile. Everything is built in Docker.
+
+IMAGE := $(OBJ)/pok.elf
+CONFIG ?= config.xml
+
+ifndef IN_DOCKER
+# Called by hand: the top-level Makefile brings the libraries up to date and
+# then builds the project, in the build image.
+all:
+	@$(MAKE) -C $(ROOT) build DIRS=$(HERE)
+
+else ifeq ($(filter $(BSP),$(if $(BOARDS),$(BOARDS),$(BSP))),)
+all:
+	@echo "  $(HERE): only for $(BOARDS)"
+
+else
+# Nothing is compiled without options.
+ifneq ($(origin CFLAGS),file)
+$(error $(HERE)/Makefile needs a line \
+	CFLAGS := $$(COMMON_CFLAGS) $$(PARTITION_CFLAGS))
+endif
+
+all: $(IMAGE) $(OBJ)/GDB_commands
+
+# RULES.partition builds each partition, in a make of its own that gets CFLAGS
+# from here. After that, make looks at the time of its image again: what depends
+# on it is only made if it has changed.
+export CFLAGS
+.PHONY: $(PARTITIONS)
+$(PARTITIONS):
+	@$(MAKE) -f $(ROOT)/misc/make/RULES.partition PARTITION=$@ \
+		DIRS="$(or $($@_DIRS),$@/src)" \
+		SYSTEM=$(filter $@,$(SYSTEM_PARTITIONS))
+STRIPPED := $(PARTITIONS:%=$(OBJ)/%/part_stripped.elf)
+$(STRIPPED): $(PARTITIONS)
+	@:
+
+# The libraries of the kernel. With KERNEL_DEFINES, the project has its own.
+KERNEL_OUT := $(if $(KERNEL_DEFINES),$(OBJ)/own-kernel,$(OUT))
+KERNEL := $(KERNEL_LIBS:%=$(KERNEL_OUT)/lib/lib%.a)
+ifdef KERNEL_DEFINES
+.PHONY: own-kernel
+own-kernel:
+	+@for d in $(KERNEL_DIRS); do $(MAKE) -C $(ROOT)/$$d \
+		OUT=$(KERNEL_OUT) DEFINES="$(KERNEL_DEFINES)" || exit 1; done
+$(KERNEL): own-kernel
+	@:
+endif
+
+# What deployment.py makes of the configuration. The archive has the images of
+# the partitions without what isn't loaded, one after another (partitions.bin),
+# and their sizes (sizes.c). GDB reads the symbols from the part.elf of each
+# partition.
+DEPLOYMENT := python3 $(SCRIPTS)/generate/deployment.py
+$(OBJ)/deployment.c: $(CONFIG) $(OBJ)/options
+	$(call say,GEN,$@)
+	$(Q)$(DEPLOYMENT) kernel $(abspath $<) $@ $(PARTITIONS)
+$(OBJ)/GDB_commands: $(CONFIG) $(OBJ)/options
+	$(call say,GEN,$@)
+	$(Q)$(DEPLOYMENT) gdb $(abspath $<) $@ $(PARTITIONS:%=$(OBJ)/%/part.elf)
+$(OBJ)/sizes.c: $(STRIPPED) $(OBJ)/options
+	$(call say,GEN,$@)
+	$(Q)$(DEPLOYMENT) archive $@ $(OBJ)/partitions.bin $(STRIPPED)
+
+# These files belong to the kernel, so they are compiled as its own files are.
+# The archive becomes a section of sizes.o; without the flags, the linker would
+# leave it out of the image. With COVERAGE=1, there is also the code that prints
+# the counters (jetos/kernel/coverage), which has none itself.
+KERNEL_CFLAGS := $(COMMON_CFLAGS) $(JETOS_CFLAGS) $(KERNEL_DEFINES:%=-D%)
+$(OBJ)/deployment.o: $(OBJ)/deployment.c $(OBJ)/options
+	$(call say,CC,$<)
+	$(Q)$(CC) $(KERNEL_CFLAGS) -c -o $@ $<
+$(OBJ)/sizes.o: $(OBJ)/sizes.c $(OBJ)/options
+	$(call say,CC,$<)
+	$(Q)$(CC) $(KERNEL_CFLAGS) -c -o $@ $<
+	$(Q)$(OBJCOPY) --add-section .archive2=$(OBJ)/partitions.bin \
+		--set-section-flags .archive2=alloc,load,contents,data $@
+$(OBJ)/coverage.o: $(ROOT)/jetos/kernel/coverage/coverage.c $(OBJ)/options
+	$(call say,CC,$<)
+	$(Q)$(CC) $(filter-out -fprofile-% -fcoverage-%,$(KERNEL_CFLAGS)) \
+		-c -o $@ $<
+
+# The image of the kernel has everything of its libraries, also what nothing
+# refers to.
+OBJECTS := $(OBJ)/sizes.o $(OBJ)/deployment.o
+ifeq ($(COVERAGE),1)
+OBJECTS := $(OBJECTS) $(OBJ)/coverage.o
+endif
+LDFLAGS := $(COMMON_LDFLAGS) $(JETOS_LDFLAGS)
+$(IMAGE): $(OBJECTS) $(KERNEL) $(LDSCRIPT) $(OBJ)/link $(CHECKS)
+	$(call say,LD,$@)
+	$(Q)rm -f $@ $@.map
+	$(Q)$(CONSTRUCTS) $(OBJECTS:.o=.d)
+	$(Q)$(ELFCHECK) --libraries $(KERNEL)
+	$(Q)$(call link,$(OBJ)/sizes.o --whole-archive $(KERNEL) \
+		--no-whole-archive $(filter-out %/sizes.o,$(OBJECTS)))
+	$(Q)$(ELFCHECK) $(ELFCHECK_FLAGS) $@
+
+# As in RULES: what is compiled again, and what is linked again.
+$(OBJ)/options: FORCE
+	$(call keep,$(LLVM_VERSION) $(PARTITIONS): $(KERNEL_CFLAGS))
+$(OBJ)/link: FORCE
+	$(call keep,$(LDFLAGS) $(OBJECTS) $(KERNEL))
+
+-include $(OBJ)/deployment.c.d $(OBJ)/GDB_commands.d $(OBJECTS:.o=.d)
+
+endif
+
+# Running the project on the host, whose QEMU and GDB are used.
+#   run         in QEMU, with the console in the terminal (Ctrl-A X quits)
+#   run-tap     the same with a network card on tap0
+#               (misc/scripts/network_demo/setup-tap_nobr.sh)
+#   run-gdb     in QEMU, which waits for GDB on the second serial port
+#   debug-gdb   GDB for it, with all partitions (see "Debugging" in README.md)
+#   run-stopped in QEMU, which waits for GDB before the first instruction
+#   debug       GDB for it: QEMU's own server, which knows no partitions
+GDB ?= gdb-multiarch
+GDB_PORT ?= 8000
+TAP := -netdev tap,id=tap0,ifname=tap0,script=no,downscript=no \
+	-device virtio-net-pci,netdev=tap0
+.PHONY: run run-tap run-gdb debug-gdb run-stopped debug
+run: all
+	$(QEMU) -nographic $(QEMU_EXTRA_FLAGS) -kernel $(IMAGE)
+run-tap: all
+	$(QEMU) -nographic $(TAP) $(QEMU_EXTRA_FLAGS) -kernel $(IMAGE)
+run-gdb: all
+	$(QEMU) -display none -serial stdio \
+		-serial tcp:127.0.0.1:$(GDB_PORT),server=on,wait=on \
+		$(QEMU_EXTRA_FLAGS) -kernel $(IMAGE)
+debug-gdb:
+	$(GDB) $(IMAGE) -ex 'source $(OBJ)/GDB_commands' \
+		-ex 'target extended-remote 127.0.0.1:$(GDB_PORT)'
+run-stopped: all
+	$(QEMU) -nographic -S -s $(QEMU_EXTRA_FLAGS) -kernel $(IMAGE)
+debug:
+	$(GDB) $(IMAGE) -ex 'target remote :1234'

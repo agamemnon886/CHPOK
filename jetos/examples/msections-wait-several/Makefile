@@ -3,7 +3,11 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from
 # examples/msections-wait-several/Makefile.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
+# RULES.
 
 PARTITIONS := P1
+CFLAGS := $(COMMON_CFLAGS) $(PARTITION_CFLAGS)
 
-include ../../../misc/make/project.mk
+include ../../../misc/make/RULES

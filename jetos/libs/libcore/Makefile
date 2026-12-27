@@ -3,9 +3,12 @@
 #
 # libcore.a: what the other libraries and a partition need to run on the kernel:
 # the system calls, the start of the partition, its memory.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
+# RULES.
 
-NAME := core
-COMPONENT := user
+LIBRARY := core
+CFLAGS := $(COMMON_CFLAGS) $(LIBS_CFLAGS)
 SOURCES = $(sort $(wildcard $(ARCH)/*.c)) $(sort $(wildcard *.c))
 
-include ../../../misc/make/library.mk
+include ../../../misc/make/RULES

@@ -5,9 +5,12 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from
 # kernel/bsps/arm64-qemu/Makefile; the sources are in src/.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
+# RULES.
 
-NAME := bsp_arm64-qemu
-COMPONENT := kernel
+LIBRARY := bsp_arm64-qemu
+CFLAGS := $(COMMON_CFLAGS) $(JETOS_CFLAGS)
 SOURCES := $(sort $(wildcard src/*.c src/*.S))
 
-include ../../../misc/make/library.mk
+include ../../../misc/make/RULES

@@ -76,7 +76,7 @@
 #   make help            # show this help
 #
 # make also works in the directory of an example, a test, a benchmark or a
-# library: it builds only that (make run runs it, see misc/make/project.mk).
+# library: it builds only that (make run runs it, see misc/make/RULES.project).
 #
 # Variables:
 #   BSP=<board>          # target board: x86_64-qemu (default) or arm64-qemu
@@ -202,11 +202,239 @@
 # the documents are those of the directories docs.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: everything is built in Docker: the
-# build on the host (NATIVE=1) is removed.
+# build on the host (NATIVE=1) is removed. The options of the compiler and of
+# the linker are here; they were in misc/scripts/toolchain/options.py and
+# haven't changed.
 
 include misc/make/config.mk
 
 .DEFAULT_GOAL := all
+
+# ----------------------------------------------------------------------------
+# The options of the compiler and of the linker
+# ----------------------------------------------------------------------------
+#
+# All of them are here. A component puts its own together from them, in one line
+# of its Makefile:
+#
+#   the kernel, its csps and bsps     $(COMMON_CFLAGS) $(JETOS_CFLAGS)
+#   the libraries of the partitions   $(COMMON_CFLAGS) $(LIBS_CFLAGS)
+#   tests, examples and benchmarks    $(COMMON_CFLAGS) $(PARTITION_CFLAGS)
+#   the hypervisor                    $(COMMON_CFLAGS) $(HV_CFLAGS)
+#
+# README.md ("Building") has a table of them. No option of the -ffast-math
+# family, no -mfpmath=, no processor of the build machine (-march=native) and no
+# optimization belongs here.
+
+# The tools, and the release of LLVM that the images are built and tested with.
+# misc/docker/Dockerfile installs it, and the build stops with any other one.
+LLVM_VERSION := 23.1.8
+CC := clang
+AR := llvm-ar
+LD := ld.lld
+OBJCOPY := llvm-objcopy
+
+# The target of the C and assembly files, for each architecture: a bare-metal
+# triple, and the processor, the code model and the ABI by their names, so that
+# nothing is left to a default. The atomic operations of arm64 are instructions,
+# not calls of a run-time library, and no instruction is added for the
+# protection of branches (endbr64 on x86_64, PAC and BTI on arm64).
+TARGET_x86_64 := --target=x86_64-unknown-none-elf -march=x86-64 \
+	-mtune=generic -mcmodel=small -fcf-protection=none
+TARGET_arm64 := --target=aarch64-unknown-none-elf -mcpu=cortex-a53 \
+	-mtune=cortex-a53 -mabi=aapcs -mcmodel=small -mno-outline-atomics \
+	-mbranch-protection=none
+COMMON_CFLAGS := $(TARGET_$(ARCH))
+
+# The language: C17 for all code, with no other extensions than those that have
+# a reserved name (__asm__, __attribute__, ...), and every warning is an error.
+# __DATE__, __TIME__ and arrays of variable length are errors, too. The code is
+# freestanding: no header of the compiler or of the build machine is found, and
+# no function is taken for the one of the standard library that has its name.
+COMMON_CFLAGS += -std=c17 -pedantic-errors -Wall -Wextra -Werror \
+	-Wdate-time -Wvla -ffreestanding -fno-builtin -nostdinc
+
+# The layout of the data that the C standard leaves to the implementation. A
+# plain char is signed on both architectures (the default of arm64 is unsigned).
+COMMON_CFLAGS += -fsigned-char -fno-short-enums -fno-short-wchar \
+	-fsigned-bitfields
+
+# The generated code follows the source: no optimization, every call is a call
+# that returns, every function has a frame, and a switch is made of comparisons
+# and branches instead of a table of addresses.
+COMMON_CFLAGS += -O0 -fno-inline -fno-optimize-sibling-calls \
+	-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-jump-tables
+
+# What the compiler must not take for granted: that pointers to different types
+# point to different objects, that a signed operation doesn't overflow (it
+# wraps), and that an address which is used isn't null.
+COMMON_CFLAGS += -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks
+
+# Floating-point operations are those of the source, in its order: a*b+c isn't
+# joined into one operation, and nothing of the -ffast-math family is on.
+COMMON_CFLAGS += -ffp-contract=off -fno-fast-math -fsigned-zeros \
+	-fno-associative-math -fno-reciprocal-math
+
+# Nothing is added that the source doesn't ask for: no tables for exceptions, no
+# checks of the stack, no indirection for code that can be moved, no sections
+# for the linker's optimizations. An object that is defined twice is an error.
+COMMON_CFLAGS += -fno-common -fno-exceptions -fno-rtti \
+	-fno-use-cxa-atexit -fno-stack-protector -fno-pic -fno-pie \
+	-fno-asynchronous-unwind-tables -fno-unwind-tables -fno-addrsig
+
+# The debug information, which isn't loaded. It has /src instead of the real
+# name of the top-level directory (MAPPED_ROOT in misc/scripts/common/
+# settings.py). The rules give the sources by their absolute names, so the
+# directory of the compilation doesn't matter: the debug information always has
+# the same one.
+DEBUG := -g -gdwarf-5 -ffile-prefix-map=$(ROOT)/=/src/ \
+	-ffile-compilation-dir=/src
+COMMON_CFLAGS += $(DEBUG)
+
+# Two files next to each object, which have no effect on the code. The .su file
+# has the stack that each function uses: misc/scripts/stack_usage works out from
+# it and from the machine code what a whole image needs of its stacks. The .d
+# file has the names of the headers: make compiles the file again when one of
+# them changes, and the check for constructs (constructs.py) reads them.
+HEADERS := -MMD -MP
+COMMON_CFLAGS += -fstack-usage $(HEADERS)
+
+# The most bytes of the stack that a function itself may use: one that uses more
+# is an error. The largest frames are 288 bytes in the kernel, 1568 in the
+# libraries (powl() of arm64) and 2184 in the partitions (tests/libm); the main
+# process of a partition has 8192 for all its functions together. The checks and
+# counters of SANITIZE=1 and COVERAGE=1 make the frames up to ten times as
+# large.
+KERNEL_FRAME := 512
+LIBS_FRAME := 2048
+PARTITION_FRAME := 4096
+ifneq ($(filter 1,$(SANITIZE) $(COVERAGE)),)
+KERNEL_FRAME := 4096
+LIBS_FRAME := 4096
+endif
+
+# The code of the kernel and of the hypervisor. They don't save the
+# floating-point registers on entry, so they must not use them. On x86_64, their
+# interrupts are taken on the same stack, so there is no red zone. On arm64, the
+# early boot code runs with the MMU off, where unaligned accesses fault.
+PRIVILEGED_x86_64 := -mgeneral-regs-only -mno-red-zone
+PRIVILEGED_arm64 := -mgeneral-regs-only -mstrict-align
+PRIVILEGED := $(PRIVILEGED_$(ARCH)) -Wframe-larger-than=$(KERNEL_FRAME)
+
+# The kernel, with its CPU and board support packages. __JETOS_KERNEL__ tells
+# the shared headers that they are compiled for the kernel (<errno.h> then has
+# no errno: only the libraries define it). Of the headers of the libraries, the
+# kernel sees only the directory posix: others have the same names as its own
+# (types.h, config.h).
+JETOS_CFLAGS := $(PRIVILEGED) -D__JETOS_KERNEL__ \
+	$(addprefix -I$(ROOT)/jetos/,kernel/include csps/$(ARCH)/include \
+	bsps/$(BSP)/include libs/include/posix)
+
+# The hypervisor, with its packages.
+HV_CFLAGS := $(PRIVILEGED) $(addprefix -I$(ROOT)/hypervisor/,include \
+	csps/$(ARCH)/include bsps/$(BSP)/include)
+
+# The code that runs in the partitions. Its floating-point operations keep the
+# rounding direction and the exceptions that the environment asks for (without
+# -ffp-model=strict, clang computes constant expressions itself). This option
+# also stands for those of COMMON_CFLAGS for floating-point operations, and
+# gives them the same values. The operations are computed in the format of their
+# type (FLT_EVAL_METHOD is 0).
+# __STDC_NO_COMPLEX__ and __STDC_NO_THREADS__ say that the C library provides
+# neither <complex.h> nor <threads.h>; the compiler doesn't define them by
+# itself.
+UNPRIVILEGED := -ffp-model=strict -ffp-eval-method=source \
+	-D__STDC_NO_COMPLEX__=1 -D__STDC_NO_THREADS__=1 \
+	$(addprefix -I$(ROOT)/jetos/libs/,include include/posix \
+	include/$(ARCH))
+
+# The libraries of the partitions (jetos/libs) and jetos/syspart. Then the
+# partitions themselves: each of their files includes config.h first.
+LIBS_CFLAGS := $(UNPRIVILEGED) -Wframe-larger-than=$(LIBS_FRAME)
+PARTITION_CFLAGS := $(UNPRIVILEGED) -Wframe-larger-than=$(PARTITION_FRAME) \
+	-include $(ROOT)/jetos/libs/include/config.h
+
+# The assembly files. They have no section .note.GNU-stack, without which a
+# linker may take the stack to be executable.
+COMMON_ASFLAGS := $(TARGET_$(ARCH)) -Wall -Wextra -Werror -nostdinc \
+	$(DEBUG) -Wa,--fatal-warnings -Wa,--noexecstack $(HEADERS)
+
+# The images (pok.elf, part.elf, hv.elf). The linker is called directly, never
+# through the compiler, so that it adds no file and no library. It changes no
+# instruction (--no-relax). The linker scripts give every segment and the place
+# of every section: a section that they don't name is an error
+# (--orphan-handling=error). The map of the image, which is written next to it,
+# also has the objects that use each symbol (--cref).
+EMULATION_x86_64 := elf_x86_64
+EMULATION_arm64 := aarch64elf
+COMMON_LDFLAGS := -m $(EMULATION_$(ARCH)) -static -nostdlib --no-pie \
+	--no-relax -z norelro -z noexecstack -z max-page-size=4096 \
+	--build-id=none --orphan-handling=error --fatal-warnings --cref
+
+# The linker script of each of them, from the top-level directory.
+JETOS_LDFLAGS := -T jetos/bsps/$(BSP)/ldscripts/kernel.lds
+PARTITION_LDFLAGS := -T jetos/bsps/$(BSP)/ldscripts/partition.lds
+HV_LDFLAGS := -T hypervisor/bsps/$(BSP)/ldscripts/hv.lds
+
+# SANITIZE=1: the C code checks for undefined behaviour (signed overflow,
+# shifts, bounds, null and misaligned pointers, conversions of floating-point
+# numbers, ...). A failed check executes a trapping instruction (ud2 on x86_64,
+# brk on arm64), which the kernel reports as an exception of the kernel or of
+# the partition: there is no run-time library to print a message. The code grows
+# by about three times. This is a build for testing only, not the one that is
+# delivered. With -fwrapv, the group "undefined" has no check of signed
+# overflow, which is asked for by its name. -fno-delete-null-pointer-checks is
+# left out: with it, null would be an address like any other, and the check of
+# what is added to a pointer wouldn't notice it.
+ifeq ($(SANITIZE),1)
+COMMON_CFLAGS := $(filter-out -fno-delete-null-pointer-checks, \
+	$(COMMON_CFLAGS)) -fsanitize=undefined \
+	-fsanitize=signed-integer-overflow -fsanitize-trap=undefined
+endif
+
+# COVERAGE=1: the code of the kernel and of the libraries counts how often each
+# part of it runs, and notes how the conditions of each decision come out
+# (MC/DC). The counters are raised with atomic operations: an interrupt between
+# reading and writing a counter would lose counts. The calls of five functions
+# of the kernel go through functions of jetos/kernel/coverage/coverage.c, which
+# adds up and prints the counters (--wrap): so the objects of the kernel are the
+# same as without it. This is a build for measuring only, not the one that is
+# delivered.
+ifeq ($(COVERAGE),1)
+COUNTERS := -fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc \
+	-fprofile-update=atomic
+JETOS_CFLAGS += $(COUNTERS)
+LIBS_CFLAGS += $(COUNTERS)
+JETOS_LDFLAGS += $(addprefix --wrap=,pok_sched_start jet_loader_elf_load \
+	jet_console_write jet_on_tick pok_fatal)
+endif
+
+# The functions of the kernel need larger stacks in both builds (<asp/arch.h>).
+ifneq ($(filter 1,$(SANITIZE) $(COVERAGE)),)
+JETOS_CFLAGS += -DKERNEL_STACK_SIZE_DEFAULT=32768
+endif
+
+# The Makefiles of the components and the rules get them in the environment.
+OPTIONS := LLVM_VERSION CC AR LD OBJCOPY COMMON_CFLAGS JETOS_CFLAGS \
+	LIBS_CFLAGS PARTITION_CFLAGS HV_CFLAGS COMMON_ASFLAGS COMMON_LDFLAGS \
+	JETOS_LDFLAGS PARTITION_LDFLAGS HV_LDFLAGS
+export $(OPTIONS)
+
+# Nobody changes them from outside: "make CFLAGS=-O2" stops the build ...
+CHANGED := $(strip $(foreach v,CFLAGS ASFLAGS LDFLAGS $(OPTIONS), \
+	$(if $(filter command line,$(origin $(v))),$(v))))
+ifneq ($(CHANGED),)
+$(error $(CHANGED): only the top-level Makefile sets the options)
+endif
+# ... and so does a Makefile that sets one (SETS_OPTION) in any other way than
+# by the line of its component (OPTION_LINE). The target tools looks for them,
+# with these two regular expressions. SETS_OPTION finds the name of a variable
+# with options or of a tool that has =, :=, +=, ?=, != or nothing (define) after
+# it.
+SETS_OPTION := (^|[^A-Za-z_])([A-Z_]*FLAGS|CC|AR|LD|OBJCOPY)[[:space:]]*
+SETS_OPTION := $(SETS_OPTION)([:+?!]*=|$$)
+OPTION_LINE := CFLAGS := \$$\(COMMON_CFLAGS\) \
+	\$$\((JETOS|LIBS|PARTITION|HV)_CFLAGS\)$$
 
 # The projects: the directories with a Makefile.
 projects = $(patsubst %/Makefile,%,$(sort $(wildcard $(1))))
@@ -270,22 +498,32 @@ tests:
 # this file again, with IN_DOCKER, and builds.
 .PHONY: build build-hv library
 ifdef IN_DOCKER
-# The right tools.
+# Before anything is built: no other Makefile sets an option in its own way, and
+# the tools are the right ones.
 .PHONY: tools
 tools:
-	@python3 misc/scripts/toolchain/toolchain.py version
+	@lines=$$(grep -rnE --include=Makefile --include='*.mk' \
+		'$(SETS_OPTION)' jetos hypervisor tests) || exit 1; \
+	! printf '%s\n' "$$lines" | grep -vE ':[0-9]+:$(OPTION_LINE)' >&2 \
+		|| { echo "A Makefile sets its options only by the line" \
+		'CFLAGS := $$(COMMON_CFLAGS) $$(<component>_CFLAGS)' >&2; \
+		exit 1; }
+	@for tool in $(CC) $(LD); do $$tool --version | \
+		grep -qE '(clang version|LLD) $(LLVM_VERSION) ' || { \
+		echo "$$tool isn't of LLVM $(LLVM_VERSION), which JetOS is" \
+		"built with" >&2; exit 1; }; done
 
-LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) hypervisor)
+LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) $(HV_DIRS))
 .PHONY: $(LIBRARIES)
 $(LIBRARIES): library/%: tools
-	@$(MAKE) -C $* READY=1
+	@$(MAKE) -C $*
 
 library: $(DIR:%=library/%)
 
 PROJECTS := $(DIRS:%=project/%)
 .PHONY: $(PROJECTS)
-$(PROJECTS): project/%: $(filter-out %/hypervisor,$(LIBRARIES))
-	@$(MAKE) -C $* READY=1
+$(PROJECTS): project/%: $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS))
+	@$(MAKE) -C $*
 
 build: $(PROJECTS)
 
@@ -294,8 +532,8 @@ SYSTEMS := $(CONFIGS:%=system/%)
 vms: tools
 	@projects=$$(python3 hypervisor/scripts/hvconfig.py \
 		--projects $(CONFIGS)) && $(MAKE) build DIRS="$$projects"
-$(SYSTEMS): system/%: vms library/hypervisor
-	@$(MAKE) -f misc/make/hypervisor.mk CONFIG=$*
+$(SYSTEMS): system/%: vms $(HV_DIRS:%=library/%)
+	@$(MAKE) -f misc/make/RULES.hypervisor CONFIG=$*
 
 build-hv: $(SYSTEMS)
 else
@@ -460,7 +698,7 @@ clean-benchmarks:
 clean-tests:
 	rm -rf build/*/tests
 clean-hv:
-	rm -rf build/*/hypervisor build/*/lib/libhv.a build/*/tests/hypervisor
+	rm -rf build/*/hypervisor build/*/lib/libhv_*.a build/*/tests/hypervisor
 
 list:
 	@echo $(EXAMPLES)

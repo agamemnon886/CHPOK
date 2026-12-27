@@ -3,8 +3,6 @@ The scripts of the build
 
 Each directory has one job, and a README that says what its files do:
 
-    toolchain/      runs clang, ld.lld and the other tools of LLVM, with the
-                    options of each component
     generate/       makes deployment.c and GDB_commands from the config.xml
                     of a project
     check_source/   checks the C files: forbidden constructs, requirements,
@@ -25,8 +23,7 @@ Who runs them
 
 make does, so you rarely start one by hand:
 
-    make <example>        generate/deployment.py and toolchain/toolchain.py,
-                          which also runs check_source/constructs.py and
+    make <example>        generate/deployment.py, check_source/constructs.py and
                           check_image/elfcheck.py
     make objlist          check_image/elfcheck.py --list
     make stack-report     stack_usage/stack_usage.py

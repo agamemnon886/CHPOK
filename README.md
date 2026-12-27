@@ -44,7 +44,6 @@ JetOS supports x86_64 and arm64 (AArch64).
       make/               the common parts of the Makefiles
       scripts/            the scripts of the build; each directory has a
                           README:
-        toolchain/        run clang, ld.lld and the other tools of LLVM
         generate/         make deployment.c and GDB_commands
         check_source/     check the C files, their headers and requirements
         check_image/      check the machine code of the images
@@ -167,14 +166,29 @@ is started without arguments, what it is for and how to run it.
 
 The compiler is clang, for both architectures (`--target=`), with the
 linker `ld.lld` and the binary tools of LLVM; no GCC and no run-time
-library of a compiler is used. `misc/scripts/toolchain` holds the version
+library of a compiler is used. The top-level `Makefile` has the version
 (23.1.8, which `misc/docker/Dockerfile` installs from the official release;
-the build stops with any other) and the options of each component: the
-kernel, the hypervisor, the code of the partitions, the assembly files and
-the links. The Makefiles run every tool through this script, which adds
-the options itself: a Makefile gives only the names of the files,
-directories of headers (`-I`), macros (`-D`) and a header to
-include first (`-include`). Any other option in a Makefile stops the build.
+the build stops with any other) and all options:
+
+| Variable | The options of |
+|---|---|
+| `COMMON_CFLAGS` | every C file |
+| `JETOS_CFLAGS` | the kernel with its packages (`jetos/kernel`, `jetos/csps`, `jetos/bsps`) |
+| `LIBS_CFLAGS` | the libraries of the partitions (`jetos/libs`, `jetos/syspart`) |
+| `PARTITION_CFLAGS` | the partitions: tests, examples and benchmarks |
+| `HV_CFLAGS` | the hypervisor with its packages |
+| `COMMON_ASFLAGS` | every assembly file |
+| `COMMON_LDFLAGS` | every image |
+| `JETOS_LDFLAGS`, `PARTITION_LDFLAGS`, `HV_LDFLAGS` | the images of the kernel (`pok.elf`), of a partition (`part.elf`) and of the hypervisor (`hv.elf`): the linker script |
+
+The Makefile of each component puts its options together in one line, for
+example that of the kernel:
+
+    CFLAGS := $(COMMON_CFLAGS) $(JETOS_CFLAGS)
+
+The build stops if a Makefile sets an option in any other way or has no such
+line, and also with `make CFLAGS=...`. If an option changes, everything that has
+it is built again.
 
 All code is C17. A GNU extension is an error, except those with a reserved
 name (`__asm__`, `__attribute__`, `__typeof__`, `__builtin_...`) and one
@@ -191,7 +205,7 @@ stops the build too, and nothing is optimized. The options of the C files:
 | Floating-point operations as they are written | `-ffp-contract=off -fno-fast-math -fsigned-zeros -fno-associative-math -fno-reciprocal-math` |
 | Nothing that the source doesn't ask for | `-fno-common -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-stack-protector -fno-pic -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-addrsig` |
 | Debug information that doesn't depend on the place of the source tree, and the stack of each function (a `.su` file next to the object) | `-g -gdwarf-5 -ffile-prefix-map=<root>/=/src/ -ffile-compilation-dir=/src -fstack-usage` |
-| A function that uses too much of the stack by itself is an error: more than 512 bytes in the kernel and the hypervisor, 2048 in libpok and syspart, 4096 in a partition (4096 everywhere with `SANITIZE=1` and `COVERAGE=1`) | `-Wframe-larger-than=<bytes>` |
+| A function that uses too much of the stack by itself is an error: more than 512 bytes in the kernel and the hypervisor, 2048 in the libraries of the partitions, 4096 in a partition (4096 everywhere with `SANITIZE=1` and `COVERAGE=1`) | `-Wframe-larger-than=<bytes>` |
 | Only the kernel and the hypervisor: no floating-point registers; no red zone on x86_64, no unaligned accesses on arm64 | `-mgeneral-regs-only` and `-mno-red-zone` or `-mstrict-align` |
 | Only the partitions: the rounding direction and the exceptions of `<fenv.h>`, operations in the format of their type | `-ffp-model=strict -ffp-eval-method=source` |
 | No effect on the code: the names of the headers of each file, for `make` (a `.d` file next to the object) | `-MMD -MP` |
@@ -201,7 +215,7 @@ stops the build too, and nothing is optimized. The options of the C files:
 with which an addition to a null pointer wouldn't be checked. `COVERAGE=1`
 adds `-fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc
 -fprofile-update=atomic` to the options of the kernel and of the libraries
-(libpok, syspart), and `--wrap=<function>` for five functions of the kernel to
+of the partitions, and `--wrap=<function>` for five functions of the kernel to
 the link of its image, see "Coverage". The assembly
 files have the options of the target, of the warnings and of the debug
 information, and `-Wa,--fatal-warnings -Wa,--noexecstack`. The linker
@@ -267,26 +281,38 @@ or, without make:
 ### The Makefiles
 
 Each library and each project (an example, a test or a benchmark) has a short
-Makefile, which says what it consists of. How that is built is in `misc/make`:
+Makefile, which says what it consists of and with which options it is compiled.
+How it is built is in `misc/make`:
 
 | File | What it has |
 |---|---|
-| `config.mk` | what all others need: the board, the directories of headers of each component, how the tools are called |
-| `library.mk` | a library, `lib<name>.a` |
-| `project.mk` | a project: the image of a kernel (`pok.elf`) with the images of its partitions (`part.elf`) |
+| `RULES` | how files are compiled and libraries are made; every Makefile includes it as its last line |
+| `RULES.project` | a project: the image of a kernel (`pok.elf`) with the images of its partitions |
+| `RULES.partition` | the image of one partition (`part.elf`) |
+| `RULES.hypervisor` | the hypervisor with its virtual machines (`hv.elf`) |
+| `config.mk` | what all others need to know: the board, the directories, the libraries |
 | `projects.mk` | all projects of a directory (`jetos/examples`, `jetos/benchmark`, `tests`) |
-| `hypervisor.mk` | the hypervisor with its virtual machines (`hv.elf`) |
 | `docs.mk` | the documents |
 
+The Makefile of a library has its name, its options and its C and assembly
+files. If it has headers for itself, `PRIVATE` names their directories:
+
+    LIBRARY := kernel
+    CFLAGS := $(COMMON_CFLAGS) $(JETOS_CFLAGS)
+    SOURCES := $(sort $(wildcard core/*.c)) $(sort $(wildcard debug/*.c))
+    include ../../misc/make/RULES
+
 The Makefile of a project has the directories of its partitions, in the order
-of `config.xml`, and what isn't as usual:
+of `config.xml`, their options, and what isn't as usual:
 
     PARTITIONS := P1 P2
-    include ../../../misc/make/project.mk
+    CFLAGS := $(COMMON_CFLAGS) $(PARTITION_CFLAGS)
+    include ../../../misc/make/RULES
 
 | Variable | Meaning |
 |---|---|
 | `PARTITIONS` | the partitions; each directory has a `config.xml` and its C files in `src/` |
+| `CFLAGS` | the options of their C files, always as above. The files that the build makes for the kernel (`deployment.c`) have those of the kernel |
 | `<partition>_DIRS` | other directories with C files of a partition than `<partition>/src` |
 | `SYSTEM_PARTITIONS` | the partitions that use `jetos/syspart/` (`System="true"` in their `config.xml`) |
 | `CONFIG` | another configuration than `config.xml` |
@@ -469,7 +495,7 @@ All code, that of the kernel and the hypervisor too, is built with
 profile has no files, processes, signals, threads, wide characters,
 complex numbers or environment: the code of the partitions is compiled
 with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
-(`MACROS` in `misc/scripts/toolchain`).
+(`LIBS_CFLAGS` and `PARTITION_CFLAGS` in the top-level `Makefile`).
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on
   arm64, which has no instruction for it: `jetos/libs/libm/arm64/softfloat`
@@ -978,7 +1004,8 @@ is a GDB thread:
 
 ### Files
 
-    hypervisor/Makefile         libhv.a (misc/make/hypervisor.mk links it)
+    hypervisor/Makefile         its libraries, one for core/ and one for each
+                                package (misc/make/RULES.hypervisor links them)
     hypervisor/scripts/         (see its README)
       hvconfig.py               makes the files of a configuration;
                                 configuration.py, vm_image.py and

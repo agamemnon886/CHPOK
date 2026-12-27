@@ -5,13 +5,16 @@
 # (x86_64 only). The NE2000 driver isn't built.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from syspart/Makefile.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
+# RULES.
 
-NAME := syspart
-COMPONENT := user
+LIBRARY := syspart
+CFLAGS := $(COMMON_CFLAGS) $(LIBS_CFLAGS)
 DRIVERS := pci qemu_vga radeon
 COMPONENTS := arinc udp_ip mac virtio arp
 SOURCES := $(foreach d,$(DRIVERS:%=drivers/%) $(COMPONENTS:%=components/%), \
 	$(sort $(wildcard $(d)/*.c))) pool.c
 PRIVATE := include
 
-include ../../misc/make/library.mk
+include ../../misc/make/RULES

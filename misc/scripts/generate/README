@@ -1,7 +1,8 @@
 generate: files made from config.xml
 ====================================
 
-    deployment.py       makes the files; misc/make/project.mk calls it
+    deployment.py       makes the files; misc/make/RULES.project and
+                        RULES.partition call it
     config_reader.py    reads config.xml
     config_data.py      the configuration that was read, as structures
     template.py         fills in a template of misc/templates

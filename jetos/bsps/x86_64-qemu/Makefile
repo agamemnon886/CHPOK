@@ -6,10 +6,13 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from
 # kernel/bsps/x86_64-qemu/Makefile; the sources are in src/, the private headers
 # in include/private/.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
+# RULES.
 
-NAME := bsp_x86_64-qemu
-COMPONENT := kernel
+LIBRARY := bsp_x86_64-qemu
+CFLAGS := $(COMMON_CFLAGS) $(JETOS_CFLAGS)
 SOURCES := $(sort $(wildcard src/*.c src/*.S))
 PRIVATE := include/private
 
-include ../../../misc/make/library.mk
+include ../../../misc/make/RULES

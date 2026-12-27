@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # Makes the files of a hypervisor that its configuration, config.xml, gives.
-# misc/make/hypervisor.mk calls it. The steps:
+# misc/make/RULES.hypervisor calls it. The steps:
 #
 #   1. configuration.py reads config.xml into structures, and checks it
 #   2. vm_image.py finds out what is loaded of the image of each VM
@@ -61,6 +61,9 @@
 # top-level directory; written anew in simple steps with comments, for readers
 # who know C better than Python, in four files; --projects names the
 # configuration that has the mistake, not always the last one.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the comments name the rules by
+# their new name.
 
 import os
 import sys
@@ -361,7 +364,7 @@ def write_files(config, directory):
     os.chmod(script, 0o755)
 
     # The rule for make. The files above change only if their contents do, so
-    # one more file, generated, has the time of the last run (hypervisor.mk).
+    # one more file, generated, has the time of the last run (RULES.hypervisor).
     names = [config.path] + SCRIPTS
     for vm in config.vms:
         names.append(vm.image)

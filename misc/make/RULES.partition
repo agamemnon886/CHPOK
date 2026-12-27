@@ -1,0 +1,95 @@
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# The image of one partition, part.elf. RULES.project calls this file for each
+# partition, in the directory of the project, with
+#
+#   PARTITION   the directory of the partition
+#   DIRS        the directories with its C files
+#   SYSTEM      not empty if it uses jetos/syspart
+#   CFLAGS      the options of the project (in the environment)
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the rules of a partition were in
+# project.mk, as a template for make to evaluate.
+
+include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
+
+DIR := $(OBJ)/$(PARTITION)
+SOURCES := $(foreach d,$(DIRS),$(sort $(wildcard $(d)/*.c)))
+OBJECTS := $(patsubst %.c,$(DIR)/%.o,$(notdir $(SOURCES)) deployment.c)
+ifneq ($(words $(OBJECTS)),$(words $(sort $(OBJECTS))))
+$(error $(HERE)/$(PARTITION): two C files have the same name)
+endif
+
+# The linker takes only the objects of the libraries that the partition uses. A
+# system partition also has the headers and the components of jetos/syspart.
+LIBRARIES := $(USER_LIBS:%=$(LIB)/lib%.a)
+ifneq ($(SYSTEM),)
+SYSPART := $(ROOT)/jetos/syspart
+CFLAGS := $(addprefix -I,$(SYSPART)/include $(patsubst %/,%,$(sort \
+	$(dir $(wildcard $(SYSPART)/components/*/*.h))))) $(CFLAGS)
+LIBRARIES := $(LIB)/libsyspart.a $(LIBRARIES)
+endif
+LDFLAGS := $(COMMON_LDFLAGS) $(PARTITION_LDFLAGS)
+
+# The project adds the image without what isn't loaded to that of the kernel.
+# GDB reads the symbols from part.elf.
+.DEFAULT_GOAL := all
+.PHONY: all
+all: $(DIR)/part_stripped.elf
+
+# deployment.c comes first: deployment.py finds what doesn't agree with
+# config.xml.
+$(DIR)/deployment.c: $(PARTITION)/config.xml $(DIR)/options
+	$(call say,GEN,$@)
+	$(Q)python3 $(SCRIPTS)/generate/deployment.py partition \
+		$(if $(SYSTEM),--system) $(abspath $<) $@
+$(DIR)/deployment.o: $(DIR)/deployment.c $(DIR)/options
+	$(call say,CC,$<)
+	$(Q)$(CC) $(CFLAGS) -c -o $@ $<
+# make looks for the C files in DIRS.
+vpath %.c $(DIRS)
+$(DIR)/%.o: %.c $(DIR)/options | $(DIR)/deployment.c
+	$(call say,CC,$(abspath $<))
+	$(Q)$(CC) $(CFLAGS) -c -o $@ $(abspath $<)
+
+$(DIR)/part.elf: $(OBJECTS) $(LIBRARIES) $(LDSCRIPT) $(DIR)/link $(CHECKS)
+	$(call say,LD,$@)
+	$(Q)rm -f $@ $@.map
+	$(Q)$(CONSTRUCTS) $(OBJECTS:.o=.d)
+	$(Q)$(ELFCHECK) --libraries $(LIBRARIES)
+	$(Q)$(call link,$(OBJECTS) $(LIBRARIES))
+	$(Q)$(ELFCHECK) $(ELFCHECK_FLAGS) $@
+$(DIR)/part_stripped.elf: $(DIR)/part.elf
+	$(call say,STRIP,$@)
+	$(Q)$(OBJCOPY) --strip-all $< $@
+
+# As in RULES: what is compiled again, and what is linked again.
+$(DIR)/options: FORCE
+	$(call keep,$(LLVM_VERSION) $(CFLAGS))
+$(DIR)/link: FORCE
+	$(call keep,$(LDFLAGS) $(OBJECTS) $(LIBRARIES))
+
+-include $(DIR)/deployment.c.d $(OBJECTS:.o=.d)

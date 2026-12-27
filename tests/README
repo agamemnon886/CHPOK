@@ -404,9 +404,15 @@ Writing a test
 --------------
 
 A test is a directory tests/<name>/ with a Makefile, a config.xml and one
-directory per partition (with config.xml and src/), like an example ("The
-Makefiles" in README.md). make finds it automatically. Its output must
-follow two rules, which tests/run_test.sh relies on:
+directory per partition (with config.xml and src/), like an example. make finds
+it automatically. The Makefile names the partitions, in the order of config.xml,
+and has the options of their C files ("The Makefiles" in README.md):
+
+    PARTITIONS := P1 P2
+    CFLAGS := $(COMMON_CFLAGS) $(PARTITION_CFLAGS)
+    include ../../misc/make/RULES
+
+The output of the test must follow two rules, which tests/run_test.sh relies on:
 
   - each check prints a line "TEST <description>: PASS" or
     "TEST <description>: FAIL ...". No other line may contain ": FAIL";

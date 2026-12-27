@@ -1,0 +1,118 @@
+# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# How everything is built. A Makefile only says what its directory has, and
+# includes this file as its last line. The options of the compiler and of the
+# linker are in the top-level Makefile.
+#
+# For a library, lib<LIBRARY>.a, a Makefile sets
+#
+#   LIBRARY   the name of the library
+#   CFLAGS    the options of its C files: $(COMMON_CFLAGS) and those of the
+#             component, such as $(JETOS_CFLAGS)
+#   SOURCES   its C and assembly files, in the order that they have in the
+#             library
+#   PRIVATE   directories of headers that only this library may include
+#
+# with names that are seen from its own directory. A line that uses $(ARCH) or
+# $(BSP) needs = instead of :=, because this file sets them, at the end of the
+# Makefile. For a project (PARTITIONS), see RULES.project.
+#
+# Modified by Kirill Brazhnikov, 2026-12-26: the name of an object may have that
+# of the package of its source in front, but not src.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: renamed from library.mk. It is the
+# one file that every Makefile includes, and calls the tools of LLVM itself,
+# with the options of the top-level Makefile (misc/scripts/toolchain/ did it).
+# Everything is built in Docker. The files of a library have different names, so
+# no object gets that of its package in front any more.
+
+include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
+
+.DEFAULT_GOAL := all
+.PHONY: all
+
+ifdef PARTITIONS
+include $(ROOT)/misc/make/RULES.project
+
+else ifndef IN_DOCKER
+# Called by hand: the top-level Makefile does it, in the build image.
+all:
+	@$(MAKE) -C $(ROOT) library DIR=$(HERE)
+
+else
+# Nothing is compiled without options.
+ifneq ($(origin CFLAGS),file)
+$(error $(HERE)/Makefile needs a line \
+	CFLAGS := $$(COMMON_CFLAGS) $$(<component>_CFLAGS))
+endif
+
+ARCHIVE := $(LIB)/lib$(LIBRARY).a
+SOURCES := $(SOURCES)
+OBJECTS := $(patsubst %,$(OBJ)/%.o,$(basename $(SOURCES)))
+# In a library, objects have only their names, without the directory.
+ifneq ($(words $(notdir $(OBJECTS))),$(words $(sort $(notdir $(OBJECTS)))))
+$(error lib$(LIBRARY).a: two of its files have the same name)
+endif
+
+all: $(ARCHIVE)
+
+# The private headers are found before those of the component. DEFINES are
+# macros for all files (KERNEL_DEFINES in RULES.project). An assembly file has
+# options of its own, and the directories of headers.
+MACROS := $(DEFINES:%=-D%)
+CFLAGS := $(MACROS) $(addprefix -I,$(abspath $(PRIVATE))) $(CFLAGS)
+ASFLAGS := $(COMMON_ASFLAGS) $(MACROS) $(filter -I%,$(CFLAGS))
+
+$(OBJ)/%.o: %.c $(OBJ)/options
+	$(call say,CC,$(CURDIR)/$<)
+	$(Q)mkdir -p $(@D)
+	$(Q)$(CC) $(CFLAGS) -c -o $@ $(abspath $<)
+$(OBJ)/%.o: %.S $(OBJ)/options
+	$(call say,AS,$(CURDIR)/$<)
+	$(Q)mkdir -p $(@D)
+	$(Q)$(CC) $(ASFLAGS) -c -o $@ $(abspath $<)
+
+# llvm-ar would keep the objects of the last version that the library no longer
+# has, so the old file is removed first.
+$(ARCHIVE): $(OBJECTS) $(OBJ)/objects $(SCRIPTS)/check_source/constructs.py
+	$(call say,AR,$@)
+	$(Q)mkdir -p $(@D)
+	$(Q)rm -f $@
+	$(Q)$(CONSTRUCTS) $(if $(filter hypervisor/%,$(HERE)),--hypervisor) \
+		$(OBJECTS:.o=.d)
+	$(Q)$(AR) rcs $@ $(OBJECTS)
+
+# Other options, or another version of the compiler: every file is compiled
+# again. A file that is added or removed: the library is made again.
+$(OBJ)/options: FORCE
+	$(call keep,$(LLVM_VERSION) $(CFLAGS) $(ASFLAGS))
+$(OBJ)/objects: FORCE
+	$(call keep,$(OBJECTS))
+
+# The headers of each object, which the compiler writes next to it (-MMD).
+-include $(OBJECTS:.o=.d)
+
+endif

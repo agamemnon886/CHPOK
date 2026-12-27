@@ -2,7 +2,7 @@ hypervisor/scripts: what the build of the hypervisor runs
 =========================================================
 
     hvconfig.py         makes the files of a hypervisor from its configuration,
-                        config.xml; misc/make/hypervisor.mk calls it. These
+                        config.xml; misc/make/RULES.hypervisor calls it. These
                         files belong to it:
       configuration.py      reads config.xml and checks it
       vm_image.py           finds out what is loaded of the image of a VM

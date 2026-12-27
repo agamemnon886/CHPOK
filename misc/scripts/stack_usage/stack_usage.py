@@ -48,6 +48,9 @@
 # purpose, and leave no compiled scripts (__pycache__) there; check_image/
 # image.py reads the images; written anew in simple steps with comments, for
 # readers who know C better than Python, in six files.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the version of LLVM is in the
+# top-level Makefile.
 
 import os
 import shutil
@@ -70,7 +73,6 @@ from stack_usage import stacks
 from stack_usage import ways
 from stack_usage.frame import StackError
 from stack_usage.stack_report import HYPERVISOR, KERNEL, PARTITION
-from toolchain import options
 
 HELP = '''\
 Usage: python3 misc/scripts/stack_usage/stack_usage.py IMAGE...
@@ -96,7 +98,7 @@ llvm-symbolizer of LLVM %s:
 
 Exit status: 0 if every stack is large enough, 1 if one isn't or can't be
 worked out (the messages say why), 2 if nothing was looked at.
-''' % options.LLVM_VERSION
+''' % settings.llvm_version()
 
 
 # Works out the stacks of an image and writes its report.
