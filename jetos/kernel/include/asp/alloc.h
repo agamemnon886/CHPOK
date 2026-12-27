@@ -31,6 +31,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a comment says that everything
+ * that is allocated has to be in jet_kernel_memory.
  */
 
 #ifndef JET_ASP_ALLOC_H
@@ -47,6 +50,10 @@
  * 
  * Note: Failure to allocate memory is treated as error
  * (that is function never returns NULL).
+ *
+ * Whatever is allocated also has to be counted in jet_kernel_memory
+ * (<asp/deployment.h>), with which the build checks that the memory is large
+ * enough. make gdb-test compares it with what the kernel has taken.
  */
 /** @prototypes */
 void* ja_mem_alloc_aligned(size_t size, uint32_t alignment);

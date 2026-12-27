@@ -90,6 +90,7 @@ if __name__ == '__main__':
 
 from lxml import etree
 
+from check_image import elfcheck
 from common import elf_file
 from generate import config_data
 from generate import config_reader
@@ -689,6 +690,54 @@ def test_ram():
                       % more, message)
 
 
+# Checks what the kernel takes from its own memory for the configuration.
+def test_kernel_memory():
+    # The number of page tables for the pages of the partitions, which is in
+    # deployment.c: one for each 2 MiB and one for each 1 GiB of addresses that
+    # a partition uses. P1 has two for its own memory, and so has P2. The two
+    # pages of the block RAM are in one of these areas or in two; the block
+    # Device is at 0xe1000000.
+    for address, number in (('0xe0000000', 7), ('0xe01ff000', 8),
+                            ('0xbffff000', 9), ('0x80000000', 8)):
+        project = Project()
+        project.set(CONFIG, RAM, 'VirtualAddress', address)
+        project.write()
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        with open('deployment.c', encoding='utf-8') as file:
+            found = re.search(r'JA_SPACES_MEMORY\(2U,\s*(\d+)U\)', file.read())
+        if found.group(1) != str(number):
+            result = result + found.group(0)
+        check('SRQ_JET_CFG_022: %d page tables with a block at %s'
+              % (number, address), '', result)
+
+    # The heap of the kernel begins with a new page. This is the last possible
+    # one. If the kernel ends one byte behind its start, the heap begins with
+    # the next page, which is too late.
+    tables, stacks, messages, end = elfcheck.read_kernel_memory(link_kernel(0))
+    heap = tables + stacks + messages
+    last = (end - heap) // config_data.PAGE_SIZE * config_data.PAGE_SIZE
+    missing = last + config_data.PAGE_SIZE + heap - end
+    for more, message in ((0, ''), (1, '%d bytes too few' % missing)):
+        result = elfcheck.check_memory(link_kernel(last + more))
+        check('SRQ_JET_CFG_022: a kernel with the last possible size and %d '
+              'bytes' % more, message, ''.join(result))
+
+
+# Makes an image of a kernel that has only the deployment.c, for elfcheck.py.
+# It isn't called pok.elf: make stack-report would take it for one of the build.
+#
+#   end        the address where this kernel ends
+#   returns    the image (class Elf)
+def link_kernel(end):
+    options = os.environ['COMMON_CFLAGS'] + ' ' + os.environ['JETOS_CFLAGS']
+    subprocess.run([os.environ['CC']] + options.split()
+                   + ['-c', '-o', 'deployment.o', 'deployment.c'], check=True)
+    subprocess.run([os.environ['LD'], '-e', '0', '-o', 'kernel.elf',
+                    '--unresolved-symbols=ignore-all', '--defsym=__pok_begin=0',
+                    '--defsym=__pok_end=%d' % end, 'deployment.o'], check=True)
+    return elf_file.read_elf_file('kernel.elf')
+
+
 # Writes an image: an ELF file with nothing but a segment of zeros.
 #
 #   name       the name of the file
@@ -732,12 +781,6 @@ def test_images():
         check('SRQ_JET_CFG_017: %d bytes for an image of %d and a file of %d'
               % (memory, needed, length), message,
               run_deployment(archive + ['P1.elf', 'P2.elf']))
-
-    # This file only gets its length: it takes no space on the disk.
-    with open('P1.elf', 'wb') as file:
-        file.truncate(deployment.MAX_PART_SIZE + 1)
-    check('a file that is too large', 'P1.elf has 41943041 bytes, more than',
-          run_deployment(archive + ['P1.elf', 'P2.elf']))
 
     # This command and "gdb" need an image for each partition.
     gdb = ['gdb', CONFIG, 'GDB_commands']
@@ -895,6 +938,7 @@ def main(directory):
     test_missing_and_double()
     test_numbers()
     test_ram()
+    test_kernel_memory()
     test_images()
     test_lists()
     test_files()

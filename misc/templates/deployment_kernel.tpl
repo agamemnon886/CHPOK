@@ -46,7 +46,8 @@
  * each partition fit into their area.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: a check that the board has enough
- * RAM for the partitions and the memory blocks.
+ * RAM for the partitions and the memory blocks. jet_kernel_memory: what the
+ * kernel itself takes from its heap for the configuration.
  */
 
 #include <config.h>
@@ -56,6 +57,8 @@
 #include <core/partition_arinc.h>
 #include <core/partition.h>
 #include <core/memblocks_config.h>
+#include <core/channel.h>
+#include <core/sched.h>
 #include <asp/deployment.h>
 #include <bsp/bsp.h>
 #include <uapi/kernel_shared_data.h>
@@ -375,6 +378,30 @@ ja_space_t ja_spaces[{{conf.spaces | length}}] =
 };
 
 uint32_t ja_spaces_n = {{conf.spaces | length}};
+
+/********************* The memory of the kernel ***********************/
+{# The sums start with 0, because there may be no channels. #}
+const jet_kernel_memory_t jet_kernel_memory = {
+    .tables = JA_SPACES_MEMORY({{conf.spaces | length}}U,
+        {{conf.count_tables()}}U),
+    .stacks = (JET_KERNEL_STACKS * JA_STACK_MEMORY(KERNEL_STACK_SIZE_DEFAULT))
+{%for part in conf.partitions%}
+        + JET_PARTITION_ARINC_MEMORY({{part.get_needed_threads()}}U,
+            {{(part.ports_queueing | length) + 2}}U)
+{%endfor%}
+        ,
+    .messages = JET_ROUND_UP(0U
+{%for channel in conf.channels_queueing%}
+        + JET_CHANNEL_QUEUING_MEMORY({{channel.max_message_size}}U,
+            {{channel.max_nb_message_send
+              + channel.max_nb_message_receive}}U)
+{%endfor%}
+{%for channel in conf.channels_sampling%}
+        + JET_CHANNEL_SAMPLING_MEMORY({{channel.max_message_size}}U)
+{%endfor%}
+        , JA_STACK_ALIGN),
+    .end = BOARD_PARTITION_PHYS_START,
+};
 
 // The kernel puts all partitions, and then the memory blocks, behind itself.
 _Static_assert({{conf.get_needed_ram()}}ULL

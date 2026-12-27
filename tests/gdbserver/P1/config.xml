@@ -4,6 +4,9 @@
 
     GDB server test, partition P1: process "worker" and an error handler
     (the code is in P1/src/main.c).
+
+    Modified by Kirill Brazhnikov, 2026-12-27: ports and a memory block, which
+    the partition doesn't use (see ../config.xml).
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" />
@@ -15,8 +18,18 @@
     <ARINC653_Events Count="0" />
     <ARINC653_Semaphores Count="0" />
 
-    <!-- No ports; the configurator requires the element. -->
-    <ARINC653_Ports />
+    <ARINC653_Ports>
+        <Queueing_Port Name="QOUT" Direction="SOURCE" MaxMessageSize="13"
+            MaxNbMessage="3" />
+        <Queueing_Port Name="QIN" Direction="DESTINATION" MaxMessageSize="13"
+            MaxNbMessage="2" />
+        <Sampling_Port Name="SOUT" Direction="SOURCE" MaxMessageSize="5"
+            Refresh="1s" />
+    </ARINC653_Ports>
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="Shared" UserAccess="READ_WRITE"/>
+    </Memory_Blocks>
 
     <!-- In NORMAL mode the errors go to the error handler. -->
     <HM_Table>

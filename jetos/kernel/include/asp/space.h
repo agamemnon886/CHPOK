@@ -62,6 +62,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/include/asp/space.h; the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JA_SPACES_MEMORY(), with the
+ * macros of <arch/space.h>, which each architecture has.
  */
 
 #ifndef JET_ASP_SPACE_H
@@ -74,6 +77,7 @@
 #include <errno.h>
 #include <uapi/kernel_shared_data.h>
 #include <core/memblocks_config.h>
+#include <arch/space.h>
 
 /**
  * @typename jet_ustack_t
@@ -175,6 +179,24 @@ typedef struct {
  * @endtable
  */
 #define TABLE_INDEX(va, shift) (((va) >> (shift)) & (TABLE_ENTRIES - 1U))
+
+/**
+ * @macroname JA_SPACES_MEMORY
+ *
+ * @description
+ * What ja_space_init() takes from the kernel heap for the tables of all spaces,
+ * in bytes. The kernel makes a table only when a page needs it: the
+ * configuration knows how many these are.
+ *
+ * @params_macro
+ * @row{spaces, @d{The number of the spaces of the partitions.}}
+ * @row{tables, @d{The number of the tables for their pages: one for each 1 GiB
+ *   and one for each 2 MiB of addresses in which a space has a page.}}
+ * @endtable
+ */
+#define JA_SPACES_MEMORY(spaces, tables) \
+    ((JA_TABLES_KERNEL + (JA_TABLES_SPACE * (uint64_t)(spaces)) \
+      + (uint64_t)(tables)) * PAGE_SIZE)
 
 /** @} */
 

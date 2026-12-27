@@ -34,6 +34,8 @@
  * kernel/csps/arm64/include/arch/stack.h, which had the same code. entry.S
  * reads the header too: the C declarations are left out for assembly
  * (__ASSEMBLER__).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JA_STACK_MEMORY().
  */
 
 /* The stacks of the kernel, the same on x86_64 and arm64. */
@@ -62,6 +64,19 @@
 #ifndef __ASSEMBLER__
 
 #include <stdint.h>
+#include <common.h>
+
+/**
+ * @macroname JA_STACK_MEMORY
+ *
+ * @description
+ * What pok_stack_alloc() takes from the kernel heap for a stack, in bytes.
+ *
+ * @params_macro
+ * @row{stack_size, @d{The size of the stack.}}
+ * @endtable
+ */
+#define JA_STACK_MEMORY(stack_size) JET_ROUND_UP(stack_size, JA_STACK_ALIGN)
 
 /**
  * @typename jet_stack_t

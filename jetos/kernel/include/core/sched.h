@@ -52,6 +52,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/include/core/sched.h; the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_KERNEL_STACKS.
  */
 
 
@@ -64,6 +66,18 @@
 #include <errno.h>
 #include <core/partition.h>
 #include <common.h>
+
+/**
+ * @macroname JET_KERNEL_STACKS
+ *
+ * @description
+ * How many stacks the kernel takes from its heap that belong to no partition of
+ * the configuration: those of the idle partition (pok_sched_init()), of the
+ * monitor (pok_monitor_thread_init()), of the GDB server
+ * (pok_gdb_thread_init()), and of the idle state (pok_sched_start()). Each has
+ * KERNEL_STACK_SIZE_DEFAULT bytes.
+ */
+#define JET_KERNEL_STACKS 4U
 
 /* 
  * Partition which does nothing.

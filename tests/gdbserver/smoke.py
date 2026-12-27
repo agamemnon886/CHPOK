@@ -67,7 +67,7 @@
 # breakpoints while a partition is being loaded.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the name of the workers has 30
-# characters.
+# characters. check_kernel_memory() is new.
 
 import os
 import sys
@@ -118,6 +118,9 @@ ANSWERED_TWICE = '\'vMustReplyEmpty\': PacketSize='
 # first is for a running system, the others are for interrupt_step(), until one
 # reaches the server.
 MAX_INTERRUPTS = 6
+
+# The size of a page, in bytes.
+PAGE_SIZE = 4096
 
 # The value that the register checks write into a register.
 TEST_VALUE = 0x1234567890
@@ -595,6 +598,28 @@ def check_kernel_hw():
         check('kernel watchpoint %d stops in the kernel' % i,
               source is not None and '/kernel/' in source, str(source))
     gdb.execute('delete')
+
+
+# The kernel takes all memory from its heap when it starts. deployment.c has
+# worked out for the configuration how much this is, and the build has checked
+# that so much is there. Here is what the kernel has really taken.
+def check_kernel_memory():
+    # The thread of the GDB partition, as in check_kernel_hw().
+    gdb.execute('thread 1.2')
+    # The heap begins with the first page behind the image of the kernel. The
+    # function that gives memory has its end in a static variable.
+    start = value_of('(unsigned long) &__pok_end') + PAGE_SIZE - 1
+    start = start // PAGE_SIZE * PAGE_SIZE
+    end = value_of('(unsigned long) ja_mem_alloc_aligned::heap_end')
+    needed = (value_of('jet_kernel_memory.tables')
+              + value_of('jet_kernel_memory.stacks')
+              + value_of('jet_kernel_memory.messages'))
+    is_ok = end - start == needed
+    if gdb.lookup_global_symbol('__wrap_pok_sched_start') is not None:
+        # COVERAGE=1: the sums of the counters need more memory.
+        is_ok = end - start > needed
+    check('the kernel has taken the memory that deployment.c says', is_ok,
+          '%d bytes, not %d' % (end - start, needed))
 
 
 # The time of the system doesn't run while GDB holds the system.

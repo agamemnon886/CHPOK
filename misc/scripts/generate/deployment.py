@@ -27,7 +27,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-27: the comments name the rules by
 # their new names. The command archive also gets the configuration: the image of
 # each partition has to fit into its memory. Each config.xml is checked with the
-# schema config.xsd: a name with a typing mistake was ignored.
+# schema config.xsd: a name with a typing mistake was ignored. The limit of
+# 40 MiB for the image of a partition is removed: elfcheck.py checks the memory
+# of the kernel, which has all images.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -128,9 +130,6 @@ PARTITION = 'Partition'
 # The element <xi:include href="P1/config.xml"/>, which stands for the contents
 # of another file. lxml writes the namespace "xi" with its full name.
 INCLUDE = '{http://www.w3.org/2001/XInclude}include'
-
-# The most bytes that the image of a partition may have: 40 MiB.
-MAX_PART_SIZE = 40 * 1024 * 1024
 
 
 # Reads one file and checks its form with the schema.
@@ -309,9 +308,6 @@ def make_archive(config, sizes, archive, images):
     lengths = []
     for i in range(len(images)):
         length = os.path.getsize(images[i])
-        if length > MAX_PART_SIZE:
-            raise ConfigError('%s has %d bytes, more than %d'
-                              % (images[i], length, MAX_PART_SIZE))
         needed = needed_memory(images[i], length)
         space = conf.spaces[i]
         if needed > space.size:

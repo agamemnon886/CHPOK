@@ -49,6 +49,8 @@
  * kernel/csps/arm64/space.h; the comments name the files by their new places;
  * the package has documents of its own, so the definitions that x86_64 has
  * under the same names have a header in each package.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the size of jet_fp_store_t is
+ * compared with that in <arch/space.h>.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -127,6 +129,9 @@ struct jet_fp_store
   uint64_t fpcr; /**< FPCR. */
   uint64_t fpsr; /**< FPSR. */
 };
+
+_Static_assert(sizeof(struct jet_fp_store) == JA_FP_STORE_SIZE,
+    "JA_FP_STORE_SIZE is the size of jet_fp_store_t");
 
 /**
  * @name Descriptor bits

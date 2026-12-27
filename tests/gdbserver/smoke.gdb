@@ -40,6 +40,7 @@ python check_watchpoint()
 python check_breakpoints_both()
 python check_breakpoint_hidden()
 python check_kernel_hw()
+python check_kernel_memory()
 python check_time_stops()
 
 # The output goes to a file: flush it, run_gdb_test.sh waits for the line.

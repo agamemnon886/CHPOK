@@ -45,6 +45,8 @@
  * kernel/csps/x86_64/space.h; the comments name the files by their new places;
  * the package has documents of its own, so the definitions that arm64 has under
  * the same names have a header in each package.
+ * Modified by Kirill Brazhnikov, 2026-12-27: the size of jet_fp_store_t is a
+ * macro of <arch/space.h>.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -92,7 +94,7 @@
  */
 struct jet_fp_store
 {
-  uint8_t data[512]; /**< The FXSAVE area. */
+  uint8_t data[JA_FP_STORE_SIZE]; /**< The FXSAVE area. */
 } __attribute__((aligned(16)));
 
 /**

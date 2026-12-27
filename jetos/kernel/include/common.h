@@ -49,6 +49,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: container_of() is a plain
  * expression, without the GNU extensions statement expression and typeof.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_ROUND_UP().
  */
 
 #ifndef POK_COMMON_H
@@ -126,5 +128,21 @@ static inline uintptr_t ALIGN_VAL(uintptr_t val, uintptr_t align)
 {
     return (val + align - 1U) & (~(align - 1U));
 }
+
+/**
+ * @macroname JET_ROUND_UP
+ *
+ * @description
+ * A value rounded up to a multiple of an alignment, as ALIGN_VAL() returns it,
+ * but for constant expressions, which can't call a function.
+ *
+ * @params_macro
+ * @row{val, @d{The value.}}
+ * @row{align, @d{The alignment, a power of 2.}}
+ * @endtable
+ */
+#define JET_ROUND_UP(val, align) \
+    ((((uint64_t)(val) + (uint64_t)(align)) - 1U) \
+     & ~((uint64_t)(align) - 1U))
 
 #endif /* !POK_COMMON_H */

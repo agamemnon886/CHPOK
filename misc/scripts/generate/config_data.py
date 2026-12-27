@@ -50,7 +50,8 @@
 # partition can only name memory blocks that the project has, each only once,
 # and a memory block has to be used by a partition. Before, such a mistake gave
 # only a message of the compiler, or none. The direction of a port is one of the
-# two words that the schema config.xsd has.
+# two words that the schema config.xsd has. count_tables() is for the check of
+# the memory of the kernel.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -108,6 +109,11 @@ MILLISECOND = 1000 * 1000
 
 # The memory is mapped in pages of this size, in bytes.
 PAGE_SIZE = 4096
+
+# The page tables have several levels. A table of the last one has the pages for
+# 2 MiB of addresses, and a table of the level above it for 1 GiB.
+LAST_TABLE = 2 * 1024 * 1024
+UPPER_TABLE = 1024 * 1024 * 1024
 
 # In the partitions, the memory blocks are between these two addresses. Below
 # are the memory of the partition (x86_64) and the RAM, which the kernel sees
@@ -670,6 +676,31 @@ class Configuration:
             if not block.is_device:
                 needed = needed + round_up(block.actual_size, PAGE_SIZE)
         return needed
+
+    # For the template: how many page tables of the two last levels the kernel
+    # needs. It makes one when a partition has a page in the addresses that the
+    # table is for (map_user_page() in space.c). Each partition has its own.
+    def count_tables(self):
+        count = 0
+        for space in self.spaces:
+            # Where the partition has pages: its own memory, whose first address
+            # is a multiple of 1 GiB, and the memory blocks. The number of the
+            # tables is the same if its memory is taken to begin at 0.
+            areas = [(0, space.get_total_size())]
+            for block in self.memory_blocks:
+                if block.is_seen_by(space.part.part_index + 1):
+                    areas.append((block.first_page(), block.end_of_pages()))
+
+            for length in (LAST_TABLE, UPPER_TABLE):
+                # The numbers of the tables: two areas can be in the same one,
+                # which a set() has only once.
+                tables = set()
+                for start, end in areas:
+                    for number in range(start // length,
+                                        (end - 1) // length + 1):
+                        tables.add(number)
+                count = count + len(tables)
+        return count
 
     # Checks what can only be checked when the configuration is complete.
     def check(self):

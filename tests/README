@@ -384,8 +384,9 @@ gdbserver
         registers (integer, x87 and SSE on x86_64; integer and FP/SIMD
         on arm64), writing registers and memory, a hardware watchpoint in
         the other partition, breakpoints in both partitions, hardware
-        breakpoints and watchpoints in the kernel, breakpoints hidden
-        from memory reads, a stop of 3 s
+        breakpoints and watchpoints in the kernel, that the kernel has
+        taken the memory from its heap that deployment.c says, breakpoints
+        hidden from memory reads, a stop of 3 s
         between two periods which are still about 100 ms apart in the
         system time (it doesn't run while GDB holds the system), Ctrl-C
         while the system runs and during a 'next' which doesn't end, and
@@ -407,7 +408,8 @@ config
         possible value at each limit, deployment.py has to take the
         project, and the compiler the deployment.c. It also checks that the
         schema, the scripts, the kernel and the libraries agree on the names
-        of the errors and on the limits.
+        of the errors and on the limits, and how much memory the kernel
+        needs for the project.
 
 hypervisor
         Not a JetOS project: configurations of the hypervisor

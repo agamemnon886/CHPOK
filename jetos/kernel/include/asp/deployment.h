@@ -52,6 +52,8 @@
  * kernel/csps/arm64/include/arch/deployment.h, is removed: it differed only in
  * the name of the last member of ja_space_t, which is table_base on both (it
  * was cr3 and ttbr0).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: jet_kernel_memory_t.
  */
 
 /* Definitions which are used in deployment.c */
@@ -131,5 +133,30 @@ typedef struct {
  */
 extern ja_space_t ja_spaces[];
 extern uint32_t ja_spaces_n;
+
+/**
+ * @typename jet_kernel_memory_t
+ *
+ * @description
+ * What the kernel takes from its heap when it starts, in bytes
+ * (ja_mem_alloc_aligned()): deployment.c works it out for the configuration.
+ * The heap begins with the first page behind the image of the kernel. The
+ * kernel doesn't read this. The build does, after the link: it stops if the
+ * image and the heap don't fit in front of the partitions
+ * (misc/scripts/check_image/elfcheck.py).
+ */
+typedef struct {
+    uint64_t tables; /**< The page tables of all spaces. */
+    /**
+     * The stacks of the processes and of the kernel, the floating point
+     * registers of the processes, and the events of the partitions.
+     */
+    uint64_t stacks;
+    uint64_t messages; /**< The messages in the channels between ports. */
+    uint64_t end; /**< Where the memory of the partitions begins. */
+} jet_kernel_memory_t;
+
+/* Set in deployment.c. */
+extern const jet_kernel_memory_t jet_kernel_memory;
 
 #endif /* JET_ASP_DEPLOYMENT_H */

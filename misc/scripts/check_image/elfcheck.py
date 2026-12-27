@@ -34,6 +34,8 @@
 #   compiled by the LLVM of the top-level Makefile (LLVM_VERSION) from the
 #   sources of the source tree as they are (the debug information has their
 #   checksums): check_origin();
+# - the memory of the kernel is large enough for its image and for what it takes
+#   when it starts: check_memory();
 # - every byte of the code belongs to a function or to an object in the code, or
 #   fills the space between two of them: check_bytes();
 # - the machine code is the one that the options of the top-level Makefile
@@ -62,7 +64,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: with the option --libraries, it can
 # also be started for the check of defined_twice(). The version of LLVM and the
-# options are in the top-level Makefile.
+# options are in the top-level Makefile. check_memory(): if the memory of the
+# kernel was too small, only the kernel noticed it, when it started.
 
 import hashlib
 import os
@@ -199,6 +202,16 @@ FRAME_LENGTH = 10
 # the kernel or of the hypervisor.
 PARTITION = 'part.elf'
 
+# How the names of the images of the kernel end.
+KERNEL = 'pok.elf'
+
+# The structure jet_kernel_memory_t (<asp/deployment.h>): four numbers with 64
+# bits, tables, stacks, messages and end.
+KERNEL_MEMORY = struct.Struct('<QQQQ')
+
+# The size of a page. The heap of the kernel begins with a new one.
+PAGE_SIZE = 4096
+
 # How the names of assembly files end.
 ASSEMBLY = '.S'
 
@@ -223,6 +236,8 @@ def check(path, sanitize, coverage, with_listing):
     try:
         image = read_image(path)
         messages = check_file(image, coverage)
+        if os.path.basename(path) == KERNEL:
+            messages.extend(check_memory(image.elf))
         messages.extend(check_origin(image))
         messages.extend(check_bytes(image, sanitize))
         for function in image.functions:
@@ -303,6 +318,51 @@ def is_expected(section, coverage):
     if NOT_LOADED.fullmatch(section.name) is not None:
         return True
     return coverage and section.name in elf_file.COVERAGE_NOT_LOADED
+
+
+# Returns the address of a symbol.
+def address_of(elf, name):
+    for symbol in elf.symbols:
+        if symbol.name == name:
+            return symbol.value
+    raise ImageError('it has no symbol %s' % name)
+
+
+# Reads what the kernel takes from its heap when it starts: deployment.c has
+# worked it out for the configuration.
+#
+#   returns    the four numbers of jet_kernel_memory, in bytes: for the page
+#              tables, for the stacks and for the messages of the ports, and the
+#              address where the memory of the partitions begins
+def read_kernel_memory(elf):
+    address = address_of(elf, 'jet_kernel_memory')
+    for section in elf.sections:
+        if section.address <= address < section.address + section.size:
+            data = elf.contents(section)[address - section.address:]
+            return KERNEL_MEMORY.unpack_from(data)
+    raise ImageError('jet_kernel_memory is in no section')
+
+
+# Checks that the image of the kernel, which has those of the partitions in it,
+# and the heap behind it fit in front of the memory of the partitions. With
+# COVERAGE=1, the kernel needs more, for the sums of the counters: this isn't
+# checked.
+def check_memory(elf):
+    tables, stacks, messages, end = read_kernel_memory(elf)
+
+    # The first page of the image, and the first one behind it. The operator //
+    # of Python is the division of integers, / in C.
+    start = address_of(elf, '__pok_begin') // PAGE_SIZE * PAGE_SIZE
+    heap = (address_of(elf, '__pok_end') + PAGE_SIZE - 1) // PAGE_SIZE
+    heap = heap * PAGE_SIZE
+    needed = heap + tables + stacks + messages
+    if needed <= end:
+        return []
+    return ['the kernel has %d KiB of memory, %d bytes too few. Its image, '
+            'with those of the partitions, takes %d KiB, the page tables take '
+            '%d KiB, the stacks %d KiB and the messages of the ports %d KiB'
+            % ((end - start) // 1024, needed - end, (heap - start) // 1024,
+               tables // 1024, stacks // 1024, messages // 1024)]
 
 
 # Checks where the code comes from: from files of the source tree, which the

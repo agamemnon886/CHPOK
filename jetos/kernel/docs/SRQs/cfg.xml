@@ -491,4 +491,28 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_022" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_022</phrase></title>
+    <para>JetOS shall be built only from a configuration for which the image
+    of the kernel, with those of the partitions, and everything that the
+    kernel allocates when it starts fit into the memory in front of that of
+    the partitions.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Otherwise the kernel would stop when it starts. It allocates the
+      page tables, the stacks and the buffers of the channels then, and
+      nothing later.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which is
+      checked when the module is built; no function of the kernel implements
+      it.</para>
+    </formalpara>
+  </section>
 </chapter>

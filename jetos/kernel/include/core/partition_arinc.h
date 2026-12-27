@@ -63,6 +63,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the comment of nthreads says which
  * threads it counts.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_ARINC_MEMORY().
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -73,6 +75,9 @@
 #include <core/port.h>
 
 #include <uapi/partition_arinc_types.h>
+
+#include <asp/arch.h>
+#include <asp/stack.h>
 
 /*
  * \struct pok_partition_t
@@ -337,6 +342,25 @@ void partition_arinc_im_rollback(void* prev_state);
  */
 #define POK_PARTITION_ARINC_MAIN_THREAD_ID 0U
 
+
+/**
+ * @macroname JET_PARTITION_ARINC_MEMORY
+ *
+ * @description
+ * What pok_partition_arinc_init() takes from the kernel heap for a partition,
+ * in bytes: for its events, for its stack, and for the stack and the floating
+ * point registers of each of its threads.
+ *
+ * @params_macro
+ * @row{threads, @d{The number of its threads (nthreads).}}
+ * @row{events, @d{The most events of the partition (partition_event_max).}}
+ * @endtable
+ */
+#define JET_PARTITION_ARINC_MEMORY(threads, events) \
+    (JET_PARTITION_EVENTS_MEMORY(events) \
+     + JA_STACK_MEMORY(KERNEL_STACK_SIZE_DEFAULT) \
+     + ((uint64_t)(threads) \
+        * (JA_STACK_MEMORY(KERNEL_STACK_SIZE_DEFAULT) + JA_FP_STORE_SIZE)))
 
 /* Initialize ARINC partitions. */
 /** @prototypes */

@@ -5,6 +5,12 @@
 
     GDB server test: two partitions with the same code, and a time slot for
     the GDB partition. See tests/README and P1/src/main.c.
+
+    Modified by Kirill Brazhnikov, 2026-12-27: channels and a memory block that
+    the partitions don't use. The kernel takes memory for them when it starts,
+    and GDB compares how much this is (check_kernel_memory() in smoke.py). The
+    numbers of the ports are odd on purpose: the kernel rounds the sizes up, and
+    with other numbers this would hide a mistake in deployment.c.
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
@@ -17,4 +23,30 @@
         <Slot Type="Partition" PartitionNameRef="P2" Duration="20ms" PeriodicProcessingStart="true" />
         <Slot Type="GDB" Duration="10ms" />
     </Schedule>
+
+    <Connection_Table>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="QOUT"/>
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="QIN"/>
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="SOUT"/>
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="SIN"/>
+            </Destination>
+        </Channel>
+    </Connection_Table>
+
+    <Memory_Blocks>
+        <!-- Two pages, on both sides of a multiple of 2 MiB: they need two page
+             tables. -->
+        <Memory_Block Name="Shared" VirtualAddress="0x801ff000"
+            PhysicalAddress="0" Size="0x2000" />
+    </Memory_Blocks>
 </chpok-configuration>

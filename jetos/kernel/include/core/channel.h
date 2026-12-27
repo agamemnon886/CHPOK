@@ -44,6 +44,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: pok_channel_queuing_r_clear() is
  * added.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_CHANNEL_QUEUING_MEMORY()
+ * and JET_CHANNEL_SAMPLING_MEMORY().
  */
 
 /* 
@@ -175,6 +178,24 @@ typedef struct {
     pok_bool_t message_discarded;
 
 } pok_channel_queuing_t;
+
+/**
+ * @macroname JET_CHANNEL_QUEUING_MEMORY
+ *
+ * @description
+ * What pok_channel_queuing_init() takes from the kernel heap for a channel, in
+ * bytes, up to the next channel: for its messages and for their sizes.
+ *
+ * @params_macro
+ * @row{message_size, @d{The most bytes of a message (max_message_size).}}
+ * @row{messages, @d{The most messages at both sides together.}}
+ * @endtable
+ */
+#define JET_CHANNEL_QUEUING_MEMORY(message_size, messages) \
+    ((JET_ROUND_UP(message_size, __alignof__(int32_t)) \
+      * (uint64_t)(messages)) \
+     + JET_ROUND_UP(sizeof(pok_message_size_t) * (messages), \
+           __alignof__(int32_t)))
 
 /* 
  * Initialize queuing channel.
@@ -334,6 +355,20 @@ typedef struct {
      */
     pok_time_t timestamps[3];
 } pok_channel_sampling_t;
+
+/**
+ * @macroname JET_CHANNEL_SAMPLING_MEMORY
+ *
+ * @description
+ * What pok_channel_sampling_init() takes from the kernel heap for a channel, in
+ * bytes: for its three messages.
+ *
+ * @params_macro
+ * @row{message_size, @d{The most bytes of a message (max_message_size).}}
+ * @endtable
+ */
+#define JET_CHANNEL_SAMPLING_MEMORY(message_size) \
+    (3U * JET_ROUND_UP(message_size, __alignof__(int32_t)))
 
 /* 
  * Initialize sampling channel.

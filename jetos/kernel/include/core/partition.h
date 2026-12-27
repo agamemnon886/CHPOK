@@ -80,6 +80,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: it includes <errno.h>
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_EVENTS_MEMORY().
  */
 
 
@@ -99,6 +101,7 @@
 #include <asp/cswitch.h>
 
 #include <asp/space.h>
+#include <asp/stack.h>
 
 /**
  * @typename pok_part_event_fn_t
@@ -319,6 +322,22 @@ typedef struct {
     uint16_t handler_id;
     jet_partition_event_type_e event_type; /**< The type of the event. */
 } jet_partition_event_t;
+
+/**
+ * @macroname JET_PARTITION_EVENTS_MEMORY
+ *
+ * @description
+ * What pok_partition_init() takes from the kernel heap for the events of a
+ * partition, in bytes, up to the stack that comes behind them.
+ *
+ * @params_macro
+ * @row{events, @d{The most events of the partition, not 0
+ *   (partition_event_max). The ring buffer has room for one more.}}
+ * @endtable
+ */
+#define JET_PARTITION_EVENTS_MEMORY(events) \
+    JET_ROUND_UP(sizeof(jet_partition_event_t) * ((events) + 1U), \
+        JA_STACK_ALIGN)
 
 /**
  * @typename pok_partition_t
