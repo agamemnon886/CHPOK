@@ -41,7 +41,7 @@
 # with the make of the host (GNU Make 3.81 of macOS): everything is built in
 # Docker. The options and the directories of headers are in the top-level
 # Makefile; csps/common and the parts of the hypervisor are libraries of their
-# own.
+# own. The directories of the libraries are named by the Makefiles above them.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -78,16 +78,13 @@ LIB = $(OUT)/lib
 HERE := $(CURDIR:$(ROOT)/%=%)
 OBJ := $(OUT)/$(HERE)
 
-# The libraries of the kernel, in the order in which it is linked, and their
-# directories. Then those of the partitions (syspart is only for x86_64) and
-# those of the hypervisor.
+# All libraries for the board, in the order in which the images are linked with
+# them: those of the kernel, those of a partition (syspart, which is only for
+# x86_64, is left out if the partition doesn't use it) and those of the
+# hypervisor.
 KERNEL_LIBS := kernel csp_$(ARCH) csp_common bsp_$(BSP)
-KERNEL_DIRS := $(addprefix jetos/,kernel csps/$(ARCH) csps/common bsps/$(BSP))
-USER_LIBS := arinc653 core c m
-USER_DIRS := $(USER_LIBS:%=jetos/libs/lib%) \
-	$(if $(filter x86_64,$(ARCH)),jetos/syspart)
+USER_LIBS := $(if $(filter x86_64,$(ARCH)),syspart) arinc653 core c m
 HV_LIBS := hv_core hv_csp_$(ARCH) hv_csp_common hv_bsp_$(BSP)
-HV_DIRS := $(addprefix hypervisor/,core csps/$(ARCH) csps/common bsps/$(BSP))
 
 # The scripts of the build. constructs.py checks the C files of each library and
 # of each image, elfcheck.py the machine code of each image. If one of these

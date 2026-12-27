@@ -4,5 +4,10 @@
 # Builds all benchmarks.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from benchmark/Makefile.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: it includes RULES; the groups of
+# benchmarks have Makefiles, too.
 
-include ../../misc/make/projects.mk
+SUBDIRS := $(patsubst %/Makefile,%,$(sort $(wildcard */Makefile)))
+
+include ../../misc/make/RULES

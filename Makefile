@@ -29,7 +29,10 @@
 # run the images.
 #
 # Usage:
-#   make / make all      # build all examples
+#   make / make all      # build JetOS with its examples, the hypervisor and the
+#                        # tests, but not the benchmarks
+#   make jetos           # build only the directory jetos/
+#   make hypervisor      # build only the directory hypervisor/
 #   make <name>          # build jetos/examples/<name> (e.g. make memblocks)
 #   make clean           # remove everything that was built (build/)
 #   make clean-<name>    # clean jetos/examples/<name> only
@@ -75,8 +78,10 @@
 #   make clean-docs      # remove the documentation
 #   make help            # show this help
 #
-# make also works in the directory of an example, a test, a benchmark or a
-# library: it builds only that (make run runs it, see misc/make/RULES.project).
+# make also works in every directory below jetos/, hypervisor/ and tests/ that
+# has a Makefile: it builds only that directory, after the libraries that its
+# images need (make run runs an example, a test or a benchmark, see
+# misc/make/RULES.project).
 #
 # Variables:
 #   BSP=<board>          # target board: x86_64-qemu (default) or arm64-qemu
@@ -92,7 +97,8 @@
 #   HV=<name>            # hypervisor configuration
 #                        # hypervisor/examples/<name>/config.xml (default
 #                        # hv-two-vms); HV_CONFIG=<file> gives any other one
-#                        # in the repository (Docker mounts only that)
+#                        # in the repository (Docker mounts only that), next
+#                        # to a Makefile like that of hv-two-vms
 #
 # What is built is in build/<board>/, for SANITIZE=1 in build/<board>-sanitize/
 # and for COVERAGE=1 in build/<board>-coverage/: the image of
@@ -204,7 +210,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-27: everything is built in Docker: the
 # build on the host (NATIVE=1) is removed. The options of the compiler and of
 # the linker are here; they were in misc/scripts/toolchain/options.py and
-# haven't changed.
+# haven't changed. make builds the directories jetos, hypervisor and tests, not
+# only the examples; every directory between them and the projects has a
+# Makefile (misc/make/projects.mk is removed).
 
 include misc/make/config.mk
 
@@ -436,11 +444,13 @@ SETS_OPTION := $(SETS_OPTION)([:+?!]*=|$$)
 OPTION_LINE := CFLAGS := \$$\(COMMON_CFLAGS\) \
 	\$$\((JETOS|LIBS|PARTITION|HV)_CFLAGS\)$$
 
-# The projects: the directories with a Makefile.
+# The examples and the tests: the directories with a Makefile. make run doesn't
+# run those in tests/hypervisor, make hv-test does.
 projects = $(patsubst %/Makefile,%,$(sort $(wildcard $(1))))
 EXAMPLES := $(patsubst jetos/examples/%,%, \
 	$(call projects,jetos/examples/*/Makefile))
-TESTS := $(patsubst tests/%,%,$(call projects,tests/*/Makefile))
+TESTS := $(filter-out hypervisor,$(patsubst tests/%,%, \
+	$(call projects,tests/*/Makefile)))
 
 # The build runs as the host user so that, on Linux, its files are not owned by
 # root. The source tree has the same path inside the container, so the names in
@@ -471,36 +481,41 @@ build-image:
 build-directory:
 	@mkdir -p build
 
-.PHONY: all clean list help benchmarks clean-benchmarks tests run gdb-test \
-	coverage coverage-run coverage-report clean-tests clean-hv objlist \
-	stack-report hv run-hv hv-test $(TESTS:%=run-%) $(EXAMPLES) \
-	$(EXAMPLES:%=clean-%)
-
-all:
-	@$(MAKE) build DIRS="$(EXAMPLES:%=jetos/examples/%)"
-
-$(EXAMPLES):
-	@$(MAKE) build DIRS=jetos/examples/$@
-
-benchmarks:
-	@$(MAKE) -C jetos/benchmark
-
-tests:
-	@$(MAKE) build DIRS="$(TESTS:%=tests/%)"
-
-# The build itself. Each target above and the Makefiles of the projects and of
-# the libraries call one of these three:
-#   build     the projects in DIRS, after the libraries
-#   build-hv  the hypervisor with each of the configurations in CONFIGS, after
-#             the projects of their VMs
-#   library   the libraries in the directories DIR
-# The make of the host starts the container for them. The make in there reads
-# this file again, with IN_DOCKER, and builds.
-.PHONY: build build-hv library
+# Every directory says in its Makefile what is below it or what it builds
+# (misc/make/RULES), so make -C builds all of it. This happens in the build
+# image, where make reads this file again, with IN_DOCKER. It has two targets
+# there:
+#   all     the directories jetos (but not its benchmarks), hypervisor and tests
+#   build   only the directories DIRS, after the libraries that they need. Each
+#           target below builds something with it, and so does make in any
+#           directory.
+# ARGUMENTS are variables for the Makefiles of the directories DIRS.
+$(foreach d,$(DIRS),$(if $(wildcard $(d)/Makefile),, \
+	$(error $(d) has no Makefile)))
+.PHONY: all build
 ifdef IN_DOCKER
+all: tools
+	@$(MAKE) -C jetos
+	@$(MAKE) -C hypervisor
+	@$(MAKE) -C tests
+
+BUILD := $(DIRS:%=directory/%)
+.PHONY: tools libraries $(BUILD)
+build: $(BUILD)
+$(BUILD): directory/%: libraries
+	@$(MAKE) -C $* $(ARGUMENTS)
+
+# The images of JetOS are linked with its libraries: the examples, the
+# benchmarks, the tests, and the virtual machines of the hypervisor. The images
+# of the hypervisor are also linked with its own libraries.
+libraries: tools
+	$(if $(filter jetos/examples% jetos/benchmark% tests% hypervisor \
+		hypervisor/examples%,$(DIRS)),@$(MAKE) -C jetos libraries)
+	$(if $(filter tests tests/hypervisor% hypervisor/examples%,$(DIRS)), \
+		@$(MAKE) -C hypervisor libraries)
+
 # Before anything is built: no other Makefile sets an option in its own way, and
 # the tools are the right ones.
-.PHONY: tools
 tools:
 	@lines=$$(grep -rnE --include=Makefile --include='*.mk' \
 		'$(SETS_OPTION)' jetos hypervisor tests) || exit 1; \
@@ -512,42 +527,30 @@ tools:
 		grep -qE '(clang version|LLD) $(LLVM_VERSION) ' || { \
 		echo "$$tool isn't of LLVM $(LLVM_VERSION), which JetOS is" \
 		"built with" >&2; exit 1; }; done
-
-LIBRARIES := $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS) $(HV_DIRS))
-.PHONY: $(LIBRARIES)
-$(LIBRARIES): library/%: tools
-	@$(MAKE) -C $*
-
-library: $(DIR:%=library/%)
-
-PROJECTS := $(DIRS:%=project/%)
-.PHONY: $(PROJECTS)
-$(PROJECTS): project/%: $(addprefix library/,$(KERNEL_DIRS) $(USER_DIRS))
-	@$(MAKE) -C $*
-
-build: $(PROJECTS)
-
-SYSTEMS := $(CONFIGS:%=system/%)
-.PHONY: vms $(SYSTEMS)
-vms: tools
-	@projects=$$(python3 hypervisor/scripts/hvconfig.py \
-		--projects $(CONFIGS)) && $(MAKE) build DIRS="$$projects"
-$(SYSTEMS): system/%: vms $(HV_DIRS:%=library/%)
-	@$(MAKE) -f misc/make/RULES.hypervisor CONFIG=$*
-
-build-hv: $(SYSTEMS)
 else
-# On the host. The build image has a command for each of its processors. Two
-# builds of the same files would disturb each other, so the second one waits
-# until the lock is free (file 9, which make keeps open).
+# On the host: starts the build image, which has a command for each of its
+# processors. Two builds of the same files would disturb each other, so the
+# second one waits until the lock is free (file 9, which make keeps open).
 LOCK := build/$(BSP)$(SUFFIX).lock
-build build-hv library: $(PREPARE)
-	@$(DOCKER_RUN) $(foreach v,BSP SANITIZE COVERAGE V JOBS DIRS CONFIGS \
-		DIR,-e $(v)) $(DOCKER_IMAGE) sh -c 'exec 9> $(LOCK); \
+all build: $(PREPARE)
+	@$(DOCKER_RUN) $(foreach v,BSP SANITIZE COVERAGE V JOBS DIRS \
+		ARGUMENTS,-e $(v)) $(DOCKER_IMAGE) sh -c 'exec 9> $(LOCK); \
 		flock -n 9 || { echo "  waits for another build"; flock 9; }; \
 		exec make IN_DOCKER=1 -j$${JOBS:-$$(nproc)} \
 		--output-sync=target $@'
 endif
+
+.PHONY: jetos hypervisor tests benchmarks $(EXAMPLES) run $(TESTS:%=run-%) \
+	gdb-test coverage coverage-run coverage-report hv run-hv hv-test \
+	objlist stack-report clean $(EXAMPLES:%=clean-%) clean-benchmarks \
+	clean-tests clean-hv list help
+
+jetos hypervisor tests:
+	@$(MAKE) build DIRS=$@
+benchmarks:
+	@$(MAKE) build DIRS=jetos/benchmark
+$(EXAMPLES):
+	@$(MAKE) build DIRS=jetos/examples/$@
 
 # The images that are built for BSP under a directory of the source tree. The
 # test of the image check makes a damaged copy of one (corrupt).
@@ -576,7 +579,8 @@ RUN_GDB_TEST := OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) \
 	COVERAGE=$(COVERAGE) tests/gdbserver/run_gdb_test.sh
 
 # Runs every test, also after a failure, and fails if any test failed.
-run: tests
+run:
+	@$(MAKE) build DIRS="$(TESTS:%=tests/%)"
 	@status=0; for t in $(TESTS); do \
 		$(RUN_TEST) $$t $(BSP) || status=1; done; exit $$status
 
@@ -607,20 +611,21 @@ coverage-report: $(PREPARE)
 	@$(INSIDE) 'python3 misc/scripts/coverage/coverage_report.py $(BSP) \
 		$(LOGS)'
 
-# The hypervisor (see README.md), for BSP: make hv builds the JetOS systems that
-# the configuration names, then hv.elf and qemu.sh in the directory of the
-# configuration under build/<BSP>/.
+# The hypervisor (see README.md), for BSP: make hv builds the directory of a
+# configuration, HV_DIR: the JetOS systems that the configuration names, then
+# hv.elf and qemu.sh.
 HV ?= hv-two-vms
 HV_CONFIG ?= hypervisor/examples/$(HV)/config.xml
-HV_TESTS := $(sort $(wildcard tests/hypervisor/*/config.xml))
+HV_DIR := $(patsubst $(ROOT)/%,%,$(abspath $(dir $(HV_CONFIG))))
 hv:
-	@$(MAKE) build-hv CONFIGS=$(HV_CONFIG)
+	@$(MAKE) build DIRS=$(HV_DIR) \
+		ARGUMENTS=HV_CONFIG=$(notdir $(HV_CONFIG))
 run-hv: hv
-	sh $(OUT)/$(patsubst $(ROOT)/%,%,$(dir $(abspath $(HV_CONFIG))))qemu.sh
+	sh $(OUT)/$(HV_DIR)/qemu.sh
 
 # Builds every configuration under tests/hypervisor, then runs them.
 hv-test:
-	@$(MAKE) build-hv CONFIGS="$(HV_TESTS)"
+	@$(MAKE) build DIRS=tests/hypervisor
 	@OUT=$(OUT) BSP=$(BSP) VERBOSE=$(VERBOSE) \
 		tests/hypervisor/run_hv_test.sh
 
@@ -705,7 +710,10 @@ list:
 
 help:
 	@echo "Usage:"
-	@echo "  make / make all      Build all examples"
+	@echo "  make / make all      Build JetOS with its examples, the"
+	@echo "                       hypervisor and the tests"
+	@echo "  make jetos           Build only the directory jetos"
+	@echo "  make hypervisor      Build only the directory hypervisor"
 	@echo "  make <name>          Build one example (e.g. make memblocks)"
 	@echo "  make clean           Remove everything that was built (build/)"
 	@echo "  make clean-<name>    Clean one example"

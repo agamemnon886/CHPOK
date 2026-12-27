@@ -51,6 +51,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-26: the image and the log are in build/
 # (OUT, SANITIZE); how QEMU runs the board is in the bsp.mk of the board
 # (board.sh); the comments name the files by their new places.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: a test is a directory whose
+# Makefile has PARTITIONS: tests/hypervisor has a Makefile, too.
 
 set -u
 
@@ -70,7 +73,7 @@ dir=$root/tests/$name
 elf=$out/tests/$name/pok.elf
 log=$out/tests/$name/test.log
 
-if [ ! -f "$dir/Makefile" ]; then
+if ! grep -q '^PARTITIONS' "$dir/Makefile" 2> /dev/null; then
     echo "$0: no test tests/$name" >&2
     exit 2
 fi

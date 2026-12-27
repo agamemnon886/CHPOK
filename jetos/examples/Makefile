@@ -4,5 +4,9 @@
 # Builds all examples.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: moved from examples/Makefile.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: it includes RULES.
 
-include ../../misc/make/projects.mk
+SUBDIRS := $(patsubst %/Makefile,%,$(sort $(wildcard */Makefile)))
+
+include ../../misc/make/RULES

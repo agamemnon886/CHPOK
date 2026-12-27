@@ -35,7 +35,6 @@
 #   SYSTEM_PARTITIONS  the partitions that use jetos/syspart/ (System="true" in
 #                      their config.xml)
 #   CONFIG             the configuration; by default config.xml
-#   BOARDS             the boards that it is for; by default all
 #   KERNEL_DEFINES     macros for the kernel: the project then gets a kernel of
 #                      its own, compiled with them
 #
@@ -51,28 +50,13 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: renamed from project.mk. The rules
 # of a partition are in RULES.partition; the tools of LLVM are called here, with
-# the options of the top-level Makefile. Everything is built in Docker.
+# the options of the top-level Makefile. Everything is built in Docker. What a
+# project has in common with other directories (BOARDS, ...) is in RULES.
 
 IMAGE := $(OBJ)/pok.elf
 CONFIG ?= config.xml
 
-ifndef IN_DOCKER
-# Called by hand: the top-level Makefile brings the libraries up to date and
-# then builds the project, in the build image.
-all:
-	@$(MAKE) -C $(ROOT) build DIRS=$(HERE)
-
-else ifeq ($(filter $(BSP),$(if $(BOARDS),$(BOARDS),$(BSP))),)
-all:
-	@echo "  $(HERE): only for $(BOARDS)"
-
-else
-# Nothing is compiled without options.
-ifneq ($(origin CFLAGS),file)
-$(error $(HERE)/Makefile needs a line \
-	CFLAGS := $$(COMMON_CFLAGS) $$(PARTITION_CFLAGS))
-endif
-
+ifdef IN_DOCKER
 all: $(IMAGE) $(OBJ)/GDB_commands
 
 # RULES.partition builds each partition, in a make of its own that gets CFLAGS
@@ -94,8 +78,8 @@ KERNEL := $(KERNEL_LIBS:%=$(KERNEL_OUT)/lib/lib%.a)
 ifdef KERNEL_DEFINES
 .PHONY: own-kernel
 own-kernel:
-	+@for d in $(KERNEL_DIRS); do $(MAKE) -C $(ROOT)/$$d \
-		OUT=$(KERNEL_OUT) DEFINES="$(KERNEL_DEFINES)" || exit 1; done
+	@$(MAKE) -C $(ROOT)/jetos kernel csps bsps \
+		OUT=$(KERNEL_OUT) DEFINES="$(KERNEL_DEFINES)"
 $(KERNEL): own-kernel
 	@:
 endif
@@ -149,9 +133,10 @@ $(IMAGE): $(OBJECTS) $(KERNEL) $(LDSCRIPT) $(OBJ)/link $(CHECKS)
 		--no-whole-archive $(filter-out %/sizes.o,$(OBJECTS)))
 	$(Q)$(ELFCHECK) $(ELFCHECK_FLAGS) $@
 
-# As in RULES: what is compiled again, and what is linked again.
+# As in RULES: what is compiled again, and what is linked again. The name of the
+# configuration is there because another file may be older than the last build.
 $(OBJ)/options: FORCE
-	$(call keep,$(LLVM_VERSION) $(PARTITIONS): $(KERNEL_CFLAGS))
+	$(call keep,$(LLVM_VERSION) $(CONFIG) $(PARTITIONS): $(KERNEL_CFLAGS))
 $(OBJ)/link: FORCE
 	$(call keep,$(LDFLAGS) $(OBJECTS) $(KERNEL))
 

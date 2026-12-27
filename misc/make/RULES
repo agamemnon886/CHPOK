@@ -27,18 +27,29 @@
 # includes this file as its last line. The options of the compiler and of the
 # linker are in the top-level Makefile.
 #
-# For a library, lib<LIBRARY>.a, a Makefile sets
+# Every Makefile below the top-level directory sets one of these four variables:
 #
-#   LIBRARY   the name of the library
-#   CFLAGS    the options of its C files: $(COMMON_CFLAGS) and those of the
-#             component, such as $(JETOS_CFLAGS)
-#   SOURCES   its C and assembly files, in the order that they have in the
-#             library
-#   PRIVATE   directories of headers that only this library may include
+#   SUBDIRS     the subdirectories to build, each with a Makefile of its own
+#   LIBRARY     the name of a library, lib<LIBRARY>.a
+#   PARTITIONS  the partitions of a project, which is an example, a test or a
+#               benchmark (see RULES.project)
+#   HV_CONFIG   a configuration of the hypervisor (see RULES.hypervisor)
 #
-# with names that are seen from its own directory. A line that uses $(ARCH) or
-# $(BSP) needs = instead of :=, because this file sets them, at the end of the
-# Makefile. For a project (PARTITIONS), see RULES.project.
+# and, where they are needed:
+#
+#   LAST        those of SUBDIRS that need what the others make: they are built
+#               after the others, which are built at the same time
+#   CFLAGS      the options of the C files: $(COMMON_CFLAGS) and those of the
+#               component, such as $(JETOS_CFLAGS). Only a Makefile with SUBDIRS
+#               has none
+#   BOARDS      the only boards that the directory is for
+#   SOURCES     the C and assembly files of a library, in the order that they
+#               have in it
+#   PRIVATE     directories of headers that only this library may include
+#
+# All names are seen from the directory of the Makefile. A line that uses
+# $(ARCH) or $(BSP) needs = instead of :=, because this file sets them, at the
+# end of the Makefile.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the name of an object may have that
 # of the package of its source in front, but not src.
@@ -47,26 +58,64 @@
 # one file that every Makefile includes, and calls the tools of LLVM itself,
 # with the options of the top-level Makefile (misc/scripts/toolchain/ did it).
 # Everything is built in Docker. The files of a library have different names, so
-# no object gets that of its package in front any more.
+# no object gets that of its package in front any more. SUBDIRS and LAST replace
+# projects.mk; HV_CONFIG is new.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
 .DEFAULT_GOAL := all
-.PHONY: all
+.PHONY: all $(SUBDIRS)
 
-ifdef PARTITIONS
-include $(ROOT)/misc/make/RULES.project
-
-else ifndef IN_DOCKER
-# Called by hand: the top-level Makefile does it, in the build image.
-all:
-	@$(MAKE) -C $(ROOT) library DIR=$(HERE)
-
-else
 # Nothing is compiled without options.
-ifneq ($(origin CFLAGS),file)
+ifdef IN_DOCKER
+ifeq ($(SUBDIRS)$(filter file,$(origin CFLAGS)),)
 $(error $(HERE)/Makefile needs a line \
 	CFLAGS := $$(COMMON_CFLAGS) $$(<component>_CFLAGS))
+endif
+endif
+
+ifndef IN_DOCKER
+# Called by hand, on the host: the top-level Makefile starts the build image. In
+# there it builds what this directory needs, and then the directory itself.
+all:
+	@$(MAKE) -C $(ROOT) build DIRS=$(HERE)
+$(SUBDIRS):
+	@$(MAKE) -C $(ROOT) build DIRS=$(HERE)/$@
+ifdef PARTITIONS
+include $(ROOT)/misc/make/RULES.project
+endif
+
+else ifeq ($(filter $(BSP),$(or $(BOARDS),$(BSP))),)
+# In the build image from here on. Not for this board: nothing to do.
+all:
+	@echo "  $(HERE): only for $(BOARDS)"
+
+else ifdef HV_CONFIG
+# A configuration of the hypervisor. It is the first one here because "make hv
+# HV_CONFIG=<file>" sets this variable for any directory.
+include $(ROOT)/misc/make/RULES.hypervisor
+
+else ifdef SUBDIRS
+# A directory with other directories. The target libraries stands for all but
+# LAST: in jetos and in hypervisor, these directories make the libraries, and
+# LAST has the images.
+OTHERS := $(filter-out $(LAST),$(SUBDIRS))
+.PHONY: libraries
+all: $(SUBDIRS)
+libraries: $(OTHERS)
+$(LAST): $(OTHERS)
+$(SUBDIRS):
+	@$(MAKE) -C $@
+
+else ifdef PARTITIONS
+# A project.
+include $(ROOT)/misc/make/RULES.project
+
+else ifdef LIBRARY
+# A library. config.mk has the names of all libraries for this board: the
+# package of another board isn't among them.
+ifeq ($(filter $(LIBRARY),$(KERNEL_LIBS) $(USER_LIBS) $(HV_LIBS)),)
+$(error $(HERE): lib$(LIBRARY).a is no library for $(BSP))
 endif
 
 ARCHIVE := $(LIB)/lib$(LIBRARY).a
@@ -115,4 +164,7 @@ $(OBJ)/objects: FORCE
 # The headers of each object, which the compiler writes next to it (-MMD).
 -include $(OBJECTS:.o=.d)
 
+else
+$(error $(HERE)/Makefile sets none of SUBDIRS, LIBRARY, PARTITIONS and \
+	HV_CONFIG)
 endif

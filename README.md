@@ -145,11 +145,14 @@ runtime, start it and build the Docker build image first:
     colima start             # start the Docker VM
     make docker-image        # (re)build the build image
 
-Then build the examples:
+Then build JetOS with its examples, the hypervisor and the tests, or only a
+part of them:
 
-    make                     # all examples for x86_64 (board x86_64-qemu)
-    make BSP=arm64-qemu      # all examples for arm64 (board arm64-qemu)
+    make                     # all three for x86_64 (board x86_64-qemu)
+    make BSP=arm64-qemu      # all three for arm64 (board arm64-qemu)
+    make jetos               # only jetos/ (or: make hypervisor, make tests)
     make memblocks           # one example
+    make benchmarks          # the benchmarks, which make alone leaves out
     make help                # other targets and options
 
 Everything that is built goes into `build/`, nothing into the sources (the
@@ -280,19 +283,31 @@ or, without make:
 
 ### The Makefiles
 
-Each library and each project (an example, a test or a benchmark) has a short
-Makefile, which says what it consists of and with which options it is compiled.
+The top-level Makefile has the options and builds the directories `jetos/`,
+`hypervisor/` and `tests/`. Every directory in them that is built has a short
+Makefile, which says what is below it or what it consists of:
+
+    make -C jetos            # kernel, csps, bsps, libs, syspart; then examples
+    make -C hypervisor       # core, csps, bsps; then examples
+    make -C tests            # all tests; then those of the hypervisor
+
 How it is built is in `misc/make`:
 
 | File | What it has |
 |---|---|
-| `RULES` | how files are compiled and libraries are made; every Makefile includes it as its last line |
-| `RULES.project` | a project: the image of a kernel (`pok.elf`) with the images of its partitions |
+| `RULES` | how directories are built, files are compiled and libraries are made; every Makefile includes it as its last line |
+| `RULES.project` | a project (an example, a test or a benchmark): the image of a kernel (`pok.elf`) with the images of its partitions |
 | `RULES.partition` | the image of one partition (`part.elf`) |
-| `RULES.hypervisor` | the hypervisor with its virtual machines (`hv.elf`) |
+| `RULES.hypervisor` | the hypervisor with the virtual machines of a configuration (`hv.elf`) |
 | `config.mk` | what all others need to know: the board, the directories, the libraries |
-| `projects.mk` | all projects of a directory (`jetos/examples`, `jetos/benchmark`, `tests`) |
 | `docs.mk` | the documents |
+
+The Makefile of a directory with other directories names those that are built.
+If some of them need what the others make, `LAST` has their names:
+
+    SUBDIRS := core csps bsps examples
+    LAST := examples
+    include ../misc/make/RULES
 
 The Makefile of a library has its name, its options and its C and assembly
 files. If it has headers for itself, `PRIVATE` names their directories:
@@ -319,6 +334,14 @@ of `config.xml`, their options, and what isn't as usual:
 | `BOARDS` | the only boards that the project is for |
 | `KERNEL_DEFINES` | macros for the kernel: the project then gets a kernel of its own, compiled with them |
 
+The Makefile of a configuration of the hypervisor (see "Hypervisor") has its
+name and the options of the C file that is made of it. The projects of its
+virtual machines are built first:
+
+    HV_CONFIG := config.xml
+    CFLAGS := $(COMMON_CFLAGS) $(HV_CFLAGS)
+    include ../../../misc/make/RULES
+
 `misc/scripts/generate/deployment.py` makes the files of a project that its
 configuration gives: `deployment.c` for the kernel and for each partition,
 `GDB_commands`, and the archive of the partitions that is linked into the
@@ -328,13 +351,15 @@ port, for example, has to be the end of exactly one `<Channel>`, and a partition
 has at most 128 processes (`Count` of `<Threads>`, which doesn't include its
 main process and its error handler).
 
-For a new example or test, a directory with such a Makefile is enough: the
-top-level Makefile finds it. A board describes itself in the file `bsp.mk` of
-its directory in `jetos/bsps`: its architecture and how QEMU runs it.
+For a new example, test, benchmark or configuration, a directory with such a
+Makefile is enough: `make` finds it. A new library also has to be in the lists
+of `misc/make/config.mk`, in the order in which the images are linked. A board
+describes itself in the file `bsp.mk` of its directory in `jetos/bsps`: its
+architecture and how QEMU runs it.
 
-`make` also works in the directory of a project or of a library, and builds
-only that. `make run` runs a project in QEMU; `make run-gdb` and `make
-debug-gdb` debug it (see "Debugging").
+`make` works in every directory that has a Makefile, and builds only that,
+after the libraries that its images are linked with. `make run` runs a project
+in QEMU; `make run-gdb` and `make debug-gdb` debug it (see "Debugging").
 
 ### The machine code
 
@@ -693,13 +718,14 @@ examples.
 
 ### Building and running
 
-Hypervisor configurations are in `hypervisor/examples/<name>/config.xml`. Run
-these commands from the top-level directory. Like the examples, they are built
-in the Docker build image:
+A configuration of the hypervisor is a `config.xml` with a Makefile next to it
+(see "The Makefiles"), in `hypervisor/examples/<name>`. Run these commands from
+the top-level directory. Like the examples, they are built in the Docker build
+image:
 
     make hv                      # hypervisor/examples/hv-two-vms
     make hv HV=<name>            # hypervisor/examples/<name>
-    make hv HV_CONFIG=<file>     # any configuration in the repository
+    make hv HV_CONFIG=<file>     # any other one in the repository
     make run-hv                  # build, then run it in QEMU
     make hv-test                 # the hypervisor tests (tests/hypervisor)
     make BSP=arm64-qemu run-hv   # the same on arm64 (BSP= for any of these)
@@ -818,12 +844,12 @@ an earlier, trusted boot stage.
         <Console Port="COM1"/>
 
         <VM Name="vm1" CPUs="1" Memory="64MiB"
-            Project="../inter_partition_sampling">
+            Project="../../../jetos/examples/inter_partition_sampling">
             <Console Port="COM2"/>
         </VM>
 
         <VM Name="vm2" CPUs="2" Memory="32MiB"
-            Project="../msections-wait">
+            Project="../../../jetos/examples/msections-wait">
             <Console Port="COM3"/>
             <Gdb Port="COM4"/>
         </VM>
@@ -975,12 +1001,12 @@ consoles and two GDB ports, the hypervisor console has to go. For example:
 
     <Hypervisor>
         <VM Name="vm1" Memory="64MiB"
-            Project="../inter_partition_sampling">
+            Project="../../../jetos/examples/inter_partition_sampling">
             <Console Port="COM1"/>
             <Gdb Port="COM2"/>       <!-- TCP 8100 -->
         </VM>
         <VM Name="vm2" Memory="32MiB"
-            Project="../msections-wait">
+            Project="../../../jetos/examples/msections-wait">
             <Console Port="COM3"/>
             <Gdb Port="COM4"/>       <!-- TCP 8101 -->
         </VM>
@@ -1004,8 +1030,8 @@ is a GDB thread:
 
 ### Files
 
-    hypervisor/Makefile         its libraries, one for core/ and one for each
-                                package (misc/make/RULES.hypervisor links them)
+    hypervisor/Makefile         builds a library in core/ and in each package,
+                                and the examples (misc/make/RULES.hypervisor)
     hypervisor/scripts/         (see its README)
       hvconfig.py               makes the files of a configuration;
                                 configuration.py, vm_image.py and

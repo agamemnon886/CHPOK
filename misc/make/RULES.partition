@@ -45,13 +45,14 @@ endif
 
 # The linker takes only the objects of the libraries that the partition uses. A
 # system partition also has the headers and the components of jetos/syspart.
-LIBRARIES := $(USER_LIBS:%=$(LIB)/lib%.a)
-ifneq ($(SYSTEM),)
+ifeq ($(SYSTEM),)
+USER_LIBS := $(filter-out syspart,$(USER_LIBS))
+else
 SYSPART := $(ROOT)/jetos/syspart
 CFLAGS := $(addprefix -I,$(SYSPART)/include $(patsubst %/,%,$(sort \
 	$(dir $(wildcard $(SYSPART)/components/*/*.h))))) $(CFLAGS)
-LIBRARIES := $(LIB)/libsyspart.a $(LIBRARIES)
 endif
+LIBRARIES := $(USER_LIBS:%=$(LIB)/lib%.a)
 LDFLAGS := $(COMMON_LDFLAGS) $(PARTITION_LDFLAGS)
 
 # The project adds the image without what isn't loaded to that of the kernel.
@@ -86,9 +87,10 @@ $(DIR)/part_stripped.elf: $(DIR)/part.elf
 	$(call say,STRIP,$@)
 	$(Q)$(OBJCOPY) --strip-all $< $@
 
-# As in RULES: what is compiled again, and what is linked again.
+# As in RULES: what is compiled again, and what is linked again. DIRS is there
+# because other directories may have older files with the same names.
 $(DIR)/options: FORCE
-	$(call keep,$(LLVM_VERSION) $(CFLAGS))
+	$(call keep,$(LLVM_VERSION) $(DIRS): $(CFLAGS))
 $(DIR)/link: FORCE
 	$(call keep,$(LDFLAGS) $(OBJECTS) $(LIBRARIES))
 

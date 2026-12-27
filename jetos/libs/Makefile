@@ -1,11 +1,10 @@
 # Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
 # Distributed under the 2-clause BSD license (see the top-level Makefile).
 #
-# Builds the libraries of the partitions, together called libpok.
+# Builds the libraries of the partitions.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: it includes RULES.
 
-include ../../misc/make/config.mk
+SUBDIRS := libarinc653 libcore libc libm
 
-.DEFAULT_GOAL := all
-.PHONY: all
-all:
-	@$(MAKE) -C $(ROOT) library DIR="$(USER_LIBS:%=jetos/libs/lib%)"
+include ../../misc/make/RULES

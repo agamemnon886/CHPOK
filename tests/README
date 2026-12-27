@@ -384,7 +384,7 @@ gdbserver
 
 hypervisor
         Not a JetOS project: configurations of the hypervisor
-        (hypervisor/), which make hv-test builds and
+        (hypervisor/), which make hv-test (or make tests) builds and
         tests/hypervisor/run_hv_test.sh runs in QEMU, on x86_64 or
         with BSP=arm64-qemu on arm64: apex-mutex (tests/apex and
         tests/mutex pass side by side), bad-mem (a VM with too little
@@ -422,3 +422,7 @@ The output of the test must follow two rules, which tests/run_test.sh relies on:
 
 A partition that restarts must print its DONE line only once, in its last
 phase.
+
+A test of the hypervisor is a directory tests/hypervisor/<name>/ with a
+config.xml, a Makefile like that of the others there, and a function
+case_<name>() in run_hv_test.sh.
