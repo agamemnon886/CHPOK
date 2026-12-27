@@ -354,6 +354,7 @@ for example because a name has a typing mistake, stops the build. The message
 has the name of the file and the number of the line. What a schema can't check
 is checked next: a port, for example, has to be the end of exactly one
 `<Channel>`, and a partition can only name memory blocks that the project has.
+`make config-test` checks all this with wrong configurations (`tests/config`).
 There are these limits:
 
 | In `config.xml` | At most |
@@ -1118,6 +1119,7 @@ must be installed:
     make BSP=arm64-qemu run      # the same for arm64
     make run-mutex               # one test
     make run VERBOSE=0           # only the results, not the test output
+    make config-test             # a wrong config.xml has to stop the build
     make hv-test                 # the hypervisor tests (x86_64)
     make BSP=arm64-qemu hv-test  # the hypervisor tests on arm64
     make coverage                # what the tests run of the code (x86_64)

@@ -1,0 +1,63 @@
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    The project of the test config_test.py. It has no mistake, and together
+    with P1/config.xml and P2/config.xml it has every element and attribute
+    that misc/scripts/generate/config.xsd knows. It has no C files: the test
+    needs only what the build makes of its configuration.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml"/>
+        <xi:include href="P2/config.xml"/>
+    </Partitions>
+
+    <!-- 150 ms -->
+    <Schedule>
+        <Slot Type="Partition" Duration="50ms" PartitionNameRef="P1"
+            PeriodicProcessingStart="true"/>
+        <Slot Type="Partition" Duration="50ms" PartitionNameRef="P2"
+            PeriodicProcessingStart="true"/>
+        <Slot Type="Monitor" Duration="10ms"/>
+        <Slot Type="GDB" Duration="10ms"/>
+        <Slot Type="Spare" Duration="30ms"/>
+    </Schedule>
+
+    <Connection_Table>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="Q_OUT"/>
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="Q_IN"/>
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="S_OUT"/>
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="S_IN"/>
+            </Destination>
+        </Channel>
+    </Connection_Table>
+
+    <Memory_Blocks>
+        <Memory_Block Name="RAM" Type="DATA" Size="0x2000"
+            VirtualAddress="0xe0000000" PhysicalAddress="0"/>
+        <Memory_Block Name="Device" Type="INPUT_OUTPUT" Size="0x1000"
+            VirtualAddress="0xe1000000" PhysicalAddress="0xfed00000"/>
+    </Memory_Blocks>
+
+    <System_HM_Table>
+        <System_State_Entry SystemState="USER">
+            <Error_ID_Level ErrorIdentifier="POWER_FAIL" ErrorLevel="MODULE"/>
+        </System_State_Entry>
+    </System_HM_Table>
+    <Module_HM_Table>
+        <System_State_Entry SystemState="USER">
+            <Error_ID_Action ErrorIdentifier="POWER_FAIL" Action="RESET"/>
+        </System_State_Entry>
+    </Module_HM_Table>
+</chpok-configuration>

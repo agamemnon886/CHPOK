@@ -14,6 +14,7 @@ From the top-level directory:
     make run                     # build and run all tests (x86_64-qemu)
     make BSP=arm64-qemu run      # the same for arm64
     make run-<name>              # build and run one test, e.g. make run-mutex
+    make config-test             # check that a wrong config.xml stops the build
     make gdb-test                # run tests/gdbserver with GDB
     make coverage                # run all tests and measure what they run of
                                  # the kernel and of libpok (coverage/)
@@ -393,6 +394,20 @@ gdbserver
         8123. To run the test for both boards at the same time, give one of
         them another port:
         make BSP=arm64-qemu GDB_PORT=8223 gdb-test.
+
+config
+        A project without code, only with its three config.xml: it has every
+        element and attribute that misc/scripts/generate/config.xsd knows.
+        make config-test (config_test.py, in the build image, without QEMU)
+        changes it in more than 400 ways, one after the other. With a
+        mistake, deployment.py has to stop the build with the right
+        message: a letter too many in the name of each element and
+        attribute, a missing or doubled one, a wrong text, a name that
+        refers to nothing, one more than each limit allows. With the last
+        possible value at each limit, deployment.py has to take the
+        project, and the compiler the deployment.c. It also checks that the
+        schema, the scripts, the kernel and the libraries agree on the names
+        of the errors and on the limits.
 
 hypervisor
         Not a JetOS project: configurations of the hypervisor

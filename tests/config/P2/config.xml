@@ -1,0 +1,22 @@
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    The partition P2 of the test config_test.py: a system partition with only
+    the elements that every partition needs.
+-->
+<Partition>
+    <Definition Name="P2" Identifier="2" System="true"/>
+    <Memory Bytes="300K"/>
+    <Threads Count="0"/>
+    <ARINC653_Buffers Count="0" Data_Size="0"/>
+    <ARINC653_Blackboards Count="0" Data_Size="0"/>
+    <ARINC653_Events Count="0"/>
+    <ARINC653_Semaphores Count="0"/>
+    <ARINC653_Ports>
+        <Queueing_Port Name="Q_IN" Direction="DESTINATION" MaxMessageSize="64"
+            MaxNbMessage="4"/>
+        <Sampling_Port Name="S_IN" Direction="DESTINATION" MaxMessageSize="64"
+            Refresh="1s"/>
+    </ARINC653_Ports>
+</Partition>

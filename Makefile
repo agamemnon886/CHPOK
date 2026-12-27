@@ -42,6 +42,7 @@
 #   make tests           # build all tests under tests/
 #   make run             # build and run all tests in QEMU on the host
 #   make run-<name>      # build and run tests/<name> only (e.g. make run-mutex)
+#   make config-test     # check that a wrong config.xml stops the build
 #   make clean-tests     # clean all tests
 #   make docker-image    # (re)build the Docker build image only
 #   make hv              # build the hypervisor and the images of HV
@@ -212,7 +213,8 @@
 # the linker are here; they were in misc/scripts/toolchain/options.py and
 # haven't changed. make builds the directories jetos, hypervisor and tests, not
 # only the examples; every directory between them and the projects has a
-# Makefile (misc/make/projects.mk is removed).
+# Makefile (misc/make/projects.mk is removed). make config-test checks that a
+# wrong config.xml stops the build.
 
 include misc/make/config.mk
 
@@ -514,6 +516,12 @@ libraries: tools
 	$(if $(filter tests tests/hypervisor% hypervisor/examples%,$(DIRS)), \
 		@$(MAKE) -C hypervisor libraries)
 
+# A wrong config.xml has to stop the build. This needs no image, only the
+# scripts and the compiler.
+config-test: tools
+	@VERBOSE=$(VERBOSE) python3 tests/config/config_test.py \
+		--run $(OUT)/tests/config
+
 # Before anything is built: no other Makefile sets an option in its own way, and
 # the tools are the right ones.
 tools:
@@ -532,8 +540,8 @@ else
 # processors. Two builds of the same files would disturb each other, so the
 # second one waits until the lock is free (file 9, which make keeps open).
 LOCK := build/$(BSP)$(SUFFIX).lock
-all build: $(PREPARE)
-	@$(DOCKER_RUN) $(foreach v,BSP SANITIZE COVERAGE V JOBS DIRS \
+all build config-test: $(PREPARE)
+	@$(DOCKER_RUN) $(foreach v,BSP SANITIZE COVERAGE V VERBOSE JOBS DIRS \
 		ARGUMENTS,-e $(v)) $(DOCKER_IMAGE) sh -c 'exec 9> $(LOCK); \
 		flock -n 9 || { echo "  waits for another build"; flock 9; }; \
 		exec make IN_DOCKER=1 -j$${JOBS:-$$(nproc)} \
@@ -541,9 +549,9 @@ all build: $(PREPARE)
 endif
 
 .PHONY: jetos hypervisor tests benchmarks $(EXAMPLES) run $(TESTS:%=run-%) \
-	gdb-test coverage coverage-run coverage-report hv run-hv hv-test \
-	objlist stack-report clean $(EXAMPLES:%=clean-%) clean-benchmarks \
-	clean-tests clean-hv list help
+	config-test gdb-test coverage coverage-run coverage-report hv run-hv \
+	hv-test objlist stack-report clean $(EXAMPLES:%=clean-%) \
+	clean-benchmarks clean-tests clean-hv list help
 
 jetos hypervisor tests:
 	@$(MAKE) build DIRS=$@
@@ -724,6 +732,8 @@ help:
 	@echo "  make run             Build and run all tests in QEMU"
 	@echo "  make run-<name>      Build and run one test"
 	@echo "                       (e.g. make run-mutex)"
+	@echo "  make config-test     Check that a wrong config.xml stops the"
+	@echo "                       build (tests/config)"
 	@echo "  make gdb-test        Run tests/gdbserver with GDB"
 	@echo "  make coverage        Measure what the tests run of the kernel"
 	@echo "                       and of libpok (MC/DC): build/coverage;"

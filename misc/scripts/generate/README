@@ -22,4 +22,7 @@ through config_reader.py into the structures of config_data.py, and template.py
 writes it into a template. A new element or attribute also needs its place in
 the schema, or the build stops.
 
+make config-test tests the checks of the configuration, with a small project in
+tests/config. A new element or attribute has to be in this project, too.
+
     make mutex          makes the files of the example mutex
