@@ -142,21 +142,18 @@ static void error_handler(void)
 }
 
 /*
-	console.py counts what the console shows of the lines of the kernel from
-	the first of these two lines on.
+	After its wrong system calls, P2 says how many lines the kernel has
+	written: console.py compares this with what the console shows. The text
+	behind it is more than the output buffer of the kernel takes from P2. So
+	P2 only goes on when the console has the lines of the kernel, and the
+	kernel has had room to say how many characters are lost.
 */
-static void frame_kernel_lines(work_e before, work_e now)
+static void end_kernel_lines(void)
 {
-    if ((before != WORK_KERNEL) && (now == WORK_KERNEL)) {
-        (void) printf("P2: the kernel writes\n");
-        (void) fflush(stdout);
-    } else if ((before == WORK_KERNEL) && (now != WORK_KERNEL)) {
-        (void) printf("P2: the kernel has written %u lines\n",
-                      (unsigned) kernel_lines);
-        (void) fflush(stdout);
-    } else {
-        // The same work.
-    }
+    (void) printf("P2: the kernel has written %u lines\n",
+                  (unsigned) kernel_lines);
+    (void) fflush(stdout);
+    write_text();
 }
 
 static void worker(void)
@@ -171,7 +168,9 @@ static void worker(void)
         work_e before = work;
 
         work = get_work();
-        frame_kernel_lines(before, work);
+        if ((before == WORK_KERNEL) && (work != WORK_KERNEL)) {
+            end_kernel_lines();
+        }
         switch (work) {
             case WORK_MESSAGES:
                 WRITE_SAMPLING_MESSAGE(load_port, message, LOAD_SIZE, &ret);

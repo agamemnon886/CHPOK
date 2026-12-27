@@ -39,11 +39,11 @@
 	the start of the frame is how late the slot is. A frame in which it
 	never runs is a slot that P1 has lost.
 
-	The host can stop QEMU at any moment, which makes some slots late. So the
-	checks are about the time that half of the slots keep, and about the
-	slots that are lost. If a partition can keep the processor, half of them
-	are much later than LIMIT, or many are lost. The other times are only
-	printed.
+	The time follows the instructions of the system (qemu_options), so the
+	host has no influence. The checks are about the time that half of the
+	slots keep, and about the slots that are lost. The time of the latest
+	slot is only printed: the kernel has short parts with the interrupts
+	disabled, and a slot is late if it begins in one of them.
 */
 
 /*
@@ -71,25 +71,27 @@
 // The slots before that, in which P2 gets to work.
 #define SLOTS_BEFORE 5
 
-// So many of them have to keep LIMIT, and so many may be lost.
+// So many of them have to keep the limit.
 #define SLOTS_IN_TIME (SLOTS / 2)
-#define SLOTS_LOST (SLOTS / 10)
 
 // The time that so many slots keep is printed, too.
 #define SLOTS_MOST 90
 
 /*
-	How late a slot may start, in ns. In QEMU, a timer interrupt can come up
-	to 1.5 ms late, because QEMU itself is woken too late.
+	How late a slot may start, in ns, without a load of the console and with
+	one. It takes 6000 ns if the timer interrupts at the end of the slot
+	before, and up to 21000 ns with SANITIZE=1 or COVERAGE=1, which make the
+	code of the kernel several times as long. With a tick every 100000 ns,
+	half of the slots were up to 52000 ns late on x86_64. (On arm64, all
+	were late by the same time, which depends on when the schedule has
+	started.)
 */
-#define LIMIT 3000000LL
-
-// In this time, in ns, the console shows everything that is left.
-#define CONSOLE_TIME 2000000000LL
+#define LIMIT 30000LL
+#define LIMIT_CONSOLE 50000LL
 
 /*
 	The period and the time capacity of SYNC: whole frames, and so many that
-	it keeps its deadline on a busy host, too.
+	it always keeps its deadline.
 */
 #define SYNC_PERIOD (100 * FRAME)
 
@@ -99,6 +101,7 @@
 typedef struct {
     work_e work; // the load
     const char *name;
+    int64_t limit; // how late half of the slots may start, in ns
     int64_t late[SLOTS]; // how late each slot has started, in ns
     int32_t lost; // the slots that P1 hasn't had at all
 } measurement_t;
@@ -216,28 +219,28 @@ static void report(measurement_t *m)
                   (long long) (m->late[SLOTS_MOST - 1] / NS_PER_US),
                   (long long) (m->late[SLOTS - 1] / NS_PER_US), (int) m->lost);
     check("half of the slots start in time (ns)", m->name,
-          m->late[SLOTS_IN_TIME - 1], LIMIT);
-    check("no slots are lost", m->name, m->lost, SLOTS_LOST);
+          m->late[SLOTS_IN_TIME - 1], m->limit);
+    check("no slots are lost", m->name, m->lost, 0);
 }
 
 static void driver(void)
 {
     // The reports are short: only a console that is still busy makes them wait.
     static measurement_t measurements[] = {
-        { .work = WORK_QUIET, .name = "no load" },
-        { .work = WORK_MESSAGES, .name = "messages" },
-        { .work = WORK_CONSOLE, .name = "console" },
-        { .work = WORK_REPORTS, .name = "reports" },
-        { .work = WORK_KERNEL, .name = "messages of the kernel" }
+        { .work = WORK_QUIET, .name = "no load", .limit = LIMIT },
+        { .work = WORK_MESSAGES, .name = "messages", .limit = LIMIT },
+        { .work = WORK_CONSOLE, .name = "console",
+          .limit = LIMIT_CONSOLE },
+        { .work = WORK_REPORTS, .name = "reports",
+          .limit = LIMIT_CONSOLE },
+        { .work = WORK_KERNEL, .name = "messages of the kernel",
+          .limit = LIMIT_CONSOLE }
     };
     const size_t n = sizeof(measurements) / sizeof(measurements[0]);
-    RETURN_CODE_TYPE ret;
 
     for (size_t i = 0U; i < n; i++) {
         measure(&measurements[i]);
     }
-    // The console has to show what the kernel says about its lost characters.
-    TIMED_WAIT(CONSOLE_TIME, &ret);
     // Only now: what P1 prints would be a load, too.
     for (size_t i = 0U; i < n; i++) {
         report(&measurements[i]);

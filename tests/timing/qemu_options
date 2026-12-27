@@ -1,0 +1,7 @@
+# The options that QEMU gets for this test (tests/run_test.sh).
+#
+# The time of the system follows its instructions: each takes 2^2 = 4 ns, about
+# as long as on a Cortex-A53, and a processor that waits takes no time of the
+# computer. So it doesn't matter how fast the computer is, what else it does, or
+# how exactly it wakes QEMU: macOS wakes it up to 25 % later than it asks for.
+-icount shift=2,sleep=off

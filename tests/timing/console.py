@@ -102,9 +102,8 @@ LOAD_LINE = re.compile(rb'load (\d{6}) \.{51}')
 # Example: "load 0"
 LOAD_BEGIN = re.compile(rb'load \d')
 
-# What P2 writes before and after the lines of the kernel.
+# What P2 writes after the lines of the kernel.
 # Example: "P2: the kernel has written 5312 lines"
-KERNEL_BEGIN = b'P2: the kernel writes\n'
 KERNEL_END = re.compile(rb'P2: the kernel has written (\d+) lines\n')
 
 # A line of the kernel, for each wrong system call of P2.
@@ -154,23 +153,20 @@ def check_load(text):
 #   text       everything on the console
 #   returns    what is wrong, or an empty text
 def check_kernel(text):
-    begin = text.find(KERNEL_BEGIN)
     end = KERNEL_END.search(text)
-    if begin < 0 or end is None:
+    if end is None:
         return 'P2 has not said what the kernel has written'
     written = int(end.group(1)) * len(KERNEL_LINE)
 
-    # The kernel may only have room for its last message about lost characters
-    # behind the line of P2: it is looked for up to the end.
     lost = 0
-    for match in LOST.finditer(text, begin):
+    for match in LOST.finditer(text):
         lost = lost + int(match.group(1))
 
-    # What is left without these messages are the characters of the kernel.
-    shown = LOST.sub(b'', text[begin + len(KERNEL_BEGIN):end.start()])
-    if len(shown) + lost != written:
-        return ('%d characters written, but %d shown and %d lost'
-                % (written, len(shown), lost))
+    # Only complete lines: the kernel loses a line as a whole.
+    shown = text.count(KERNEL_LINE) * len(KERNEL_LINE)
+    if shown + lost != written:
+        return ('%d characters written, but %d shown in complete lines and %d '
+                'lost' % (written, shown, lost))
     return ''
 
 

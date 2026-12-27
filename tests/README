@@ -39,7 +39,8 @@ It prints one result line per test, for example
     PASS tests/mutex on x86_64-qemu: 101 checks
 
 or FAIL followed by the failed checks. A test with a script console.py has a
-console of its own, which that script reads. The full QEMU output is in
+console of its own, which that script reads, and one with a file qemu_options
+gives QEMU the options in it. The full QEMU output is in
 build/<board>/tests/<name>/test.log. make run runs all tests and fails if
 any of them failed.
 
@@ -364,11 +365,12 @@ timing  Two partitions. P1 measures how late its slots start, while P2 does
         rid of a character, whatever the kernel does.) P2 also makes the kernel
         write more messages than have room. console.py checks that no line of P2
         is lost or mixed with another text, and that the kernel says how many of
-        its own characters are lost. The host can stop QEMU at any time, so the
-        checks are about half of the slots, and about slots that are lost
-        completely; the lines "timing: ..." have more. The times are those of
-        QEMU, not those of a board: a timer interrupt can come 1.5 ms late
-        there.
+        its own characters are lost. The time follows the instructions of the
+        system (tests/timing/qemu_options): 4 ns each. So the computer has no
+        influence, and the test sees slots that start 30 us late. The times
+        are not those of a board, but close to them. The checks are about half
+        of the slots, and about slots that are lost completely; the lines
+        "timing: ..." have more.
 
 memblocks
         Two partitions and three memory blocks: RAM that both share, RAM
