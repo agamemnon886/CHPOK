@@ -29,7 +29,9 @@
  * GDB server test, partitions P1 and P2: both are built from this file,
  * so the same code is at the same addresses in both.
  *
- * Process "worker" waits 100 ms between each of its ITERATIONS periods.
+ * The process of worker() waits 100 ms between each of its ITERATIONS
+ * periods. Its name has 30 characters, the most that a name can have: GDB has
+ * to show it, and nothing behind it.
  * In each period it stores the system time in gdb_time (GDB checks that
  * the time doesn't run while it holds the system) and calls gdb_marker(),
  * where GDB sets breakpoints, which writes gdb_counter, which GDB
@@ -56,6 +58,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: GDB can start a partition again
  * (gdb_restart).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the name of the process has 30
+ * characters (it was "worker").
  */
 #include <stdio.h>
 #include <string.h>
@@ -169,7 +174,9 @@ void main(void)
     CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, 8192, &ret);
     check("CREATE_ERROR_HANDLER", ret, NO_ERROR);
 
-    strncpy(attrs.NAME, "worker", sizeof(PROCESS_NAME_TYPE));
+    /* It has no 0 at its end: there is no room for one. */
+    strncpy(attrs.NAME, "worker_whose_name_has_30_chars",
+            sizeof(PROCESS_NAME_TYPE));
     CREATE_PROCESS(&attrs, &pid, &ret);
     check("CREATE_PROCESS worker", ret, NO_ERROR);
     START(pid, &ret);

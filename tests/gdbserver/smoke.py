@@ -65,6 +65,9 @@
 # the top-level directory (it was /jetos); written anew in simple steps with
 # comments, for readers who know C better than Python; check_load() is new:
 # breakpoints while a partition is being loaded.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: the name of the workers has 30
+# characters.
 
 import os
 import sys
@@ -102,6 +105,9 @@ P2 = 3
 # how many of these periods connect() waits at most until the partitions have
 # created their processes, and check_breakpoints_both() until P1 stops.
 MAX_PERIODS = 20
+
+# The name of this process has 30 characters, the most that a name can have.
+WORKER = 'worker_whose_name_has_30_chars'
 
 # How often connect_to_server() connects at most, and what is in the error of
 # GDB if it has got the answer to its first request, qSupported, twice.
@@ -274,6 +280,13 @@ def check_connection():
     check('kernel threads listed', 'GDB.kernel_thread' in threads, threads)
     check('P1 processes listed', 'P1.worker' in threads, threads)
     check('P2 processes listed', 'P2.worker' in threads, threads)
+    # Behind the name of a process, the server writes a space and its state.
+    # The name comes from the partition without a 0 at its end, so a mistake
+    # in the kernel would show what is behind it in the memory.
+    check('P1: all 30 characters of a name, and no others',
+          'P1.' + WORKER + ' ' in threads, threads)
+    check('P2: all 30 characters of a name, and no others',
+          'P2.' + WORKER + ' ' in threads, threads)
     check('the source of the kernel is found',
           source_found(KERNEL, 'pok_fatal'), '')
     check('the source of P1 is found', source_found(P1, 'gdb_marker'), '')

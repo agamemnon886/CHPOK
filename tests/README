@@ -375,7 +375,8 @@ gdbserver
         schedule. make gdb-test runs it with GDB
         (tests/gdbserver/run_gdb_test.sh, smoke.gdb and smoke.py):
         connecting and attaching to both partitions, the thread list,
-        that GDB finds the source files,
+        with a process whose name has 30 characters, the most that a name
+        can have, that GDB finds the source files,
         breakpoints that stay when a partition starts again, and one that
         is set while the partition is being loaded,
         breakpoints in one partition only, stepping and finish, the

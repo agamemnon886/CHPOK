@@ -81,6 +81,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the comment of pok_thread_create()
  * says when it returns EAGAIN.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: there is always a 0 behind the
+ * name of a process, also if it has all 30 characters: it is printed as a
+ * string.
  */
 
 #ifndef POK_THREAD_H
@@ -488,12 +492,13 @@ typedef struct pok_thread {
      */
     interrupt_frame* entry_sp_user;
 #endif /* POK_NEEDS_GDB */
-    /** 
-     * Name of the process.
-     * 
+    /**
+     * Name of the process. Nothing writes to the last byte, which stays 0: a
+     * name of MAX_NAME_LENGTH characters comes from the partition without a 0.
+     *
      * Empty ("") name means that process is not created.
      */
-    char 		    name [MAX_NAME_LENGTH];
+    char                name[MAX_NAME_LENGTH + 1];
 } pok_thread_t;
 
 /**
