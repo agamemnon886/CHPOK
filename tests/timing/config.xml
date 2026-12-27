@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the time at which the slots start: P1 measures, and P2 loads the
+    console and the ports. See tests/README, timing.h, P1/src/main.c and
+    P2/src/main.c.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <!-- FRAME in timing.h is the sum of the two slots. -->
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="10ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
+              PeriodicProcessingStart="true" />
+    </Schedule>
+
+    <Connection_Table>
+        <!-- What P2 has to do. -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="WORK" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="WORK" />
+            </Destination>
+        </Channel>
+        <!-- Large messages of P2, which nobody reads. -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="LOAD" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="LOAD" />
+            </Destination>
+        </Channel>
+    </Connection_Table>
+</chpok-configuration>
