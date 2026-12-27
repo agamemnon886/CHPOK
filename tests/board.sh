@@ -11,10 +11,16 @@
 #   out    where make has built for it: OUT, which make gives, or else
 #          build/<board>, with SANITIZE=1 build/<board>-sanitize and with
 #          COVERAGE=1 build/<board>-coverage
+#   last_line
+#          the last line of each partition of a test, for grep. The line has to
+#          be complete: the kernel gives the console a text in pieces, and QEMU
+#          must not be ended between two of them
 # and has the function wait_for_port.
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: the directories of the new source
 # tree; wait_for_port.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: last_line.
 
 qemu=$(sed -n 's/^QEMU := //p' "$root/jetos/bsps/$bsp/bsp.mk" 2> /dev/null)
 if [ -z "$qemu" ]; then
@@ -31,6 +37,8 @@ suffix=
 [ "${SANITIZE:-0}" != 1 ] || suffix=-sanitize
 [ "${COVERAGE:-0}" != 1 ] || suffix=-coverage
 out=${OUT:-$root/build/$bsp$suffix}
+
+last_line='DONE: .*failure(s)'
 
 # Wait (polled 5 times a second, for at most $timeout seconds) until QEMU, the
 # process $1 with its messages in the file $2, says that it waits for a

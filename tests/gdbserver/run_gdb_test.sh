@@ -48,7 +48,8 @@
 # if its port is in use; before, GDB connected to whatever had it.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: GDB always runs in the build image:
-# NATIVE=1, which ran the one of the host, is removed.
+# NATIVE=1, which ran the one of the host, is removed. It waits until the last
+# line of each partition is complete (last_line in tests/board.sh).
 #
 # Usage: tests/gdbserver/run_gdb_test.sh
 #   BSP       x86_64-qemu (default) or arm64-qemu
@@ -167,7 +168,7 @@ has_counters() {
 
 # After GDB has detached, the system goes on to the end of the test.
 ticks=0
-while { [ "$(grep -ac 'DONE:' "$log")" -lt 2 ] || ! has_counters; } \
+while { [ "$(grep -ac "$last_line" "$log")" -lt 2 ] || ! has_counters; } \
     && [ "$ticks" -lt $((timeout * 5)) ] && kill -0 $qemu_pid 2> /dev/null; do
     sleep 0.2
     ticks=$((ticks + 1))

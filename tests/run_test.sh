@@ -54,7 +54,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: a test is a directory whose
 # Makefile has PARTITIONS: tests/hypervisor has a Makefile, too. A test can have
-# a console of its own, console.py.
+# a console of its own, console.py. The last line of a partition has to be
+# complete.
 
 set -u
 
@@ -133,7 +134,8 @@ qemu_pid=$!
 # when QEMU stops by itself, or after the time-out. Polled 5 times a
 # second.
 ticks=0
-while { [ "$(grep -ac 'DONE:' "$log")" -lt "$expected" ] || ! has_counters; } \
+while { [ "$(grep -ac "$last_line" "$log")" -lt "$expected" ] \
+        || ! has_counters; } \
     && [ "$ticks" -lt $((timeout * 5)) ] && kill -0 $qemu_pid 2> /dev/null; do
     sleep 0.2
     ticks=$((ticks + 1))
@@ -151,7 +153,7 @@ show_new_lines
 
 passed=$(grep -ac 'TEST .*: PASS' "$log")
 failed=$(grep -ac ': FAIL' "$log")
-done_all=$(grep -ac 'DONE:' "$log")
+done_all=$(grep -ac "$last_line" "$log")
 done_ok=$(grep -ac 'DONE: 0 failure(s)' "$log")
 result="tests/$name on $bsp"
 

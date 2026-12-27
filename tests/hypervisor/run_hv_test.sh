@@ -36,7 +36,8 @@
 # whatever had it.
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the variable NATIVE is removed, as
-# in tests/gdbserver/run_gdb_test.sh.
+# in tests/gdbserver/run_gdb_test.sh. It waits until the last line of each
+# partition is complete (last_line in tests/board.sh).
 #
 # Runs the hypervisor tests: each directory here holds a configuration
 # whose qemu.sh (made in build/ by make hv-test, or make hv
@@ -134,8 +135,8 @@ case_apex_mutex() {
     start_qemu apex-mutex
     apex=$(expected_done apex)
     mutex=$(expected_done mutex)
-    wait_until "[ \$(count DONE: $build/apex.log) -ge $apex ] \
-        && [ \$(count DONE: $build/mutex.log) -ge $mutex ]"
+    wait_until "[ \$(count \"\$last_line\" $build/apex.log) -ge $apex ] \
+        && [ \$(count \"\$last_line\" $build/mutex.log) -ge $mutex ]"
     stop_qemu
     show_logs "$build/hv.log" "$build/apex.log" "$build/mutex.log"
     test_passed "$build/apex.log" "$apex" \
@@ -147,7 +148,7 @@ case_bad_mem() {
     start_qemu bad-mem
     mutex=$(expected_done mutex)
     wait_until "grep -aqs 'small: stopped' $build/hv.log \
-        && [ \$(count DONE: $build/mutex.log) -ge $mutex ]"
+        && [ \$(count \"\$last_line\" $build/mutex.log) -ge $mutex ]"
     stop_qemu
     show_logs "$build/hv.log" "$build/small.log" "$build/mutex.log"
     grep -aq 'small: access to guest-physical address' "$build/hv.log" \
