@@ -35,8 +35,8 @@
 
 #include <stdint.h>
 
-// The major frame of config.xml, in ns: a slot of P1 and one of P2.
-#define FRAME 20000000LL
+// The major frame of config.xml, in ns: a slot of P1, a spare one, one of P2.
+#define FRAME 80000000LL
 
 // The sizes of the messages of the ports WORK and LOAD.
 #define WORK_SIZE 4

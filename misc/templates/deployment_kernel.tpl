@@ -48,7 +48,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: a check that the board has enough
  * RAM for the partitions and the memory blocks. jet_kernel_memory: what the
  * kernel itself takes from its heap for the configuration, with the output
- * buffer of the console.
+ * buffer of the console. A spare slot has the idle partition: it had none, and
+ * the kernel failed when the slot began.
  */
 
 #include <config.h>
@@ -328,6 +329,9 @@ const pok_sched_slot_t pok_module_sched[{{conf.slots | length}}] = {
 #else /* POK_NEEDS_GDB */
         .partition = &partition_idle,
 #endif /* POK_NEEDS_GDB */
+        .periodic_processing_start = FALSE,
+    {%elif slot.get_kind_constant() == 'POK_SLOT_SPARE' %}
+        .partition = &partition_idle,
         .periodic_processing_start = FALSE,
     {%endif%}
         .id = {{loop.index0}}

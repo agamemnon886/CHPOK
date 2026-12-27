@@ -13,10 +13,14 @@
         <xi:include href="P2/config.xml" parse="xml"/>
     </Partitions>
 
-    <!-- FRAME in timing.h is the sum of the two slots. -->
+    <!-- FRAME in timing.h is the sum of the slots. That of P2 comes right
+         before that of P1 (in the next frame), which it must not delay. The
+         spare one is longer than the 54.9 ms that the timer of x86_64 can count
+         at once. -->
     <Schedule>
         <Slot Type="Partition" PartitionNameRef="P1" Duration="10ms"
               PeriodicProcessingStart="true" />
+        <Slot Type="Spare" Duration="60ms" />
         <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
               PeriodicProcessingStart="true" />
     </Schedule>

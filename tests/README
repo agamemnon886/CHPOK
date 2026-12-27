@@ -358,9 +358,11 @@ timing  Two partitions. P1 measures how late its slots start, while P2 does
         bytes to the console, reports application messages, and makes wrong
         system calls, for which the kernel writes messages (timing.h). A
         partition that is in a call of the kernel at the end of its slot must
-        not keep the next one from its time. The console is as slow as a
-        serial line of 38400 baud: QEMU's serial ports take every character at
-        once, so tests/timing/console.py reads them slowly. (Not on arm64: there
+        not keep the next one from its time. Between the slots of P1 and P2 is a
+        spare one of 60 ms, in which nothing runs: the timer of x86_64 can count
+        only 54.9 ms at once. The console is as slow as a serial line of 38400
+        baud: QEMU's serial ports take every character at once, so
+        tests/timing/console.py reads them slowly. (Not on arm64: there
         QEMU stops the whole virtual processor until its serial port has got
         rid of a character, whatever the kernel does.) P2 also makes the kernel
         write more messages than have room. console.py checks that no line of P2
