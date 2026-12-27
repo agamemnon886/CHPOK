@@ -144,6 +144,9 @@ void jet_console_flush(void);
  */
 void jet_console_send(void);
 
+/* Whether the output buffer has characters that the device hasn't taken yet. */
+pok_bool_t jet_console_is_waiting(void);
+
 /*
  * Whether the kernel can write CONS_KERNEL_ROOM characters without losing any.
  * Has to be called with interrupts disabled.
@@ -224,6 +227,16 @@ int32_t read_serial_1(void);
  * many as the transmit FIFO of a 16550 has.
  */
 #define CONS_SEND_SIZE 16U
+
+/**
+ * @macroname CONS_SEND_PERIOD
+ *
+ * @description
+ * The time between two interrupts of the timer that give the device the next
+ * characters while nothing else happens, in ns: at 38400 baud, a line has sent
+ * CONS_SEND_SIZE characters by then, and a 16550 takes the next ones.
+ */
+#define CONS_SEND_PERIOD 4000000
 
 /**
  * @macroname CONS_KERNEL_ROOM

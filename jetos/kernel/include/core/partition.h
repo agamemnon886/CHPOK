@@ -81,7 +81,8 @@
  * (posix/include/errno.h), the error numbers of POSIX, instead of
  * <uapi/jetos_errno.h>, which is removed.
  *
- * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_EVENTS_MEMORY().
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_EVENTS_MEMORY(). The
+ * comment of pok_partition_set_timer().
  */
 
 
@@ -558,8 +559,10 @@ void pok_partition_add_event(pok_partition_t* part,
 pok_bool_t pok_partition_get_event(jet_partition_event_t* event);
 
 /*
- * Set timer for given partition.
- * Setting to 0 means reseting.
+ * Set the timer of the current partition, and that of the board accordingly.
+ * Setting to 0 means reseting. If the time has passed already, there may be no
+ * interrupt for it: look at the time afterwards. Has to be called with
+ * interrupts enabled.
  *
  * Event queue should be drained before setting timer once more.
  */

@@ -85,13 +85,16 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: ja_bsp_init() is declared in
  * <asp/arch.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the virtual timer interrupts once,
+ * at the time that ja_timer_set() is given, instead of at a fixed rate.
  */
 
 /**
  * @file
  * Board support for QEMU 'virt' (arm64): the GICv2 interrupt controller, the
- * EL1 virtual timer as the system tick, the PL031 RTC for the calendar time
- * and PSCI for reset.
+ * EL1 virtual timer as the timer of the kernel, the PL031 RTC for the calendar
+ * time and PSCI for reset.
  */
 
 #include <libc.h>
@@ -104,9 +107,8 @@
 #include <bsp/bsp.h>
 
 static uint64_t timer_freq;
-static uint64_t timer_period;   /* in counter ticks */
 static uint64_t timer_start;    /* counter value at boot */
-static uint64_t timer_next;     /* counter value for the next tick */
+static uint64_t timer_next;     /* counter value for the next interrupt */
 
 static time_t base_calendar_time;
 
@@ -114,7 +116,7 @@ static time_t base_calendar_time;
 /*
  * The system time is stopped while the GDB server holds the system: it
  * stays at the counter value 'counter_stopped_at', and the time spent
- * stopped is added to 'timer_start' (and to the next tick) when the system
+ * stopped is added to 'timer_start' (and to 'timer_next') when the system
  * resumes.
  */
 static pok_bool_t time_stopped = FALSE;
@@ -523,18 +525,58 @@ static void gic_init(void)
 }
 
 /**
+ * @funcname timer_clear
+ *
+ * @description
+ * Lets the virtual timer not interrupt until it is set again. This lowers the
+ * timer's interrupt line, which must be done before the end of interrupt: under
+ * a hypervisor the end of interrupt also ends the physical interrupt, which
+ * would come again at once if the line were still high.
+ *
+ * @globals
+ * @table
+ * @row{timer_next, uint64_t, The counter value of the next interrupt}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_BSP_TIMER_CLEAR_01}: @p timer_clear() shall lower the interrupt
+ *   line of the timer and let no interrupt come until the timer is set again.
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_BSP_TIMER_CLEAR_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_BSP_TIMER_CLEAR_01}: @p timer_clear() shall set @p timer_next
+ *   to @p{TIMER_NEVER} and call @p write_cntv_cval() once with it.
+ *   @traced_from{HLRQ_BSP_TIMER_CLEAR_01}
+ *
+ * @design
+ * 1. Set @p timer_next to @p{TIMER_NEVER}. @llrref{LLRQ_BSP_TIMER_CLEAR_01}
+ * 2. Call @p write_cntv_cval() with the argument @p timer_next.
+ *    @llrref{LLRQ_BSP_TIMER_CLEAR_01}
+ *
+ * @calls
+ * - write_cntv_cval()
+ */
+static void timer_clear(void)
+{
+    timer_next = TIMER_NEVER;
+    write_cntv_cval(timer_next);
+}
+
+/**
  * @funcname timer_init
  *
  * @description
- * Starts the virtual timer at POK_TIMER_FREQUENCY and takes the boot time
- * from the virtual counter.
+ * Starts the virtual timer, without an interrupt so far (ja_timer_set() sets
+ * its time), and takes the boot time from the virtual counter.
  *
  * @globals
  * @table
  * @row{timer_freq, uint64_t, The counter frequency, in ticks per second}
- * @row{timer_period, uint64_t, The counter ticks between two timer ticks}
  * @row{timer_start, uint64_t, The counter value at boot}
- * @row{timer_next, uint64_t, The counter value of the next timer tick}
  * @endtable
  *
  * @locals
@@ -542,48 +584,38 @@ static void gic_init(void)
  *
  * @hlr
  * - @hlrid{HLRQ_BSP_TIMER_INIT_01}: @p timer_init() shall start the system time
- *   at boot and the virtual timer at the frequency of the build.
+ *   at boot, and the virtual timer without an interrupt so far.
  *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_003}
  *   @traces_to{LLRQ_BSP_TIMER_INIT_01}
  *
  * @llr
  * - @llrid{LLRQ_BSP_TIMER_INIT_01}: @p timer_init() shall set @p timer_freq to
- *   the result of @p read_cntfrq(), @p timer_period to @p timer_freq divided by
- *   @p{POK_TIMER_FREQUENCY}, @p timer_start to the result of @p read_cntvct()
- *   and @p timer_next to @p timer_start plus @p timer_period, and then call
- *   @p write_cntv_cval() with @p timer_next and @p write_cntv_ctl() with
- *   @p{CNTV_CTL_ENABLE}.
+ *   the result of @p read_cntfrq() and @p timer_start to the result of
+ *   @p read_cntvct(), and then call @p timer_clear() and @p write_cntv_ctl()
+ *   with @p{CNTV_CTL_ENABLE}.
  *   @traced_from{HLRQ_BSP_TIMER_INIT_01}
  *
  * @design
  * 1. Call @p read_cntfrq(), and store the result in @p timer_freq.
  *    @llrref{LLRQ_BSP_TIMER_INIT_01}
- * 2. Set @p timer_period to @p{timer_freq / POK_TIMER_FREQUENCY}.
+ * 2. Call @p read_cntvct(), and store the result in @p timer_start.
  *    @llrref{LLRQ_BSP_TIMER_INIT_01}
- * 3. Call @p read_cntvct(), and store the result in @p timer_start.
- *    @llrref{LLRQ_BSP_TIMER_INIT_01}
- * 4. Set @p timer_next to @p{timer_start + timer_period}.
- *    @llrref{LLRQ_BSP_TIMER_INIT_01}
- * 5. Call @p write_cntv_cval() with the argument @p timer_next.
- *    @llrref{LLRQ_BSP_TIMER_INIT_01}
- * 6. Call @p write_cntv_ctl() with the argument @p{CNTV_CTL_ENABLE}.
+ * 3. Call @p timer_clear(). @llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 4. Call @p write_cntv_ctl() with the argument @p{CNTV_CTL_ENABLE}.
  *    @llrref{LLRQ_BSP_TIMER_INIT_01}
  *
  * @calls
  * - read_cntfrq()
  * - read_cntvct()
- * - write_cntv_cval()
+ * - timer_clear()
  * - write_cntv_ctl()
  */
 static void timer_init(void)
 {
     timer_freq = read_cntfrq();
-    timer_period = timer_freq / POK_TIMER_FREQUENCY;
-
     timer_start = read_cntvct();
-    timer_next = timer_start + timer_period;
 
-    write_cntv_cval(timer_next);
+    timer_clear();
     write_cntv_ctl(CNTV_CTL_ENABLE);
 }
 
@@ -649,73 +681,64 @@ void ja_bsp_init (void)
 }
 
 /**
- * @funcname set_next_tick
+ * @funcname ja_timer_set
  *
  * @description
- * Sets the compare value of the next tick. This lowers the timer's
- * interrupt line, which must be done before the end of interrupt: under a
- * hypervisor the end of interrupt also ends the physical interrupt, which
- * would come again at once if the line were still high.
+ * Lets the virtual timer interrupt once, at a system time, or at once if it has
+ * passed. Called with interrupts disabled.
+ *
+ * @params
+ * @table
+ * @row{time, pok_time_t, [in] The system time.}
+ * @endtable
  *
  * @globals
  * @table
- * @row{timer_next, uint64_t, The counter value of the next timer tick}
- * @row{timer_period, uint64_t, The counter ticks between two timer ticks}
+ * @row{timer_freq, uint64_t, The counter frequency, in ticks per second}
+ * @row{timer_next, uint64_t, The counter value of the next interrupt}
+ * @row{timer_start, uint64_t, The counter value at boot}
  * @endtable
  *
  * @locals
  * @table
- * @row{now, uint64_t, The current counter value}
+ * @row{ns, uint64_t, The system time, unsigned}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_BSP_SET_NEXT_TICK_01}: @p set_next_tick() shall program the
- *   next tick of the timer one period after the last one, or one period after
- *   the present time if it is due already, which lowers the timer's interrupt
- *   line.
- *   @traced_from{SRQ_JET_TIME_004}
- *   @traces_to{LLRQ_BSP_SET_NEXT_TICK_01, LLRQ_BSP_SET_NEXT_TICK_02,
- *     LLRQ_BSP_SET_NEXT_TICK_03}
+ * - @hlrid{HLRQ_BSP_JA_TIMER_SET_01}: @p ja_timer_set() shall let the timer
+ *   interrupt when the system time @p time comes, not before it, or at once if
+ *   it has come already.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_003}
+ *   @traces_to{LLRQ_BSP_JA_TIMER_SET_01}
  *
  * @llr
- * - @llrid{LLRQ_BSP_SET_NEXT_TICK_01}: If @p timer_next plus @p timer_period is
- *   greater than the result of @p read_cntvct(), @p set_next_tick() shall set
- *   @p timer_next to @p timer_next plus @p timer_period.
- *   @traced_from{HLRQ_BSP_SET_NEXT_TICK_01}
- * - @llrid{LLRQ_BSP_SET_NEXT_TICK_02}: If @p timer_next plus @p timer_period is
- *   not greater than the result of @p read_cntvct(), @p set_next_tick() shall
- *   set @p timer_next to that result plus @p timer_period.
- *   @traced_from{HLRQ_BSP_SET_NEXT_TICK_01}
- * - @llrid{LLRQ_BSP_SET_NEXT_TICK_03}: @p set_next_tick() shall then call
- *   @p write_cntv_cval() once with the new @p timer_next.
- *   @traced_from{HLRQ_BSP_SET_NEXT_TICK_01}
+ * - @llrid{LLRQ_BSP_JA_TIMER_SET_01}: @p ja_timer_set() shall set
+ *   @p timer_next to @p timer_start plus @p time times @p timer_freq divided by
+ *   @p{JET_NS_PER_SEC}, rounded up and computed for the whole seconds and for
+ *   the rest of @p time separately, and call @p write_cntv_cval() once with it.
+ *   @traced_from{HLRQ_BSP_JA_TIMER_SET_01}
  *
  * @design
- * 1. Call @p read_cntvct(), and store the result in @p now.
- *    @llrref{LLRQ_BSP_SET_NEXT_TICK_01}, @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- * 2. Add @p timer_period to @p timer_next. @llrref{LLRQ_BSP_SET_NEXT_TICK_01},
- *    @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- * 3. If @p timer_next is less than or equal to @p{now}:
- *    @llrref{LLRQ_BSP_SET_NEXT_TICK_01}, @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- *    1. Set @p timer_next to @p{now + timer_period}.
- *       @llrref{LLRQ_BSP_SET_NEXT_TICK_02}
- * 4. Call @p write_cntv_cval() with the argument @p timer_next.
- *    @llrref{LLRQ_BSP_SET_NEXT_TICK_03}
+ * 1. Set @p ns to @p{(uint64_t) time}. @llrref{LLRQ_BSP_JA_TIMER_SET_01}
+ * 2. Set @p timer_next to
+ *    @p{timer_start + ((ns / JET_NS_PER_SEC) * timer_freq) + ((((ns %
+ *    JET_NS_PER_SEC) * timer_freq) + (JET_NS_PER_SEC - 1U)) / JET_NS_PER_SEC)}.
+ *    @llrref{LLRQ_BSP_JA_TIMER_SET_01}
+ * 3. Call @p write_cntv_cval() with the argument @p timer_next.
+ *    @llrref{LLRQ_BSP_JA_TIMER_SET_01}
  *
  * @calls
- * - read_cntvct()
  * - write_cntv_cval()
  */
-static void set_next_tick(void)
+void ja_timer_set(pok_time_t time)
 {
-    uint64_t now = read_cntvct();
+    uint64_t ns = (uint64_t) time;
 
-    timer_next += timer_period;
-    if (timer_next <= now)
-    {
-        // Ticks were missed (e.g. the host was busy): don't try to catch up.
-        timer_next = now + timer_period;
-    }
+    // Rounded up: the interrupt doesn't come before the time. Split to avoid
+    // overflow, as in ja_system_time().
+    timer_next = timer_start + ((ns / JET_NS_PER_SEC) * timer_freq)
+        + ((((ns % JET_NS_PER_SEC) * timer_freq) + (JET_NS_PER_SEC - 1U))
+           / JET_NS_PER_SEC);
     write_cntv_cval(timer_next);
 }
 
@@ -724,7 +747,7 @@ static void set_next_tick(void)
  *
  * @description
  * The handler of the IRQ exception: acknowledges the interrupt at the GIC,
- * counts a tick for the virtual timer and reports any other interrupt.
+ * gives that of the virtual timer to the kernel and reports any other one.
  *
  * @params
  * @table
@@ -743,14 +766,14 @@ static void set_next_tick(void)
  *
  * @hlr
  * - @hlrid{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}: @p ja_bsp_process_irq() shall
- *   acknowledge an interrupt at the GIC, count a tick for the virtual timer,
- *   ignore a spurious interrupt and report any other one.
+ *   acknowledge an interrupt at the GIC, ignore a spurious one, and report one
+ *   that is not of the virtual timer.
  *   @traced_from{SRQ_JET_INT_001, SRQ_JET_INT_006, SRQ_JET_INT_005}
  *   @traces_to{LLRQ_BSP_JA_BSP_PROCESS_IRQ_01, LLRQ_BSP_JA_BSP_PROCESS_IRQ_03,
  *     LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}
  * - @hlrid{HLRQ_BSP_JA_BSP_PROCESS_IRQ_02}: @p ja_bsp_process_irq() shall let
- *   the kernel count each tick of the timer once, after the next tick is
- *   programmed.
+ *   the kernel see each interrupt of the timer once, after the line of the
+ *   timer is low.
  *   @traced_from{SRQ_JET_TIME_004}
  *   @traces_to{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
  *
@@ -763,7 +786,7 @@ static void set_next_tick(void)
  *   @traced_from{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
  * - @llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}: If the interrupt ID is
  *   @p{BOARD_IRQ_VTIMER} and @p{CNTV_CTL_ISTATUS} is set in the result of
- *   @p read_cntv_ctl(), @p ja_bsp_process_irq() shall call @p set_next_tick(),
+ *   @p read_cntv_ctl(), @p ja_bsp_process_irq() shall call @p timer_clear(),
  *   then write the value read from @p{GICC_IAR} to
  *   @p{BOARD_GICC_BASE + GICC_EOIR} with @p ja_mmio_write32(), and then call
  *   @p jet_on_tick().
@@ -772,7 +795,7 @@ static void set_next_tick(void)
  *   @p{BOARD_IRQ_VTIMER} and @p{CNTV_CTL_ISTATUS} is not set in the result of
  *   @p read_cntv_ctl(), @p ja_bsp_process_irq() shall write the value read from
  *   @p{GICC_IAR} to @p{BOARD_GICC_BASE + GICC_EOIR} with @p ja_mmio_write32(),
- *   without calling @p set_next_tick() or @p jet_on_tick().
+ *   without calling @p timer_clear() or @p jet_on_tick().
  *   @traced_from{HLRQ_BSP_JA_BSP_PROCESS_IRQ_01}
  * - @llrid{LLRQ_BSP_JA_BSP_PROCESS_IRQ_04}: If the interrupt ID is less than
  *   @p{GIC_SPURIOUS} and is not @p{BOARD_IRQ_VTIMER}, @p ja_bsp_process_irq()
@@ -800,7 +823,7 @@ static void set_next_tick(void)
  *    1. Set @p tick to @p{(read_cntv_ctl() & CNTV_CTL_ISTATUS) != 0U}.
  *    2. If @p tick is true: @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
  *       @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_03}
- *       1. Call @p set_next_tick(). @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
+ *       1. Call @p timer_clear(). @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02}
  *    3. Call @p ja_mmio_write32() with the arguments
  *       @p{BOARD_GICC_BASE + GICC_EOIR} and @p iar.
  *    4. If @p tick is true: @llrref{LLRQ_BSP_JA_BSP_PROCESS_IRQ_02},
@@ -815,7 +838,7 @@ static void set_next_tick(void)
  * @calls
  * - ja_mmio_read32()
  * - read_cntv_ctl()
- * - set_next_tick()
+ * - timer_clear()
  * - ja_mmio_write32()
  * - jet_on_tick()
  * - printf()
@@ -839,7 +862,7 @@ void ja_bsp_process_irq(interrupt_frame* frame)
         pok_bool_t tick = (read_cntv_ctl() & CNTV_CTL_ISTATUS) != 0U;
 
         if (tick) {
-            set_next_tick();
+            timer_clear();
         }
         // End of interrupt before jet_on_tick(), which may switch context.
         ja_mmio_write32(BOARD_GICC_BASE + GICC_EOIR, iar);
@@ -1027,14 +1050,14 @@ void ja_system_time_stop(void)
  *
  * @description
  * Resumes the system time when the GDB server lets the system go on: the
- * time spent stopped doesn't count, and the tick that came meanwhile is no
- * longer due.
+ * time spent stopped doesn't count, and an interrupt of the timer that came
+ * meanwhile is no longer due.
  *
  * @globals
  * @table
  * @row{counter_stopped_at, uint64_t, The counter when the system stopped}
  * @row{time_stopped, pok_bool_t, TRUE while the GDB server holds the system}
- * @row{timer_next, uint64_t, The counter value of the next timer tick}
+ * @row{timer_next, uint64_t, The counter value of the next interrupt}
  * @row{timer_start, uint64_t, The counter at boot (moved by stopped time)}
  * @endtable
  *
@@ -1046,26 +1069,36 @@ void ja_system_time_stop(void)
  * @hlr
  * - @hlrid{HLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}: @p ja_system_time_resume() shall
  *   resume the system time when the debugger lets the module go on, without
- *   counting the time stopped, the tick that came meanwhile being no longer
- *   due.
+ *   counting the time stopped, an interrupt of the timer that came meanwhile
+ *   being no longer due.
  *   @traced_from{SRQ_JET_DBG_013}
- *   @traces_to{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
+ *   @traces_to{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01,
+ *     LLRQ_BSP_JA_SYSTEM_TIME_RESUME_02}
  *
  * @llr
  * - @llrid{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}: If and only if @p time_stopped
  *   is true, @p ja_system_time_resume() shall add the result of
- *   @p read_cntvct() minus @p counter_stopped_at to @p timer_start and to
- *   @p timer_next, call @p write_cntv_cval() once with the new @p timer_next,
- *   and set @p time_stopped to @p{FALSE}.
+ *   @p read_cntvct() minus @p counter_stopped_at to @p timer_start, and set
+ *   @p time_stopped to @p{FALSE}.
+ *   @traced_from{HLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
+ * - @llrid{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_02}: If and only if @p time_stopped
+ *   is true and @p timer_next is not @p{TIMER_NEVER},
+ *   @p ja_system_time_resume() shall add the same value to @p timer_next and
+ *   call @p write_cntv_cval() once with the new @p timer_next.
  *   @traced_from{HLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
  *
  * @design
- * 1. If @p time_stopped is true: @llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
+ * 1. If @p time_stopped is true: @llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01},
+ *    @llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_02}
  *    1. Set @p stopped to @p{read_cntvct() - counter_stopped_at}.
  *    2. Add @p stopped to @p timer_start.
- *    3. Add @p stopped to @p timer_next.
- *    4. Call @p write_cntv_cval() with the argument @p timer_next.
- *    5. Set @p time_stopped to @p{FALSE}.
+ *       @llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
+ *    3. If @p timer_next is not equal to @p{TIMER_NEVER}:
+ *       @llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_02}
+ *       1. Add @p stopped to @p timer_next.
+ *       2. Call @p write_cntv_cval() with the argument @p timer_next.
+ *    4. Set @p time_stopped to @p{FALSE}.
+ *       @llrref{LLRQ_BSP_JA_SYSTEM_TIME_RESUME_01}
  *
  * @calls
  * - read_cntvct()
@@ -1078,9 +1111,12 @@ void ja_system_time_resume(void)
         uint64_t stopped = read_cntvct() - counter_stopped_at;
 
         timer_start += stopped;
-        timer_next += stopped;
-        // The tick which has come meanwhile is no longer due.
-        write_cntv_cval(timer_next);
+        if (timer_next != TIMER_NEVER)
+        {
+            // An interrupt which has come meanwhile is no longer due.
+            timer_next += stopped;
+            write_cntv_cval(timer_next);
+        }
         time_stopped = FALSE;
     }
 }

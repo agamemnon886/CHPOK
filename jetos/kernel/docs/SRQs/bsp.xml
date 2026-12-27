@@ -39,10 +39,10 @@
   <section xml:id="SRQ_JET_BSP_001" role="requirement">
     <title><phrase role="srq">SRQ_JET_BSP_001</phrase></title>
     <para>A board shall provide to the kernel: the main console and
-      optionally the debug console, the interrupt controller with the
-      interrupt of a periodic timer, the system time, the calendar time,
-      a means to stop and to resume the system time, and the reset of the
-      module.</para>
+    optionally the debug console, the interrupt controller with the
+    interrupt of a timer that the kernel can set to a system time, the
+    system time, the calendar time, a means to stop and to resume the
+    system time, and the reset of the module.</para>
     <formalpara>
       <title>Rationale</title>
       <para>This is all the kernel uses of the hardware that is not the
@@ -68,8 +68,8 @@
       serial lines as consoles (the main console also on the VGA text
       screen), the two 8259 interrupt controllers with
       their interrupts delivered as vectors 32 to 47, the 8254 timer as
-      the periodic timer at the configured frequency, and the system time
-      from the time stamp counter of the processor, whose frequency is
+      the timer that the kernel can set, and the system time from the
+      time stamp counter of the processor, whose frequency is
       calibrated against the timer at the start.</para>
     <formalpara>
       <title>Rationale</title>
@@ -88,7 +88,10 @@
         HLRQ_CONS_IOSTREAM_INIT_COMMON_01
         HLRQ_PIC_POK_PIC_INIT_01
         HLRQ_PIT_CALIBRATE_TSC_01
-        HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01</para>
+        HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01
+        HLRQ_PIT_JA_TIMER_SET_01
+        HLRQ_PIT_JA_TIMER_SET_02
+        HLRQ_PIT_JA_TIMER_SET_03</para>
     </formalpara>
   </section>
 
@@ -97,8 +100,8 @@
     <para>The board <literal>arm64-qemu</literal> shall provide the PL011
       serial lines as consoles (the second one only if QEMU creates it,
       which the kernel finds in the device tree), the GICv2 interrupt
-      controller, the virtual timer of the processor as the periodic
-      timer at the configured frequency and as the system time, the PL031
+      controller, the virtual timer of the processor as the timer that the
+      kernel can set and as the system time, the PL031
       real-time clock as the calendar time at the start, and the reset of
       the module through PSCI.</para>
     <formalpara>
@@ -132,7 +135,8 @@
         HLRQ_CONS_FDT_HAS_NODE_02
         HLRQ_CONS_FDT_HAS_NODE_03
         HLRQ_CONS_UART_HAS_ROOM_01
-        HLRQ_CONS_UART_HAS_ROOM_02</para>
+        HLRQ_CONS_UART_HAS_ROOM_02
+        HLRQ_BSP_JA_TIMER_SET_01</para>
     </formalpara>
   </section>
 

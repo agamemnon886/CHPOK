@@ -54,7 +54,7 @@
  * kernel/include/core/sched.h; the comments name the files by their new places.
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: JET_KERNEL_STACKS.
- * Pok_sched_slot_is_over().
+ * Pok_sched_slot_is_over(). Pok_sched_update_timer(), SCHED_TIMER_OFF.
  */
 
 
@@ -79,6 +79,15 @@
  * KERNEL_STACK_SIZE_DEFAULT bytes.
  */
 #define JET_KERNEL_STACKS 4U
+
+/**
+ * @macroname SCHED_TIMER_OFF
+ *
+ * @description
+ * The time that the timer of the board is set to when it isn't set: later than
+ * every other one.
+ */
+#define SCHED_TIMER_OFF INT64_MAX
 
 /* 
  * Partition which does nothing.
@@ -248,6 +257,14 @@ void pok_sched_restart(void);
  * Called with disabled interrupts.
  */
 void pok_sched_on_time_changed(void);
+
+/*
+ * Set the timer of the board to the next moment at which the kernel has
+ * something to do, if it isn't set to an earlier one: when the end of the slot,
+ * the timer of the current partition or the text for the console has changed.
+ * Has to be called with interrupts disabled.
+ */
+void pok_sched_update_timer(void);
 
 /* Whether the current slot is over, so that the next one has to begin. */
 pok_bool_t pok_sched_slot_is_over(void);

@@ -100,8 +100,8 @@
     millisecond.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>A shorter slot would be ended by the next tick of the timer
-      before its partition could do any work.</para>
+      <para>In a shorter slot, too much of the time would go into the
+        switches between the partitions.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

@@ -79,13 +79,16 @@
 
   <section xml:id="SRQ_JET_SCHED_003" role="requirement">
     <title><phrase role="srq">SRQ_JET_SCHED_003</phrase></title>
-    <para>JetOS shall end a slot and begin the next one, switching to its
-      partition, at the end of the duration of the slot, within one
-      period of the timer tick, whatever the partition does.</para>
+    <para>JetOS shall end a slot and begin the next one, switching to
+    its partition, at the end of the duration of the slot, or as soon
+    as the kernel enables the interrupts again if they are disabled at
+    that moment, whatever the partition does.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>A partition cannot keep the processor longer than its slot,
-        so the others always get their time.</para>
+      <para>A partition cannot keep the processor longer than its
+        slot, so the others always get their time. The kernel disables
+        the interrupts only for short times that do not depend on the
+        partitions.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -100,7 +103,10 @@
         HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01
         HLRQ_TIME_JET_ON_TICK_03
         HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01
-        HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02</para>
+        HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02
+        HLRQ_SCHED_SCHED_SET_TIMER_01
+        HLRQ_SCHED_POK_SCHED_RESTART_02
+        HLRQ_SCHED_POK_SCHED_04</para>
     </formalpara>
   </section>
 

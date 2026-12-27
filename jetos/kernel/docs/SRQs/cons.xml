@@ -333,8 +333,9 @@
     <para>JetOS shall send the text of the output buffer to the main
     console in the order in which it was written, at most 16
     characters at once and without waiting for the device, when
-    something is written and at the interrupts of the timer that do
-    not end a slot.</para>
+    something is written, and at the interrupts of the timer that do
+    not end a slot, which come at least every 4 milliseconds while
+    there is text.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The time with the interrupts disabled is short and does
@@ -359,7 +360,13 @@
         HLRQ_CONS_POK_WRITE_VGA_03
         HLRQ_CONS_POK_WRITE_VGA_04
         HLRQ_TIME_JET_ON_TICK_02
-        HLRQ_TIME_JET_ON_TICK_03</para>
+        HLRQ_TIME_JET_ON_TICK_03
+        HLRQ_SCHED_SCHED_SET_TIMER_01
+        HLRQ_SCHED_POK_SCHED_UPDATE_TIMER_01
+        HLRQ_CONS_JET_CONSOLE_IS_WAITING_01
+        HLRQ_CONS_JET_CONSOLE_IS_WAITING_02
+        HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_03
+        HLRQ_CONS_CONS_WRITE_NOW_03</para>
     </formalpara>
   </section>
 

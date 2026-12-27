@@ -93,7 +93,9 @@
  * partition has KERNEL_STACK_SIZE_DEFAULT bytes, as those of all others, and
  * idle_stack, which holds an address, is a jet_stack_t.
  *
- * Modified by Kirill Brazhnikov, 2026-12-27: pok_sched_slot_is_over().
+ * Modified by Kirill Brazhnikov, 2026-12-27: pok_sched_slot_is_over(). The
+ * timer of the board interrupts once, at the next moment at which there is
+ * something to do (sched_set_timer()), instead of at a fixed rate.
  */
 
 /**
@@ -125,6 +127,7 @@
 
 #include <cswitch.h>
 #include <core/space.h>
+#include <cons.h>
 
 /*
  * MISRA C:2025 Rule 15.1 deviation (this file): forward gotos to
@@ -133,6 +136,8 @@
 
 
 static pok_time_t            pok_sched_next_deadline;
+/* When the timer of the board interrupts, or SCHED_TIMER_OFF. */
+static pok_time_t            sched_timer = SCHED_TIMER_OFF;
 static uint8_t               pok_sched_current_slot = 0; /* Which slot are we executing at this time ?*/
 
 pok_partition_t* current_partition = NULL;
@@ -294,8 +299,8 @@ static pok_bool_t sched_need_recheck;
  *
  * @hlr
  * - @hlrid{HLRQ_SCHED_START_PARTITION_01}: @p start_partition() shall clear the
- *   pending events of a partition that starts or restarts and disable its local
- *   preemption, as the first code that the partition runs.
+ *   pending events and the timer of a partition that starts or restarts and
+ *   disable its local preemption, as the first code that the partition runs.
  *   @traced_from{SRQ_JET_PART_004, SRQ_JET_PART_013, SRQ_JET_SCHED_004}
  *   @traces_to{LLRQ_SCHED_START_PARTITION_01}
  * - @hlrid{HLRQ_SCHED_START_PARTITION_02}: @p start_partition() shall then
@@ -305,9 +310,9 @@ static pok_bool_t sched_need_recheck;
  *
  * @llr
  * - @llrid{LLRQ_SCHED_START_PARTITION_01}: @p start_partition() shall set, in
- *   @p current_partition, @p is_event to @p{FALSE}, @p partition_event_end and
- *   @p partition_event_begin to 0 and @p preempt_local_disabled to @p{TRUE},
- *   and then call @p pok_preemption_enable().
+ *   @p current_partition, @p is_event to @p{FALSE}, @p partition_event_end,
+ *   @p partition_event_begin and @p timer to 0 and @p preempt_local_disabled to
+ *   @p{TRUE}, and then call @p pok_preemption_enable().
  *   @traced_from{HLRQ_SCHED_START_PARTITION_01}
  * - @llrid{LLRQ_SCHED_START_PARTITION_02}: If @p part_ops of the partition is
  *   not NULL and its @p{start} is not NULL, @p start_partition() shall call
@@ -327,15 +332,16 @@ static pok_bool_t sched_need_recheck;
  *    @llrref{LLRQ_SCHED_START_PARTITION_01}
  * 4. Set @p{part->partition_event_begin} to @p 0.
  *    @llrref{LLRQ_SCHED_START_PARTITION_01}
- * 5. Set @p{part->preempt_local_disabled} to @p{TRUE}.
+ * 5. Set @p{part->timer} to @p 0. @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 6. Set @p{part->preempt_local_disabled} to @p{TRUE}.
  *    @llrref{LLRQ_SCHED_START_PARTITION_01}
- * 6. Call @p pok_preemption_enable(). @llrref{LLRQ_SCHED_START_PARTITION_01}
- * 7. If @p{part->part_ops} is not NULL and @p{part->part_ops->start} is not
+ * 7. Call @p pok_preemption_enable(). @llrref{LLRQ_SCHED_START_PARTITION_01}
+ * 8. If @p{part->part_ops} is not NULL and @p{part->part_ops->start} is not
  *    NULL: @llrref{LLRQ_SCHED_START_PARTITION_02},
  *    @llrref{LLRQ_SCHED_START_PARTITION_03}
  *    1. Call the function @p{part->part_ops->start}.
  *       @llrref{LLRQ_SCHED_START_PARTITION_02}
- * 8. Call @p ja_inf_loop(). @llrref{LLRQ_SCHED_START_PARTITION_02},
+ * 9. Call @p ja_inf_loop(). @llrref{LLRQ_SCHED_START_PARTITION_02},
  *    @llrref{LLRQ_SCHED_START_PARTITION_03}
  *
  * @calls
@@ -350,6 +356,7 @@ static void start_partition(void)
     part->is_event = FALSE;
     part->partition_event_end = 0;
     part->partition_event_begin = 0;
+    part->timer = 0;
 
     part->preempt_local_disabled = TRUE;
 
@@ -746,6 +753,157 @@ static void inter_partition_switch(pok_partition_t* part)
 
 
 /**
+ * @funcname sched_set_timer
+ *
+ * @description
+ * Sets the timer of the board to the next moment at which the kernel has
+ * something to do: the end of the slot, the timer of the partition that runs,
+ * or the next characters for the console. A timer that is set to an earlier
+ * time stays as it is: its interrupt sets it again. Called with interrupts
+ * disabled.
+ *
+ * A timer of the partition that is due already needs no interrupt: whoever has
+ * found that, or a switch to the partition, gives it the event at once.
+ *
+ * @params
+ * @table
+ * @row{part, const pok_partition_t *, [in] The partition that runs, or that the
+ *   caller switches to.}
+ * @row{now, pok_time_t, [in] The time, not later than that at which the caller
+ *   looks at the timer of the partition.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
+ * @row{sched_timer, pok_time_t, When the timer of the board interrupts}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{next, pok_time_t, The next moment at which there is something to do}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_SCHED_SET_TIMER_01}: If the timer of the board isn't set,
+ *   or is set to a later time than the earliest of the end of the slot, the
+ *   time of the timer of the partition, unless the partition is paused, and 4
+ *   ms from now if the output buffer of the console has characters,
+ *   @p sched_set_timer() shall set the timer of the board to this earliest
+ *   time.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_SCHED_003, SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_SCHED_SCHED_SET_TIMER_01, LLRQ_SCHED_SCHED_SET_TIMER_02,
+ *     LLRQ_SCHED_SCHED_SET_TIMER_03, LLRQ_SCHED_SCHED_SET_TIMER_04}
+ * - @hlrid{HLRQ_SCHED_SCHED_SET_TIMER_02}: If the timer of the board is set to
+ *   this time or to an earlier one, @p sched_set_timer() shall leave it as it
+ *   is.
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_SCHED_SCHED_SET_TIMER_05}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_01}: @p sched_set_timer() shall take
+ *   @p pok_sched_next_deadline as the next moment.
+ *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
+ * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_02}: If and only if @p is_paused of
+ *   @p part is false and its @p timer is greater than @p now and less than the
+ *   next moment, @p sched_set_timer() shall take this @p timer as the next
+ *   moment.
+ *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
+ * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_03}: If and only if
+ *   @p jet_console_is_waiting() returns true and @p now plus
+ *   @p{CONS_SEND_PERIOD} is less than the next moment, @p sched_set_timer()
+ *   shall take this sum as the next moment.
+ *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
+ * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_04}: If the next moment is less than
+ *   @p sched_timer, @p sched_set_timer() shall set @p sched_timer to it and
+ *   call @p ja_timer_set() once with it.
+ *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
+ * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_05}: If the next moment is not less than
+ *   @p sched_timer, @p sched_set_timer() shall return without calling
+ *   @p ja_timer_set().
+ *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_02}
+ *
+ * @design
+ * 1. Set @p next to @p pok_sched_next_deadline.
+ *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_01}
+ * 2. If @p{part->is_paused} is false and @p{part->timer} is greater than @p now
+ *    and @p{part->timer} is less than @p{next}:
+ *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_02}
+ *    1. Set @p next to @p{part->timer}.
+ * 3. If @p jet_console_is_waiting() is true and @p{(now + CONS_SEND_PERIOD)} is
+ *    less than @p{next}: @llrref{LLRQ_SCHED_SCHED_SET_TIMER_03}
+ *    1. Set @p next to @p{now + CONS_SEND_PERIOD}.
+ * 4. If @p next is less than @p{sched_timer}:
+ *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_04},
+ *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_05}
+ *    1. Set @p sched_timer to @p next. @llrref{LLRQ_SCHED_SCHED_SET_TIMER_04}
+ *    2. Call @p ja_timer_set() with the argument @p next.
+ *       @llrref{LLRQ_SCHED_SCHED_SET_TIMER_04}
+ *
+ * @calls
+ * - jet_console_is_waiting()
+ * - ja_timer_set()
+ */
+static void sched_set_timer(const pok_partition_t* part, pok_time_t now)
+{
+    pok_time_t next = pok_sched_next_deadline;
+
+    if(!part->is_paused && (part->timer > now) && (part->timer < next)) {
+        next = part->timer;
+    }
+    if(jet_console_is_waiting() && ((now + CONS_SEND_PERIOD) < next)) {
+        next = now + CONS_SEND_PERIOD;
+    }
+    if(next < sched_timer)
+    {
+        sched_timer = next;
+        ja_timer_set(next);
+    }
+}
+
+/**
+ * @funcname pok_sched_update_timer
+ *
+ * @description
+ * Sets the timer of the board again when the timer of the current partition has
+ * changed or the console has got text. Called with interrupts disabled.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_UPDATE_TIMER_01}: @p pok_sched_update_timer()
+ *   shall let the timer of the board interrupt no later than at the next moment
+ *   at which the kernel has something to do for the slot, the current partition
+ *   or the console.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_UPDATE_TIMER_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_POK_SCHED_UPDATE_TIMER_01}: @p pok_sched_update_timer()
+ *   shall call @p sched_set_timer() once with @p current_partition and the
+ *   result of @p jet_system_time().
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_UPDATE_TIMER_01}
+ *
+ * @design
+ * 1. Call @p sched_set_timer() with the arguments @p current_partition and
+ *    @p jet_system_time(). @llrref{LLRQ_SCHED_POK_SCHED_UPDATE_TIMER_01}
+ *
+ * @calls
+ * - ja_system_time()
+ * - sched_set_timer()
+ */
+void pok_sched_update_timer(void)
+{
+    sched_set_timer(current_partition, jet_system_time());
+}
+
+/**
  * @funcname pok_sched_restart
  *
  * @description
@@ -767,6 +925,7 @@ static void inter_partition_switch(pok_partition_t* part)
  * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
  * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
  *   time}
+ * @row{sched_timer, pok_time_t, When the timer of the board interrupts}
  * @endtable
  *
  * @locals
@@ -786,6 +945,10 @@ static void inter_partition_switch(pok_partition_t* part)
  *     LLRQ_SCHED_POK_SCHED_RESTART_02, LLRQ_SCHED_POK_SCHED_RESTART_03,
  *     LLRQ_SCHED_POK_SCHED_RESTART_04, LLRQ_SCHED_POK_SCHED_RESTART_05,
  *     LLRQ_SCHED_POK_SCHED_RESTART_06}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_RESTART_02}: @p pok_sched_restart() shall set
+ *   the timer of the board for the first slot.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_RESTART_07}
  *
  * @llr
  * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_01}: @p pok_sched_restart() shall set
@@ -812,6 +975,10 @@ static void inter_partition_switch(pok_partition_t* part)
  *   @p ja_context_init() for @p initial_sp of the partition and
  *   @p{start_partition}.
  *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_07}: @p pok_sched_restart() shall then
+ *   set @p sched_timer to @p{SCHED_TIMER_OFF} and call @p sched_set_timer()
+ *   once with @p current_partition and @p first_frame_starts.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_02}
  * - @llrid{LLRQ_SCHED_POK_SCHED_RESTART_05}: @p pok_sched_restart() shall then
  *   call @p ja_space_switch() once with @p space_id of the partition.
  *   @traced_from{HLRQ_SCHED_POK_SCHED_RESTART_01}
@@ -852,17 +1019,22 @@ static void inter_partition_switch(pok_partition_t* part)
  *     1. Call @p ja_context_init() with the arguments
  *        @p{current_partition->initial_sp} and the address of
  *        @p{start_partition}, and store the result in @p{*new_sp}.
- * 13. Call @p ja_space_switch() with the argument
+ * 13. Set @p sched_timer to @p{SCHED_TIMER_OFF}.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_07}
+ * 14. Call @p sched_set_timer() with the arguments @p current_partition and
+ *     @p first_frame_starts. @llrref{LLRQ_SCHED_POK_SCHED_RESTART_07}
+ * 15. Call @p ja_space_switch() with the argument
  *     @p{current_partition->space_id}. @llrref{LLRQ_SCHED_POK_SCHED_RESTART_05}
- * 14. Set @p kernel_state to @p{POK_SYSTEM_STATE_OS_PART}.
+ * 16. Set @p kernel_state to @p{POK_SYSTEM_STATE_OS_PART}.
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
- * 15. Call @p ja_context_jump() with the value at @p new_sp.
+ * 17. Call @p ja_context_jump() with the value at @p new_sp.
  *     @llrref{LLRQ_SCHED_POK_SCHED_RESTART_06}
  *
  * @calls
  * - ja_system_time()
  * - ja_context_init()
  * - for_each_partition()
+ * - sched_set_timer()
  * - ja_space_switch()
  * - ja_context_jump()
  */
@@ -901,6 +1073,9 @@ void pok_sched_restart (void)
         *new_sp = jet_context_init(current_partition->initial_sp,
             &start_partition);
     }
+
+    sched_timer = SCHED_TIMER_OFF;
+    sched_set_timer(current_partition, first_frame_starts);
 
     // Space 0 (a kernel-only partition) has the kernel's tables only.
     pok_space_switch(current_partition->space_id);
@@ -1004,6 +1179,10 @@ static int32_t nb_major_time_frame = 0;
  *     SRQ_JET_CFG_002, SRQ_JET_CFG_009, SRQ_JET_CFG_010}
  *   @traces_to{LLRQ_SCHED_POK_SCHED_01, LLRQ_SCHED_POK_SCHED_03,
  *     LLRQ_SCHED_POK_SCHED_04, LLRQ_SCHED_POK_SCHED_06}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_04}: When it starts a slot, @p pok_sched()
+ *   shall set the timer of the board for this slot and its partition.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_SCHED_003}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_09}
  * - @hlrid{HLRQ_SCHED_POK_SCHED_02}: @p pok_sched() shall give the partition
  *   that leaves the processor the event of its timer if the time of the timer
  *   has come.
@@ -1056,6 +1235,11 @@ static int32_t nb_major_time_frame = 0;
  *   if that @p timer is 0 or greater than the result of @p jet_system_time(),
  *   @p pok_sched() shall leave the timer as it is and add no event.
  *   @traced_from{HLRQ_SCHED_POK_SCHED_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_09}: If the slot ended, @p pok_sched() shall
+ *   call @p sched_set_timer() once with @p partition of the new slot and the
+ *   result of the first call of @p jet_system_time(), before
+ *   @p intra_partition_switch() or @p inter_partition_switch().
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_04}
  *
  * @design
  * 1. Set @p part to @p current_partition. @llrref{LLRQ_SCHED_POK_SCHED_05},
@@ -1078,30 +1262,33 @@ static int32_t nb_major_time_frame = 0;
  * 8. Set @p new_partition to
  *    @p{pok_module_sched[pok_sched_current_slot].partition}.
  *    @llrref{LLRQ_SCHED_POK_SCHED_05}, @llrref{LLRQ_SCHED_POK_SCHED_06}
- * 9. If @p new_partition is equal to @p{part}:
- *    @llrref{LLRQ_SCHED_POK_SCHED_05}, @llrref{LLRQ_SCHED_POK_SCHED_06}
- *    1. Go to the label @p same_partition. @llrref{LLRQ_SCHED_POK_SCHED_05}
- * 10. Call @p inter_partition_switch() with the argument @p new_partition.
+ * 9. Call @p sched_set_timer() with the arguments @p new_partition and @p now.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_09}
+ * 10. If @p new_partition is equal to @p{part}:
+ *     @llrref{LLRQ_SCHED_POK_SCHED_05}, @llrref{LLRQ_SCHED_POK_SCHED_06}
+ *     1. Go to the label @p same_partition. @llrref{LLRQ_SCHED_POK_SCHED_05}
+ * 11. Call @p inter_partition_switch() with the argument @p new_partition.
  *     @llrref{LLRQ_SCHED_POK_SCHED_06}
- * 11. Set @p now to @p jet_system_time(). @llrref{LLRQ_SCHED_POK_SCHED_07},
+ * 12. Set @p now to @p jet_system_time(). @llrref{LLRQ_SCHED_POK_SCHED_07},
  *     @llrref{LLRQ_SCHED_POK_SCHED_08}
- * 12. If @p{part->timer} is not equal to @p 0 and @p{part->timer} is less than
+ * 13. If @p{part->timer} is not equal to @p 0 and @p{part->timer} is less than
  *     or equal to @p{now}: @llrref{LLRQ_SCHED_POK_SCHED_07},
  *     @llrref{LLRQ_SCHED_POK_SCHED_08}
  *     1. Call @p pok_partition_add_event() with the arguments @p part,
  *        @p{JET_PARTITION_EVENT_TYPE_TIMER} and @p 0.
  *        @llrref{LLRQ_SCHED_POK_SCHED_07}
  *     2. Set @p{part->timer} to @p 0. @llrref{LLRQ_SCHED_POK_SCHED_07}
- * 13. Return. @llrref{LLRQ_SCHED_POK_SCHED_07},
+ * 14. Return. @llrref{LLRQ_SCHED_POK_SCHED_07},
  *     @llrref{LLRQ_SCHED_POK_SCHED_08}
- * 14. Label @p{same_partition}: @llrref{LLRQ_SCHED_POK_SCHED_02},
+ * 15. Label @p{same_partition}: @llrref{LLRQ_SCHED_POK_SCHED_02},
  *     @llrref{LLRQ_SCHED_POK_SCHED_05}
- * 15. Call @p intra_partition_switch(). @llrref{LLRQ_SCHED_POK_SCHED_02},
+ * 16. Call @p intra_partition_switch(). @llrref{LLRQ_SCHED_POK_SCHED_02},
  *     @llrref{LLRQ_SCHED_POK_SCHED_05}
  *
  * @calls
  * - flag_test_and_reset()
  * - ja_system_time()
+ * - sched_set_timer()
  * - inter_partition_switch()
  * - pok_partition_add_event()
  * - intra_partition_switch()
@@ -1146,6 +1333,8 @@ static void pok_sched(void)
     pok_sched_next_deadline += pok_module_sched[pok_sched_current_slot].duration;
 
     new_partition = pok_module_sched[pok_sched_current_slot].partition;
+    // Before the switch: this code only goes on in the next slot of 'part'.
+    sched_set_timer(new_partition, now);
 
     if(new_partition == part) {
         goto same_partition;
@@ -1534,10 +1723,11 @@ pok_bool_t pok_sched_slot_is_over(void)
  * @funcname pok_sched_on_time_changed
  *
  * @description
- * Called at each timer tick (preemption disabled): runs the module scheduler,
- * delivers the partition's timer event if it expired, and lets the partition
- * handle its events if its local preemption is enabled. With GDB, records the
- * user context of the interrupted partition.
+ * Called at each interrupt of the timer (preemption disabled): runs the module
+ * scheduler, delivers the partition's timer event if it expired, sets the timer
+ * of the board again, and lets the partition handle its events if its local
+ * preemption is enabled. With GDB, records the user context of the interrupted
+ * partition.
  *
  * @globals
  * @table
@@ -1550,12 +1740,14 @@ pok_bool_t pok_sched_slot_is_over(void)
  *   (GDB)}
  * @row{sched_need_recheck, pok_bool_t, Whether the scheduler must look at the
  *   time}
+ * @row{sched_timer, pok_time_t, When the timer of the board interrupts}
  * @endtable
  *
  * @locals
  * @table
  * @row{current_time, pok_time_t, The current time}
- * @row{in_user_space, pok_bool_t, Whether the tick interrupted user code (GDB)}
+ * @row{in_user_space, pok_bool_t, Whether the timer interrupted user code
+ *   (GDB)}
  * @row{part, pok_partition_t *, The partition that runs}
  * @row{preempt_local_disabled_old, pok_bool_t, Whether the partition's local
  *   preemption was disabled}
@@ -1564,7 +1756,7 @@ pok_bool_t pok_sched_slot_is_over(void)
  * @hlr
  * - @hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}:
  *   @p pok_sched_on_time_changed() shall make the scheduler of the module
- *   evaluate the schedule again at each tick of the timer.
+ *   evaluate the schedule again at each interrupt of the timer.
  *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_SCHED_003}
  *   @traces_to{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
  * - @hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}:
@@ -1577,9 +1769,14 @@ pok_bool_t pok_sched_slot_is_over(void)
  *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06,
  *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07,
  *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}:
+ *   @p pok_sched_on_time_changed() shall set the timer of the board, which has
+ *   interrupted only once, for the next moment.
+ *   @traced_from{SRQ_JET_TIME_004}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_09}
  * - @hlrid{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}:
  *   @p pok_sched_on_time_changed() shall let the GDB server see the user
- *   context of the interrupted partition while the tick is handled.
+ *   context of the interrupted partition while the interrupt is handled.
  *   @traced_from{SRQ_JET_DBG_004}
  *   @traces_to{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02,
  *     LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
@@ -1628,6 +1825,13 @@ pok_bool_t pok_sched_slot_is_over(void)
  *   again while @p preempt_local_disabled and @p is_event stay true, and then
  *   set @p preempt_local_disabled to @p{FALSE}.
  *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_09}:
+ *   @p pok_sched_on_time_changed() shall set @p sched_timer to
+ *   @p{SCHED_TIMER_OFF} before it calls @p pok_sched(), and call
+ *   @p sched_set_timer() once, after it has handled the timer of the partition
+ *   current at entry, with this partition and the time that it compared this
+ *   timer with.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}
  *
  * @design
  * 1. Set @p part to @p current_partition.
@@ -1637,26 +1841,23 @@ pok_bool_t pok_sched_slot_is_over(void)
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
  * 2. Set @p sched_need_recheck to @p{TRUE}.
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
- * 3. Set @p in_user_space to @p pok_in_user_space.
+ * 3. Set @p sched_timer to @p{SCHED_TIMER_OFF}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_09}
+ * 4. Set @p in_user_space to @p pok_in_user_space.
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02},
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
- * 4. If @p in_user_space is true:
+ * 5. If @p in_user_space is true:
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_02}
  *    1. Set @p{part->entry_sp_user} to @p global_thread_stack.
  *    2. Set @p pok_in_user_space to @p{FALSE}.
- * 5. Call @p pok_sched(). @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
- * 6. If @p current_partition_is_paused is true:
- *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}
- *    1. Go to the label @p out.
- * 7. Set @p preempt_local_disabled_old to
- *    @p{current_partition->preempt_local_disabled}.
- *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
- *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- * 8. Set @p current_time to @p jet_system_time().
+ * 6. Call @p pok_sched(). @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_01}
+ * 7. Set @p current_time to @p jet_system_time().
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
- *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}
- * 9. If @p{part->timer} is not equal to @p 0 and @p{part->timer} is less than
- *    or equal to @p{current_time}:
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_09}
+ * 8. If @p current_partition_is_paused is false and @p{part->timer} is not
+ *    equal to @p 0 and @p{part->timer} is less than or equal to
+ *    @p{current_time}: @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04},
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05},
  *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_06}
  *    1. Call @p pok_partition_add_event() with the arguments @p part,
@@ -1664,28 +1865,38 @@ pok_bool_t pok_sched_slot_is_over(void)
  *       @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}
  *    2. Set @p{part->timer} to @p 0.
  *       @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_05}
- * 10. If @p preempt_local_disabled_old is true or @p{part->is_event} is false:
+ * 9. Call @p sched_set_timer() with the arguments @p part and @p current_time.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_09}
+ * 10. If @p current_partition_is_paused is true:
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_04}
+ *     1. Go to the label @p out.
+ * 11. Set @p preempt_local_disabled_old to
+ *     @p{current_partition->preempt_local_disabled}.
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
+ *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
+ * 12. If @p preempt_local_disabled_old is true or @p{part->is_event} is false:
  *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07},
  *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
  *     1. Go to the label @p out.
  *        @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_07}
- * 11. Repeat the following while @p{part->preempt_local_disabled} is true and
+ * 13. Repeat the following while @p{part->preempt_local_disabled} is true and
  *     @p{part->is_event} is true (at least once):
  *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
  *     1. Set @p{part->preempt_local_disabled} to @p{TRUE}.
  *     2. Call @p ja_preempt_enable().
  *     3. Call the function @p{part->part_sched_ops->on_event}.
  *     4. Call @p ja_preempt_disable().
- * 12. Set @p{part->preempt_local_disabled} to @p{FALSE}.
+ * 14. Set @p{part->preempt_local_disabled} to @p{FALSE}.
  *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_08}
- * 13. Label @p{out}: @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
- * 14. Set @p pok_in_user_space to @p in_user_space.
+ * 15. Label @p{out}: @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
+ * 16. Set @p pok_in_user_space to @p in_user_space.
  *     @llrref{LLRQ_SCHED_POK_SCHED_ON_TIME_CHANGED_03}
  *
  * @calls
  * - pok_sched()
  * - ja_system_time()
  * - pok_partition_add_event()
+ * - sched_set_timer()
  * - ja_preempt_enable()
  * - @p{part->part_sched_ops->on_event()} (indirect)
  * - ja_preempt_disable()
@@ -1695,7 +1906,10 @@ void pok_sched_on_time_changed(void)
     assert(!ja_preempt_enabled());
 
     pok_partition_t* part = current_partition;
+    pok_time_t current_time;
     sched_need_recheck = TRUE;
+    // It has interrupted: it has to be set again.
+    sched_timer = SCHED_TIMER_OFF;
 
 #ifdef POK_NEEDS_GDB
     pok_bool_t in_user_space = pok_in_user_space;
@@ -1708,19 +1922,20 @@ void pok_sched_on_time_changed(void)
 #endif /* POK_NEEDS_GDB */
     pok_sched();
 
+    current_time = jet_system_time();
+    if(!current_partition_is_paused
+        && (part->timer != 0) && (part->timer <= current_time))
+    {
+        pok_partition_add_event(part, JET_PARTITION_EVENT_TYPE_TIMER, 0);
+        part->timer = 0;
+    }
+    sched_set_timer(part, current_time);
+
     if(current_partition_is_paused) {
         goto out;
     }
 
     pok_bool_t preempt_local_disabled_old = current_partition->preempt_local_disabled;
-
-    pok_time_t current_time = jet_system_time();
-
-    if((part->timer != 0) && (part->timer <= current_time))
-    {
-        pok_partition_add_event(part, JET_PARTITION_EVENT_TYPE_TIMER, 0);
-        part->timer = 0;
-    }
 
     if(preempt_local_disabled_old || !part->is_event) {
         goto out;

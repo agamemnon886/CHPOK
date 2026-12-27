@@ -58,7 +58,7 @@
  * @macroname PIT_IRQ
  *
  * @description
- * The IRQ of the 8254 PIT (the system tick).
+ * The IRQ of the 8254 PIT (the timer of the kernel).
  */
 #define PIT_IRQ 0U
 

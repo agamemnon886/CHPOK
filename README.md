@@ -933,6 +933,11 @@ work, and all others read 0.
 A VM stops when it accesses memory outside its RAM, triple-faults, halts
 with interrupts disabled, or runs an unsupported instruction.
 
+JetOS lets channel 0 of the 8254 timer interrupt once, at the next moment at
+which it has something to do (mode 0). A hypervisor built before 2026-12-27
+gives interrupts only in the periodic modes, so a JetOS image that is newer
+hangs in its VMs: build both again. Older images run in the new hypervisor.
+
 #### arm64
 
 The hypervisor loads the image the way QEMU's ELF loader does: its
@@ -959,12 +964,11 @@ and `CPU_OFF` stop it. MPIDR reads as the vCPU number. The VM has no PCI
 devices, so the `syspart-*` examples don't run in a VM.
 
 The arm64 BSP is made for this. Its partitions start 16 MiB into the RAM,
-as on x86_64. Its timer interrupt sets the next tick before the end of
-interrupt: in a VM, the guest's end of interrupt ends the physical timer
+as on x86_64. Its timer interrupt lowers the line of the timer before the end
+of interrupt: in a VM, the guest's end of interrupt ends the physical timer
 interrupt too, which would come again at once if the timer's line were
-still high, and each tick would be counted twice. arm64 images built
-before these changes don't run in a VM: their kernel reads address 0xf8
-when it switches to the idle context (fixed in
+still high. arm64 images built before these changes don't run in a VM: their
+kernel reads address 0xf8 when it switches to the idle context (fixed in
 `jetos/kernel/core/sched_arinc.c`), which stops the VM. Rebuild them.
 
 A VM stops when it accesses memory outside its RAM, accesses an emulated

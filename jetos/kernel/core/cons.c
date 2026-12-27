@@ -84,7 +84,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: while the schedule runs, the main
  * console is written through an output buffer, in which the kernel and each
  * partition have a share (jet_console_start()): no slot is delayed by a slow
- * serial line any more.
+ * serial line any more. It lets the timer interrupt for the characters that the
+ * device has not taken yet.
  */
 
 /**
@@ -1043,6 +1044,11 @@ void jet_console_send(void)
  *   @traced_from{SRQ_JET_CONS_011}
  *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_04,
  *     LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_05}
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_03}: If the device has not
+ *   taken the whole text, @p jet_console_write_partition() shall let the timer
+ *   of the board interrupt for the rest.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_06}
  *
  * @llr
  * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_01}:
@@ -1069,6 +1075,10 @@ void jet_console_send(void)
  *   it looks at @p used, and @p jet_console_send() once and then
  *   @p ja_preempt_enable() at the end.
  *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_02}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_06}: In each attempt,
+ *   @p jet_console_write_partition() shall call @p pok_sched_update_timer()
+ *   between these two if and only if @p jet_console_is_waiting() returns true.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_03}
  *
  * @design
  * 1. Set @p share to @p{current_partition->space_id}.
@@ -1094,13 +1104,18 @@ void jet_console_send(void)
  *          @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_03}
  *    5. Call @p jet_console_send().
  *       @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_05}
- *    6. Call @p ja_preempt_enable().
+ *    6. If @p jet_console_is_waiting() is true:
+ *       @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_06}
+ *       1. Call @p pok_sched_update_timer().
+ *    7. Call @p ja_preempt_enable().
  *       @llrref{LLRQ_CONS_JET_CONSOLE_WRITE_PARTITION_05}
  *
  * @calls
  * - ja_preempt_disable()
  * - cons_put()
  * - jet_console_send()
+ * - jet_console_is_waiting()
+ * - pok_sched_update_timer()
  * - ja_preempt_enable()
  */
 void jet_console_write_partition(const char* s, size_t length)
@@ -1122,6 +1137,9 @@ void jet_console_write_partition(const char* s, size_t length)
          done += bytes;
       }
       jet_console_send();
+      if(jet_console_is_waiting()) {
+         pok_sched_update_timer();
+      }
       ja_preempt_enable();
    }
 }
@@ -1161,6 +1179,11 @@ void jet_console_write_partition(const char* s, size_t length)
  *   and count its characters as lost.
  *   @traced_from{SRQ_JET_CONS_005, SRQ_JET_CONS_013}
  *   @traces_to{LLRQ_CONS_CONS_WRITE_NOW_03, LLRQ_CONS_CONS_WRITE_NOW_04}
+ * - @hlrid{HLRQ_CONS_CONS_WRITE_NOW_03}: If the device has not taken the whole
+ *   text, @p cons_write_now() shall let the timer of the board interrupt for
+ *   the rest.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_CONS_WRITE_NOW_05}
  *
  * @llr
  * - @llrid{LLRQ_CONS_CONS_WRITE_NOW_01}: @p cons_write_now() shall first call
@@ -1176,9 +1199,13 @@ void jet_console_write_partition(const char* s, size_t length)
  *   @p{CONS_KERNEL_SHARE} of its @p used, @p cons_write_now() shall add
  *   @p length to @p lost without calling @p cons_put().
  *   @traced_from{HLRQ_CONS_CONS_WRITE_NOW_02}
- * - @llrid{LLRQ_CONS_CONS_WRITE_NOW_04}: @p cons_write_now() shall end with one
- *   call of @p jet_console_send().
+ * - @llrid{LLRQ_CONS_CONS_WRITE_NOW_04}: @p cons_write_now() shall then call
+ *   @p jet_console_send() once.
  *   @traced_from{HLRQ_CONS_CONS_WRITE_NOW_01, HLRQ_CONS_CONS_WRITE_NOW_02}
+ * - @llrid{LLRQ_CONS_CONS_WRITE_NOW_05}: If and only if
+ *   @p jet_console_is_waiting() returns true after that, @p cons_write_now()
+ *   shall call @p pok_sched_update_timer() once.
+ *   @traced_from{HLRQ_CONS_CONS_WRITE_NOW_03}
  *
  * @design
  * 1. Call @p cons_report_lost(). @llrref{LLRQ_CONS_CONS_WRITE_NOW_01}
@@ -1190,11 +1217,16 @@ void jet_console_write_partition(const char* s, size_t length)
  * 3. Otherwise: @llrref{LLRQ_CONS_CONS_WRITE_NOW_03}
  *    1. Add @p{(uint32_t)length} to @p cons_output.lost.
  * 4. Call @p jet_console_send(). @llrref{LLRQ_CONS_CONS_WRITE_NOW_04}
+ * 5. If @p jet_console_is_waiting() is true:
+ *    @llrref{LLRQ_CONS_CONS_WRITE_NOW_05}
+ *    1. Call @p pok_sched_update_timer().
  *
  * @calls
  * - cons_report_lost()
  * - cons_put()
  * - jet_console_send()
+ * - jet_console_is_waiting()
+ * - pok_sched_update_timer()
  */
 static void cons_write_now(const char* s, size_t length)
 {
@@ -1211,6 +1243,9 @@ static void cons_write_now(const char* s, size_t length)
       cons_output.lost += (uint32_t)length;
    }
    jet_console_send();
+   if(jet_console_is_waiting()) {
+      pok_sched_update_timer();
+   }
 }
 
 /**
@@ -1472,6 +1507,54 @@ void jet_console_set_direct(pok_bool_t is_direct)
       jet_console_flush();
    }
    cons_output.is_direct = is_direct;
+}
+
+/**
+ * @funcname jet_console_is_waiting
+ *
+ * @description
+ * Tells whether the output buffer has characters that the device of the main
+ * console hasn't taken yet: the timer then has to interrupt for the next ones.
+ *
+ * @return TRUE if it has, FALSE if it is empty.
+ *
+ * @globals
+ * @table
+ * @row{cons_output, cons_output_t, The output buffer}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_IS_WAITING_01}: If the output buffer of the
+ *   main console has characters, @p jet_console_is_waiting() shall return true.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_IS_WAITING_01}
+ * - @hlrid{HLRQ_CONS_JET_CONSOLE_IS_WAITING_02}: If the output buffer of the
+ *   main console is empty, @p jet_console_is_waiting() shall return false.
+ *   @traced_from{SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_CONS_JET_CONSOLE_IS_WAITING_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_IS_WAITING_01}: If @p count of @p cons_output
+ *   is greater than 0, @p jet_console_is_waiting() shall return true.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_IS_WAITING_01}
+ * - @llrid{LLRQ_CONS_JET_CONSOLE_IS_WAITING_02}: If @p count of @p cons_output
+ *   is 0, @p jet_console_is_waiting() shall return false.
+ *   @traced_from{HLRQ_CONS_JET_CONSOLE_IS_WAITING_02}
+ *
+ * @design
+ * 1. Return @p{cons_output.count > 0U}.
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_IS_WAITING_01},
+ *    @llrref{LLRQ_CONS_JET_CONSOLE_IS_WAITING_02}
+ *
+ * @calls
+ * None.
+ */
+pok_bool_t jet_console_is_waiting(void)
+{
+   return cons_output.count > 0U;
 }
 
 /**

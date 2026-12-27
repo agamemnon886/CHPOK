@@ -31,6 +31,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: ja_calendar_time() is replaced by
  * ja_boot_calendar_time(), the calendar time at boot: the kernel adds the
  * system time.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: ja_timer_set().
  */
 
 #ifndef JET_ASP_TIME_H
@@ -43,6 +45,14 @@
 /* Return current system time. */
 /** @prototypes */
 pok_time_t ja_system_time(void);
+
+/*
+ * Let the timer of the board interrupt once, at this system time (not before),
+ * or at once if it has passed. This replaces a time that was set before. If the
+ * time is far away, the interrupt may come earlier; the kernel then sets the
+ * timer again. Has to be called with interrupts disabled.
+ */
+void ja_timer_set(pok_time_t time);
 
 /* Return the calendar time at the start of the module (seconds since Epoch). */
 time_t ja_boot_calendar_time(void);

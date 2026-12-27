@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the comment of jet_on_tick(): the
+ * timer interrupts when it was set to.
  */
 
 /*
@@ -58,7 +61,10 @@ void jet_boot(void);
  */
 void jet_console_init_all(void);
 
-/* Should be called on timer tick with interrupts disabled. */
+/*
+ * Should be called at each interrupt of the timer (ja_timer_set()), with
+ * interrupts disabled.
+ */
 void jet_on_tick(void);
 /** @endprototypes */
 

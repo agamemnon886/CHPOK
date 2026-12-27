@@ -74,13 +74,16 @@
  * pit.h; the C17 spelling __asm__ of the keyword asm.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: the PIT interrupts once, at the
+ * time that ja_timer_set() is given, instead of at a fixed rate.
  */
 
 /**
  * @file
- * The timer of the x86_64 QEMU board: the PIT (8254) interrupts the kernel
- * at POK_TIMER_FREQUENCY, and the system time is read from the TSC,
- * calibrated against the PIT at boot.
+ * The timer of the x86_64 QEMU board: the PIT (8254) interrupts the kernel at
+ * the time that ja_timer_set() is given, and the system time is read from the
+ * TSC, calibrated against the PIT at boot.
  */
 
 
@@ -100,9 +103,8 @@
 #include <asp/entries.h>
 
 /*
- * System time is read from the TSC, not counted in timer ticks: ticks
- * may be lost (e.g. QEMU on macOS delivers less than 1000 timer
- * interrupts per second), which would slow down the system time.
+ * System time is read from the TSC: the PIT only interrupts when the kernel has
+ * something to do.
  */
 static uint64_t tsc_freq;   /* TSC ticks per second */
 static uint64_t tsc_start;  /* TSC value at boot */
@@ -128,7 +130,7 @@ static time_t base_calendar_time = RTC_DEFAULT_CALENDAR_TIME;
  *
  * @description
  * The handler of the PIT interrupt (IRQ 0): acknowledges it and lets the
- * kernel count the tick.
+ * kernel see that the time has come.
  *
  * @params
  * @table
@@ -143,7 +145,7 @@ static time_t base_calendar_time = RTC_DEFAULT_CALENDAR_TIME;
  *
  * @hlr
  * - @hlrid{HLRQ_PIT_JA_BSP_PROCESS_TIMER_01}: @p ja_bsp_process_timer() shall
- *   acknowledge the interrupt of the timer and let the kernel count the tick.
+ *   acknowledge the interrupt of the timer and give it to the kernel.
  *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_INT_005}
  *   @traces_to{LLRQ_PIT_JA_BSP_PROCESS_TIMER_01}
  *
@@ -901,7 +903,7 @@ static bool rtc_calendar_time(time_t *t)
  * Initializes the system time, the calendar time and the timer interrupt:
  * calibrates the TSC, takes the boot time from it, reads the calendar time
  * from the real-time clock (the start of the Epoch if it gives none) and
- * starts PIT channel 0 at POK_TIMER_FREQUENCY. Called by ja_bsp_init().
+ * prepares PIT channel 0 for ja_timer_set(). Called by ja_bsp_init().
  *
  * @globals
  * @table
@@ -911,14 +913,12 @@ static bool rtc_calendar_time(time_t *t)
  * @endtable
  *
  * @locals
- * @table
- * @row{pit_freq, uint16_t, The timer interrupt frequency}
- * @endtable
+ * None.
  *
  * @hlr
  * - @hlrid{HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}: @p pok_x86_qemu_timer_init()
- *   shall start the system time at boot and the periodic timer at the frequency
- *   of the build.
+ *   shall start the system time at boot, and prepare the timer for interrupts
+ *   that come once, without an interrupt so far.
  *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_002}
  *   @traces_to{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  * - @hlrid{HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_02}: @p pok_x86_qemu_timer_init()
@@ -931,10 +931,9 @@ static bool rtc_calendar_time(time_t *t)
  * @llr
  * - @llrid{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}: @p pok_x86_qemu_timer_init()
  *   shall set @p tsc_freq to the result of @p calibrate_tsc() and then
- *   @p tsc_start to the result of @p read_tsc(), write with @p outb() @p{0x34}
- *   to @p{PIT_BASE + 3} and the low and then the high byte of
- *   @p{OSCILLATOR_RATE / POK_TIMER_FREQUENCY} to @p{PIT_BASE}, and call
- *   @p pok_pic_unmask() once with @p{PIT_IRQ}.
+ *   @p tsc_start to the result of @p read_tsc(), write with @p outb()
+ *   @p{PIT_ONE_SHOT} to @p{PIT_BASE + 3}, and call @p pok_pic_unmask() once
+ *   with @p{PIT_IRQ}.
  *   @traced_from{HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  * - @llrid{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_02}: After setting @p tsc_start,
  *   @p pok_x86_qemu_timer_init() shall call @p rtc_calendar_time() once with
@@ -950,17 +949,9 @@ static bool rtc_calendar_time(time_t *t)
  * 3. Call @p rtc_calendar_time() with the address of
  *    @p{base_calendar_time}, and discard the result.
  *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_02}
- * 4. Set @p pit_freq to @p{POK_TIMER_FREQUENCY}.
+ * 4. Use the macro @p{outb (PIT_BASE + 3, PIT_ONE_SHOT)}.
  *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 5. Use the macro @p{outb (PIT_BASE + 3, 0x34)}.
- *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 6. Use the macro
- *    @p{outb (PIT_BASE, (OSCILLATOR_RATE / pit_freq) & 0xffU)}.
- *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 7. Use the macro
- *    @p{outb (PIT_BASE, ((OSCILLATOR_RATE / pit_freq) >> 8) & 0xffU)}.
- *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
- * 8. Call @p pok_pic_unmask() with the argument @p{PIT_IRQ}.
+ * 5. Call @p pok_pic_unmask() with the argument @p{PIT_IRQ}.
  *    @llrref{LLRQ_PIT_POK_X86_QEMU_TIMER_INIT_01}
  *
  * @calls
@@ -976,15 +967,112 @@ void pok_x86_qemu_timer_init(void)
    tsc_start = read_tsc();
    (void) rtc_calendar_time(&base_calendar_time);
 
-   uint16_t pit_freq;
-
-   pit_freq = POK_TIMER_FREQUENCY;
-
-   outb (PIT_BASE + 3, 0x34); /* Channel0, rate generator, Set LSB then MSB */
-   outb (PIT_BASE, (OSCILLATOR_RATE / pit_freq) & 0xffU);
-   outb (PIT_BASE, ((OSCILLATOR_RATE / pit_freq) >> 8) & 0xffU);
+   // No count yet: the first interrupt is that of ja_timer_set().
+   outb (PIT_BASE + 3, PIT_ONE_SHOT);
 
    (void) pok_pic_unmask (PIT_IRQ);
+}
+
+/**
+ * @funcname ja_timer_set
+ *
+ * @description
+ * Lets the PIT interrupt once, at a system time or as soon as possible after
+ * it. The PIT counts at most PIT_MAX_TICKS: if the time is farther away, the
+ * interrupt comes earlier, and the kernel sets the timer again. Called with
+ * interrupts disabled.
+ *
+ * @params
+ * @table
+ * @row{time, pok_time_t, [in] The system time.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{now, pok_time_t, The current system time}
+ * @row{count, uint64_t, The count for the PIT}
+ * @row{delay, uint64_t, The time until the interrupt, in ns}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_PIT_JA_TIMER_SET_01}: If the system time @p time is to come
+ *   within 54.9 ms, @p ja_timer_set() shall let the timer interrupt once at
+ *   this time, not before it and at most one period of the 8254 timer (0.84 us)
+ *   after it.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_002}
+ *   @traces_to{LLRQ_PIT_JA_TIMER_SET_01, LLRQ_PIT_JA_TIMER_SET_04}
+ * - @hlrid{HLRQ_PIT_JA_TIMER_SET_02}: If the system time @p time is farther
+ *   away, @p ja_timer_set() shall let the timer interrupt once in 54.9 ms.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_002}
+ *   @traces_to{LLRQ_PIT_JA_TIMER_SET_02, LLRQ_PIT_JA_TIMER_SET_04}
+ * - @hlrid{HLRQ_PIT_JA_TIMER_SET_03}: If the system time @p time has come
+ *   already, @p ja_timer_set() shall let the timer interrupt once, at once.
+ *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_002}
+ *   @traces_to{LLRQ_PIT_JA_TIMER_SET_03, LLRQ_PIT_JA_TIMER_SET_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_PIT_JA_TIMER_SET_01}: If @p time is greater than the result of
+ *   @p ja_system_time() and their difference is less than @p{PIT_MAX_DELAY},
+ *   the count shall be the difference times @p{OSCILLATOR_RATE} divided by
+ *   @p{JET_NS_PER_SEC}, plus 1.
+ *   @traced_from{HLRQ_PIT_JA_TIMER_SET_01}
+ * - @llrid{LLRQ_PIT_JA_TIMER_SET_02}: If @p time is greater than the result of
+ *   @p ja_system_time() and their difference is @p{PIT_MAX_DELAY} or more, the
+ *   count shall be @p{PIT_MAX_TICKS}.
+ *   @traced_from{HLRQ_PIT_JA_TIMER_SET_02}
+ * - @llrid{LLRQ_PIT_JA_TIMER_SET_03}: If @p time is not greater than the result
+ *   of @p ja_system_time(), the count shall be 1.
+ *   @traced_from{HLRQ_PIT_JA_TIMER_SET_03}
+ * - @llrid{LLRQ_PIT_JA_TIMER_SET_04}: @p ja_timer_set() shall write with
+ *   @p outb() the low byte and then the high byte of the count to
+ *   @p{PIT_BASE}.
+ *   @traced_from{HLRQ_PIT_JA_TIMER_SET_01, HLRQ_PIT_JA_TIMER_SET_02,
+ *     HLRQ_PIT_JA_TIMER_SET_03}
+ *
+ * @design
+ * 1. Call @p ja_system_time(), and store the result in @p now.
+ *    @llrref{LLRQ_PIT_JA_TIMER_SET_01}, @llrref{LLRQ_PIT_JA_TIMER_SET_02},
+ *    @llrref{LLRQ_PIT_JA_TIMER_SET_03}
+ * 2. Set @p count to @p{1U}. @llrref{LLRQ_PIT_JA_TIMER_SET_03}
+ * 3. If @p time is greater than @p{now}: @llrref{LLRQ_PIT_JA_TIMER_SET_01},
+ *    @llrref{LLRQ_PIT_JA_TIMER_SET_02}
+ *    1. Set @p delay to @p{(uint64_t) time - (uint64_t) now}.
+ *    2. If @p delay is greater than or equal to @p{PIT_MAX_DELAY}:
+ *       @llrref{LLRQ_PIT_JA_TIMER_SET_02}
+ *       1. Set @p count to @p{PIT_MAX_TICKS}.
+ *    3. Otherwise: @llrref{LLRQ_PIT_JA_TIMER_SET_01}
+ *       1. Set @p count to
+ *          @p{((delay * OSCILLATOR_RATE) / JET_NS_PER_SEC) + 1U}.
+ * 4. Use the macro @p{outb (PIT_BASE, count & 0xffU)}.
+ *    @llrref{LLRQ_PIT_JA_TIMER_SET_04}
+ * 5. Use the macro @p{outb (PIT_BASE, (count >> 8) & 0xffU)}.
+ *    @llrref{LLRQ_PIT_JA_TIMER_SET_04}
+ *
+ * @calls
+ * - ja_system_time()
+ * - x86_outb()
+ */
+void ja_timer_set(pok_time_t time)
+{
+   pok_time_t now = ja_system_time();
+   uint64_t count = 1U;
+
+   if (time > now) {
+      uint64_t delay = (uint64_t) time - (uint64_t) now;
+
+      if (delay >= PIT_MAX_DELAY) {
+         count = PIT_MAX_TICKS;
+      } else {
+         // Rounded up: the interrupt doesn't come before the time.
+         count = ((delay * OSCILLATOR_RATE) / JET_NS_PER_SEC) + 1U;
+      }
+   }
+
+   outb (PIT_BASE, count & 0xffU);
+   outb (PIT_BASE, (count >> 8) & 0xffU);
 }
 
 /**

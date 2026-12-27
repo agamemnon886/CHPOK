@@ -43,6 +43,9 @@
  * jet_boot_calendar_time(), the calendar time at boot.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_NS_PER_SEC;
+ * POK_TIMER_FREQUENCY is removed, the timer has no fixed rate any more.
  */
 
 #include <config.h>
@@ -58,12 +61,12 @@
 #include <asp/time.h>
 
 /**
- * @macroname POK_TIMER_FREQUENCY
+ * @macroname JET_NS_PER_SEC
  *
  * @description
- * The rate of the clock in POK, in Hz.
+ * How many nanoseconds, the unit of the system time, a second has.
  */
-#define POK_TIMER_FREQUENCY 10000U
+#define JET_NS_PER_SEC 1000000000ULL
 
 /**
  * @macroname jet_system_time

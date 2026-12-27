@@ -41,6 +41,9 @@
  * (RTC_FEBRUARY, RTC_MARCH, RTC_MONTHS_PER_YEAR).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: PIT_ONE_SHOT, PIT_MAX_TICKS and
+ * PIT_MAX_DELAY.
  */
 
 #ifndef POK_X86_QEMU_PIT_H
@@ -72,6 +75,32 @@ void pok_x86_qemu_timer_init (void);
  * and the mode/command register at PIT_BASE + 3.
  */
 #define PIT_BASE 0x40
+
+/**
+ * @macroname PIT_ONE_SHOT
+ *
+ * @description
+ * The command for channel 0 of the PIT: mode 0, one interrupt when the count
+ * that is written next, with its low byte first, has reached 0. Each new count
+ * starts it again.
+ */
+#define PIT_ONE_SHOT 0x30U
+
+/**
+ * @macroname PIT_MAX_TICKS
+ *
+ * @description
+ * The largest count that a channel of the PIT is given: it has 16 bits.
+ */
+#define PIT_MAX_TICKS 0xffffU
+
+/**
+ * @macroname PIT_MAX_DELAY
+ *
+ * @description
+ * The time that the PIT needs for PIT_MAX_TICKS, in ns: 54.9 ms.
+ */
+#define PIT_MAX_DELAY ((PIT_MAX_TICKS * JET_NS_PER_SEC) / OSCILLATOR_RATE)
 
 /**
  * @name Port B

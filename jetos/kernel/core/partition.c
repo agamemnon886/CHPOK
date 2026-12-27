@@ -68,6 +68,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators, also in the code that the comments quote; if and else
  * instead of the conditional operator.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: pok_partition_set_timer() sets the
+ * timer of the board, too.
  */
 
 /**
@@ -462,11 +465,14 @@ pok_bool_t pok_partition_get_event(jet_partition_event_t* event)
  * @funcname pok_partition_set_timer
  *
  * @description
- * Sets the time at which a partition wants its timer event.
+ * Sets the time at which the current partition wants its timer event, and sets
+ * the timer of the board accordingly. If the time has passed already, there may
+ * be no interrupt for it: the caller looks at the time afterwards. The
+ * interrupts are enabled when it is called.
  *
  * @params
  * @table
- * @row{part, pok_partition_t *, [out] The partition.}
+ * @row{part, pok_partition_t *, [in,out] The current partition.}
  * @row{timer_new, pok_time_t, [in] The time, or 0 for none.}
  * @endtable
  *
@@ -481,25 +487,54 @@ pok_bool_t pok_partition_get_event(jet_partition_event_t* event)
  *   @p pok_partition_set_timer() shall set the time at which a partition wants
  *   its timer event.
  *   @traced_from{SRQ_JET_SCHED_005, SRQ_JET_TIME_008}
+ *   @traces_to{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01,
+ *     LLRQ_PARTITION_POK_PARTITION_SET_TIMER_02}
+ * - @hlrid{HLRQ_PARTITION_POK_PARTITION_SET_TIMER_02}: If the time differs from
+ *   the one set before, @p pok_partition_set_timer() shall let the timer of the
+ *   board interrupt no later than at this time, if it is still to come.
+ *   @traced_from{SRQ_JET_TIME_004}
  *   @traces_to{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
  *
  * @llr
- * - @llrid{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}:
- *   @p pok_partition_set_timer() shall store @p timer_new in the @p timer of
- *   the partition.
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}: If the @p timer of the
+ *   partition is not @p timer_new, @p pok_partition_set_timer() shall call, in
+ *   this order, @p pok_preemption_disable(), store @p timer_new in @p timer,
+ *   and call @p pok_sched_update_timer() and @p{__pok_preemption_enable()}.
+ *   @traced_from{HLRQ_PARTITION_POK_PARTITION_SET_TIMER_01,
+ *     HLRQ_PARTITION_POK_PARTITION_SET_TIMER_02}
+ * - @llrid{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_02}: If the @p timer of the
+ *   partition is @p timer_new already, @p pok_partition_set_timer() shall
+ *   return without calling @p pok_sched_update_timer().
  *   @traced_from{HLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
  *
  * @design
- * 1. Set @p{part->timer} to @p timer_new.
- *    @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
+ * 1. If @p{part->timer} is not equal to @p{timer_new}:
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01},
+ *    @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_02}
+ *    1. Call @p pok_preemption_disable().
+ *       @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
+ *    2. Set @p{part->timer} to @p timer_new.
+ *       @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
+ *    3. Call @p pok_sched_update_timer().
+ *       @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
+ *    4. Call @p{__pok_preemption_enable()}.
+ *       @llrref{LLRQ_PARTITION_POK_PARTITION_SET_TIMER_01}
  *
  * @calls
- * None.
+ * - pok_preemption_disable()
+ * - pok_sched_update_timer()
+ * - `__pok_preemption_enable()`
  */
 void pok_partition_set_timer(pok_partition_t* part,
     pok_time_t timer_new)
 {
-     part->timer = timer_new;
+     if(part->timer != timer_new)
+     {
+         pok_preemption_disable();
+         part->timer = timer_new;
+         pok_sched_update_timer();
+         __pok_preemption_enable();
+     }
 }
 
 

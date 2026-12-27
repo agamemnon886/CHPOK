@@ -63,6 +63,8 @@
  * kernel/bsps/arm64-qemu/include/board/bsp.h; the comments name the files by
  * their new places; the package has documents of its own, so the definitions
  * that x86_64-qemu has under the same names have a header in each package.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: TIMER_NEVER.
  */
 
 #ifndef JET_ARM64_QEMU_BSP_H
@@ -197,11 +199,21 @@
  * @macroname BOARD_IRQ_VTIMER
  *
  * @description
- * PPI of the EL1 virtual timer: its interrupt number (the system tick).
+ * PPI of the EL1 virtual timer: its interrupt number (the timer of the
+ * kernel).
  */
 #define BOARD_IRQ_VTIMER  27U
 
 /** @} */
+
+/**
+ * @macroname TIMER_NEVER
+ *
+ * @description
+ * The compare value of the virtual timer when no interrupt is wanted: the
+ * counter doesn't reach it.
+ */
+#define TIMER_NEVER       UINT64_MAX
 
 /**
  * @name Virtual timer control bits

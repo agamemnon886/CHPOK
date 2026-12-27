@@ -66,8 +66,8 @@
 
 /**
  * @file
- * The kernel's time services: the timer tick, and the partitions' clock and
- * calendar time syscalls.
+ * The kernel's time services: the interrupt of the timer, and the partitions'
+ * clock and calendar time syscalls.
  */
 
 #include <config.h>
@@ -92,9 +92,10 @@
  * @funcname jet_on_tick
  *
  * @description
- * Called by the board's timer interrupt at each tick: gives the main console
- * the next characters of its output buffer, unless a slot is over, and lets the
- * scheduler see that the time changed.
+ * Called by the board at each interrupt of its timer, which comes when it was
+ * set to (ja_timer_set()): gives the main console the next characters of its
+ * output buffer, unless a slot is over, and lets the scheduler see that the
+ * time changed.
  *
  * @globals
  * None.
@@ -104,7 +105,7 @@
  *
  * @hlr
  * - @hlrid{HLRQ_TIME_JET_ON_TICK_01}: @p jet_on_tick() shall make the scheduler
- *   evaluate its decisions again at each tick of the timer of the board.
+ *   evaluate its decisions again at each interrupt of the timer of the board.
  *   @traced_from{SRQ_JET_TIME_004}
  *   @traces_to{LLRQ_TIME_JET_ON_TICK_01}
  * - @hlrid{HLRQ_TIME_JET_ON_TICK_02}: If the current slot is not over,
