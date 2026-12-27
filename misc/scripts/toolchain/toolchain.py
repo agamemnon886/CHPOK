@@ -64,6 +64,9 @@
 # compiled scripts (__pycache__) there; the name of the top-level directory is
 # in common/settings.py, and the options are in options.py; written anew in
 # simple steps with comments, for readers who know C better than Python.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: constructs.py finds the files of an
+# object itself (files_of() was here).
 
 import os
 import re
@@ -343,28 +346,6 @@ def compile_file(build, words):
 # Libraries and images
 # ----------------------------------------------------------------------------
 
-# Returns the names of the files that an object is made of: its source and the
-# headers. The compiler has written them into the file .d next to the object, as
-# a rule for make:
-#
-#   x.o: x.c a.h \
-#     b.h
-#
-# (Rules without a command for each header follow.)
-def files_of(name):
-    # splitext() splits the name before its last point: "x" and ".o".
-    path = os.path.splitext(name)[0] + '.d'
-    with open(path, encoding='utf-8') as file:
-        text = file.read()
-    # A line that ends with a backslash goes on in the next one.
-    text = text.replace('\\\n', ' ')
-    rule = text.split('\n')[0]
-    # What is after the first colon. split() without an argument splits a text
-    # at its spaces.
-    names = rule.split(':', 1)[1]
-    return names.split()
-
-
 # Checks the files that some objects are made of. CheckError if one of them has
 # a construct that the code doesn't use or, in the hypervisor, a licence that it
 # may not have.
@@ -373,18 +354,13 @@ def check_files(component, objects):
     # runs for every single file.
     from check_source import constructs
 
-    # Several objects include the same header: a set has it only once.
-    names = set()
+    # The compiler has written the names of the files into x.d next to x.o.
+    paths = []
     for name in objects:
-        names.update(files_of(name))
+        # splitext() splits the name before its last point: "x" and ".o".
+        paths.append(os.path.splitext(name)[0] + '.d')
 
-    problems = []
-    for name in sorted(names):
-        if name.endswith('.c') or name.endswith('.h'):
-            problems.extend(constructs.problems_in(name, settings.ROOT))
-    if component == 'hypervisor':
-        for name in sorted(names):
-            problems.extend(constructs.licence_problems(name, settings.ROOT))
+    problems = constructs.check(paths, component == 'hypervisor')
     if len(problems) > 0:
         raise CheckError('constructs that the code doesn\'t use '
                          '(misc/scripts/check_source/constructs.py):\n' +

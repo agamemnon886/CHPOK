@@ -59,6 +59,9 @@
 # the scripts are in directories by their purpose, and leave no compiled scripts
 # (__pycache__) there; written anew in simple steps with comments, for readers
 # who know C better than Python, in seven files and common/elf_file.py.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: with the option --libraries, it can
+# also be started for the check of defined_twice().
 
 import hashlib
 import os
@@ -87,6 +90,7 @@ from toolchain import options
 HELP = '''\
 Usage: python3 misc/scripts/check_image/elfcheck.py [--list]
                [--sanitize | --coverage] IMAGE...
+       python3 misc/scripts/check_image/elfcheck.py --libraries LIBRARY...
        python3 misc/scripts/check_image/elfcheck.py -h | --help
 
 Checks the machine code of images that are built (pok.elf, part.elf, hv.elf),
@@ -98,6 +102,8 @@ Options:
                (IMAGE.lst); make objlist does it for many images
   --sanitize   the images were built with SANITIZE=1
   --coverage   the images were built with COVERAGE=1
+  --libraries  check libraries instead, those that are linked into one image, as
+               the build does before the link: no two may define the same symbol
   -h, --help   show this help
 
 How to run it, from the top-level directory, for the image of make mutex:
@@ -112,8 +118,8 @@ llvm-symbolizer of LLVM %s. With them on the PATH, it runs without Docker:
     python3 misc/scripts/check_image/elfcheck.py \\
         build/x86_64-qemu/jetos/examples/mutex/pok.elf
 
-Exit status: 0 if every image is as it should be, 1 if one isn't (the messages
-say why), 2 if nothing was checked.
+Exit status: 0 if every image is as it should be, or the libraries are, 1 if not
+(the messages say why), 2 if nothing was checked.
 ''' % options.LLVM_VERSION
 
 
@@ -443,14 +449,41 @@ def has_frame(processor, function):
 
 
 # ----------------------------------------------------------------------------
-# The start: checking images by hand
+# The start: checking images or libraries by hand
 # ----------------------------------------------------------------------------
 
-# Checks images, as HELP says.
+# Checks libraries that are linked into one image: the option --libraries.
+#
+#   paths      the names of the libraries
+#   returns    the exit status
+def check_libraries(paths):
+    if len(paths) == 0:
+        sys.stderr.write('elfcheck: no library (see '
+                         'misc/scripts/check_image/elfcheck.py --help)\n')
+        return 2
+    try:
+        messages = defined_twice(paths)
+    except (ImageError, OSError) as error:
+        # It isn't a library, or it can't be read.
+        sys.stderr.write('elfcheck: %s\n' % error)
+        return 2
+    if len(messages) > 0:
+        sys.stderr.write('symbols that are defined twice in the libraries:\n')
+        for message in messages:
+            sys.stderr.write(message + '\n')
+        return 1
+    return 0
+
+
+# Checks images or libraries, as HELP says.
 #
 #   arguments    the words after the name of the script
 #   returns      the exit status
 def main(arguments):
+    # The other options are only for images.
+    if arguments[0] == '--libraries':
+        return check_libraries(arguments[1:])
+
     sanitize = False
     coverage = False
     with_listing = False

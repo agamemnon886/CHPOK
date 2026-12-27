@@ -11,7 +11,11 @@ check_source: checks of the C files
       header_form.py        checks the fields and the tables of the headers
       srq_books.py          reads the SRQs
 
-toolchain/toolchain.py runs constructs.py for every library and every image: a
-forbidden construct stops the build. "Building" in README.md lists them.
+The build runs constructs.py for every library and every image: a forbidden
+construct stops it. "Building" in README.md lists them. By hand, for one object
+that is built (the compiler writes the names of its files into the file .d):
+
+    python3 misc/scripts/check_source/constructs.py \
+        build/x86_64-qemu/jetos/kernel/core/thread.d
 
     make docs-trace     runs trace.py ("Requirements traceability" in README.md)

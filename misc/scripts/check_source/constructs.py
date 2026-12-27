@@ -24,7 +24,7 @@
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 # Looks for constructs of C that the code of JetOS and of the hypervisor may not
-# use. toolchain.py runs this check for every C file that is compiled into a
+# use. The build runs this check for every C file that is compiled into a
 # library or an image, and for every header that such a file includes. If it
 # finds a forbidden construct, the build stops.
 #
@@ -57,6 +57,10 @@
 # licence_problems() is a check of its own: no file of the hypervisor may be
 # under the GPL.
 #
+# check() does both for all files that some objects are made of: files_of()
+# reads their names from the files .d, which the compiler writes next to the
+# objects.
+#
 # Modified by Kirill Brazhnikov, 2026-12-25: it shows with -h and --help, and
 # when it is run, what it is for.
 #
@@ -67,6 +71,10 @@
 # with comments, for readers who know C better than Python; it leaves no
 # compiled scripts (__pycache__) in the source tree; tests/libc/P1/src/main.c
 # needs no exception any more.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: it can be started as a command,
+# with the files .d of some objects: check() and files_of() were in
+# toolchain.py.
 
 import os
 import re
@@ -80,17 +88,29 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = sys.pycache_prefix is None
 
 from common import command_line
+from common import settings
 
 HELP = '''\
-Usage: misc/scripts/toolchain/toolchain.py uses this file; it isn't run by
-itself.
+Usage: python3 misc/scripts/check_source/constructs.py [--hypervisor] FILE.d...
+       python3 misc/scripts/check_source/constructs.py -h | --help
 
-It looks for the constructs of C that JetOS doesn't use, in every C file that
-the build compiles and in its headers. See "Building" in README.md.
+Looks for the constructs of C that JetOS doesn't use, in the sources and headers
+of some objects, as the build does for every library and every image. See
+"Building" in README.md.
 
-How to build, from the top-level directory (make help shows the rest):
+  FILE.d         names the source and the headers of an object. The compiler
+                 writes this file next to the object
+  --hypervisor   the objects belong to the hypervisor: none of the files may be
+                 under the GPL
+  -h, --help     show this help
 
-    make mutex
+How to run it, from the top-level directory, for an object of make mutex:
+
+    python3 misc/scripts/check_source/constructs.py \\
+        build/x86_64-qemu/jetos/kernel/core/thread.d
+
+Exit status: 0 if all is well, 1 if the code has such a construct or a file has
+the GPL (the messages say where), 2 if nothing was checked.
 '''
 
 
@@ -413,7 +433,7 @@ def attribute_names(code, start):
 
 
 # ----------------------------------------------------------------------------
-# Checking a file: toolchain.py calls these two functions
+# Checking a file
 # ----------------------------------------------------------------------------
 
 # Says whether a file may have a construct all the same.
@@ -496,7 +516,99 @@ def licence_problems(path, root):
     return []
 
 
+# ----------------------------------------------------------------------------
+# Checking the files that objects are made of
+# ----------------------------------------------------------------------------
+
+# Returns the names of the files that an object is made of: its source and the
+# headers. The compiler has written them into the file .d next to the object, as
+# a rule for make:
+#
+#   x.o: x.c a.h \
+#     b.h
+#
+# (Rules without a command for each header follow.)
+#
+#   path      the name of the file .d
+#   returns   the list of the names
+def files_of(path):
+    with open(path, encoding='utf-8') as file:
+        text = file.read()
+    # A line that ends with a backslash goes on in the next one.
+    text = text.replace('\\\n', ' ')
+    rule = text.split('\n')[0]
+    # What is after the first colon. split() without an argument splits a text
+    # at its spaces.
+    names = rule.split(':', 1)[1]
+    return names.split()
+
+
+# Checks all files that some objects are made of.
+#
+#   paths        the names of the files .d of the objects
+#   hypervisor   whether the objects belong to the hypervisor
+#   returns      the messages: an empty list if all is well
+def check(paths, hypervisor):
+    # Several objects include the same header: a set has it only once.
+    names = set()
+    for path in paths:
+        names.update(files_of(path))
+
+    messages = []
+    for name in sorted(names):
+        if name.endswith('.c') or name.endswith('.h'):
+            messages.extend(problems_in(name, settings.ROOT))
+    if hypervisor:
+        for name in sorted(names):
+            messages.extend(licence_problems(name, settings.ROOT))
+    return messages
+
+
+# ----------------------------------------------------------------------------
+# The start
+# ----------------------------------------------------------------------------
+
+# Checks the files of some objects, as HELP says.
+#
+#   arguments    the words after the name of the script
+#   returns      the exit status
+def main(arguments):
+    hypervisor = False
+    paths = []
+    problem = None
+    for argument in arguments:
+        if argument == '--hypervisor':
+            hypervisor = True
+        elif argument.startswith('-'):
+            problem = 'unknown option %s' % argument
+        else:
+            paths.append(argument)
+
+    if problem is None and len(paths) == 0:
+        problem = 'no file .d: which objects?'
+    if problem is not None:
+        sys.stderr.write('constructs: %s (see '
+                         'misc/scripts/check_source/constructs.py --help)\n'
+                         % problem)
+        return 2
+
+    try:
+        messages = check(paths, hypervisor)
+    except OSError as error:
+        # A file can't be read.
+        sys.stderr.write('constructs: %s\n' % error)
+        return 2
+    if len(messages) > 0:
+        sys.stderr.write('constructs that the code doesn\'t use '
+                         '(misc/scripts/check_source/constructs.py):\n')
+        for message in messages:
+            sys.stderr.write(message + '\n')
+        return 1
+    return 0
+
+
 # These lines run only if somebody starts this file, not if another script uses
 # it.
 if __name__ == '__main__':
-    command_line.show_help(HELP)
+    command_line.show_help_if_asked(HELP)
+    sys.exit(main(sys.argv[1:]))
