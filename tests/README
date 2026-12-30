@@ -361,8 +361,17 @@ ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
         full isn't tested: no configuration can ask for it.
 
 threads Two partitions, one for each environment of config.xml. P1 is a POSIX
-        partition (Environment="POSIX"), and creates processes, queuing and
-        sampling ports and its error handler in NORMAL mode: they have to
+        partition (Environment="POSIX"), whose main() is a thread. It checks
+        its arguments, its priority and its stack; the attributes of threads,
+        with wrong values and without pthread_attr_init(); threads with the
+        default attributes, with other priorities and on a stack of the
+        application, their IDs, names and floating-point environment;
+        pthread_once(), also while other threads wait in it and one of them is
+        stopped; that pthread_create() says when no stack and no place is
+        left; and that the partition writes its buffered output and stops its
+        threads when main() returns.
+        P1 also creates processes, queuing and sampling ports and its error
+        handler with the services of ARINC 653, in NORMAL mode: they have to
         work, and wrong arguments have to be refused as before NORMAL mode.
         Then one process creates 60 others while a second one, which it
         interrupts, tries to create one with a name in use: each new process

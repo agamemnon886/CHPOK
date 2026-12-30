@@ -26,6 +26,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: pok_partition_start() is the entry
+ * of an ARINC 653 partition only.
  */
 
 #ifndef LIBJET_ARINC_INIT_H
@@ -42,12 +45,19 @@
 void libjet_arinc_init(void);
 
 /*
- * Entry point of the partition (ENTRY in the partition linker script):
- * initializes libjet and calls main().
+ * Entry point of an ARINC 653 partition (the file entry in its directory of the
+ * build names it to the linker): prepares the libraries and calls main().
  */
 int32_t pok_partition_start(void);
 /** @endprototypes */
 
+/*
+ * The main() of an ARINC 653 partition.
+ *
+ * MISRA C:2025 Rule 8.3 and Rule 8.5 deviation: that of a POSIX partition has
+ * the other form that C knows, with arguments
+ * (jetos/libs/libc/pthread/pthread_internal.h).
+ */
 /** @prototypes */
 int main(void);
 /** @endprototypes */

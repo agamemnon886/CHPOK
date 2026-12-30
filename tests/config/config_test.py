@@ -56,7 +56,7 @@
 # output buffer of the console.
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: the attributes Environment,
-# MainStack and Stacks.
+# MainStack and Stacks; the entry of a partition.
 
 import contextlib
 import copy
@@ -304,16 +304,17 @@ TEXTS = [
     ('SRQ_JET_CFG_015', P1, 'Memory', 'MainStack',
      [], ['1073741825'], 'is from 4096 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Stacks',
-     [], ['1073741825'], 'is from 8192 to 1073741824, not %s'),
+     [], ['1073741825'], 'is from 16384 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Stacks',
      [], ['1024M'], 'bytes together, more than 1073741824'),
-    # The stacks. The main process of P1 has 8 KiB, and all together 32 KiB.
+    # The stacks. All stacks of P1 have 32 KiB together: 8 KiB for its main(),
+    # and 8 KiB on which it starts, since it is a POSIX partition.
     ('SRQ_JET_CFG_023', P1, 'Memory', 'MainStack',
-     ['4096', '32K'], ['4095'], 'is from 4096 to 1073741824, not %s'),
+     ['4096', '24K'], ['4095'], 'is from 4096 to 1073741824, not %s'),
     ('SRQ_JET_CFG_023', P1, 'Memory', 'MainStack',
-     [], ['32769'], 'the Stacks of <Memory> is from 32769 to 1073741824'),
+     [], ['24577'], 'the Stacks of <Memory> is from 32769 to 1073741824'),
     ('SRQ_JET_CFG_023', P1, 'Memory', 'Stacks',
-     ['8192'], ['8191'], 'is from 8192 to 1073741824, not %s'),
+     ['16384'], ['16383'], 'is from 16384 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Bytes',
      [], ['1024M'], 'have 1073844224 bytes together, more than 1073741824'),
 
@@ -719,16 +720,19 @@ def test_ram():
 def test_environment_and_stacks():
     # Each line has the attributes Environment, MainStack and Stacks (None: P1
     # doesn't have it), and what deployment.c has to have for them: is_posix,
-    # the size of the main stack, and that of all stacks. The kernel gives each
-    # stack a multiple of 16 bytes.
-    for environment, main_stack, stacks, is_posix, main_size, all_size in (
-            (None, None, None, 'FALSE', 8192, 4 * 8192),
-            ('ARINC653', None, None, 'FALSE', 8192, 4 * 8192),
-            ('POSIX', None, None, 'TRUE', 8192, 4 * 8192),
-            (None, '16K', None, 'FALSE', 16384, 16384 + 3 * 8192),
-            (None, '4100', None, 'FALSE', 4100, 4112 + 3 * 8192),
-            (None, None, '64K', 'FALSE', 8192, 65536),
-            (None, '4100', '4100', 'FALSE', 4100, 4112)):
+    # the number of processes, the size of the stack of the main process, and
+    # that of all stacks. The kernel gives each stack a multiple of 16 bytes. A
+    # POSIX partition has one more process, which runs main() on MainStack.
+    for environment, main_stack, stacks, expected in (
+            (None, None, None, ('FALSE', 4, 8192, 4 * 8192)),
+            ('ARINC653', None, None, ('FALSE', 4, 8192, 4 * 8192)),
+            ('POSIX', None, None, ('TRUE', 5, 8192, 5 * 8192)),
+            (None, '16K', None, ('FALSE', 4, 16384, 16384 + 3 * 8192)),
+            ('POSIX', '16K', None, ('TRUE', 5, 8192, 16384 + 4 * 8192)),
+            (None, '4100', None, ('FALSE', 4, 4100, 4112 + 3 * 8192)),
+            (None, None, '64K', ('FALSE', 4, 8192, 65536)),
+            (None, '4100', '4100', ('FALSE', 4, 4100, 4112)),
+            ('POSIX', '4100', '12292', ('TRUE', 5, 8192, 4112 + 8192))):
         project = Project()
         for place, attribute, text in (
                 ('Definition', 'Environment', environment),
@@ -743,15 +747,46 @@ def test_environment_and_stacks():
         with open('deployment.c', encoding='utf-8') as file:
             text = file.read()
         # search() finds the first partition, which is P1.
-        for pattern, expected in (
-                (r'\.is_posix = (\w+)', is_posix),
-                (r'\.main_user_stack_size = (\d+)', str(main_size)),
-                (r'\.size_stack = (\d+)', str(all_size))):
-            found = re.search(pattern, text)
-            if found.group(1) != expected:
+        patterns = (r'\.is_posix = (\w+)', r'\.nthreads = (\d+)',
+                    r'\.main_user_stack_size = (\d+)',
+                    r'\.size_stack = (\d+)')
+        for i in range(len(patterns)):
+            found = re.search(patterns[i], text)
+            if found.group(1) != str(expected[i]):
                 result = result + found.group(0) + ' '
         check('SRQ_JET_CFG_001: Environment %s, MainStack %s, Stacks %s'
               % (environment, main_stack, stacks), '', result)
+
+
+# Checks what a partition gets for its environment: the function at which it
+# starts, and in a POSIX partition the size of the stack of main() and a table
+# for its threads.
+def test_entry():
+    for environment, entry, expected in (
+            ('ARINC653', '-e pok_partition_start\n', None),
+            ('POSIX', '-e __libc_posix_start\n', ('16384', '5'))):
+        project = Project()
+        project.set(P1, 'Definition', 'Environment', environment)
+        project.set(P1, 'Memory', 'MainStack', '16K')
+        project.write()
+        result = run_deployment(['partition', P1, 'partition.c'])
+        if result == '':
+            result = compile_file('partition.c', 'PARTITION_CFLAGS')
+        with open('entry', encoding='utf-8') as file:
+            text = file.read()
+        if text != entry:
+            result = result + 'the file entry has ' + text
+        with open('partition.c', encoding='utf-8') as file:
+            text = file.read()
+        found = re.search(r'posix_config_main_stack = (\d+);.*'
+                          r'posix_config_threads\[(\d+)\]', text, re.DOTALL)
+        # groups() has both numbers.
+        numbers = None
+        if found is not None:
+            numbers = found.groups()
+        if numbers != expected:
+            result = result + 'the threads: %s' % str(numbers)
+        check('the entry of a partition for ' + environment, '', result)
 
 
 # Checks what the kernel takes from its own memory for the configuration.
@@ -1004,6 +1039,7 @@ def main(directory):
     test_numbers()
     test_ram()
     test_environment_and_stacks()
+    test_entry()
     test_kernel_memory()
     test_images()
     test_lists()

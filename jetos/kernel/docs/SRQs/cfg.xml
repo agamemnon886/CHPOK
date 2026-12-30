@@ -519,14 +519,17 @@
   <section xml:id="SRQ_JET_CFG_023" role="requirement">
     <title><phrase role="srq">SRQ_JET_CFG_023</phrase></title>
     <para>JetOS shall be built only from a configuration in which the stack
-    of the main process of each partition has at least 4096 bytes, and the
-    memory for all stacks of a partition has room for that of its main
-    process.</para>
+    on which <literal>main()</literal> of each partition runs has at least
+    4096 bytes, and the memory for all stacks of a partition has room for it
+    and, in a POSIX partition, for the 8192 bytes on which the partition
+    starts.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The start of a partition needs more than 3 KiB of the stack. The
-      kernel creates the main process itself, so nobody could handle an
-      error.</para>
+      <para>The start of a partition needs more than 3 KiB of the stack.
+      Without these stacks, the partition could not start, and nobody could
+      handle the error. The <literal>main()</literal> of an ARINC 653
+      partition runs in its main process, that of a POSIX partition in a
+      thread.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

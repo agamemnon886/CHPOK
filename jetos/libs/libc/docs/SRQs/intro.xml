@@ -53,10 +53,11 @@
     operating system beyond the syscalls of JetOS: the general C library
     (strings, characters, numbers, memory allocation, sorting and searching,
     time, the C locale), its thread-safe variants, the string extensions of
-    POSIX, non-local jumps, and the output to the standard streams. It is a
-    subprofile of POSIX.1-2024 (XBD 2.1.5.1): it doesn't provide the other
-    interfaces of the standard (files, processes, signals, threads, wide
-    characters, complex numbers, the environment), and its header
+    POSIX, non-local jumps, and the output to the standard streams. For a POSIX
+    partition, it also provides threads. It is a subprofile of POSIX.1-2024 (XBD
+    2.1.5.1): it doesn't provide the other interfaces of the standard (files,
+    processes, signals, the synchronization of threads, wide characters, complex
+    numbers, the environment), and its header
     <literal>&lt;unistd.h&gt;</literal> says so with the macro
     <literal>_POSIX_SUBPROFILE</literal>. The floating-point environment
     (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions are
@@ -68,8 +69,9 @@
     profile Security for ARINC 653 partitions that the edition of 2024 has
     removed: <literal>rand_r()</literal>.</para>
     <para>A process of POSIX.1-2024 is a partition of JetOS, and a thread
-    is an ARINC 653 process of the partition: what the standard says of
-    the threads of a process applies to the ARINC 653 processes of a
+    is a process of the partition, whether <literal>pthread_create()</literal>
+    or a service of ARINC 653 has created it: what the standard says of
+    the threads of a process applies to the processes of a
     partition. The standard output and standard error streams write to
     the console of the partition; there is no input device, no file
     system and no environment.</para>
@@ -262,6 +264,39 @@
         <listitem>
           <para>a <literal>jmp_buf</literal>, an array that holds the saved
           registers of a caller.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a thread ID, a pointer to a thread ID</term>
+        <listitem>
+          <para><literal>pthread_t</literal>, a structure that names a thread,
+          and <literal>pthread_t *</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>the attributes of a thread</term>
+        <listitem>
+          <para>a pointer to a <literal>pthread_attr_t</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a thread function</term>
+        <listitem>
+          <para>a pointer to a function that takes a <literal>void *</literal>
+          and returns one.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a once control</term>
+        <listitem>
+          <para>a pointer to a <literal>pthread_once_t</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>an initialization function</term>
+        <listitem>
+          <para>a pointer to a function without arguments that returns
+          nothing.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

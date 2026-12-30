@@ -55,6 +55,9 @@
 # A partition may be a POSIX partition, and it may give the sizes of the stack
 # of its main process and of all its stacks.
 #
+# Modified by Kirill Brazhnikov, 2026-12-30: in a POSIX partition, main() runs
+# in a thread, which has the main stack; the main process has one of its own.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # The configuration of a project as structures. config_reader.py fills them in
@@ -165,9 +168,14 @@ MAX_PARTITION_MEMORY = 1024 * 1024 * 1024
 # config.xml doesn't say anything else.
 STACK_SIZE = 8 * 1024
 
-# The least bytes for the stack of the main process. Its first functions, which
+# The least bytes for the stack on which main() runs. The first functions, which
 # start the libraries and main(), need more than 3 KiB (make stack-report).
 MIN_MAIN_STACK = 4 * 1024
+
+# How many bytes the stack of the main process of a POSIX partition has. This
+# process only starts the libraries and the thread that runs main(). With
+# SANITIZE=1, it needs more than 6 KiB if an assertion fails there.
+START_STACK = STACK_SIZE
 
 # How many bytes libarinc653 needs in the heap of a partition for each buffer,
 # blackboard, ... of ARINC 653. The messages in buffers and blackboards come on
@@ -396,7 +404,7 @@ class Partition:
         self.num_threads = 0
         # The size of the heap that it asks for, in bytes.
         self.heap = 0
-        # The size of the stack of its main process, in bytes.
+        # The size of the stack on which its main() runs, in bytes.
         self.main_stack = STACK_SIZE
         # The size of the memory for all its stacks, in bytes, or None if
         # config.xml doesn't give it.
@@ -468,9 +476,26 @@ class Partition:
         self.block_uses.append(BlockUse(name, access))
 
     # For the template: the number of its processes, with its main process and
-    # its error handler.
+    # its error handler, and in a POSIX partition with the thread that runs
+    # main().
     def get_needed_threads(self):
-        return 1 + 1 + self.num_threads
+        needed = 1 + 1 + self.num_threads
+        if self.is_posix:
+            needed = needed + 1
+        return needed
+
+    # For the templates: the size of the stack of its main process, in bytes.
+    # In an ARINC 653 partition, main() runs on this stack.
+    def get_start_stack(self):
+        if self.is_posix:
+            return START_STACK
+        return self.main_stack
+
+    # Returns how many bytes of stacks it needs until main() runs.
+    def get_first_stacks(self):
+        if self.is_posix:
+            return START_STACK + self.main_stack
+        return self.main_stack
 
     # For the template: the size of its heap in bytes. libarinc653 takes the
     # memory for buffers, blackboards, ... from the heap too.
@@ -494,15 +519,17 @@ class Space:
         self.size = size
         self.part = partition
 
-    # For the template: the size of its stacks in bytes. The kernel rounds each
-    # stack up to a multiple of HEAP_ALIGNMENT, so the memory for them is one,
-    # too: then a main stack that fits in here also fits in the kernel.
+    # For the template: the size of its stacks in bytes. Without a size in
+    # config.xml, the error handler and each of the processes of <Threads> have
+    # STACK_SIZE bytes. The kernel rounds each stack up to a multiple of
+    # HEAP_ALIGNMENT, so the memory for them is one, too: then the first stacks
+    # that fit in here also fit in the kernel.
     def get_stack_size(self):
-        if self.part.stacks is not None:
-            return round_up(self.part.stacks, HEAP_ALIGNMENT)
-        others = self.part.get_needed_threads() - 1
-        return (round_up(self.part.main_stack, HEAP_ALIGNMENT)
-                + others * STACK_SIZE)
+        size = self.part.stacks
+        if size is None:
+            others = 1 + self.part.num_threads
+            size = self.part.get_first_stacks() + others * STACK_SIZE
+        return round_up(size, HEAP_ALIGNMENT)
 
     # Returns how many bytes of memory the kernel takes for the partition. It
     # puts the heap behind the variables and the stacks behind the heap, and

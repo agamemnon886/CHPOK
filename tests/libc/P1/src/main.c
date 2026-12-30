@@ -89,6 +89,9 @@
  * take: clock_gettime() is called before and after it. memcpy(), memmove() and
  * memset() have more checks, in mem_test.c. Checks of rand_r(), named after its
  * HLRs.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: a check of
+ * _POSIX_THREAD_THREADS_MAX.
  */
 
 /*
@@ -3296,6 +3299,8 @@ static void test_profile(void)
               _POSIX_CLOCKRES_MIN, 20000000);
     check_int("SRQ_LIBC_LIMITS_001: _POSIX_SSIZE_MAX is 32767",
               _POSIX_SSIZE_MAX, 32767);
+    check_int("SRQ_LIBC_LIMITS_001: _POSIX_THREAD_THREADS_MAX is 64",
+              _POSIX_THREAD_THREADS_MAX, 64);
     check_int("SRQ_LIBC_LIMITS_001: _POSIX_TZNAME_MAX is 6",
               _POSIX_TZNAME_MAX, 6);
     check_int("SRQ_LIBC_LIMITS_002: NL_ARGMAX is 32", NL_ARGMAX, 32);

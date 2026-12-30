@@ -51,6 +51,9 @@
  * buffer of the console. A spare slot has the idle partition: it had none, and
  * the kernel failed when the slot began. Whether a partition is a POSIX
  * partition; the size of the stack of its main process is that of config.xml.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: a POSIX partition has a place for
+ * the thread that runs main(), and its main process has another stack.
  */
 
 #include <config.h>
@@ -192,7 +195,8 @@ static const pok_error_hm_part_t partition_hm_table_{{loop.index0}} = {
 };
 
 // Threads array
-static pok_thread_t partition_threads_{{loop.index0}}[{{part.num_threads}} + 1 /*main thread*/ + 1 /* error thread */];
+static pok_thread_t partition_threads_{{loop.index0}}[
+    {{part.get_needed_threads()}}];
 
 // The data that the kernel shares with the partition: one element per thread.
 _Static_assert((sizeof(jet_kernel_shared_t)
@@ -256,7 +260,7 @@ pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
 
         .is_posix = {%if part.is_posix%}TRUE{%else%}FALSE{%endif%},
 
-        .main_user_stack_size = {{part.main_stack}},
+        .main_user_stack_size = {{part.get_start_stack()}},
 
         .heap_size = {{part.get_heap_size()}},
 

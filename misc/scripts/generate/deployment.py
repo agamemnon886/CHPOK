@@ -31,6 +31,9 @@
 # 40 MiB for the image of a partition is removed: elfcheck.py checks the memory
 # of the kernel, which has all images.
 #
+# Modified by Kirill Brazhnikov, 2026-12-30: the command partition also writes
+# the file entry: a POSIX partition starts at another function.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # Makes the files of a project that its configuration, config.xml, gives.
@@ -38,7 +41,8 @@
 # commands:
 #
 #   kernel       make_kernel()          deployment.c of the kernel
-#   partition    make_partition()       deployment.c of a partition
+#   partition    make_partition()       deployment.c of a partition, and the
+#                                       option of the linker with its entry
 #   gdb          make_gdb_commands()    GDB_commands
 #   archive      make_archive()         partitions.bin and sizes.c
 #
@@ -76,8 +80,10 @@ image. The commands:
              are the directories of the partitions, which have to be those of
              config.xml, in the same order
   partition [--system] CONFIG OUTPUT
-             deployment.c of a partition, from its own config.xml; --system: it
-             is a system partition, which config.xml must also say
+             deployment.c of a partition, from its own config.xml, and next to
+             it the file entry: the option of the linker with the function at
+             which the partition starts; --system: it is a system partition,
+             which config.xml must also say
   gdb CONFIG OUTPUT PART.elf...
              GDB_commands: how GDB finds the partitions (see "Debugging" in
              README.md); PART.elf are the images of the partitions, in the order
@@ -122,6 +128,11 @@ SCRIPTS = [
     os.path.abspath(elf_file.__file__),
     SCHEMA,
 ]
+
+# The functions at which a partition starts, by its environment: in jetos/libs,
+# libcore/main.c and libc/pthread/pthread_main.c.
+ARINC653_ENTRY = 'pok_partition_start'
+POSIX_ENTRY = '__libc_posix_start'
 
 # The outermost element of the config.xml of a project, and of a partition.
 PROJECT = 'chpok-configuration'
@@ -230,7 +241,8 @@ def make_kernel(config, output, directories):
     write_files(output, template.C_TITLE + text, files)
 
 
-# The command "partition": makes the deployment.c of a partition.
+# The command "partition": makes the deployment.c of a partition, and the file
+# entry in the same directory, which the linker reads as an option.
 #
 #   system    whether the Makefile says that it is a system partition
 def make_partition(config, output, system):
@@ -244,6 +256,13 @@ def make_partition(config, output, system):
                           'that isn\'t one (System="true")')
     text = template.render('deployment_user', {'part': partition})
     write_files(output, text, files)
+
+    entry = ARINC653_ENTRY
+    if partition.is_posix:
+        entry = POSIX_ENTRY
+    name = os.path.join(os.path.dirname(output), 'entry')
+    with open(name, 'w', encoding='utf-8') as file:
+        file.write('-e ' + entry + '\n')
 
 
 # The command "gdb": makes the commands of GDB for a project.

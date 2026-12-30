@@ -27,14 +27,22 @@
 
 /*
 	Test of the two environments, partition P1: a POSIX partition
-	(Environment="POSIX" in config.xml). It may create processes, ports and
-	its error handler in NORMAL mode. libc has no threads yet, so the test
-	uses the services of ARINC 653. main() creates only the process FIRST,
-	which creates everything else:
+	(Environment="POSIX" in config.xml). Its main() is a thread, which runs in
+	NORMAL mode and tests, one after the other:
 
-	  HIGH      has a higher priority than FIRST: it runs as soon as FIRST
-	            starts it
-	  LOW       has a lower one: it runs when FIRST waits
+	  main() itself, its arguments and its stack: config.xml gives it 16 KiB
+	  the attributes of threads (pthread_attr_...())
+	  threads: pthread_create(), pthread_self(), pthread_equal()
+	  pthread_once()
+	  the services of ARINC 653 that create something, which such a partition
+	  may call in NORMAL mode, too
+
+	These are the processes that the services of ARINC 653 create:
+
+	  HIGH      has a higher priority than main(): it runs as soon as main()
+	            starts it. It isn't a thread of pthread_create(), so a thread
+	            can't inherit its priority
+	  LOW       has a lower one: it runs when main() waits
 	  PERIODIC  runs in several periods
 	  BIG       has a stack of 32 KiB
 	  OWN       has a stack in an array of the application, which only the
@@ -45,21 +53,33 @@
 
 	Then two processes create at the same time. CREATOR wakes up again and
 	again, and creates a process each time. LOSER, with a low priority, tries
-	all the time to create one with the name FIRST, which is in use. The kernel
+	all the time to create one with the name LOW, which is in use. The kernel
 	writes the attributes of a new process into a free place before it knows
 	whether all is right. So if CREATOR could interrupt LOSER in the middle of
 	that, LOSER would go on writing into the place that CREATOR has just taken.
 	At the end, each process of CREATOR has to have its own attributes.
 
-	config.xml gives the main process a stack of 16 KiB instead of 8 KiB, and
-	105 KiB for all stacks: that is also checked.
+	After that, the memory for stacks (Stacks in config.xml) and the places for
+	processes (<Threads>) are used up, and pthread_create() has to say so.
+
+	At last, main() returns. The partition must then write what is still in
+	the buffer of stdout, the line with "DONE", and stop all its threads: one
+	of them would write a line with "FAIL" a little later. P2 waits so long
+	before it ends the test.
 */
 
 /*
 	MISRA C:2025 Rule 11.1 deviation (this file): ARINC 653 takes the
 	function of a process as a SYSTEM_ADDRESS_TYPE.
+
+	MISRA C:2025 Rule 21.12 deviation (this file): it checks that a thread
+	starts with the floating-point environment of the one that creates it.
 */
 
+#include <fenv.h>
+#include <limits.h>
+#include <pthread.h>
+#include <sched.h>
 #include <stdalign.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -74,11 +94,12 @@
 #include <arinc653/sampling.h>
 #include <arinc653/error.h>
 #include <core/syscall.h>
+#include "../../threads.h"
 
 // The stacks, in bytes. The two sizes with KIB are those of config.xml.
 #define KIB 1024U
 #define MAIN_STACK_BYTES (16U * KIB)
-#define ALL_STACKS_BYTES (105U * KIB)
+#define ALL_STACKS_BYTES (185U * KIB)
 #define STACK_BYTES (8U * KIB)
 #define BIG_STACK_BYTES (32U * KIB)
 // The stack of OWN: its last bytes aren't used, since a stack begins at a
@@ -95,12 +116,14 @@
 */
 #define NEAR_BYTES (2U * KIB)
 
-// LOSER runs when no other process can.
+// The priorities: main() has the one in the middle of 1 to 238.
+#define MAIN_PRIORITY 119
+#define LEAST_PRIORITY 1
+#define MOST_PRIORITY 238
 #define LOSER_PRIORITY 5
-#define LOW_PRIORITY 10
-#define FIRST_PRIORITY 20
-#define HIGH_PRIORITY 30
-#define CREATOR_PRIORITY 40
+#define LOW_PRIORITY 110
+#define HIGH_PRIORITY 130
+#define CREATOR_PRIORITY 140
 
 // The processes of CREATOR have the priorities from RACER_PRIORITY on.
 #define RACERS 60
@@ -113,23 +136,32 @@
 #define PORT_MESSAGES 4
 #define PORT_REFRESH (10 * SECOND)
 
-#define MILLISECOND 1000000LL
-#define SECOND (1000 * MILLISECOND)
-// The schedule: PERIODIC runs once in it.
-#define MAJOR_FRAME (50 * MILLISECOND)
 #define PERIODS 3
-// How often FIRST looks whether another process has finished.
+// How often main() looks whether another process has finished.
 #define MAX_WAITS 200
 
+// How many functions pthread_attr_...() get attributes of the application,
+// without pthread_attr_init().
+#define ATTR_FUNCTIONS 11
+// The largest stack: 1 GiB.
+#define LARGEST_STACK_BYTES 0x40000000U
+// The threads that call pthread_once() for the function that waits.
+#define ONCE_THREADS 3
+// A value that an object of type pthread_once_t never has.
+#define ONCE_WRONG (-1)
+// The name of a check that has a number.
+#define NAME_BYTES 64
+
 static volatile int32_t high_runs;
+static volatile int32_t high_result;
 static volatile int32_t low_runs;
 static volatile int32_t periodic_runs;
 static volatile int32_t errors;
 
 /*
-	The addresses of variables of three processes, near the tops of their
-	stacks. The stack of FIRST begins where that of the main process ends, and
-	that of the error handler where that of BIG ends.
+	The addresses of variables of processes, near the tops of their stacks.
+	The stack of the first thread that main() creates begins where that of
+	main() ends, and that of the error handler where that of BIG ends.
 */
 static uintptr_t main_variable;
 static uintptr_t big_variable;
@@ -137,6 +169,31 @@ static uintptr_t handler_variable;
 
 static alignas(OWN_ALIGNMENT) uint8_t own_stack[STACK_BYTES];
 static uintptr_t own_variable;
+// The stack of the last thread, as small as possible.
+static alignas(OWN_ALIGNMENT) uint8_t last_stack[PTHREAD_STACK_MIN];
+
+// What the thread that noted() runs has found out.
+static pthread_t noted_id;
+static volatile int32_t noted_runs;
+static void *volatile noted_arg;
+static volatile bool noted_id_is_stored;
+static uintptr_t noted_variable;
+
+// What threads have found out about their floating-point environment.
+static volatile int32_t found_rounding;
+static volatile int32_t found_exceptions;
+
+// The name and the result of the thread that another thread has created.
+static volatile int32_t nested_result;
+static pthread_t nested_id;
+
+// pthread_once(): a function that is fast, and one that waits.
+static pthread_once_t slow_once = PTHREAD_ONCE_INIT;
+static volatile int32_t fast_runs;
+static volatile int32_t slow_begun;
+static volatile int32_t slow_ended;
+static volatile int32_t callers_ended;
+static volatile int32_t callers_correct;
 
 static PROCESS_ID_TYPE racer_pid[RACERS];
 static volatile int32_t racers_created;
@@ -187,6 +244,15 @@ static PROCESS_ID_TYPE create(const char *name, void (*entry)(void),
     return pid;
 }
 
+/*
+	Returns the number that the services of ARINC 653 have for a thread: they
+	count from 1. Only a test may look into a pthread_t.
+*/
+static PROCESS_ID_TYPE process_of(pthread_t thread)
+{
+    return (PROCESS_ID_TYPE) thread.__id + 1;
+}
+
 // Waits until a counter has reached a number, but not for ever.
 static void wait_for(const volatile int32_t *counter, int32_t number)
 {
@@ -198,8 +264,13 @@ static void wait_for(const volatile int32_t *counter, int32_t number)
     }
 }
 
+static void *never(void *arg);
+
 static void high(void)
 {
+    pthread_t id = PTHREAD_NULL;
+
+    high_result = pthread_create(&id, NULL, never, NULL);
     high_runs++;
     STOP_SELF();
 }
@@ -308,7 +379,7 @@ static void loser(void)
     RETURN_CODE_TYPE ret;
 
     while (!creator_done) {
-        (void) create("FIRST", high, WRONG_PRIORITY, STACK_BYTES, &ret);
+        (void) create("LOW", low, WRONG_PRIORITY, STACK_BYTES, &ret);
         loser_tries++;
         if (ret != NO_ACTION) {
             loser_other_results++;
@@ -316,6 +387,419 @@ static void loser(void)
     }
     STOP_SELF();
 }
+
+// ---------------------------------------------------------------------------
+// The functions of the threads
+// ---------------------------------------------------------------------------
+
+// Notes what the thread sees, and ends.
+static void *noted(void *arg)
+{
+    int32_t variable = 0;
+
+    // MISRA C:2025 Rule 11.4 deviation: see has_size().
+    noted_variable = (uintptr_t) &variable;
+    noted_arg = arg;
+    noted_id_is_stored = pthread_equal(noted_id, pthread_self()) != 0;
+    noted_runs++;
+    return arg;
+}
+
+// The function of a thread that can't be created.
+static void *never(void *arg)
+{
+    check("this thread doesn't run", 1, 0);
+    return arg;
+}
+
+// Changes its own floating-point environment after it has looked at it.
+static void *environment(void *arg)
+{
+    found_rounding = fegetround();
+    found_exceptions = fetestexcept(FE_ALL_EXCEPT);
+    (void) fesetround(FE_DOWNWARD);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    return arg;
+}
+
+// Creates another thread.
+static void *nesting(void *arg)
+{
+    nested_result = pthread_create(&nested_id, NULL, noted, arg);
+    return arg;
+}
+
+static void fast_function(void)
+{
+    fast_runs++;
+}
+
+// Waits before it ends, so that other threads come in between.
+static void slow_function(void)
+{
+    RETURN_CODE_TYPE ret;
+
+    slow_begun++;
+    TIMED_WAIT(4 * MAJOR_FRAME, &ret);
+    slow_ended++;
+}
+
+// Whenever pthread_once() returns, the function has to be at its end.
+static void *once_caller(void *arg)
+{
+    if ((pthread_once(&slow_once, slow_function) == 0) && (slow_ended == 1)) {
+        callers_correct++;
+    }
+    callers_ended++;
+    return arg;
+}
+
+// Runs on when main() returns: the partition has to stop it.
+static void *endless(void *arg)
+{
+    RETURN_CODE_TYPE ret;
+
+    TIMED_WAIT(END_FRAMES * MAJOR_FRAME, &ret);
+    (void) fputs("TEST the threads stop when main() returns: FAIL\n", stderr);
+    return arg;
+}
+
+// ---------------------------------------------------------------------------
+// The checks of the threads
+// ---------------------------------------------------------------------------
+
+// Returns 1 if a function has refused its attributes, 0 if not.
+static int32_t is_refused(int result)
+{
+    int32_t refused = 0;
+
+    if (result == EINVAL) {
+        refused = 1;
+    }
+    return refused;
+}
+
+// Every function refuses attributes that are not initialized.
+static void check_not_initialized(pthread_attr_t *attr, const char *name)
+{
+    struct sched_param param = { .sched_priority = MAIN_PRIORITY };
+    void *address = NULL;
+    size_t size = 0;
+    int number = 0;
+    int32_t refused = 0;
+
+    refused += is_refused(pthread_attr_destroy(attr));
+    refused += is_refused(pthread_attr_getinheritsched(attr, &number));
+    refused += is_refused(pthread_attr_getschedparam(attr, &param));
+    refused += is_refused(pthread_attr_getschedpolicy(attr, &number));
+    refused += is_refused(pthread_attr_getscope(attr, &number));
+    refused += is_refused(pthread_attr_getstack(attr, &address, &size));
+    refused += is_refused(
+        pthread_attr_setinheritsched(attr, PTHREAD_INHERIT_SCHED));
+    refused += is_refused(pthread_attr_setschedparam(attr, &param));
+    refused += is_refused(pthread_attr_setschedpolicy(attr, SCHED_FIFO));
+    refused += is_refused(pthread_attr_setscope(attr, PTHREAD_SCOPE_PROCESS));
+    refused += is_refused(
+        pthread_attr_setstack(attr, own_stack, sizeof(own_stack)));
+    check(name, refused, ATTR_FUNCTIONS);
+}
+
+static void check_priority(pthread_attr_t *attr, int priority, int result,
+                           int now)
+{
+    struct sched_param param = { .sched_priority = priority };
+    char name[NAME_BYTES];
+
+    (void) snprintf(name, sizeof(name),
+                    "SRQ_LIBC_PTHREAD_014: the priority %d", priority);
+    check(name, pthread_attr_setschedparam(attr, &param), result);
+    param.sched_priority = 0;
+    (void) pthread_attr_getschedparam(attr, &param);
+    check("  pthread_attr_getschedparam()", param.sched_priority, now);
+}
+
+static void check_stack(pthread_attr_t *attr, const char *name, void *address,
+                        size_t size, int result)
+{
+    void *found_address = NULL;
+    size_t found_size = 0;
+
+    check(name, pthread_attr_setstack(attr, address, size), result);
+    (void) pthread_attr_getstack(attr, &found_address, &found_size);
+    check("  pthread_attr_getstack()",
+          (found_address == address) && (found_size == size), result == 0);
+}
+
+static void test_attributes(void)
+{
+    pthread_attr_t attr;
+    struct sched_param param = { .sched_priority = 0 };
+    void *address = own_stack;
+    size_t size = 0;
+    int number = -1;
+
+    errno = 0;
+    (void) memset(&attr, 0, sizeof(attr));
+    check_not_initialized(&attr, "SRQ_LIBC_PTHREAD_018: attributes that "
+                          "aren't initialized");
+
+    check("SRQ_LIBC_PTHREAD_011: pthread_attr_init()",
+          pthread_attr_init(&attr), 0);
+    check("pthread_attr_getinheritsched()",
+          pthread_attr_getinheritsched(&attr, &number), 0);
+    check("  the default", number, PTHREAD_INHERIT_SCHED);
+    number = -1;
+    check("pthread_attr_getschedpolicy()",
+          pthread_attr_getschedpolicy(&attr, &number), 0);
+    check("  the default", number, SCHED_FIFO);
+    number = -1;
+    check("pthread_attr_getscope()", pthread_attr_getscope(&attr, &number), 0);
+    check("  the default", number, PTHREAD_SCOPE_PROCESS);
+    check("pthread_attr_getschedparam()",
+          pthread_attr_getschedparam(&attr, &param), 0);
+    check("  the default", param.sched_priority, MAIN_PRIORITY);
+    check("pthread_attr_getstack()",
+          pthread_attr_getstack(&attr, &address, &size), 0);
+    check("  the default address", address == NULL, true);
+    check("  the default size", (int64_t) size, (int64_t) STACK_BYTES);
+
+    check("SRQ_LIBC_PTHREAD_013: PTHREAD_EXPLICIT_SCHED",
+          pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED), 0);
+    (void) pthread_attr_getinheritsched(&attr, &number);
+    check("  pthread_attr_getinheritsched()", number, PTHREAD_EXPLICIT_SCHED);
+    check("SRQ_LIBC_PTHREAD_013: another value",
+          pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED + 1),
+          ENOTSUP);
+    (void) pthread_attr_getinheritsched(&attr, &number);
+    check("  pthread_attr_getinheritsched()", number, PTHREAD_EXPLICIT_SCHED);
+    check("SRQ_LIBC_PTHREAD_013: PTHREAD_INHERIT_SCHED",
+          pthread_attr_setinheritsched(&attr, PTHREAD_INHERIT_SCHED), 0);
+    (void) pthread_attr_getinheritsched(&attr, &number);
+    check("  pthread_attr_getinheritsched()", number, PTHREAD_INHERIT_SCHED);
+
+    check_priority(&attr, LEAST_PRIORITY, 0, LEAST_PRIORITY);
+    check_priority(&attr, MOST_PRIORITY, 0, MOST_PRIORITY);
+    check_priority(&attr, LEAST_PRIORITY - 1, ENOTSUP, MOST_PRIORITY);
+    check_priority(&attr, MOST_PRIORITY + 1, ENOTSUP, MOST_PRIORITY);
+
+    check("SRQ_LIBC_PTHREAD_015: SCHED_OTHER",
+          pthread_attr_setschedpolicy(&attr, SCHED_OTHER), 0);
+    (void) pthread_attr_getschedpolicy(&attr, &number);
+    check("  pthread_attr_getschedpolicy()", number, SCHED_OTHER);
+    check("SRQ_LIBC_PTHREAD_015: SCHED_FIFO",
+          pthread_attr_setschedpolicy(&attr, SCHED_FIFO), 0);
+    check("SRQ_LIBC_PTHREAD_015: SCHED_RR",
+          pthread_attr_setschedpolicy(&attr, SCHED_RR), ENOTSUP);
+    (void) pthread_attr_getschedpolicy(&attr, &number);
+    check("  pthread_attr_getschedpolicy()", number, SCHED_FIFO);
+    check("SRQ_LIBC_PTHREAD_016: PTHREAD_SCOPE_PROCESS",
+          pthread_attr_setscope(&attr, PTHREAD_SCOPE_PROCESS), 0);
+    check("SRQ_LIBC_PTHREAD_016: PTHREAD_SCOPE_SYSTEM",
+          pthread_attr_setscope(&attr, PTHREAD_SCOPE_SYSTEM), ENOTSUP);
+    (void) pthread_attr_getscope(&attr, &number);
+    check("  pthread_attr_getscope()", number, PTHREAD_SCOPE_PROCESS);
+
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: a stack", own_stack,
+                sizeof(own_stack), 0);
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: the smallest stack", own_stack,
+                PTHREAD_STACK_MIN, 0);
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: a stack that is too small",
+                own_stack, (size_t) PTHREAD_STACK_MIN - OWN_ALIGNMENT, EINVAL);
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: a stack of 1 GiB", own_stack,
+                LARGEST_STACK_BYTES, 0);
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: a stack of more", own_stack,
+                LARGEST_STACK_BYTES + OWN_ALIGNMENT, EINVAL);
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: a size that isn't a multiple",
+                own_stack, STACK_BYTES - 1U, EINVAL);
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: an odd address", &own_stack[1],
+                PTHREAD_STACK_MIN, EINVAL);
+    check_stack(&attr, "SRQ_LIBC_PTHREAD_017: no address", NULL, STACK_BYTES,
+                EINVAL);
+
+    check("SRQ_LIBC_PTHREAD_012: pthread_attr_destroy()",
+          pthread_attr_destroy(&attr), 0);
+    check_not_initialized(&attr, "SRQ_LIBC_PTHREAD_018: attributes that are "
+                          "destroyed");
+    check("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_06: pthread_create() "
+          "with them", pthread_create(&noted_id, &attr, never, NULL), EINVAL);
+    check("SRQ_LIBC_PTHREAD_018: errno is as it was", errno, 0);
+}
+
+/*
+	Creates a thread that runs noted(), waits until it has run, and checks what
+	it has noted. A thread of a higher priority has to run before
+	pthread_create() returns, any other one after that.
+*/
+static void check_thread(const char *name, const pthread_attr_t *attr,
+                         PRIORITY_TYPE priority)
+{
+    PROCESS_STATUS_TYPE status;
+    RETURN_CODE_TYPE ret;
+    int32_t before = noted_runs;
+    bool at_once = priority > MAIN_PRIORITY;
+
+    noted_id = PTHREAD_NULL;
+    noted_arg = NULL;
+    noted_id_is_stored = false;
+    check(name, pthread_create(&noted_id, attr, noted, &before), 0);
+    check("  it has run by now", noted_runs != before, at_once);
+    wait_for(&noted_runs, before + 1);
+    check("  it runs once", noted_runs - before, 1);
+    check("  it gets its argument", noted_arg == &before, true);
+    check("  its ID is stored before it runs", noted_id_is_stored, true);
+    check("  its ID is another one than that of main()",
+          pthread_equal(noted_id, pthread_self()), 0);
+    GET_PROCESS_STATUS(process_of(noted_id), &status, &ret);
+    check_ret("  GET_PROCESS_STATUS()", ret, NO_ERROR);
+    check("  its priority", status.ATTRIBUTES.BASE_PRIORITY, priority);
+    check("  it has ended", (int64_t) status.PROCESS_STATE,
+          (int64_t) DORMANT);
+}
+
+static void test_threads(void)
+{
+    struct sched_param param = { .sched_priority = HIGH_PRIORITY };
+    pthread_attr_t attr;
+    PROCESS_STATUS_TYPE status;
+    PROCESS_ID_TYPE pid = 0;
+    PROCESS_NAME_TYPE name;
+    RETURN_CODE_TYPE ret;
+    pthread_t id = PTHREAD_NULL;
+    // MISRA C:2025 Rule 11.4 deviation: see has_size().
+    const uintptr_t start = (uintptr_t) own_stack;
+
+    check_thread("SRQ_LIBC_PTHREAD_005: pthread_create()", NULL,
+                 MAIN_PRIORITY);
+    GET_PROCESS_STATUS(process_of(noted_id), &status, &ret);
+    check("SRQ_LIBC_PTHREAD_019: its name",
+          strcmp(status.ATTRIBUTES.NAME, "pthread 1.1"), 0);
+    check("  the size of its stack", (int64_t) status.ATTRIBUTES.STACK_SIZE,
+          (int64_t) STACK_BYTES);
+    check("SRQ_LIBC_PTHREAD_003: main() has a stack of 16 KiB",
+          has_size(main_variable, noted_variable, MAIN_STACK_BYTES), true);
+
+    (void) pthread_attr_init(&attr);
+    (void) pthread_attr_setschedparam(&attr, &param);
+    check_thread("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02: the priority "
+                 "of main()", &attr, MAIN_PRIORITY);
+    (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+    check_thread("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03: a higher "
+                 "priority", &attr, HIGH_PRIORITY);
+    (void) pthread_attr_setstack(&attr, own_stack, sizeof(own_stack));
+    check_thread("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04: a stack of the "
+                 "application", &attr, HIGH_PRIORITY);
+    check("  the thread has run there", (noted_variable > start) &&
+          (noted_variable < (start + STACK_BYTES)), true);
+    /*
+	MISRA C:2025 Rule 11.6 deviation: an address that the partition may not
+	write to.
+    */
+    (void) pthread_attr_setstack(&attr, (void *) (uintptr_t) STACK_BYTES,
+                                 STACK_BYTES);
+    check("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_07: a stack outside the "
+          "partition", pthread_create(&id, &attr, never, NULL), EINVAL);
+
+    check("a thread that creates another one",
+          pthread_create(&id, NULL, nesting, NULL), 0);
+    wait_for(&noted_runs, noted_runs + 1);
+    check("  its pthread_create()", nested_result, 0);
+    (void) snprintf(name, sizeof(name), "pthread %u.1", id.__id);
+    GET_PROCESS_ID(name, &pid, &ret);
+    check_ret("SRQ_LIBC_PTHREAD_019: the name of the other one", ret,
+              NO_ERROR);
+    check("  it is that of the new thread", pid, process_of(nested_id));
+
+    check("SRQ_LIBC_PTHREAD_009: pthread_equal() of the same IDs",
+          pthread_equal(id, id), 1);
+    check("SRQ_LIBC_PTHREAD_009: pthread_equal() of two IDs",
+          pthread_equal(id, nested_id), 0);
+    check("SRQ_LIBC_PTHREAD_009: PTHREAD_NULL isn't the ID of a thread",
+          pthread_equal(PTHREAD_NULL, pthread_self()), 0);
+    check("SRQ_LIBC_PTHREAD_009: PTHREAD_NULL is equal to itself",
+          pthread_equal(PTHREAD_NULL, PTHREAD_NULL), 1);
+}
+
+static void test_environment(void)
+{
+    struct sched_param param = { .sched_priority = HIGH_PRIORITY };
+    pthread_attr_t attr;
+    pthread_t id = PTHREAD_NULL;
+
+    (void) pthread_attr_init(&attr);
+    (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+    (void) pthread_attr_setschedparam(&attr, &param);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    (void) fesetround(FE_UPWARD);
+    (void) feraiseexcept(FE_DIVBYZERO);
+    check("a thread for the floating-point environment",
+          pthread_create(&id, &attr, environment, NULL), 0);
+    check("SRQ_LIBC_PTHREAD_006: it has the rounding direction of main()",
+          found_rounding, FE_UPWARD);
+    check("SRQ_LIBC_PTHREAD_006: it has the exceptions of main()",
+          found_exceptions, FE_DIVBYZERO);
+    check("the thread hasn't changed the rounding direction of main()",
+          fegetround(), FE_UPWARD);
+    check("the thread hasn't changed the exceptions of main()",
+          fetestexcept(FE_ALL_EXCEPT), FE_DIVBYZERO);
+    (void) feclearexcept(FE_ALL_EXCEPT);
+    (void) fesetround(FE_TONEAREST);
+}
+
+static void test_once(void)
+{
+    static pthread_once_t fast_once = PTHREAD_ONCE_INIT;
+    static pthread_once_t wrong_once = ONCE_WRONG;
+    LOCK_LEVEL_TYPE level = 0;
+    RETURN_CODE_TYPE ret;
+    pthread_t ids[ONCE_THREADS];
+    int32_t created = 0;
+    int32_t i;
+
+    check("SRQ_LIBC_PTHREAD_010: pthread_once()",
+          pthread_once(&fast_once, fast_function), 0);
+    check("  it has called the function", fast_runs, 1);
+    check("SRQ_LIBC_PTHREAD_010: pthread_once() again",
+          pthread_once(&fast_once, fast_function), 0);
+    check("  it hasn't called the function again", fast_runs, 1);
+    check("HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_06: an object without its value",
+          pthread_once(&wrong_once, fast_function), EINVAL);
+    check("  it hasn't called the function", fast_runs, 1);
+
+    // The first of these threads calls the function, which waits.
+    for (i = 0; i < ONCE_THREADS; i++) {
+        if (pthread_create(&ids[i], NULL, once_caller, NULL) == 0) {
+            created++;
+        }
+    }
+    check("threads that call pthread_once()", created, ONCE_THREADS);
+    wait_for(&slow_begun, 1);
+    check("  one of them is in the function", slow_begun, 1);
+    check("  none of them has returned", callers_ended, 0);
+
+    // With the preemption locked, main() may not wait for it.
+    LOCK_PREEMPTION(&level, &ret);
+    check("HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_04: no wait is possible",
+          pthread_once(&slow_once, slow_function), EDEADLK);
+    UNLOCK_PREEMPTION(&level, &ret);
+
+    // The last one waits. If it is stopped, the others go on all the same.
+    STOP(process_of(ids[ONCE_THREADS - 1]), &ret);
+    check_ret("STOP() of a thread that waits in pthread_once()", ret,
+              NO_ERROR);
+    check("HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_03: pthread_once() waits",
+          pthread_once(&slow_once, slow_function), 0);
+    check("  the function has ended", slow_ended, 1);
+    wait_for(&callers_ended, ONCE_THREADS - 1);
+    check("HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_05: the other threads go on",
+          callers_ended, ONCE_THREADS - 1);
+    check("  for all of them, the function had ended", callers_correct,
+          ONCE_THREADS - 1);
+    check("  the function has run once", slow_begun, 1);
+}
+
+// ---------------------------------------------------------------------------
+// The checks of the services of ARINC 653
+// ---------------------------------------------------------------------------
 
 /*
 	Calls the kernel itself, with arguments that libarinc653 doesn't let
@@ -442,7 +926,9 @@ static void test_processes(void)
     check("GET_PROCESS_ID() finds the new process", found, pid);
     START(pid, &ret);
     check_ret("START() of the new process", ret, NO_ERROR);
-    check("the new process has run before FIRST goes on", high_runs, 1);
+    check("the new process has run before main() goes on", high_runs, 1);
+    check("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_07: its pthread_create()",
+          high_result, EINVAL);
 
     // The checks of the arguments are the same as before NORMAL mode.
     (void) create("high", high, HIGH_PRIORITY, STACK_BYTES, &ret);
@@ -461,9 +947,9 @@ static void test_processes(void)
     check_ret("CREATE_PROCESS() of LOW", ret, NO_ERROR);
     START(pid, &ret);
     check_ret("START() of LOW", ret, NO_ERROR);
-    check("LOW doesn't run before FIRST waits", low_runs, 0);
+    check("LOW doesn't run before main() waits", low_runs, 0);
     wait_for(&low_runs, 1);
-    check("LOW runs when FIRST waits", low_runs, 1);
+    check("LOW runs when main() waits", low_runs, 1);
 
     CREATE_PROCESS(&attrs, &pid, &ret);
     check_ret("CREATE_PROCESS() of PERIODIC", ret, NO_ERROR);
@@ -610,48 +1096,97 @@ static void test_race(void)
     check("SRQ_JET_PART_021: each process of CREATOR has its attributes",
           correct, RACERS);
 
-    (void) create("LAST", high, HIGH_PRIORITY, SMALL_STACK_BYTES, &ret);
-    check_ret("CREATE_PROCESS() of the last process", ret, NO_ERROR);
+}
+
+/*
+	Uses up the memory for stacks and then the places for processes. The thread
+	that runs endless() is the last one with a stack of that memory.
+*/
+static void test_limits(void)
+{
+    struct sched_param param = { .sched_priority = LOW_PRIORITY };
+    pthread_attr_t attr;
+    pthread_t id = PTHREAD_NULL;
+    RETURN_CODE_TYPE ret;
+
+    check("the last thread for which there is a stack",
+          pthread_create(&id, NULL, endless, NULL), 0);
+    check("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05: no stack is left",
+          pthread_create(&id, NULL, never, NULL), EAGAIN);
+
+    (void) pthread_attr_init(&attr);
+    (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+    (void) pthread_attr_setschedparam(&attr, &param);
+    (void) pthread_attr_setstack(&attr, last_stack, sizeof(last_stack));
+    check_thread("the last thread for which there is a place", &attr,
+                 LOW_PRIORITY);
+    check("HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05: no place is left",
+          pthread_create(&id, &attr, never, NULL), EAGAIN);
     (void) create("OTHER", high, HIGH_PRIORITY, SMALL_STACK_BYTES, &ret);
     check_ret("CREATE_PROCESS() of one process too many", ret,
               INVALID_CONFIG);
 }
 
-static void first(void)
+/*
+	Tells P2 that this partition ends now. The last line stays in the buffer of
+	stdout: it is only written if main() ends as it should.
+*/
+static void end(void)
 {
-    PARTITION_STATUS_TYPE status;
+    static char buffer[BUFSIZ];
+    const APEX_BYTE message[END_BYTES] = "end";
+    QUEUING_PORT_ID_TYPE port = 0;
     RETURN_CODE_TYPE ret;
 
+    CREATE_QUEUING_PORT(END_OUT, END_BYTES, END_MESSAGES, SOURCE, FIFO, &port,
+                        &ret);
+    check_ret("CREATE_QUEUING_PORT() for the end", ret, NO_ERROR);
+    SEND_QUEUING_MESSAGE(port, message, END_BYTES, 0, &ret);
+    check_ret("SEND_QUEUING_MESSAGE() of the end", ret, NO_ERROR);
+    check("setvbuf()", setvbuf(stdout, buffer, _IOFBF, sizeof(buffer)), 0);
+    (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
+}
+
+int main(int argc, char *argv[])
+{
+    PARTITION_STATUS_TYPE status;
+    PROCESS_STATUS_TYPE own_status;
+    PROCESS_ID_TYPE pid = 0;
+    RETURN_CODE_TYPE ret;
+
+    // MISRA C:2025 Rule 11.4 deviation: see has_size().
+    main_variable = (uintptr_t) &ret;
+
+    check("SRQ_LIBC_PTHREAD_003: main() has no arguments", argc, 0);
+    check("  the array ends with NULL", argv[0] == NULL, true);
     GET_PARTITION_STATUS(&status, &ret);
     check_ret("GET_PARTITION_STATUS()", ret, NO_ERROR);
-    check("the partition is in NORMAL mode", (int64_t) status.OPERATING_MODE,
-          (int64_t) NORMAL);
-    // MISRA C:2025 Rule 11.4 deviation: see has_size().
-    check("the main process has a stack of 16 KiB",
-          has_size(main_variable, (uintptr_t) &ret, MAIN_STACK_BYTES), true);
+    check("SRQ_LIBC_PTHREAD_003: main() runs in NORMAL mode",
+          (int64_t) status.OPERATING_MODE, (int64_t) NORMAL);
+    GET_MY_ID(&pid, &ret);
+    check_ret("GET_MY_ID()", ret, NO_ERROR);
+    check("SRQ_LIBC_PTHREAD_008: pthread_self() of main()",
+          process_of(pthread_self()), pid);
+    GET_PROCESS_STATUS(pid, &own_status, &ret);
+    check_ret("GET_PROCESS_STATUS() of main()", ret, NO_ERROR);
+    check("SRQ_LIBC_PTHREAD_019: the name of its thread",
+          strcmp(own_status.ATTRIBUTES.NAME, "main()"), 0);
+    check("SRQ_LIBC_PTHREAD_003: its priority",
+          own_status.ATTRIBUTES.BASE_PRIORITY, MAIN_PRIORITY);
+    check("SRQ_LIBC_PTHREAD_003: the size of its stack",
+          (int64_t) own_status.ATTRIBUTES.STACK_SIZE,
+          (int64_t) MAIN_STACK_BYTES);
 
+    test_attributes();
+    test_threads();
+    test_environment();
+    test_once();
     test_processes();
     test_own_stack();
     test_ports();
     test_error_handler();
     test_race();
-    (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
-    STOP_SELF();
-}
-
-void main(void)
-{
-    RETURN_CODE_TYPE ret;
-    PROCESS_ID_TYPE pid;
-
-    // MISRA C:2025 Rule 11.4 deviation: see has_size().
-    main_variable = (uintptr_t) &ret;
-
-    pid = create("FIRST", first, FIRST_PRIORITY, STACK_BYTES, &ret);
-    check_ret("CREATE_PROCESS() before NORMAL mode", ret, NO_ERROR);
-    START(pid, &ret);
-    check_ret("START() before NORMAL mode", ret, NO_ERROR);
-    SET_PARTITION_MODE(NORMAL, &ret);
-    check_ret("SET_PARTITION_MODE()", ret, NO_ERROR);
-    STOP_SELF();
+    test_limits();
+    end();
+    return 0;
 }

@@ -32,7 +32,7 @@
 #                          and for each process
 #   hypervisor_stacks()    hv.elf: a stack for each CPU
 #   partition_stacks()     part.elf: that of the main process, and those of the
-#                          other processes
+#                          other processes and of the threads
 #
 # The sizes come from the sources: from macros of headers, and from the numbers
 # in the code that allocates a stack.
@@ -43,6 +43,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-27: each partition has a size of its
 # own for the stack of its main process, which is in the file deployment.c next
 # to its image.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: the stacks of the threads of a
+# POSIX partition: the one that runs main(), and those of pthread_create().
 
 import os
 import re
@@ -55,6 +58,7 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # build/pycache. If somebody starts it by hand, Python doesn't keep them.
 sys.dont_write_bytecode = sys.pycache_prefix is None
 
+from check_image.image import start_of
 from common import command_line
 from common import elf_file
 from common import settings
@@ -81,7 +85,7 @@ class Stack:
     def __init__(self, use, size, way):
         self.use = use              # what it is for
         # Its size in bytes; None if only the partition itself knows it, which
-        # gives it to CREATE_PROCESS().
+        # gives it to CREATE_PROCESS() or pthread_attr_setstack().
         self.size = size
         self.way = way              # the deepest way on it (ways.Way)
 
@@ -200,6 +204,17 @@ HYPERVISOR_STACKS = {
 # Example: "The stack of the main process has 8192 bytes."
 MAIN_STACK_FILE = 'deployment.c'
 MAIN_STACK_SIZE = r'The stack of the main process has (\d+) bytes\.'
+
+# In a POSIX partition, main() runs in a thread. The same file has the size of
+# its stack.
+# Example: "The stack of the thread that runs main() has 8192 bytes."
+MAIN_THREAD_SIZE = (r'The stack of the thread that runs main\(\) has (\d+) '
+                    r'bytes\.')
+
+# The functions of libc at which threads start, each with its source: that of
+# main(), and that of all others, which calls the function of the thread.
+MAIN_THREAD = ('jetos/libs/libc/pthread/pthread_main.c', 'main_thread')
+THREAD_ENTRY = ('jetos/libs/libc/pthread/pthread_create.c', 'thread_entry')
 
 
 # ----------------------------------------------------------------------------
@@ -326,10 +341,43 @@ def hypervisor_stacks(program, analysis):
     return stacks
 
 
-# Returns the stacks of a partition: that of the main process, and one for each
-# function of the partition's own code that another process may start in. These
-# are the functions whose address is taken, but that no call is known to lead
-# to: the partition gives them to CREATE_PROCESS().
+# Returns a static function of a library, or None if the image doesn't have it.
+# The partition may have a function with the same name.
+#
+#   place    its source and its name: MAIN_THREAD or THREAD_ENTRY
+def library_function(program, place):
+    source, name = place
+    for function in program.names.get(name, []):
+        if program.source_of(function) == source:
+            return function
+    return None
+
+
+# Returns the stacks of the threads that pthread_create() makes, one for each
+# function that the partition gives to it.
+def thread_stacks(program, analysis):
+    entry = library_function(program, THREAD_ENTRY)
+    if entry is None:
+        return []
+    stacks = []
+    for n in program.frames[entry].calls:
+        call = program.calls[entry, n]
+        if not call.has_pointer():
+            continue
+        # What is on the stack when the function of the thread starts.
+        used = (frame.return_address_size(program.image)
+                + program.frames[entry].calls[n])
+        for function in sorted(call.targets, key=start_of):
+            stacks.append(Stack('a thread, if it starts in %s()'
+                                % function.name, None,
+                                analysis.start(function, ANYTHING, used)))
+    return stacks
+
+
+# Returns the stacks of a partition: that of the main process, those of the
+# threads, and one for each function of the partition's own code that another
+# process may start in. These are the functions whose address is taken, but that
+# no call is known to lead to: the partition gives them to CREATE_PROCESS().
 #
 #   path    the name of the image
 def partition_stacks(path, program, analysis):
@@ -340,6 +388,13 @@ def partition_stacks(path, program, analysis):
     stacks = [Stack('the main process',
                     size_in(deployment, MAIN_STACK_SIZE),
                     analysis.start(main, ANYTHING, return_address))]
+    main_thread = library_function(program, MAIN_THREAD)
+    if main_thread is not None:
+        stacks.append(Stack('the thread that runs main()',
+                            size_in(deployment, MAIN_THREAD_SIZE),
+                            analysis.start(main_thread, ANYTHING,
+                                           return_address)))
+    stacks.extend(thread_stacks(program, analysis))
 
     known = []
     for call in calls.calls_with_pointer(program):

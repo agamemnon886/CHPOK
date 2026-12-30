@@ -5,11 +5,14 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: CFLAGS has the options; it includes
 # RULES. string/ has files in assembly for each architecture.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: pthread/, the threads of a POSIX
+# partition.
 
 LIBRARY := c
 CFLAGS := $(COMMON_CFLAGS) $(LIBS_CFLAGS)
-SOURCES = $(foreach d,stdio string stdlib ctype time errno locale assert, \
-	$(sort $(wildcard $(d)/*.c))) $(sort $(wildcard string/$(ARCH)/*.S)) \
-	setjmp/$(ARCH).S
+SOURCES = $(foreach d,stdio string stdlib ctype time errno locale assert \
+	pthread,$(sort $(wildcard $(d)/*.c))) \
+	$(sort $(wildcard string/$(ARCH)/*.S)) setjmp/$(ARCH).S
 
 include ../../../misc/make/RULES

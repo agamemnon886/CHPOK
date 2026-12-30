@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Threads: <pthread.h>, <sched.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-pthread">
+  <title>Threads: <literal>&lt;pthread.h&gt;</literal>,
+    <literal>&lt;sched.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;pthread.h&gt;</literal>, XBD
+    <literal>&lt;sched.h&gt;</literal>, XSH 2.8.4 (Process Scheduling), XSH
+    2.9 (Threads), and XSH <literal>pthread_attr_destroy()</literal>,
+    <literal>pthread_attr_getinheritsched()</literal>,
+    <literal>pthread_attr_getschedparam()</literal>,
+    <literal>pthread_attr_getschedpolicy()</literal>,
+    <literal>pthread_attr_getscope()</literal>,
+    <literal>pthread_attr_getstack()</literal>,
+    <literal>pthread_create()</literal>, <literal>pthread_equal()</literal>,
+    <literal>pthread_once()</literal> and
+    <literal>pthread_self()</literal>.</para>
+  <para>They apply to a POSIX partition, that is one to which the
+    configuration gives the environment <literal>POSIX</literal>. Its threads
+    are processes of the partition. The profile has no function that ends or
+    joins a thread, or gives back its place: so many threads can be created in
+    all as the configuration has places (<literal>Threads</literal>). The
+    standard guarantees 64 of them
+    (<literal>_POSIX_THREAD_THREADS_MAX</literal>): for an application that
+    relies on this number, the configuration has to give them. An image of an
+    ARINC 653 partition that uses <literal>pthread_create()</literal> can't be
+    linked.</para>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_001</phrase></title>
+    <para><literal>&lt;pthread.h&gt;</literal> shall declare the functions of
+      this chapter, make the names of <literal>&lt;sched.h&gt;</literal> and
+      <literal>&lt;time.h&gt;</literal> visible, and define the types
+      <literal>pthread_attr_t</literal>, <literal>pthread_once_t</literal> and
+      <literal>pthread_t</literal> and the macros
+      <literal>PTHREAD_EXPLICIT_SCHED</literal>,
+      <literal>PTHREAD_INHERIT_SCHED</literal>,
+      <literal>PTHREAD_NULL</literal>, <literal>PTHREAD_ONCE_INIT</literal>,
+      <literal>PTHREAD_SCOPE_PROCESS</literal> and
+      <literal>PTHREAD_SCOPE_SYSTEM</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications create and use threads with these names. The names of
+        the other interfaces of the standard for threads are not defined as
+        long as the profile doesn't provide them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;pthread.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_002</phrase></title>
+    <para><literal>&lt;sched.h&gt;</literal> shall define the structure
+      <literal>sched_param</literal> with the member
+      <literal>sched_priority</literal>, a 32-bit signed integer, and the
+      macros of the scheduling policies <literal>SCHED_FIFO</literal>,
+      <literal>SCHED_RR</literal> and <literal>SCHED_OTHER</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The functions for the attributes of threads take them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;sched.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_003</phrase></title>
+    <para>The library shall run <literal>main()</literal> of a POSIX partition
+      in a thread of its own, in <literal>NORMAL</literal> mode, with the
+      policy <literal>SCHED_FIFO</literal>, the priority 119, a stack of the
+      size that the configuration gives (<literal>MainStack</literal>) and no
+      arguments.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application of POSIX expects that main() is a thread like the
+        others, which can wait and create threads. 119 is in the middle of the
+        priorities 1 to 238.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_01
+        HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_01
+        HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_004</phrase></title>
+    <para>When <literal>main()</literal> of a POSIX partition returns, the
+      library shall write the buffered output of the output streams and set
+      the partition to the mode <literal>IDLE</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>In the standard, the return from main() ends the process with all
+        its threads.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_02
+        HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_005</phrase></title>
+    <para><literal>pthread_create()</literal> shall create a thread that calls
+      its third argument <literal>start_routine</literal>, a thread function,
+      with its fourth argument <literal>arg</literal>, an area of memory, with
+      its second argument <literal>attr</literal>, the attributes of a thread,
+      or the default ones if this is a null pointer, and store the ID of the
+      thread at its first argument <literal>thread</literal>, a pointer to a
+      thread ID.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Threads do the work of an application at the same time, each with
+        its priority.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_01
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_01
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_06
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_006</phrase></title>
+    <para>A thread that <literal>pthread_create()</literal> creates shall
+      start with the floating-point environment of the thread that creates
+      it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard requires it: a rounding direction, for example,
+        counts for a computation that is divided among threads.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_007</phrase></title>
+    <para>When the function of a thread returns, the library shall end the
+      thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The thread has nothing more to do. The other threads go on.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_008</phrase></title>
+    <para><literal>pthread_self()</literal> shall return the ID of the calling
+      thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread needs its ID to name itself to others.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_SELF_PTHREAD_SELF_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_009</phrase></title>
+    <para><literal>pthread_equal()</literal> shall tell whether its first
+      argument <literal>t1</literal> and its second argument
+      <literal>t2</literal>, thread IDs, are equal.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can't rely on the type of an ID.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_SELF_PTHREAD_EQUAL_01
+        HLRQ_LIBC_PTHREAD_SELF_PTHREAD_EQUAL_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_010</phrase></title>
+    <para><literal>pthread_once()</literal> shall call its second argument
+      <literal>init_routine</literal>, an initialization function, unless a
+      call with the same first argument <literal>once_control</literal>, a
+      once control, has done it before, and return when this function has
+      returned.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Several threads can rely on data that the first one of them
+        initializes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_01
+        HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_02
+        HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_03
+        HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_04
+        HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_05
+        HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_011</phrase></title>
+    <para><literal>pthread_attr_init()</literal> shall give its argument
+      <literal>attr</literal>, the attributes of a thread, the default values:
+      the priority and the policy of the creating thread
+      (<literal>PTHREAD_INHERIT_SCHED</literal>), and a stack of 8192 bytes
+      from the memory for the stacks of the partition; and, for a thread that
+      doesn't inherit them, the policy <literal>SCHED_FIFO</literal> and the
+      priority 119.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the default values to the
+        implementation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_INIT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_012</phrase></title>
+    <para><literal>pthread_attr_destroy()</literal> shall end the use of its
+      argument <literal>attr</literal>, the attributes of a thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library then finds out if they are used by mistake.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_DESTROY_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_DESTROY_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_013</phrase></title>
+    <para><literal>pthread_attr_getinheritsched()</literal> and
+      <literal>pthread_attr_setinheritsched()</literal> shall read and set, in
+      their first argument <literal>attr</literal>, the attributes of a
+      thread, whether a thread has the priority and the policy of the creating
+      thread or those of the attributes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can choose the priority of a thread, or leave it to
+        the caller.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETINHERITSCHED_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETINHERITSCHED_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_014</phrase></title>
+    <para><literal>pthread_attr_getschedparam()</literal> and
+      <literal>pthread_attr_setschedparam()</literal> shall read and set the
+      priority, a number from 1 to 238, in their first argument
+      <literal>attr</literal>, the attributes of a thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The priority 239 of the kernel is kept for the library
+        itself.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPARAM_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPARAM_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPARAM_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPARAM_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPARAM_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_015</phrase></title>
+    <para><literal>pthread_attr_getschedpolicy()</literal> and
+      <literal>pthread_attr_setschedpolicy()</literal> shall read and set the
+      scheduling policy, <literal>SCHED_FIFO</literal> or
+      <literal>SCHED_OTHER</literal>, which the library treats in the same
+      way, in their first argument <literal>attr</literal>, the attributes of
+      a thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The kernel schedules the processes of a partition as
+        <literal>SCHED_FIFO</literal> requires. The standard leaves
+        <literal>SCHED_OTHER</literal> to the implementation.
+        <literal>SCHED_RR</literal> needs time slices, which the kernel
+        doesn't have.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPOLICY_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPOLICY_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_016</phrase></title>
+    <para><literal>pthread_attr_getscope()</literal> and
+      <literal>pthread_attr_setscope()</literal> shall read and set the
+      contention scope, <literal>PTHREAD_SCOPE_PROCESS</literal>, in their
+      first argument <literal>attr</literal>, the attributes of a
+      thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Each partition has its own time, so its threads compete only with
+        each other.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCOPE_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCOPE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCOPE_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCOPE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCOPE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_017</phrase></title>
+    <para><literal>pthread_attr_getstack()</literal> and
+      <literal>pthread_attr_setstack()</literal> shall read and set the lowest
+      address and the size of the stack, an area of memory of the application,
+      in their first argument <literal>attr</literal>, the attributes of a
+      thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can put the stack of a thread where it wants, with
+        the size that the thread needs.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_07
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACK_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACK_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_018</phrase></title>
+    <para>A function of this chapter that can fail shall return the number of
+      its error, or 0 if there is none, and leave <literal>errno</literal> as
+      it is.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard requires it of the functions for threads.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_06
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_07
+        HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_04
+        HLRQ_LIBC_PTHREAD_ONCE_PTHREAD_ONCE_06
+        HLRQ_LIBC_PTHREAD_ATTR_IS_VALID_01
+        HLRQ_LIBC_PTHREAD_ATTR_IS_VALID_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_DESTROY_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETINHERITSCHED_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPARAM_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPARAM_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPARAM_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPOLICY_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCOPE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCOPE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCOPE_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACK_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_019</phrase></title>
+    <para>The library shall give the process of each thread a name that no
+      other thread has: <literal>main()</literal> for the one that runs
+      <literal>main()</literal>, and <literal>pthread</literal>, a space, the
+      ID of the creating thread, a point and the number of the threads that
+      this one has created, for the others.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The kernel requires a name for each process, and the debugger
+        shows it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_01
+        HLRQ_LIBC_PTHREAD_CREATE_PUT_NUMBER_01
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_08</para>
+    </formalpara>
+  </section>
+</chapter>

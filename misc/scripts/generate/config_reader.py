@@ -51,6 +51,9 @@
 # Three new attributes: Environment of <Definition>, MainStack and Stacks of
 # <Memory>.
 #
+# Modified by Kirill Brazhnikov, 2026-12-30: the stacks of a POSIX partition
+# also need room for the one on which it starts.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # Reads the configuration of a project, config.xml, into the structures of
@@ -300,11 +303,10 @@ def read_partition(conf, element, identifier):
     if memory.get('MainStack') is not None:
         partition.main_stack = read_memory(name, memory, 'MainStack',
                                            config_data.MIN_MAIN_STACK)
-    # The kernel creates the main process first, so there has to be room for its
-    # stack.
+    # Without the first stacks, the partition couldn't start.
     if memory.get('Stacks') is not None:
         partition.stacks = read_memory(name, memory, 'Stacks',
-                                       partition.main_stack)
+                                       partition.get_first_stacks())
 
     partition.num_threads = read_count(name, element.find('Threads'),
                                        config_data.MAX_PROCESSES)

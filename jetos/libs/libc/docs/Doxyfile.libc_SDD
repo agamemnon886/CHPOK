@@ -49,6 +49,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: LIBPOK_FEATURES is renamed
 # LIBS_FEATURES.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: the headers of the threads.
 
 @INCLUDE               = misc/configs/docs/Doxyfile.sdd
 
@@ -65,6 +67,9 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/inttypes.h \
                          jetos/libs/include/limits.h \
                          jetos/libs/include/locale.h \
+                         jetos/libs/include/posix_config.h \
+                         jetos/libs/include/pthread.h \
+                         jetos/libs/include/sched.h \
                          jetos/libs/include/setjmp.h \
                          jetos/libs/include/stdio.h \
                          jetos/libs/include/stdlib.h \

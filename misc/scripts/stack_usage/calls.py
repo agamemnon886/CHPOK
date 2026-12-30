@@ -60,6 +60,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: jet_console_send() calls the
 # console of the board, too.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: thread_entry() of libc calls the
+# function of a thread.
 
 import bisect
 import os
@@ -134,6 +137,10 @@ POINTERS = {
     },
     'jetos/libs/libc/stdio/format.c': {
         '__libc_format_put': Given(['__libc_format']),
+    },
+    'jetos/libs/libc/pthread/pthread_create.c': {
+        # The function of a thread.
+        'thread_entry': Given(['pthread_create']),
     },
     'jetos/libs/libc/stdlib/qsort.c': {
         'compare': Given(['qsort', 'qsort_r']),

@@ -13,6 +13,8 @@ They make these files of a project, in build/<board>/<project>:
 
     deployment.c        the configuration as C data, one file for the kernel
                         and one for each partition
+    entry               the function at which a partition starts, as an option
+                        of the linker
     GDB_commands        tells GDB where it finds the partitions
     partitions.bin      the images of all partitions in one file, and
     sizes.c             the size of each

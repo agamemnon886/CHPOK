@@ -31,6 +31,7 @@
  * <uapi/jetos_errno.h>, which is removed.
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ * Modified by Kirill Brazhnikov, 2026-12-30: jet_libs_init().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -79,7 +80,13 @@
  */
 #define pok_partition_dec_lock_level pok_current_partition_dec_lock_level
 
-
+/** @prototypes */
+/*
+ * Prepares all libraries: the entry of a partition calls it before anything
+ * else.
+ */
+void jet_libs_init(void);
+/** @endprototypes */
 
 #endif
 

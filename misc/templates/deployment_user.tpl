@@ -18,9 +18,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: a comment with the size of the
  * stack of the main process, for make stack-report.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: what libc needs for the threads of
+ * a POSIX partition (<posix_config.h>).
  */
 
-/* The stack of the main process has {{part.main_stack}} bytes. */
+/* The stack of the main process has {{part.get_start_stack()}} bytes. */
 
 #include <arinc_config.h>
 
@@ -53,6 +56,16 @@ size_t arinc_config_nmutexes = {{part.num_arinc653_mutexes}};
 // Memory for messages, used by buffers and blackboards.
 size_t arinc_config_messages_memory_size = {{part.buffer_data_size + part.blackboard_data_size}};
 #endif /* defined(POK_NEEDS_ARINC653_BUFFER) || defined(POK_NEEDS_ARINC653_BLACKBOARD) */
+
+{%if part.is_posix%}
+#include <posix_config.h>
+
+/* The stack of the thread that runs main() has {{part.main_stack}} bytes. */
+const uint32_t posix_config_main_stack = {{part.main_stack}};
+
+// What libc keeps for each thread. The ID of a thread is its place here.
+__libc_thread_t posix_config_threads[{{part.get_needed_threads()}}];
+{%endif%}
 
 {%if part.is_system%}
 {% include 'deployment_user_system'%}

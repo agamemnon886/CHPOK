@@ -33,6 +33,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: the types of threads: pthread_t,
+ * pthread_attr_t and pthread_once_t.
  */
 
 /*
@@ -102,6 +105,45 @@ typedef long long clock_t;
  * for the signed type of the size of @p{size_t}, @p{ptrdiff_t}.
  */
 typedef signed long long ssize_t;
+
+/**
+ * @typename pthread_t
+ *
+ * @description
+ * The ID of a POSIX thread.
+ */
+typedef struct {
+    /** The number that the kernel gives to the process of the thread in the
+     * partition. 0: the ID of no thread (@p{PTHREAD_NULL}). */
+    unsigned int __id;
+} pthread_t;
+
+/**
+ * @typename pthread_once_t
+ *
+ * @description
+ * What pthread_once() needs to call a function only once (POSIX): first
+ * @p{PTHREAD_ONCE_INIT}, then the state of the call.
+ */
+typedef int pthread_once_t;
+
+/**
+ * @typename pthread_attr_t
+ *
+ * @description
+ * The attributes of a thread to be created (POSIX). The functions of
+ * @p{<pthread.h>} read and write them. The names of the members are reserved
+ * for the library.
+ */
+typedef struct {
+    unsigned int __state; /**< Whether pthread_attr_init() has filled it. */
+    int __inheritsched; /**< Where the priority and the policy come from. */
+    int __policy; /**< The scheduling policy. */
+    int __priority; /**< The priority. */
+    int __scope; /**< With which threads the thread competes. */
+    void *__stackaddr; /**< The lowest address of the stack, or NULL. */
+    size_t __stacksize; /**< The size of the stack, in bytes. */
+} pthread_attr_t;
 #endif
 
 #endif /* _JETOS_SYS_TYPES_H */

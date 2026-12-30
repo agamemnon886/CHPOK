@@ -365,10 +365,10 @@ There are these limits:
 | `Identifier` of a partition | 255 |
 | `<Slot>` | 255, each of at least 1 ms, and 365 days together |
 | `<Channel>` | 255 between queuing ports and 255 between sampling ports |
-| `Count` of `<Threads>` | 128 processes, without the main process and the error handler |
+| `Count` of `<Threads>` | 128 processes and threads, without the one that runs `main()` and the error handler |
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
-| `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` |
+| `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` (in a POSIX partition, 8 KiB less) |
 | `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, the stacks (`Stacks`, or 8 KiB for each process), and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
 | The image of a partition, with its variables | `Bytes` of its `<Memory>` |
 | The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, and 4 KiB for the console of each partition | 15 MiB, which are in front of the memory of the partitions on both boards |
@@ -377,21 +377,28 @@ There are these limits:
 A partition has one of two environments, the attribute `Environment` of its
 `<Definition>`:
 
-- `ARINC653`, also without the attribute: the partition creates its processes,
-  its ports and its error handler before it enters the mode `NORMAL`. After
-  that, these services return `INVALID_MODE`.
-- `POSIX`: the partition may create them in the mode `NORMAL`, too. The most
-  processes are still those of `<Threads>`, and the ports those of
-  `<ARINC653_Ports>`. A process that has ended keeps its place. Buffers,
-  blackboards, semaphores, events and mutexes of ARINC 653 are created only
-  before `NORMAL`, as in the other environment. libc doesn't have the threads
-  of POSIX yet.
+- `ARINC653`, also without the attribute: `main()` runs in the main process,
+  before the mode `NORMAL`, and creates the processes, the ports and the error
+  handler there. After that, these services return `INVALID_MODE`.
+- `POSIX`: `main()` runs in a thread, in the mode `NORMAL`, with the priority
+  119. It creates other threads with `pthread_create()` (`<pthread.h>`), whose
+  priorities are from 1 to 238. The services of ARINC 653 that create processes,
+  ports and the error handler work, too, but not those that create buffers,
+  blackboards, semaphores, events and mutexes. When `main()` returns, the
+  buffered output is written and the partition goes idle, with all its threads.
 
-The stack of the main process has 8 KiB, or what `MainStack` of `<Memory>` says.
-`Stacks` is the memory for all stacks of a partition: that of the main process,
-those of the processes (`STACK_SIZE` in `CREATE_PROCESS()`) and that of the
-error handler. Without it, there are 8 KiB for each of them except the main
-process.
+`<Threads>` has the number of processes and threads that the partition creates
+in all, without the one that runs `main()`: one that has ended keeps its place.
+An ARINC 653 partition can't use `pthread_create()`: the linker says that
+`posix_config_threads` is undefined.
+
+The stack on which `main()` runs has 8 KiB, or what `MainStack` of `<Memory>`
+says. `Stacks` is the memory for all stacks of a partition: that of `main()`,
+those of the processes (`STACK_SIZE` in `CREATE_PROCESS()`), those of the
+threads (8 KiB, if the application doesn't give the memory with
+`pthread_attr_setstack()`), that of the error handler and, in a POSIX partition,
+8 KiB on which it starts. Without `Stacks`, there are 8 KiB for the error
+handler and for each place of `<Threads>`.
 
     <Definition Name="P1" Environment="POSIX"/>
     <Memory Bytes="300K" MainStack="16K" Stacks="256K"/>
@@ -499,7 +506,9 @@ Of several stacks for the same use, the one with the fewest bytes left is shown.
 A stack that is too small, or whose need has no bound, is an error. The size of
 the stack of a process is that of `STACK_SIZE` in `CREATE_PROCESS()`, which the
 report doesn't know: it gives the need for each function that a process may
-start in.
+start in. The same goes for the threads of a POSIX partition: the report finds
+their functions in the calls of `pthread_create()`, so each call has to name its
+function itself.
 
 `misc/scripts/stack_usage/stack_usage.py` reads the machine code of the image,
 not the source:
@@ -541,8 +550,8 @@ The partitions are linked with the libraries of `jetos/libs`. The C library
 C17) as a subprofile: the interfaces that need no service of the
 operating system beyond the syscalls of JetOS. `<unistd.h>` says so with
 `_POSIX_VERSION` (`202405L`) and `_POSIX_SUBPROFILE` (1). A process of
-the standard is a partition, and a thread an ARINC 653 process of the
-partition. The headers of the profile:
+the standard is a partition, and a thread a process of the partition. The
+headers of the profile:
 
 | Header | Contents |
 |--------|----------|
@@ -553,24 +562,26 @@ partition. The headers of the profile:
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `PTHREAD_STACK_MIN`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
+| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, and their attributes (`pthread_attr_...()`), with the policies `SCHED_FIFO` and `SCHED_OTHER`, which works in the same way |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `pthread_attr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the calendar time in UTC, `strftime()` |
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The
-profile has no files, processes, signals, threads, wide characters,
-complex numbers or environment: the code of the partitions is compiled
-with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
-(`LIBS_CFLAGS` and `PARTITION_CFLAGS` in the top-level `Makefile`).
+profile has no files, processes, signals, wide characters, complex
+numbers or environment, and of the threads only what the table says. The
+code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
+`__STDC_NO_THREADS__` (no `<threads.h>`) defined (`LIBS_CFLAGS` and
+`PARTITION_CFLAGS` in the top-level `Makefile`).
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on
   arm64, which has no instruction for it: `jetos/libs/libm/arm64/softfloat`
@@ -598,6 +609,15 @@ with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` defined
   it for the profile Security. It is declared unless the application asks for
   the edition of 2024 (`_POSIX_C_SOURCE` from `202405L` or `_XOPEN_SOURCE` from
   800 on): then its name is free for the application.
+- The standard guarantees an application 64 threads
+  (`_POSIX_THREAD_THREADS_MAX`). A POSIX partition can create as many as its
+  configuration says (`<Threads>`), so an application that relies on the 64
+  needs them there, and `PTHREAD_THREADS_MAX` isn't defined.
+- The policy `SCHED_RR` has its name, but `pthread_attr_setschedpolicy()`
+  returns `ENOTSUP` for it: the kernel has no time slices. `<unistd.h>` defines
+  no option macro for threads (`_POSIX_THREADS`,
+  `_POSIX_THREAD_PRIORITY_SCHEDULING`, ...), since the profile doesn't have all
+  functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which

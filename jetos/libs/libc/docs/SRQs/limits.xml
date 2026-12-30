@@ -40,15 +40,21 @@
       limits of the integer types of C17 (<literal>CHAR_BIT</literal>,
       <literal>INT_MAX</literal>, <literal>LONG_MAX</literal>, ...) and of the
       limits that the interfaces of the profile use, among them
-      <literal>NL_ARGMAX</literal>, <literal>SSIZE_MAX</literal> and
+      <literal>NL_ARGMAX</literal>, <literal>PTHREAD_STACK_MIN</literal>,
+      <literal>SSIZE_MAX</literal> and
       <literal>TZNAME_MAX</literal>, and the least values that the standard
       allows for these limits (<literal>_POSIX_CLOCKRES_MIN</literal>,
-      <literal>_POSIX_SSIZE_MAX</literal> and
+      <literal>_POSIX_SSIZE_MAX</literal>,
+      <literal>_POSIX_THREAD_THREADS_MAX</literal> and
       <literal>_POSIX_TZNAME_MAX</literal>), as integer constant
       expressions.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications size their objects by these limits.</para>
+      <para>Applications size their objects by these limits.
+        <literal>PTHREAD_THREADS_MAX</literal> is not defined, because the
+        configuration of a partition decides how many threads it can create: the
+        standard has a limit left out that is not known when an application is
+        compiled.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -125,6 +131,27 @@
       <para>Not applicable: met by the declarations of
         <literal>&lt;limits.h&gt;</literal> and by the options of the compiler,
         not implemented by a function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_005</phrase></title>
+    <para><literal>PTHREAD_STACK_MIN</literal>, the least size of the stack of a
+      thread, shall be 4096 bytes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves it to the implementation. A thread that calls
+        <literal>printf()</literal> needs nearly as much.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
     </formalpara>
   </section>
 </chapter>

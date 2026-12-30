@@ -20,7 +20,7 @@
     </Schedule>
 
     <!-- Each partition has both ends of its channels: nobody else creates
-         the ports. -->
+         the ports. With the last channel, P1 tells P2 that it ends. -->
     <Connection_Table>
         <Channel>
             <Source>
@@ -52,6 +52,14 @@
             </Source>
             <Destination>
                 <Standard_Partition PartitionName="P2" PortName="SIN" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="END_OUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="END_IN" />
             </Destination>
         </Channel>
     </Connection_Table>

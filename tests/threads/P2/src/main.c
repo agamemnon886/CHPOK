@@ -32,6 +32,10 @@
 	NORMAL mode, FIRST tries to create a process, ports and an error handler,
 	and to configure the one that is there: all this has to be refused, while
 	P1 may do it.
+
+	Then FIRST waits for the message of P1 that its main() returns. A thread
+	of P1 that still runs after that writes a line with "FAIL": so FIRST waits
+	a little longer before it ends the test.
 */
 
 /*
@@ -49,6 +53,7 @@
 #include <arinc653/queueing.h>
 #include <arinc653/sampling.h>
 #include <arinc653/error.h>
+#include "../../threads.h"
 
 #define STACK_BYTES 8192
 #define FIRST_PRIORITY 20
@@ -56,7 +61,10 @@
 // The largest message, and how many a queue holds, as in config.xml.
 #define PORT_BYTES 8
 #define PORT_MESSAGES 4
-#define PORT_REFRESH 10000000000LL
+#define PORT_REFRESH (10 * SECOND)
+
+// The port for the message of P1.
+static QUEUING_PORT_ID_TYPE end_port;
 
 static int32_t fails;
 
@@ -103,6 +111,8 @@ static PROCESS_ID_TYPE create(const char *name, void (*entry)(void),
 
 static void first(void)
 {
+    APEX_BYTE message[END_BYTES];
+    MESSAGE_SIZE_TYPE length = 0;
     QUEUING_PORT_ID_TYPE port = 0;
     SAMPLING_PORT_ID_TYPE sampling_port = 0;
     PROCESS_ID_TYPE pid;
@@ -130,6 +140,11 @@ static void first(void)
                             &ret);
     check_ret("SRQ_JET_HM_006: CONFIGURE_ERROR_HANDLER() in NORMAL mode", ret,
               INVALID_MODE);
+
+    RECEIVE_QUEUING_MESSAGE(end_port, INFINITE_TIME_VALUE, message, &length,
+                            &ret);
+    check_ret("the message of P1 that its main() returns", ret, NO_ERROR);
+    TIMED_WAIT(2 * END_FRAMES * MAJOR_FRAME, &ret);
     (void) printf("P2 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
 }
@@ -146,6 +161,9 @@ void main(void)
     CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, STACK_BYTES,
                          &ret);
     check_ret("CREATE_ERROR_HANDLER() before NORMAL mode", ret, NO_ERROR);
+    CREATE_QUEUING_PORT(END_IN, END_BYTES, END_MESSAGES, DESTINATION, FIFO,
+                        &end_port, &ret);
+    check_ret("CREATE_QUEUING_PORT() before NORMAL mode", ret, NO_ERROR);
     SET_PARTITION_MODE(NORMAL, &ret);
     check_ret("SET_PARTITION_MODE()", ret, NO_ERROR);
     STOP_SELF();

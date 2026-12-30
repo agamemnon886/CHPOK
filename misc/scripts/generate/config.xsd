@@ -37,6 +37,9 @@
 
   Modified by Kirill Brazhnikov, 2026-12-27: the attributes Environment,
   MainStack and Stacks of a partition.
+
+  Modified by Kirill Brazhnikov, 2026-12-30: what they mean for a POSIX
+  partition, whose main() runs in a thread.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -200,9 +203,10 @@
             <!-- true: a system partition, which uses jetos/syspart. The
                  Makefile has to name it in SYSTEM_PARTITIONS, too. -->
             <xs:attribute name="System" type="Boolean"/>
-            <!-- POSIX: the partition may create processes, ports and its error
-                 handler in the mode NORMAL, too. ARINC653, also without the
-                 attribute: only before. -->
+            <!-- POSIX: main() runs in a thread, in the mode NORMAL, in which
+                 the partition may create threads, ports and its error handler.
+                 ARINC653, also without the attribute: main() runs before the
+                 mode NORMAL, and the partition may create them only there. -->
             <xs:attribute name="Environment" type="Environment"/>
           </xs:complexType>
         </xs:element>
@@ -210,10 +214,11 @@
         <!-- Bytes: the memory for the code and the variables. Heap: how much
              the partition itself takes from the heap (malloc(), ...). The
              memory for the objects below and the stacks come on top of that.
-             MainStack: the stack of the main process, 8 KiB without the
-             attribute. Stacks: the memory for all stacks together, also those
-             of the main process and of the error handler. Without the
-             attribute, it is MainStack and 8 KiB for each other process. -->
+             MainStack: the stack on which main() runs, 8 KiB without the
+             attribute. Stacks: the memory for all stacks together, also that of
+             main(), that of the error handler and, in a POSIX partition, the
+             8 KiB on which it starts. Without the attribute, there are 8 KiB
+             for the error handler and for each process of <Threads>. -->
         <xs:element name="Memory">
           <xs:complexType>
             <xs:attribute name="Bytes" type="Size" use="required"/>
@@ -223,7 +228,8 @@
           </xs:complexType>
         </xs:element>
 
-        <!-- The processes, without the main process and the error handler. -->
+        <!-- The processes or threads, without the one that runs main() and the
+             error handler. -->
         <xs:element name="Threads" type="Objects"/>
         <xs:element name="ARINC653_Buffers" type="MessageObjects"/>
         <xs:element name="ARINC653_Blackboards" type="MessageObjects"/>

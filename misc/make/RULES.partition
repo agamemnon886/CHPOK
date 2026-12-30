@@ -33,6 +33,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the rules of a partition were in
 # project.mk, as a template for make to evaluate.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: the function at which the partition
+# starts depends on its environment.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -62,7 +65,8 @@ LDFLAGS := $(COMMON_LDFLAGS) $(PARTITION_LDFLAGS)
 all: $(DIR)/part_stripped.elf
 
 # deployment.c comes first: deployment.py finds what doesn't agree with
-# config.xml.
+# config.xml. It also writes the file entry, an option of the linker (-e): a
+# POSIX partition starts at another function than the linker script says.
 $(DIR)/deployment.c: $(PARTITION)/config.xml $(DIR)/options
 	$(call say,GEN,$@)
 	$(Q)python3 $(SCRIPTS)/generate/deployment.py partition \
@@ -81,7 +85,8 @@ $(DIR)/part.elf: $(OBJECTS) $(LIBRARIES) $(LDSCRIPT) $(DIR)/link $(CHECKS)
 	$(Q)rm -f $@ $@.map
 	$(Q)$(CONSTRUCTS) $(OBJECTS:.o=.d)
 	$(Q)$(ELFCHECK) --libraries $(LIBRARIES)
-	$(Q)$(call link,$(OBJECTS) $(LIBRARIES))
+	$(Q)$(call link,$(OBJECTS) $(LIBRARIES)) \
+		@$(patsubst $(ROOT)/%,%,$(DIR))/entry
 	$(Q)$(ELFCHECK) $(ELFCHECK_FLAGS) $@
 $(DIR)/part_stripped.elf: $(DIR)/part.elf
 	$(call say,STRIP,$@)

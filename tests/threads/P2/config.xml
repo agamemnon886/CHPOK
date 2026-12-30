@@ -19,6 +19,8 @@
                        Direction="SOURCE" MaxNbMessage="4" />
         <Queueing_Port Name="QIN" MaxMessageSize="8"
                        Direction="DESTINATION" MaxNbMessage="4" />
+        <Queueing_Port Name="END_IN" MaxMessageSize="4"
+                       Direction="DESTINATION" MaxNbMessage="1" />
         <Sampling_Port Name="SOUT" MaxMessageSize="8"
                        Direction="SOURCE" Refresh="10s" />
         <Sampling_Port Name="SIN" MaxMessageSize="8"

@@ -39,6 +39,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: a message names the file that
  * has the options of the compiler now. The comments use the present names of
  * the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: PTHREAD_STACK_MIN and
+ * _POSIX_THREAD_THREADS_MAX.
  */
 
 /*
@@ -239,6 +242,15 @@
 #define NL_ARGMAX 32
 
 /**
+ * @macroname PTHREAD_STACK_MIN
+ *
+ * @description
+ * The least size of the stack of a thread, in bytes. A thread that calls
+ * printf() needs nearly as much (make stack-report).
+ */
+#define PTHREAD_STACK_MIN 4096
+
+/**
  * @macroname SSIZE_MAX
  *
  * @description
@@ -281,6 +293,17 @@
  * The least value that the standard allows for @p{SSIZE_MAX}: 32,767.
  */
 #define _POSIX_SSIZE_MAX 32767
+
+/**
+ * @macroname _POSIX_THREAD_THREADS_MAX
+ *
+ * @description
+ * How many threads an application of the standard can rely on: 64. A POSIX
+ * partition can create as many as its configuration says (Threads in
+ * config.xml), so PTHREAD_THREADS_MAX, the number of the implementation, is
+ * not defined.
+ */
+#define _POSIX_THREAD_THREADS_MAX 64
 
 /**
  * @macroname _POSIX_TZNAME_MAX
