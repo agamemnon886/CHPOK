@@ -85,6 +85,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: there is always a 0 behind the
  * name of a process, also if it has all 30 characters: it is printed as a
  * string.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: user_stack_addr, the address of a
+ * stack that the partition gives itself.
  */
 
 #ifndef POK_THREAD_H
@@ -466,6 +469,12 @@ typedef struct pok_thread {
      * Size of the user space stack.
      */
     uint32_t            user_stack_size;
+
+    /**
+     * The lowest address of the user space stack, if the partition gives the
+     * memory for it, or NULL.
+     */
+    void* JET_USER        user_stack_addr;
 
     /**
      *  Linkage in the @p eligible_threads in partition.

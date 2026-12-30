@@ -97,6 +97,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: jet_partition_may_create(): a
  * POSIX partition creates its processes, its ports and its error handler in
  * NORMAL mode, too.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: the stack of the main process
+ * comes from the memory for the stacks of the partition (user_stack_addr).
  */
 
 /**
@@ -430,9 +433,9 @@ static void thread_init(pok_thread_t* t)
  *   @p{threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}, @p entry to @p main_entry,
  *   @p base_priority to 0, @p period and @p time_capacity to
  *   @p{POK_TIME_INFINITY}, @p deadline to @p{DEADLINE_SOFT}, @p name to
- *   @p{"main"} (@p strncpy() with @p{MAX_NAME_LENGTH}) and @p user_stack_size
- *   to @p main_user_stack_size of the partition, call @p thread_create() once
- *   with that thread, and set @p nthreads_used to
+ *   @p{"main"} (@p strncpy() with @p{MAX_NAME_LENGTH}), @p user_stack_size to
+ *   @p main_user_stack_size of the partition and @p user_stack_addr to NULL,
+ *   call @p thread_create() once with that thread, and set @p nthreads_used to
  *   @p{POK_PARTITION_ARINC_MAIN_THREAD_ID} plus 1.
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_04}
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}: If
@@ -543,21 +546,23 @@ static void thread_init(pok_thread_t* t)
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
  * 28. Set @p{thread_main->user_stack_size} to @p{part->main_user_stack_size}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 29. If @p{thread_create(thread_main)} is false:
+ * 29. Set @p{thread_main->user_stack_addr} to @p NULL.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * 30. If @p{thread_create(thread_main)} is false:
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08},
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
  *     1. Use the macro @p unreachable().
  *        @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
- * 30. Set @p{part->nthreads_used} to
+ * 31. Set @p{part->nthreads_used} to
  *     @p{POK_PARTITION_ARINC_MAIN_THREAD_ID + 1U}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 31. Set @p{part->kshd->current_thread_id} to @p{JET_THREAD_ID_NONE}.
+ * 32. Set @p{part->kshd->current_thread_id} to @p{JET_THREAD_ID_NONE}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 32. Set @p{part->kshd->max_n_threads} to @p{part->nthreads}.
+ * 33. Set @p{part->kshd->max_n_threads} to @p{part->nthreads}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 33. Set @p{part->kshd->partition_mode} to @p{part->mode}.
+ * 34. Set @p{part->kshd->partition_mode} to @p{part->mode}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 34. Call @p sched_arinc_start().
+ * 35. Call @p sched_arinc_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
@@ -657,6 +662,7 @@ static void partition_arinc_start(void)
 	thread_main->deadline = DEADLINE_SOFT;
 	(void) strncpy(thread_main->name, main_thread_name, MAX_NAME_LENGTH);
 	thread_main->user_stack_size = part->main_user_stack_size;
+	thread_main->user_stack_addr = NULL;
 
     if(!thread_create(thread_main)) {
     	unreachable(); // Configurator should check stack size for main thread.

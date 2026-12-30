@@ -114,6 +114,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: pok_thread_create() creates
  * processes in a POSIX partition in NORMAL mode, too, and no other process of
  * the partition runs meanwhile.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: pok_thread_create() takes a stack
+ * in memory that the partition gives, and pok_thread_get_status() returns its
+ * address.
  */
 
 /**
@@ -368,7 +372,8 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *         bad address; EAGAIN if the partition has as many processes as its
  *         configuration gives; ERANGE
  *         for a bad priority or time capacity; EFAULT for an entry point
- *         outside the partition's code; EINVAL for a bad period; EEXIST for a
+ *         outside the partition's code or for a stack that the partition
+ *         may not write to; EINVAL for a bad period; EEXIST for a
  *         name in use; ENOMEM if the stack can't be allocated.
  *
  * @globals
@@ -393,13 +398,15 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   create (it is not in @p{NORMAL} mode or is a POSIX partition), may read
  *   @p attr and @p name and write @p thread_id, and has fewer processes than
  *   its configuration gives, the attributes are valid, no other process of the
- *   partition has the name and a stack of the size given is left,
- *   @p pok_thread_create() shall create a process with the name, entry point,
- *   priority, period, time capacity, deadline and stack size given, store its
- *   identifier at @p thread_id and return @p{EOK}.
+ *   partition has the name and a stack of the size given is left or the
+ *   attributes give the memory for it, @p pok_thread_create() shall create a
+ *   process with the name, entry point, priority, period, time capacity,
+ *   deadline and stack size given, store its identifier at @p thread_id and
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_001, SRQ_JET_PART_020}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_06,
- *     LLRQ_THREAD_POK_THREAD_CREATE_14, LLRQ_THREAD_POK_THREAD_CREATE_16}
+ *     LLRQ_THREAD_POK_THREAD_CREATE_14, LLRQ_THREAD_POK_THREAD_CREATE_16,
+ *     LLRQ_THREAD_POK_THREAD_CREATE_18}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_02}: If the current partition may
  *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and has fewer
  *   processes than its configuration gives, the addresses are valid, and the
@@ -446,9 +453,9 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   @traced_from{SRQ_JET_THR_014}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_13}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_08}: If the arguments are valid, no
- *   other process of the current partition has the name and no stack of the
- *   size given is left, @p pok_thread_create() shall return
- *   @p{ENOMEM} without creating a process.
+ *   other process of the current partition has the name, no stack of the size
+ *   given is left and the attributes don't give the memory for one,
+ *   @p pok_thread_create() shall return @p{ENOMEM} without creating a process.
  *   @traced_from{SRQ_JET_MEM_008}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_15}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_09}: If the current partition may
@@ -466,6 +473,23 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   created or refused.
  *   @traced_from{SRQ_JET_PART_021}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_17}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_11}: If @p stack_addr of the
+ *   attributes is not NULL, the process that @p pok_thread_create() creates
+ *   shall have the @p stack_size bytes from this address on as its stack, and
+ *   nothing from the memory for the stacks of the partition.
+ *   @traced_from{SRQ_JET_MEM_025}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_14,
+ *     LLRQ_THREAD_POK_THREAD_CREATE_18}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_12}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and has fewer
+ *   processes than its configuration gives, the addresses are valid, the
+ *   attributes but those of the stack are valid, the entry point is in code
+ *   that the partition can execute, @p stack_addr of the attributes is not
+ *   NULL, and @p stack_size is 0 or the partition may not write so many bytes
+ *   there, @p pok_thread_create() shall return @p{EFAULT} without creating a
+ *   process.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_MEM_025}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_19}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_01}: If @p jet_partition_may_create()
@@ -520,15 +544,16 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   @p jet_check_access_exec() returns false for @p entry,
  *   @p pok_thread_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_09}
- * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_13}: If @p jet_check_access_exec()
- *   returns true, @p pok_thread_create() shall copy the @p{MAX_NAME_LENGTH}
- *   bytes of the name to @p name of the thread with @p memcpy(), and return
+ * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_13}: If @p user_stack_addr is NULL, or
+ *   @p user_stack_size is not 0 and @p jet_user_to_kernel() returns an address
+ *   for both, @p pok_thread_create() shall copy the @p{MAX_NAME_LENGTH} bytes
+ *   of the name to @p name of the thread with @p memcpy(), and return
  *   @p{EEXIST} if @p find_thread() returns a thread for it.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_07}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_14}: If @p find_thread() returns NULL,
- *   @p pok_thread_create() shall set @p user_stack_size of the thread to
- *   @p stack_size of @p attr and call @p thread_create() once with the thread.
- *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_01}
+ *   @p pok_thread_create() shall call @p thread_create() once with the thread.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_01,
+ *     HLRQ_THREAD_POK_THREAD_CREATE_11}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_15}: If @p find_thread() returns NULL
  *   and @p thread_create() returns false, @p pok_thread_create() shall return
  *   @p{ENOMEM}.
@@ -542,6 +567,17 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   @p pok_preemption_local_disable() once before it reads @p nthreads_used,
  *   and @p pok_preemption_local_enable() once before it returns.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_10}
+ * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_18}: If @p jet_check_access_exec()
+ *   returns true, @p pok_thread_create() shall set @p user_stack_addr and
+ *   @p user_stack_size of the thread to @p stack_addr and @p stack_size of
+ *   @p attr.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_01,
+ *     HLRQ_THREAD_POK_THREAD_CREATE_11}
+ * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_19}: If @p user_stack_addr of the
+ *   thread is then not NULL, and @p user_stack_size is 0 or
+ *   @p jet_user_to_kernel() returns NULL for both, @p pok_thread_create() shall
+ *   return @p{EFAULT}.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_12}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -615,29 +651,37 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_12}
  *     1. Set @p ret to @p{EFAULT}.
  *     2. Go to the label @p out.
- * 24. Call @p memcpy() with the arguments @p{t->name}, @p k_name and
+ * 24. Set @p{t->user_stack_addr} to @p{k_attr->stack_addr}.
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_18}
+ * 25. Set @p{t->user_stack_size} to @p{k_attr->stack_size}.
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_18}
+ * 26. If @p{t->user_stack_addr} is not NULL, and @p{t->user_stack_size} is
+ *     equal to @p{0U} or
+ *     @p{jet_user_to_kernel(t->user_stack_addr, t->user_stack_size)} is NULL:
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_19}
+ *     1. Set @p ret to @p{EFAULT}.
+ *     2. Go to the label @p out.
+ * 27. Call @p memcpy() with the arguments @p{t->name}, @p k_name and
  *     @p{MAX_NAME_LENGTH}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13}
- * 25. If @p{find_thread(t->name)} is not NULL:
+ * 28. If @p{find_thread(t->name)} is not NULL:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13}
  *     1. Set @p ret to @p{EEXIST}.
  *     2. Go to the label @p out.
- * 26. Set @p{t->user_stack_size} to @p{k_attr->stack_size}.
- *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_14}
- * 27. If @p{thread_create(t)} is false:
+ * 29. If @p{thread_create(t)} is false:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_14},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
  *     1. Set @p ret to @p{ENOMEM}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15}
  *     2. Go to the label @p out. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15}
- * 28. Set @p{*k_thread_id} to @p{part->nthreads_used}.
+ * 30. Set @p{*k_thread_id} to @p{part->nthreads_used}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- * 29. Increment @p{part->nthreads_used}.
+ * 31. Increment @p{part->nthreads_used}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- * 30. Set @p ret to @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- * 31. Label @p{out}: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_17}
- * 32. Call @p pok_preemption_local_enable().
+ * 32. Set @p ret to @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
+ * 33. Label @p{out}: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_17}
+ * 34. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_17}
- * 33. Return @p ret. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05},
+ * 35. Return @p ret. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_07},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_08},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_09},
@@ -646,7 +690,8 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_12},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15},
- *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_19}
  *
  * @calls
  * - jet_partition_may_create()
@@ -775,14 +820,23 @@ int32_t pok_thread_create (const char* JET_USER name,
         goto out;
     }
 
+    // The memory of a stack that the partition gives itself.
+    t->user_stack_addr = k_attr->stack_addr;
+    t->user_stack_size = k_attr->stack_size;
+    if ((t->user_stack_addr != NULL) &&
+        ((t->user_stack_size == 0U) ||
+         (jet_user_to_kernel(t->user_stack_addr,
+                             t->user_stack_size) == NULL))) {
+        ret = EFAULT;
+        goto out;
+    }
+
     (void) memcpy(t->name, k_name, MAX_NAME_LENGTH);
 
     if(find_thread(t->name) != NULL) {
         ret = EEXIST;
         goto out;
     }
-
-    t->user_stack_size = k_attr->stack_size;
 
     if(!thread_create(t)) {
         ret = ENOMEM;
@@ -1649,9 +1703,9 @@ int32_t pok_thread_start (pok_thread_id_t id)
  *   addresses, @p pok_thread_get_status() shall copy the @p{MAX_NAME_LENGTH}
  *   bytes of @p name of the thread to the name with @p memcpy(), store its
  *   @p entry at @p entry, and set @p priority, @p period, @p deadline,
- *   @p time_capacity and @p stack_size of @p attributes of the status to its
- *   @p base_priority, @p period, @p deadline, @p time_capacity and
- *   @p user_stack_size.
+ *   @p time_capacity, @p stack_size and @p stack_addr of @p attributes of the
+ *   status to its @p base_priority, @p period, @p deadline, @p time_capacity,
+ *   @p user_stack_size and @p user_stack_addr.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_GET_STATUS_01}
  * - @llrid{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}: @p pok_thread_get_status()
  *   shall then call @p pok_preemption_local_disable(), set @p current_priority
@@ -1720,11 +1774,13 @@ int32_t pok_thread_start (pok_thread_id_t id)
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_05}
  * 15. Set @p{k_status->attributes.stack_size} to @p{t->user_stack_size}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_05}
- * 16. Call @p pok_preemption_local_disable().
+ * 16. Set @p{k_status->attributes.stack_addr} to @p{t->user_stack_addr}.
+ *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_05}
+ * 17. Call @p pok_preemption_local_disable().
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
- * 17. Set @p{k_status->current_priority} to @p{t->priority}.
+ * 18. Set @p{k_status->current_priority} to @p{t->priority}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
- * 18. If @p{t->state} is equal to @p{POK_STATE_RUNNABLE}:
+ * 19. If @p{t->state} is equal to @p{POK_STATE_RUNNABLE}:
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_07},
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_08},
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_09}
@@ -1736,17 +1792,17 @@ int32_t pok_thread_start (pok_thread_id_t id)
  *        1. Set @p{k_status->state} to @p{POK_STATE_RUNNING}.
  *     3. Otherwise: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_09}
  *        1. Set @p{k_status->state} to @p{t->state}.
- * 19. Otherwise: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_10}
+ * 20. Otherwise: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_10}
  *     1. Set @p{k_status->state} to @p{t->state}.
- * 20. If @p{pok_time_is_infinity(t->time_capacity)} is true:
+ * 21. If @p{pok_time_is_infinity(t->time_capacity)} is true:
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_11}
  *     1. Set @p{k_status->deadline_time} to @p{POK_TIME_INFINITY}.
- * 21. Otherwise: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_12}
+ * 22. Otherwise: @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_12}
  *     1. Set @p{k_status->deadline_time} to
  *        @p{t->thread_deadline_event.timepoint}.
- * 22. Call @p pok_preemption_local_enable().
+ * 23. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
- * 23. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
+ * 24. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_GET_STATUS_06}
  *
  * @calls
  * - get_thread_by_id()
@@ -1789,6 +1845,7 @@ int32_t pok_thread_get_status (pok_thread_id_t id,
 	k_status->attributes.deadline = t->deadline;
 	k_status->attributes.time_capacity = t->time_capacity;
 	k_status->attributes.stack_size = t->user_stack_size;
+	k_status->attributes.stack_addr = t->user_stack_addr;
 
     pok_preemption_local_disable();
 

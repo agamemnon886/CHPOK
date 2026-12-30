@@ -99,6 +99,9 @@
  * also in GET_PROCESS_STATUS). They narrowed it to the thread ID of the kernel,
  * which has 8 bits: STOP() with the identifier of a process plus 256 stopped
  * this process.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: CREATE_PROCESS() leaves the memory
+ * for the stack to the kernel (stack_addr).
  */
 
 /**
@@ -430,10 +433,11 @@ void GET_PROCESS_STATUS (
  *    2. Return.
  * 8. Set @p core_attr.time_capacity to @p{ATTRIBUTES->TIME_CAPACITY}.
  * 9. Set @p core_attr.stack_size to @p{ATTRIBUTES->STACK_SIZE}.
- * 10. Call @p pok_thread_create() with the arguments @p{ATTRIBUTES->NAME},
+ * 10. Set @p core_attr.stack_addr to @p NULL.
+ * 11. Call @p pok_thread_create() with the arguments @p{ATTRIBUTES->NAME},
  *     @p{ATTRIBUTES->ENTRY_POINT}, the address of @p core_attr and the address
  *     of @p core_process_id, and store the result in @p core_ret.
- * 11. Depending on @p{core_ret}:
+ * 12. Depending on @p{core_ret}:
  *     1. Case @p{MAP_ERROR(EOK, NO_ERROR)}:
  *        1. Use the macro @p MAP_ERROR() with the arguments @p{EOK}
  *           and @p{NO_ERROR}.
@@ -466,9 +470,9 @@ void GET_PROCESS_STATUS (
  *        1. Use the macro @p MAP_ERROR_DEFAULT() with the argument
  *           @p{INVALID_PARAM}.
  *        2. Leave the switch.
- * 12. If @p core_ret is not equal to @p{EOK}:
+ * 13. If @p core_ret is not equal to @p{EOK}:
  *     1. Return.
- * 13. Set @p{*PROCESS_ID} to @p{(PROCESS_ID_TYPE) core_process_id + 1}.
+ * 14. Set @p{*PROCESS_ID} to @p{(PROCESS_ID_TYPE) core_process_id + 1}.
  *
  * @calls
  * - pok_thread_create()
@@ -506,6 +510,7 @@ void CREATE_PROCESS (
     }
     core_attr.time_capacity = ATTRIBUTES->TIME_CAPACITY;
     core_attr.stack_size = ATTRIBUTES->STACK_SIZE;
+    core_attr.stack_addr = NULL;
     core_ret = pok_thread_create (ATTRIBUTES->NAME, ATTRIBUTES->ENTRY_POINT,
         &core_attr, &core_process_id);
     switch (core_ret) {

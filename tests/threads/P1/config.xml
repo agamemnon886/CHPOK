@@ -9,10 +9,11 @@
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
     <!-- Stacks: 16 KiB for the main process, 8 KiB for the error handler and
          for each of 6 processes, 32 KiB for BIG, and 16 bytes for each of 61
-         processes that never start: 107472 bytes, rounded up to 105 KiB. -->
+         processes that never start: 107472 bytes, rounded up to 105 KiB. OWN
+         has a stack in the memory for the variables. -->
     <Memory Bytes="300K" MainStack="16K" Stacks="105K" />
-    <!-- 61 processes that never start, and 7 others. -->
-    <Threads Count="68" />
+    <!-- 61 processes that never start, and 8 others. -->
+    <Threads Count="69" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />

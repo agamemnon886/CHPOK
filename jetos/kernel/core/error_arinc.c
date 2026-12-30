@@ -102,6 +102,9 @@
  * other one splits; the partition waits for the console with interrupts
  * enabled. A POSIX partition creates and configures its error handler in
  * NORMAL mode, too; no other process of the partition runs meanwhile.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: the stack of the error handler
+ * comes from the memory for the stacks of the partition (user_stack_addr).
  */
 
 /**
@@ -338,8 +341,9 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  *   @p name to @p{"Error_Handler"} (@p strncpy() with @p{MAX_NAME_LENGTH}),
  *   @p entry to @p entry, @p base_priority to @p{ERROR_THREAD_PRIORITY},
  *   @p period and @p time_capacity to @p{POK_TIME_INFINITY}, @p deadline to
- *   @p{DEADLINE_SOFT} and @p user_stack_size to @p stack_size, and call
- *   @p thread_create() once with that thread.
+ *   @p{DEADLINE_SOFT}, @p user_stack_size to @p stack_size and
+ *   @p user_stack_addr to NULL, and call @p thread_create() once with that
+ *   thread.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}: If @p thread_create()
  *   returns false, @p pok_error_thread_create() shall return
@@ -395,23 +399,25 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
  * 13. Set @p{t->user_stack_size} to @p stack_size.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 14. If @p{thread_create(t)} is false:
+ * 14. Set @p{t->user_stack_addr} to @p NULL.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
+ * 15. If @p{thread_create(t)} is false:
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05},
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
  *     1. Set @p ret to @p{ENOMEM}.
  *     2. Go to the label @p out.
- * 15. Set @p{part->kshd->error_thread_id} to @p{part->nthreads_used}.
+ * 16. Set @p{part->kshd->error_thread_id} to @p{part->nthreads_used}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 16. Increment @p{part->nthreads_used}.
+ * 17. Increment @p{part->nthreads_used}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 17. Set @p{part->thread_error} to @p t.
+ * 18. Set @p{part->thread_error} to @p t.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 18. Set @p ret to @p{EOK}.
+ * 19. Set @p ret to @p{EOK}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 19. Label @p{out}: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- * 20. Call @p pok_preemption_local_enable().
+ * 20. Label @p{out}: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 21. Call @p pok_preemption_local_enable().
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
- * 21. Return @p ret. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02},
+ * 22. Return @p ret. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02},
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03},
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05},
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
@@ -462,6 +468,7 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
     t->time_capacity = POK_TIME_INFINITY; // TODO: support deadline for error handler
     t->deadline = DEADLINE_SOFT;
     t->user_stack_size = stack_size;
+    t->user_stack_addr = NULL;
 
     if(!thread_create(t)) {
         ret = ENOMEM;

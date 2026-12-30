@@ -384,7 +384,8 @@
         HLRQ_UACCESS_ARM64_JA_USER_TO_KERNEL_SPACE_02
         HLRQ_UACCESS_ARM64_JA_USER_TO_KERNEL_RO_SPACE_02
         HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_SPACE_02
-        HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02</para>
+        HLRQ_UACCESS_X86_64_JA_USER_TO_KERNEL_RO_SPACE_02
+        HLRQ_THREAD_POK_THREAD_CREATE_12</para>
     </formalpara>
   </section>
 
@@ -472,7 +473,8 @@
         HLRQ_PORT_POK_PORT_SAMPLING_READ_06
         HLRQ_PORT_POK_PORT_SAMPLING_STATUS_03
         HLRQ_THREAD_POK_THREAD_DELAYED_START_03
-        HLRQ_THREAD_POK_THREAD_GET_STATUS_03</para>
+        HLRQ_THREAD_POK_THREAD_GET_STATUS_03
+        HLRQ_THREAD_POK_THREAD_CREATE_12</para>
     </formalpara>
   </section>
 
@@ -524,9 +526,10 @@
 
   <section xml:id="SRQ_JET_MEM_008" role="requirement">
     <title><phrase role="srq">SRQ_JET_MEM_008</phrase></title>
-    <para>JetOS shall allocate the stack of each process of a partition
-    from the stack area of the partition, with the size given when the
-    process is created, aligned as the processor requires.</para>
+    <para>JetOS shall allocate the stack of each process of a partition,
+    unless the partition gives the memory for it, from the stack area of the
+    partition, with the size given when the process is created, aligned as
+    the processor requires.</para>
     <formalpara>
       <title>Rationale</title>
       <para>Stacks come from memory that the partition owns, and a
@@ -545,6 +548,28 @@
         HLRQ_THREAD_POK_THREAD_CREATE_08
         HLRQ_THREAD_INTERNAL_THREAD_CREATE_02
         HLRQ_SPACE_JA_USTACK_ALLOC_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_025" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_025</phrase></title>
+    <para>JetOS shall use the memory that a partition gives for the stack of a
+    process which it creates, if the partition may write to all of it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread of POSIX can have a stack that the application gives
+      (<literal>pthread_attr_setstack()</literal>). ARINC 653 has no such
+      attribute.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_CREATE_11
+        HLRQ_THREAD_POK_THREAD_CREATE_12
+        HLRQ_THREAD_INTERNAL_THREAD_CREATE_03</para>
     </formalpara>
   </section>
 

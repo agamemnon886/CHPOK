@@ -83,6 +83,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: a thread can have a stack in
+ * memory that the partition gives.
  */
 
 /**
@@ -108,10 +111,12 @@
  *
  * @description
  * Initializes a thread whose name, entry, priority, period, time capacity,
- * deadline and stack size are set already: allocates its user stack and puts it
- * in the STOPPED state, in no queue. Sets the fields of its shared data that
- * the libraries read: for the main process and the error handler, which aren't
- * started by START or DELAYED_START, nothing else does it.
+ * deadline, stack size and stack address are set already: allocates its user
+ * stack, unless the partition gives the memory for it (the caller has checked
+ * this memory), and puts it in the STOPPED state, in no queue. Sets the fields
+ * of its shared data that the libraries read: for the main process and the
+ * error handler, which aren't started by START or DELAYED_START, nothing else
+ * does it.
  *
  * @params
  * @table
@@ -133,32 +138,42 @@
  *
  * @hlr
  * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: If a user stack of the size
- *   of the process is left, @p thread_create() shall make the process a
- *   created, stopped (@p{POK_STATE_STOPPED}) process with that stack, in no
- *   queue, and return @p{TRUE}.
+ *   of the process is left and the partition gives no memory for its stack,
+ *   @p thread_create() shall make the process a created, stopped
+ *   (@p{POK_STATE_STOPPED}) process with that stack, in no queue, and return
+ *   @p{TRUE}.
  *   @traced_from{SRQ_JET_THR_001, SRQ_JET_MEM_008}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01,
  *     LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_02}: If no user stack of the size
- *   of the process is left, @p thread_create() shall return @p{FALSE} without
- *   creating the process.
+ *   of the process is left and the partition gives no memory for its stack,
+ *   @p thread_create() shall return @p{FALSE} without creating the process.
  *   @traced_from{SRQ_JET_MEM_008}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_03}: If the partition gives the
+ *   memory for the stack of the process, @p thread_create() shall make the
+ *   process a created, stopped (@p{POK_STATE_STOPPED}) process whose stack
+ *   begins at the end of this memory, rounded down to a multiple of 16, in no
+ *   queue, and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_THR_001, SRQ_JET_MEM_025}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03,
+ *     LLRQ_THREAD_INTERNAL_THREAD_CREATE_04}
  *
  * @llr
- * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: @p thread_create() shall set
- *   @p init_stack_addr of @p t to the result of @p ja_ustack_alloc() for
- *   @p space_id of the base partition of @p{current_partition_arinc} and
- *   @p user_stack_size of @p t.
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: If @p user_stack_addr of
+ *   @p t is NULL, @p thread_create() shall set @p init_stack_addr of @p t to
+ *   the result of @p ja_ustack_alloc() for @p space_id of the base partition of
+ *   @p{current_partition_arinc} and @p user_stack_size of @p t.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
- * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}: If that result is 0,
- *   @p thread_create() shall return @p{FALSE} and change nothing else.
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}: If @p user_stack_addr of
+ *   @p t is NULL and that result is 0, @p thread_create() shall return
+ *   @p{FALSE} and change nothing else.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
- * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}: If that result is not 0,
- *   @p thread_create() shall set @p msection_count and
- *   @p thread_kernel_flags to 0, @p msection_entering to NULL and @p priority
- *   to @p base_priority of @p t in the shared data of the thread
- *   (@p{kshd->tshd} plus its index), set @p sp, @p entry_sp_user (with
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}: If @p user_stack_addr of
+ *   @p t is not NULL or that result is not 0, @p thread_create() shall set
+ *   @p msection_count and @p thread_kernel_flags to 0, @p msection_entering to
+ *   NULL and @p priority to @p base_priority of @p t in the shared data of the
+ *   thread (@p{kshd->tshd} plus its index), set @p sp, @p entry_sp_user (with
  *   @p{POK_NEEDS_GDB}), @p donate_target, @p first_donator and @p next_donator
  *   of @p relations_stop, and @p msection_entering of @p t to NULL, its
  *   @p priority to its @p base_priority, its @p state to @p{POK_STATE_STOPPED}
@@ -166,17 +181,30 @@
  *   @p{thread_deadline_event} and @p{thread_delayed_event} and
  *   @p INIT_LIST_HEAD() for @p{wait_elem}, @p eligible_elem and @p error_elem,
  *   and return @p{TRUE}.
- *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01,
+ *     HLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_04}: If @p user_stack_addr of
+ *   @p t is not NULL, @p thread_create() shall set @p init_stack_addr of @p t
+ *   to @p user_stack_addr plus @p user_stack_size of @p t, rounded down to a
+ *   multiple of @p{JA_STACK_ALIGN}, and not call @p ja_ustack_alloc().
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
- * 2. Call @p ja_ustack_alloc() with the arguments @p{part->base_part.space_id}
- *    and @p{t->user_stack_size}, and store the result in
- *    @p{t->init_stack_addr}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
- * 3. If @p{t->init_stack_addr} is equal to @p{0U}:
+ * 2. If @p{t->user_stack_addr} is NULL:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01},
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
- *    1. Return @p{FALSE}.
+ *    1. Call @p ja_ustack_alloc() with the arguments
+ *       @p{part->base_part.space_id} and @p{t->user_stack_size}, and store the
+ *       result in @p{t->init_stack_addr}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}
+ *    2. If @p{t->init_stack_addr} is equal to @p{0U}:
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_02}
+ *       1. Return @p{FALSE}.
+ * 3. Otherwise: @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_04}
+ *    1. Set @p{t->init_stack_addr} to @p{((jet_ustack_t)t->user_stack_addr +
+ *       t->user_stack_size) & ~((jet_ustack_t)JA_STACK_ALIGN - 1U)}.
  * 4. Set @p tshd_t to @p{part->kshd->tshd + (t - part->threads)}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 5. Set @p{tshd_t->msection_count} to @p 0.
@@ -227,12 +255,24 @@ pok_bool_t thread_create(pok_thread_t* t)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
 
-    t->init_stack_addr = ja_ustack_alloc(
-        part->base_part.space_id,
-        t->user_stack_size);
+    if(t->user_stack_addr == NULL) {
+        t->init_stack_addr = ja_ustack_alloc(
+            part->base_part.space_id,
+            t->user_stack_size);
 
-    if(t->init_stack_addr == 0U) {
-        return FALSE;
+        if(t->init_stack_addr == 0U) {
+            return FALSE;
+        }
+    }
+    else {
+        /*
+         * MISRA C:2025 Rule 11.6 deviation: the partition gives the lowest
+         * address of the stack. It begins at its end, which is computed as an
+         * integer.
+         */
+        t->init_stack_addr =
+            ((jet_ustack_t)t->user_stack_addr + t->user_stack_size) &
+            ~((jet_ustack_t)JA_STACK_ALIGN - 1U);
     }
 
     // Initialize thread shared data

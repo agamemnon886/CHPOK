@@ -37,6 +37,8 @@
 	  LOW       has a lower one: it runs when FIRST waits
 	  PERIODIC  runs in several periods
 	  BIG       has a stack of 32 KiB
+	  OWN       has a stack in an array of the application, which only the
+	            kernel's own service can give it: ARINC 653 can't
 	  ports     a queue and a sampling channel, with both ends in P1
 	  error handler
 	            gets an application error
@@ -58,6 +60,7 @@
 	function of a process as a SYSTEM_ADDRESS_TYPE.
 */
 
+#include <stdalign.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -78,6 +81,12 @@
 #define ALL_STACKS_BYTES (105U * KIB)
 #define STACK_BYTES (8U * KIB)
 #define BIG_STACK_BYTES (32U * KIB)
+// The stack of OWN: its last bytes aren't used, since a stack begins at a
+// multiple of 16.
+#define OWN_ODD_BYTES 5U
+#define OWN_ALIGNMENT 16U
+// What is in the array before OWN runs.
+#define OWN_FILL 0xa5U
 // A process that never starts doesn't use its stack.
 #define SMALL_STACK_BYTES 16U
 /*
@@ -125,6 +134,9 @@ static volatile int32_t errors;
 static uintptr_t main_variable;
 static uintptr_t big_variable;
 static uintptr_t handler_variable;
+
+static alignas(OWN_ALIGNMENT) uint8_t own_stack[STACK_BYTES];
+static uintptr_t own_variable;
 
 static PROCESS_ID_TYPE racer_pid[RACERS];
 static volatile int32_t racers_created;
@@ -211,7 +223,7 @@ static void periodic(void)
 
 /*
 	Whether a stack has a size: the next stack has to begin so many bytes
-	below it.
+	below it. With the size 0: whether both addresses are near each other.
 
 	MISRA C:2025 Rule 11.4 deviation (the callers): the distance between two
 	stacks is that of two addresses, which are converted to numbers.
@@ -222,7 +234,7 @@ static bool has_size(uintptr_t upper, uintptr_t lower, uintptr_t size)
 {
     uintptr_t distance = upper - lower;
 
-    return (distance > (size - NEAR_BYTES)) &&
+    return ((distance + NEAR_BYTES) > size) &&
            (distance < (size + NEAR_BYTES));
 }
 
@@ -232,6 +244,15 @@ static void big(void)
 
     // MISRA C:2025 Rule 11.4 deviation: see has_size().
     big_variable = (uintptr_t) &variable;
+    STOP_SELF();
+}
+
+static void own(void)
+{
+    int32_t variable = 0;
+
+    // MISRA C:2025 Rule 11.4 deviation: see has_size().
+    own_variable = (uintptr_t) &variable;
     STOP_SELF();
 }
 
@@ -330,6 +351,65 @@ static void test_wrong_arguments(void)
     attr.period = MAJOR_FRAME;
     check("HLRQ_THREAD_POK_THREAD_CREATE_02: periodic, but no time capacity",
           pok_thread_create(name, entry, &attr, &id), ERANGE);
+}
+
+// A process on a stack that the application gives.
+static void test_own_stack(void)
+{
+    static const char name[MAX_NAME_LENGTH] = "OWN";
+    const SYSTEM_ADDRESS_TYPE entry = (SYSTEM_ADDRESS_TYPE) own;
+    pok_thread_attr_t attr = {
+        .priority = HIGH_PRIORITY,
+        .period = INFINITE_TIME_VALUE,
+        .deadline = DEADLINE_SOFT,
+        .time_capacity = INFINITE_TIME_VALUE,
+        .stack_size = 0,
+        .stack_addr = own_stack,
+    };
+    // MISRA C:2025 Rule 11.4 deviation: see has_size().
+    const uintptr_t start = (uintptr_t) own_stack;
+    pok_thread_status_t status;
+    SYSTEM_ADDRESS_TYPE found_entry = NULL;
+    PROCESS_NAME_TYPE found_name;
+    pok_thread_id_t id = 0;
+    RETURN_CODE_TYPE ret;
+
+    check("HLRQ_THREAD_POK_THREAD_CREATE_12: a stack of 0 bytes",
+          pok_thread_create(name, entry, &attr, &id), EFAULT);
+    // More than the partition has behind the array.
+    attr.stack_size = UINT32_MAX;
+    check("HLRQ_THREAD_POK_THREAD_CREATE_12: a stack that is too long",
+          pok_thread_create(name, entry, &attr, &id), EFAULT);
+    attr.stack_size = STACK_BYTES;
+    /*
+        MISRA C:2025 Rule 11.6 deviation: an address that the partition may not
+        write to.
+    */
+    attr.stack_addr = (void *) (uintptr_t) STACK_BYTES;
+    check("HLRQ_THREAD_POK_THREAD_CREATE_12: a stack outside the partition",
+          pok_thread_create(name, entry, &attr, &id), EFAULT);
+
+    (void) memset(own_stack, (int) OWN_FILL, sizeof(own_stack));
+    attr.stack_addr = own_stack;
+    attr.stack_size = STACK_BYTES - OWN_ODD_BYTES;
+    check("SRQ_JET_MEM_025: a process with its own stack",
+          pok_thread_create(name, entry, &attr, &id), EOK);
+    check("HLRQ_THREAD_POK_THREAD_GET_STATUS_01: its status",
+          pok_thread_get_status(id, found_name, &found_entry, &status), EOK);
+    check("the status has the address of the stack",
+          status.attributes.stack_addr == own_stack, true);
+    check("the status has the size of the stack",
+          (int64_t) status.attributes.stack_size,
+          (int64_t) (STACK_BYTES - OWN_ODD_BYTES));
+    START((PROCESS_ID_TYPE) id + 1, &ret);
+    check_ret("START() of OWN", ret, NO_ERROR);
+    check("OWN runs on its own stack",
+          (own_variable > start) && (own_variable < (start + STACK_BYTES)),
+          true);
+    check("the stack begins at the end of the memory",
+          has_size(start + STACK_BYTES, own_variable, 0U), true);
+    check("nothing is written behind the last multiple of 16",
+          own_stack[STACK_BYTES - OWN_ALIGNMENT], OWN_FILL);
 }
 
 static void test_processes(void)
@@ -551,6 +631,7 @@ static void first(void)
           has_size(main_variable, (uintptr_t) &ret, MAIN_STACK_BYTES), true);
 
     test_processes();
+    test_own_stack();
     test_ports();
     test_error_handler();
     test_race();

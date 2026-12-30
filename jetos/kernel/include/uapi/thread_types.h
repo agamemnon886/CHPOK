@@ -28,6 +28,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: pok_thread_attr_t has the address
+ * of a stack that the partition gives itself.
  */
 
 #ifndef JET_UAPI_THREAD_TYPES_H
@@ -91,6 +94,11 @@ typedef struct
      */
     pok_time_t   	time_capacity;
     uint32_t     	stack_size; /**< The size of the stack, in bytes. */
+    /**
+     * The lowest address of the stack, in memory of the partition, or NULL: the
+     * kernel takes the stack from the memory for the stacks of the partition.
+     */
+    void*        	stack_addr;
 } pok_thread_attr_t;
 
 /**
