@@ -565,7 +565,7 @@ headers of the profile:
 | `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `PTHREAD_STACK_MIN`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
-| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, and their attributes (`pthread_attr_...()`), with the policies `SCHED_FIFO` and `SCHED_OTHER`, which works in the same way |
+| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, and their attributes (`pthread_attr_...()`), with the policies `SCHED_FIFO` and `SCHED_OTHER`, which works in the same way |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
@@ -573,7 +573,7 @@ headers of the profile:
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
 | `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `pthread_attr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
-| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the calendar time in UTC, `strftime()` |
+| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clock of the processor time of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()` |
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The

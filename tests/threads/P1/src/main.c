@@ -34,6 +34,7 @@
 	  the attributes of threads (pthread_attr_...())
 	  threads: pthread_create(), pthread_self(), pthread_equal()
 	  pthread_once()
+	  the processor time of threads: pthread_getcpuclockid()
 	  the services of ARINC 653 that create something, which such a partition
 	  may call in NORMAL mode, too
 
@@ -72,6 +73,9 @@
 	MISRA C:2025 Rule 11.1 deviation (this file): ARINC 653 takes the
 	function of a process as a SYSTEM_ADDRESS_TYPE.
 
+	MISRA C:2025 Rule 21.10 deviation (this file): it reads the clocks of
+	<time.h>.
+
 	MISRA C:2025 Rule 21.12 deviation (this file): it checks that a thread
 	starts with the floating-point environment of the one that creates it.
 */
@@ -85,6 +89,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include <errno.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
@@ -99,7 +104,7 @@
 // The stacks, in bytes. The two sizes with KIB are those of config.xml.
 #define KIB 1024U
 #define MAIN_STACK_BYTES (16U * KIB)
-#define ALL_STACKS_BYTES (185U * KIB)
+#define ALL_STACKS_BYTES (193U * KIB)
 #define STACK_BYTES (8U * KIB)
 #define BIG_STACK_BYTES (32U * KIB)
 // The stack of OWN: its last bytes aren't used, since a stack begins at a
@@ -149,6 +154,20 @@
 #define ONCE_THREADS 3
 // A value that an object of type pthread_once_t never has.
 #define ONCE_WRONG (-1)
+/*
+	How long the processor time is measured: ten times the window of P2 is much
+	more than an emulator may be late. A thread that never waits gets the whole
+	window of P1, as in config.xml.
+*/
+#define CPU_FRAMES 10
+#define P1_WINDOW (40 * MILLISECOND)
+#define CPU_TOLERANCE (CPU_FRAMES * (MAJOR_FRAME - P1_WINDOW) / 2)
+/*
+	The number of no thread, 2^32 - 255. If nobody looked whether it is too
+	large, its clock would be CLOCK_MONOTONIC: 256, the clock of the thread 0,
+	plus 2^32 - 255 is 1.
+*/
+#define NO_THREAD 0xffffff01U
 // The name of a check that has a number.
 #define NAME_BYTES 64
 
@@ -194,6 +213,10 @@ static volatile int32_t slow_begun;
 static volatile int32_t slow_ended;
 static volatile int32_t callers_ended;
 static volatile int32_t callers_correct;
+
+// The thread that runs until main() stops it.
+static volatile bool spin_stop;
+static volatile int32_t spin_ended;
 
 static PROCESS_ID_TYPE racer_pid[RACERS];
 static volatile int32_t racers_created;
@@ -451,6 +474,16 @@ static void *once_caller(void *arg)
         callers_correct++;
     }
     callers_ended++;
+    return arg;
+}
+
+// Runs without waiting until main() stops it.
+static void *spin(void *arg)
+{
+    while (!spin_stop) {
+        // Only its processor time counts.
+    }
+    spin_ended++;
     return arg;
 }
 
@@ -795,6 +828,96 @@ static void test_once(void)
     check("  for all of them, the function had ended", callers_correct,
           ONCE_THREADS - 1);
     check("  the function has run once", slow_begun, 1);
+}
+
+// Returns the time of a clock in nanoseconds, or -1 if there is no such clock.
+static int64_t time_of(clockid_t clock_id)
+{
+    struct timespec now;
+    int64_t result = -1;
+
+    if (clock_gettime(clock_id, &now) == 0) {
+        result = ((int64_t) now.tv_sec * SECOND) + now.tv_nsec;
+    }
+    return result;
+}
+
+// Checks a time that was measured over CPU_FRAMES schedules.
+static void check_time(const char *name, int64_t got, int64_t want)
+{
+    bool is_right = (got >= (want - CPU_TOLERANCE)) &&
+                    (got <= (want + CPU_TOLERANCE));
+
+    (void) printf("     %lld ms, %lld ms expected\n",
+                  (long long) (got / MILLISECOND),
+                  (long long) (want / MILLISECOND));
+    check(name, is_right, true);
+}
+
+static void test_cpu_time(void)
+{
+    struct sched_param param = { .sched_priority = LOW_PRIORITY };
+    pthread_t none = { .__id = NO_THREAD };
+    struct timespec res = { .tv_sec = -1, .tv_nsec = -1 };
+    pthread_attr_t attr;
+    pthread_t id = PTHREAD_NULL;
+    clockid_t main_clock = CLOCK_REALTIME;
+    clockid_t its_clock = CLOCK_REALTIME;
+    RETURN_CODE_TYPE ret;
+    int64_t main_time;
+    int64_t start;
+
+    check("SRQ_LIBC_PTHREAD_020: pthread_getcpuclockid() of main()",
+          pthread_getcpuclockid(pthread_self(), &main_clock), 0);
+    check("SRQ_LIBC_TIME_021: clock_getres() of its clock",
+          clock_getres(main_clock, &res), 0);
+    check("  the resolution is 1 ns",
+          ((int64_t) res.tv_sec * SECOND) + res.tv_nsec, 1);
+
+    // main() doesn't wait: it has the processor in each window of P1.
+    main_time = time_of(main_clock);
+    start = time_of(CLOCK_MONOTONIC);
+    while ((time_of(CLOCK_MONOTONIC) - start) < (CPU_FRAMES * MAJOR_FRAME)) {
+        // Only the processor time counts.
+    }
+    check_time("SRQ_LIBC_TIME_023: the time of main(), without P2",
+               time_of(main_clock) - main_time, CPU_FRAMES * P1_WINDOW);
+
+    // The thread has a lower priority than main(): it runs when main() waits.
+    (void) pthread_attr_init(&attr);
+    (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+    (void) pthread_attr_setschedparam(&attr, &param);
+    check("a thread that runs when main() waits",
+          pthread_create(&id, &attr, spin, NULL), 0);
+    check("SRQ_LIBC_PTHREAD_020: pthread_getcpuclockid() of the thread",
+          pthread_getcpuclockid(id, &its_clock), 0);
+    check("SRQ_LIBC_TIME_023: it hasn't run yet", time_of(its_clock), 0);
+    main_time = time_of(main_clock);
+    TIMED_WAIT(CPU_FRAMES * MAJOR_FRAME, &ret);
+    check_time("SRQ_LIBC_TIME_023: the time of the thread, main() waits",
+               time_of(its_clock), CPU_FRAMES * P1_WINDOW);
+    check_time("SRQ_LIBC_TIME_023: the time of main(), which waits",
+               time_of(main_clock) - main_time, 0);
+
+    spin_stop = true;
+    wait_for(&spin_ended, 1);
+    start = time_of(its_clock);
+    TIMED_WAIT(MAJOR_FRAME, &ret);
+    check("SRQ_LIBC_TIME_023: the clock of a thread that has ended",
+          time_of(its_clock) - start, 0);
+
+    // The next place has no thread yet.
+    check("SRQ_LIBC_PTHREAD_020: PTHREAD_NULL has no clock",
+          pthread_getcpuclockid(PTHREAD_NULL, &its_clock), ESRCH);
+    check("SRQ_LIBC_PTHREAD_020: a number that is too large",
+          pthread_getcpuclockid(none, &its_clock), ESRCH);
+    none.__id = id.__id + 1U;
+    check("SRQ_LIBC_PTHREAD_020: a thread that isn't created yet",
+          pthread_getcpuclockid(none, &its_clock), ESRCH);
+    check("  no identifier is stored", time_of(its_clock), start);
+    check("SRQ_LIBC_TIME_016: the clock of such a thread",
+          time_of(its_clock + 1), -1);
+    check("  its errno", errno, EINVAL);
 }
 
 // ---------------------------------------------------------------------------
@@ -1181,6 +1304,7 @@ int main(int argc, char *argv[])
     test_threads();
     test_environment();
     test_once();
+    test_cpu_time();
     test_processes();
     test_own_stack();
     test_ports();

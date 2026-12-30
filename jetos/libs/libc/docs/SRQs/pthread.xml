@@ -42,6 +42,7 @@
     <literal>pthread_attr_getscope()</literal>,
     <literal>pthread_attr_getstack()</literal>,
     <literal>pthread_create()</literal>, <literal>pthread_equal()</literal>,
+    <literal>pthread_getcpuclockid()</literal>,
     <literal>pthread_once()</literal> and
     <literal>pthread_self()</literal>.</para>
   <para>They apply to a POSIX partition, that is one to which the
@@ -507,7 +508,8 @@
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCOPE_03
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACK_02
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_02
-        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_03</para>
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_03
+        HLRQ_LIBC_PTHREAD_GETCPUCLOCKID_PTHREAD_GETCPUCLOCKID_02</para>
     </formalpara>
   </section>
 
@@ -532,6 +534,29 @@
       <para>HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_01
         HLRQ_LIBC_PTHREAD_CREATE_PUT_NUMBER_01
         HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_08</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_020</phrase></title>
+    <para><literal>pthread_getcpuclockid()</literal> shall store the
+      identifier of the clock that counts the processor time of the thread
+      that its first argument <literal>thread_id</literal>, a thread ID, names
+      at its second argument <literal>clock_id</literal>, a pointer to a clock
+      identifier.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para><literal>clock_gettime()</literal> then tells how long the thread
+        has run.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_GETCPUCLOCKID_PTHREAD_GETCPUCLOCKID_01
+        HLRQ_LIBC_PTHREAD_GETCPUCLOCKID_PTHREAD_GETCPUCLOCKID_02</para>
     </formalpara>
   </section>
 </chapter>

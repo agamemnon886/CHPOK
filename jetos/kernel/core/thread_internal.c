@@ -85,7 +85,7 @@
  * of the libraries.
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: a thread can have a stack in
- * memory that the partition gives.
+ * memory that the partition gives. The processor time of a new thread is 0.
  */
 
 /**
@@ -158,6 +158,10 @@
  *   @traced_from{SRQ_JET_THR_001, SRQ_JET_MEM_025}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03,
  *     LLRQ_THREAD_INTERNAL_THREAD_CREATE_04}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_04}: @p thread_create() shall set
+ *   the processor time of the process that it creates to 0.
+ *   @traced_from{SRQ_JET_TIME_010}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_05}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: If @p user_stack_addr of
@@ -188,6 +192,10 @@
  *   to @p user_stack_addr plus @p user_stack_size of @p t, rounded down to a
  *   multiple of @p{JA_STACK_ALIGN}, and not call @p ja_ustack_alloc().
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_05}: If @p user_stack_addr of
+ *   @p t is not NULL or the result of @p ja_ustack_alloc() is not 0,
+ *   @p thread_create() shall set @p cpu_time of @p t to 0.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_04}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -218,33 +226,35 @@
  * 9. Set @p{t->sp} to @p NULL. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 10. Set @p{t->entry_sp_user} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 11. Set @p{t->priority} to @p{t->base_priority}.
+ * 11. Set @p{t->cpu_time} to @p 0.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_05}
+ * 12. Set @p{t->priority} to @p{t->base_priority}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 12. Set @p{t->state} to @p{POK_STATE_STOPPED}.
+ * 13. Set @p{t->state} to @p{POK_STATE_STOPPED}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 13. Set @p{t->suspended} to @p{FALSE}.
+ * 14. Set @p{t->suspended} to @p{FALSE}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 14. Set @p{t->relations_stop.donate_target} to @p NULL.
+ * 15. Set @p{t->relations_stop.donate_target} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 15. Set @p{t->relations_stop.first_donator} to @p NULL.
+ * 16. Set @p{t->relations_stop.first_donator} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 16. Set @p{t->relations_stop.next_donator} to @p NULL.
+ * 17. Set @p{t->relations_stop.next_donator} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 17. Set @p{t->msection_entering} to @p NULL.
- *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 18. Call @p delayed_event_init() with the address of
- *     @p{t->thread_deadline_event}.
+ * 18. Set @p{t->msection_entering} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 19. Call @p delayed_event_init() with the address of
+ *     @p{t->thread_deadline_event}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 20. Call @p delayed_event_init() with the address of
  *     @p{t->thread_delayed_event}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 20. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
+ * 21. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 21. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
+ * 22. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 22. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
+ * 23. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 23. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 24. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  *
  * @calls
  * - ja_ustack_alloc()
@@ -290,6 +300,8 @@ pok_bool_t thread_create(pok_thread_t* t)
 #ifdef POK_NEEDS_GDB
     t->entry_sp_user = NULL;
 #endif
+
+    t->cpu_time = 0;
 
     t->priority = t->base_priority;
     t->state = POK_STATE_STOPPED;

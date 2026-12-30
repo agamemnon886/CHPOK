@@ -55,6 +55,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: JET_KERNEL_STACKS.
  * Pok_sched_slot_is_over(). Pok_sched_update_timer(), SCHED_TIMER_OFF.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: jet_partition_cpu_time().
  */
 
 
@@ -268,6 +270,12 @@ void pok_sched_update_timer(void);
 
 /* Whether the current slot is over, so that the next one has to begin. */
 pok_bool_t pok_sched_slot_is_over(void);
+
+/*
+ * The time of a clock that runs only while the current partition has the
+ * processor, in nanoseconds. Has to be called with preemption disabled.
+ */
+pok_time_t jet_partition_cpu_time(void);
 
 /*
  * Return next release point for periodic process in current partition.

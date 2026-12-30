@@ -83,6 +83,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_EVENTS_MEMORY(). The
  * comment of pok_partition_set_timer().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: cpu_time and cpu_start: the
+ * processor time.
  */
 
 
@@ -398,6 +401,14 @@ struct pok_partition
      * field without preliminary reseting it and checking for events.
      */
     volatile pok_time_t timer;
+
+    /**
+     * The time of the clock of its processor time (jet_partition_cpu_time())
+     * when it lost the processor the last time, in nanoseconds.
+     */
+    pok_time_t cpu_time;
+    /** Since when the current partition has the processor (system time). */
+    pok_time_t cpu_start;
 
     /**
      * Whether event has been fired.

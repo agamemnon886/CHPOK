@@ -253,10 +253,10 @@
         </listitem>
       </varlistentry>
       <varlistentry>
-        <term>a clock identifier</term>
+        <term>a clock identifier, a pointer to a clock identifier</term>
         <listitem>
           <para><literal>clockid_t</literal>, a 32-bit signed integer that
-          names a clock.</para>
+          names a clock, and <literal>clockid_t *</literal>.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

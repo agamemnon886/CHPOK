@@ -36,7 +36,8 @@
     XSH.</para>
   <para>JetOS gives the partitions two clocks: the real-time clock, which
     gives the calendar time, and the monotonic clock, which counts the time
-    since JetOS started.</para>
+    since JetOS started. Each thread has a clock of its own, too, which counts
+    its processor time.</para>
 
   <section xml:id="SRQ_LIBC_TIME_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_001</phrase></title>
@@ -86,8 +87,8 @@
       partition started.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>JetOS doesn't count the processor time of a partition; the time
-        since the partition started is an upper bound of it.</para>
+      <para>JetOS doesn't tell a partition its processor time; the time since
+        the partition started is an upper bound of it.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -473,6 +474,26 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_LIBC_TIME_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_023</phrase></title>
+    <para>The clock of a thread, whose identifier
+      <literal>pthread_getcpuclockid()</literal> gives, shall give the processor
+      time that the thread has used since its creation.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application measures with it how long a thread really runs,
+        whatever other threads and partitions do.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01</para>
+    </formalpara>
+  </section>
+
   <section xml:id="SRQ_LIBC_TIME_020" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_020</phrase></title>
     <para><literal>&lt;time.h&gt;</literal> shall declare the functions of
@@ -489,8 +510,8 @@
       <literal>CLOCKS_PER_SEC</literal>, the number of units of
       <literal>clock()</literal> in a second, one million,
       <literal>CLOCK_REALTIME</literal> and
-      <literal>CLOCK_MONOTONIC</literal>, the identifiers of the two clocks,
-      and <literal>TIME_UTC</literal>, the time base of
+      <literal>CLOCK_MONOTONIC</literal>, the identifiers of the two clocks
+      that all threads share, and <literal>TIME_UTC</literal>, the time base of
       <literal>timespec_get()</literal>, 1.</para>
     <formalpara>
       <title>Rationale</title>
@@ -510,11 +531,12 @@
 
   <section xml:id="SRQ_LIBC_TIME_021" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_021</phrase></title>
-    <para>The resolution of <literal>CLOCK_REALTIME</literal> and of
-      <literal>CLOCK_MONOTONIC</literal> shall be 1 nanosecond.</para>
+    <para>The resolution of <literal>CLOCK_REALTIME</literal>, of
+      <literal>CLOCK_MONOTONIC</literal> and of the clocks of the threads shall
+      be 1 nanosecond.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>JetOS gives the times of both clocks in nanoseconds; the
+      <para>JetOS gives the times of all clocks in nanoseconds; the
         resolution is the unit of the values, whatever the hardware counts
         between two reads.</para>
     </formalpara>

@@ -33,6 +33,10 @@
 	and to configure the one that is there: all this has to be refused, while
 	P1 may do it.
 
+	The partition starts twice. The first time, FIRST only uses processor time
+	and then restarts the partition: after that, the processor time of FIRST has
+	to begin at 0 again.
+
 	Then FIRST waits for the message of P1 that its main() returns. A thread
 	of P1 that still runs after that writes a line with "FAIL": so FIRST waits
 	a little longer before it ends the test.
@@ -41,11 +45,15 @@
 /*
 	MISRA C:2025 Rule 11.1 deviation (this file): ARINC 653 takes the
 	function of a process as a SYSTEM_ADDRESS_TYPE.
+
+	MISRA C:2025 Rule 21.10 deviation (this file): it reads the clocks of
+	<time.h>.
 */
 
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
 #include <arinc653/process.h>
@@ -62,6 +70,9 @@
 #define PORT_BYTES 8
 #define PORT_MESSAGES 4
 #define PORT_REFRESH (10 * SECOND)
+
+// How much processor time FIRST uses before the partition restarts.
+#define USED_TIME (5 * MILLISECOND)
 
 // The port for the message of P1.
 static QUEUING_PORT_ID_TYPE end_port;
@@ -83,6 +94,20 @@ static void check_ret(const char *name, RETURN_CODE_TYPE got,
                       RETURN_CODE_TYPE want)
 {
     check(name, (int64_t) got, (int64_t) want);
+}
+
+// Returns the processor time of a process in nanoseconds, or -1.
+static int64_t time_of(PROCESS_ID_TYPE pid)
+{
+    // The services of ARINC 653 count from 1, the kernel from 0.
+    clockid_t its_clock = CLOCK_THREAD_CPUTIME_FIRST + (clockid_t) pid - 1;
+    struct timespec now;
+    int64_t result = -1;
+
+    if (clock_gettime(its_clock, &now) == 0) {
+        result = ((int64_t) now.tv_sec * SECOND) + now.tv_nsec;
+    }
+    return result;
 }
 
 static void error_handler(void)
@@ -107,6 +132,22 @@ static PROCESS_ID_TYPE create(const char *name, void (*entry)(void),
     (void) strncpy(attrs.NAME, name, sizeof(attrs.NAME));
     CREATE_PROCESS(&attrs, &pid, ret);
     return pid;
+}
+
+// FIRST before the restart.
+static void use_time(void)
+{
+    PROCESS_ID_TYPE pid = 0;
+    RETURN_CODE_TYPE ret;
+
+    GET_MY_ID(&pid, &ret);
+    while (time_of(pid) < USED_TIME) {
+        // Only the processor time counts.
+    }
+    // The kernel adds it up when the process stops running.
+    TIMED_WAIT(MAJOR_FRAME, &ret);
+    SET_PARTITION_MODE(WARM_START, &ret);
+    check_ret("SET_PARTITION_MODE() doesn't return", ret, NO_ERROR);
 }
 
 static void first(void)
@@ -151,11 +192,20 @@ static void first(void)
 
 void main(void)
 {
+    PARTITION_STATUS_TYPE status;
     RETURN_CODE_TYPE ret;
     PROCESS_ID_TYPE pid;
 
+    GET_PARTITION_STATUS(&status, &ret);
+    if (status.START_CONDITION != PARTITION_RESTART) {
+        START(create("FIRST", use_time, &ret), &ret);
+        SET_PARTITION_MODE(NORMAL, &ret);
+    }
+
     pid = create("FIRST", first, &ret);
     check_ret("CREATE_PROCESS() before NORMAL mode", ret, NO_ERROR);
+    check("SRQ_JET_TIME_010: the processor time begins at 0 after a restart",
+          time_of(pid), 0);
     START(pid, &ret);
     check_ret("START() before NORMAL mode", ret, NO_ERROR);
     CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, STACK_BYTES,

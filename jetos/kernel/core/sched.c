@@ -96,6 +96,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: pok_sched_slot_is_over(). The
  * timer of the board interrupts once, at the next moment at which there is
  * something to do (sched_set_timer()), instead of at a fixed rate.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: the processor time of the
+ * partitions: jet_partition_cpu_time().
  */
 
 /**
@@ -566,11 +569,13 @@ static void intra_partition_switch(void)
  *
  * @description
  * Switches to another partition: its memory space and its context (created if
- * it restarts; the idle context if it is paused).
+ * it restarts; the idle context if it is paused). Counts the processor time of
+ * both partitions.
  *
  * @params
  * @table
  * @row{part, pok_partition_t *, [in,out] The partition to run.}
+ * @row{now, pok_time_t, [in] The current time.}
  * @endtable
  *
  * @globals
@@ -616,6 +621,12 @@ static void intra_partition_switch(void)
  *   @traces_to{LLRQ_SCHED_INTER_PARTITION_SWITCH_03,
  *     LLRQ_SCHED_INTER_PARTITION_SWITCH_04,
  *     LLRQ_SCHED_INTER_PARTITION_SWITCH_05}
+ * - @hlrid{HLRQ_SCHED_INTER_PARTITION_SWITCH_05}: @p inter_partition_switch()
+ *   shall count the time until @p now as processor time of the partition that
+ *   leaves the processor, and the time from @p now on as that of the other
+ *   partition.
+ *   @traced_from{SRQ_JET_TIME_010}
+ *   @traces_to{LLRQ_SCHED_INTER_PARTITION_SWITCH_09}
  *
  * @llr
  * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}: @p inter_partition_switch()
@@ -654,6 +665,10 @@ static void intra_partition_switch(void)
  *   the address of the old context and the new context.
  *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_02,
  *     HLRQ_SCHED_INTER_PARTITION_SWITCH_03}
+ * - @llrid{LLRQ_SCHED_INTER_PARTITION_SWITCH_09}: @p inter_partition_switch()
+ *   shall add @p now minus @p cpu_start of @p current_partition (at entry) to
+ *   @p cpu_time of this partition, and set @p cpu_start of @p part to @p now.
+ *   @traced_from{HLRQ_SCHED_INTER_PARTITION_SWITCH_05}
  *
  * @design
  * 1. Set @p old_sp to the address of @p{current_partition->sp}.
@@ -664,32 +679,37 @@ static void intra_partition_switch(void)
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03},
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07},
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
- * 3. Set @p{current_partition->entry_sp} to @p global_thread_stack.
+ * 3. Add @p{now - current_partition->cpu_start} to
+ *    @p{current_partition->cpu_time}.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_09}
+ * 4. Set @p{part->cpu_start} to @p now.
+ *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_09}
+ * 5. Set @p{current_partition->entry_sp} to @p global_thread_stack.
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- * 4. Set @p current_partition to @p part.
+ * 6. Set @p current_partition to @p part.
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_01}
- * 5. Call @p ja_space_switch() with the argument @p{part->space_id}.
+ * 7. Call @p ja_space_switch() with the argument @p{part->space_id}.
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_02}
- * 6. If @p current_partition_is_paused is true:
+ * 8. If @p current_partition_is_paused is true:
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}
  *    1. Set @p old_sp to the address of @p idle_sp.
- * 7. If @p{part->is_paused} is true:
+ * 9. If @p{part->is_paused} is true:
  *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_03}
  *    1. Set @p new_sp to the address of @p idle_sp.
- * 8. If @p old_sp is equal to @p{new_sp}:
- *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_04}
- *    1. Return.
- * 9. Set @p current_partition_is_paused to @p{part->is_paused}.
- *    @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_05}
- * 10. If the value at @p new_sp is NULL:
+ * 10. If @p old_sp is equal to @p{new_sp}:
+ *     @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_04}
+ *     1. Return.
+ * 11. Set @p current_partition_is_paused to @p{part->is_paused}.
+ *     @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_05}
+ * 12. If the value at @p new_sp is NULL:
  *     @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_06}
  *     1. Call @p ja_context_init() with the arguments @p{part->initial_sp} and
  *        the address of @p{start_partition}, and store the result in
  *        @p{*new_sp}.
- * 11. If the value at @p old_sp is NULL:
+ * 13. If the value at @p old_sp is NULL:
  *     @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_07}
  *     1. Call @p ja_context_jump() with the value at @p new_sp.
- * 12. Otherwise: @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
+ * 14. Otherwise: @llrref{LLRQ_SCHED_INTER_PARTITION_SWITCH_08}
  *     1. Call @p ja_context_switch() with the arguments @p old_sp and the value
  *        at @p new_sp.
  *
@@ -699,10 +719,14 @@ static void intra_partition_switch(void)
  * - ja_context_jump()
  * - ja_context_switch()
  */
-static void inter_partition_switch(pok_partition_t* part)
+static void inter_partition_switch(pok_partition_t* part, pok_time_t now)
 {
     jet_context_t** old_sp = &current_partition->sp;
     jet_context_t** new_sp = &part->sp;
+
+    // The old partition has had the processor until now.
+    current_partition->cpu_time += now - current_partition->cpu_start;
+    part->cpu_start = now;
 #ifdef POK_NEEDS_GDB
     current_partition->entry_sp = global_thread_stack;
 #endif
@@ -1223,7 +1247,8 @@ static int32_t nb_major_time_frame = 0;
  *   @traced_from{HLRQ_SCHED_POK_SCHED_03}
  * - @llrid{LLRQ_SCHED_POK_SCHED_06}: If the slot ended and @p partition of the
  *   new slot is another partition, @p pok_sched() shall call
- *   @p inter_partition_switch() with it.
+ *   @p inter_partition_switch() with it and the result of the first call of
+ *   @p jet_system_time().
  *   @traced_from{HLRQ_SCHED_POK_SCHED_01}
  * - @llrid{LLRQ_SCHED_POK_SCHED_07}: When @p inter_partition_switch() returns,
  *   if @p timer of the partition current at entry is not 0 and not greater than
@@ -1267,8 +1292,8 @@ static int32_t nb_major_time_frame = 0;
  * 10. If @p new_partition is equal to @p{part}:
  *     @llrref{LLRQ_SCHED_POK_SCHED_05}, @llrref{LLRQ_SCHED_POK_SCHED_06}
  *     1. Go to the label @p same_partition. @llrref{LLRQ_SCHED_POK_SCHED_05}
- * 11. Call @p inter_partition_switch() with the argument @p new_partition.
- *     @llrref{LLRQ_SCHED_POK_SCHED_06}
+ * 11. Call @p inter_partition_switch() with the arguments @p new_partition and
+ *     @p now. @llrref{LLRQ_SCHED_POK_SCHED_06}
  * 12. Set @p now to @p jet_system_time(). @llrref{LLRQ_SCHED_POK_SCHED_07},
  *     @llrref{LLRQ_SCHED_POK_SCHED_08}
  * 13. If @p{part->timer} is not equal to @p 0 and @p{part->timer} is less than
@@ -1340,7 +1365,7 @@ static void pok_sched(void)
         goto same_partition;
     }
 
-    inter_partition_switch(new_partition);
+    inter_partition_switch(new_partition, now);
 
     /*
      * If original partition's timer expires during other partition work,
@@ -1717,6 +1742,59 @@ pok_time_t get_next_periodic_processing_start(void)
 pok_bool_t pok_sched_slot_is_over(void)
 {
     return pok_sched_next_deadline <= jet_system_time();
+}
+
+/**
+ * @funcname jet_partition_cpu_time
+ *
+ * @description
+ * Gives the time of a clock that runs only while the current partition has the
+ * processor: the difference of two times is the processor time of the partition
+ * between them. The time of the interrupts and of the services of the kernel
+ * belongs to the partition that has the processor, and so does a pause by the
+ * monitor. Has to be called with preemption disabled: a switch of the
+ * partitions in between would mix two times.
+ *
+ * @return The time, in nanoseconds.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{part, const pok_partition_t *, The current partition}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_JET_PARTITION_CPU_TIME_01}: @p jet_partition_cpu_time()
+ *   shall return a time, in nanoseconds, that grows as the system time while
+ *   the current partition has the processor, and stands still while it does not
+ *   have it.
+ *   @traced_from{SRQ_JET_TIME_010}
+ *   @traces_to{LLRQ_SCHED_JET_PARTITION_CPU_TIME_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_JET_PARTITION_CPU_TIME_01}: @p jet_partition_cpu_time()
+ *   shall return @p cpu_time of @p current_partition plus the result of
+ *   @p jet_system_time() minus @p cpu_start of this partition.
+ *   @traced_from{HLRQ_SCHED_JET_PARTITION_CPU_TIME_01}
+ *
+ * @design
+ * 1. Set @p part to @p current_partition.
+ *    @llrref{LLRQ_SCHED_JET_PARTITION_CPU_TIME_01}
+ * 2. Return @p{part->cpu_time + (jet_system_time() - part->cpu_start)}.
+ *    @llrref{LLRQ_SCHED_JET_PARTITION_CPU_TIME_01}
+ *
+ * @calls
+ * - ja_system_time()
+ */
+pok_time_t jet_partition_cpu_time(void)
+{
+    const pok_partition_t* part = current_partition;
+
+    return part->cpu_time + (jet_system_time() - part->cpu_start);
 }
 
 /**

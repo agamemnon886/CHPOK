@@ -66,6 +66,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_ARINC_MEMORY();
  * is_posix and jet_partition_may_create() for POSIX partitions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: cpu_time_counted: the processor
+ * time of the processes.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -141,6 +144,12 @@ struct pok_partition_arinc
      * Normal thread or special thread. NULL if doing nothing.
      */
     pok_thread_t*          thread_current;
+
+    /**
+     * The processor time of the partition (jet_partition_cpu_time()) up to
+     * which the processor time of its threads is counted.
+     */
+    pok_time_t             cpu_time_counted;
 
     /**
      * Thread, selected according to scheduling algorithm.

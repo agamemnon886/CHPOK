@@ -44,6 +44,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: CLOCK_THREAD_CPUTIME_FIRST.
  */
 
 /*
@@ -80,6 +82,16 @@
  * module, which never decreases.
  */
 #define CLOCK_MONOTONIC 1
+
+/**
+ * @macroname CLOCK_THREAD_CPUTIME_FIRST
+ *
+ * @description
+ * The first of the clocks that count the processor time of the processes of a
+ * partition, in nanoseconds since the creation of the process: the clock of the
+ * process with the ID n is this number plus n.
+ */
+#define CLOCK_THREAD_CPUTIME_FIRST 256
 
 /** @} */
 

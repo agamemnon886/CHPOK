@@ -82,6 +82,9 @@
  * binary operators; if and else instead of the conditional operator; the entry
  * point of a process is converted to a function pointer with a cast; the last
  * clause of a switch ends with break, not with a call that doesn't return.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-30: the processor time of the
+ * processes: count_cpu_time().
  */
 
 /**
@@ -164,6 +167,94 @@ static void thread_start_func(void)
         (void (* JET_USER)(void)) thread_current->entry,
         thread_current->init_stack_addr,
         thread_current->initial_sp);
+}
+
+/**
+ * @funcname count_cpu_time
+ *
+ * @description
+ * Adds the time since it was called last to the processor time of the current
+ * process: only the time in which the partition has had the processor. Has to
+ * be called with local preemption disabled, before the current process changes.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{now, pok_time_t, The processor time of the partition}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}: @p count_cpu_time() shall add
+ *   the time in which the partition has had the processor since the last count
+ *   to the processor time of the current process.
+ *   @traced_from{SRQ_JET_TIME_010}
+ *   @traces_to{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
+ *     LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02, LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}
+ * - @hlrid{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}: If the partition runs no
+ *   process, @p count_cpu_time() shall add the time since the last count to
+ *   that of no process.
+ *   @traced_from{SRQ_JET_TIME_010}
+ *   @traces_to{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
+ *     LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02, LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}: @p count_cpu_time() shall take
+ *   the result of @p jet_partition_cpu_time() between
+ *   @p pok_preemption_disable() and @p{__pok_preemption_enable()} as the
+ *   present time.
+ *   @traced_from{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
+ *     HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}
+ * - @llrid{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}: If and only if
+ *   @p thread_current of the partition is not NULL, @p count_cpu_time() shall
+ *   add this time minus @p cpu_time_counted of the partition to @p cpu_time of
+ *   this thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
+ *     HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}
+ * - @llrid{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}: @p count_cpu_time() shall then
+ *   set @p cpu_time_counted to this time.
+ *   @traced_from{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
+ *     HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02},
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}
+ * 2. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}
+ * 3. Call @p jet_partition_cpu_time(), and store the result in @p now.
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}
+ * 4. Call @p{__pok_preemption_enable()}.
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}
+ * 5. If @p{part->thread_current} is not NULL:
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}
+ *    1. Add @p{now - part->cpu_time_counted} to
+ *       @p{part->thread_current->cpu_time}.
+ * 6. Set @p{part->cpu_time_counted} to @p now.
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}
+ *
+ * @calls
+ * - pok_preemption_disable()
+ * - jet_partition_cpu_time()
+ * - `__pok_preemption_enable()`
+ */
+static void count_cpu_time(void)
+{
+    pok_partition_arinc_t* part = current_partition_arinc;
+    pok_time_t now;
+
+    pok_preemption_disable();
+    now = jet_partition_cpu_time();
+    __pok_preemption_enable();
+
+    if(part->thread_current != NULL) {
+        part->thread_current->cpu_time += now - part->cpu_time_counted;
+    }
+    part->cpu_time_counted = now;
 }
 
 /**
@@ -811,6 +902,11 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_22, LLRQ_SCHED_ARINC_SCHED_ARINC_23,
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_26, LLRQ_SCHED_ARINC_SCHED_ARINC_27,
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_28, LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_06}: When it switches to another
+ *   process, @p sched_arinc() shall count the time until the switch as
+ *   processor time of the process that has run.
+ *   @traced_from{SRQ_JET_TIME_010}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_30}
  *
  * @llr
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_01}: If @p flag_test_and_reset()
@@ -912,6 +1008,10 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *   @p{thread_start_func} and the address of its @p sp.
  *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_03,
  *     HLRQ_SCHED_ARINC_SCHED_ARINC_05}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_30}: If the new thread is not
+ *   @p thread_current of the partition, @p sched_arinc() shall call
+ *   @p count_cpu_time() once, before it sets @p thread_current.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_06}
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_21}: @p sched_arinc() shall set
  *   @p thread_current of the partition to the new thread, and
  *   @p current_thread_id of the shared data of the partition (@p kshd) to the
@@ -1069,18 +1169,19 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *        @p{new_thread->initial_sp}, the address of @p{thread_start_func} and
  *        the address of @p{new_thread->sp}.
  *        @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
- * 14. Set @p{part->thread_current} to @p new_thread.
+ * 14. Call @p count_cpu_time(). @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_30}
+ * 15. Set @p{part->thread_current} to @p new_thread.
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
- * 15. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
+ * 16. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
  *     1. Set @p{part->kshd->current_thread_id} to
  *        @p{new_thread - part->threads}.
- * 16. If @p old_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ * 17. If @p old_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Set @p old_sp to the address of @p{old_thread->sp}.
- * 17. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ * 18. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Set @p old_sp to the address of @p{part->idle_sp}.
- * 18. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
+ * 19. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_23}
  *     1. Set @p new_sp to @p{new_thread->sp}.
  *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22}
@@ -1088,7 +1189,7 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *           @p{new_thread->initial_sp} and the address of
  *           @p{thread_start_func}, and store the result in @p new_sp.
  *        2. Set @p{new_thread->sp} to @p new_sp.
- * 19. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
+ * 20. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_25}
  *     1. Set @p new_sp to @p{part->idle_sp}.
  *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24}
@@ -1096,21 +1197,21 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *           @p{part->base_part.initial_sp} and the address of
  *           @p{do_nothing_func}, and store the result in @p new_sp.
  *        2. Set @p{part->idle_sp} to @p new_sp.
- * 20. If the value at @p old_sp is NULL:
+ * 21. If the value at @p old_sp is NULL:
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Set @p old_sp to @p NULL. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * 21. If @p old_thread is not NULL and @p{part->base_part.entry_sp_user} is not
+ * 22. If @p old_thread is not NULL and @p{part->base_part.entry_sp_user} is not
  *     NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26}
  *     1. Set @p{old_thread->entry_sp_user} to
  *        @p{part->base_part.entry_sp_user}.
  *     2. Set @p{part->base_part.entry_sp_user} to @p NULL.
- * 22. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
+ * 23. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
  *     1. Set @p{part->base_part.fp_store_current} to @p{new_thread->fp_store}.
- * 23. If @p old_sp is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
+ * 24. If @p old_sp is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
  *     1. Call @p ja_context_switch() with the arguments @p old_sp and
  *        @p new_sp.
- * 24. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ * 25. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Call @p ja_context_jump() with the argument @p new_sp.
  *
  * @calls
@@ -1125,6 +1226,7 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  * - list_empty()
  * - select_thread()
  * - ja_context_restart_and_save()
+ * - count_cpu_time()
  * - ja_context_init()
  * - ja_context_switch()
  * - ja_context_jump()
@@ -1274,6 +1376,7 @@ static void sched_arinc(void)
     }
 
     // Switch between different threads
+    count_cpu_time(); // The time until now is that of the old thread.
     part->thread_current = new_thread;
     // Update kernel shared data
     if(new_thread != NULL) {

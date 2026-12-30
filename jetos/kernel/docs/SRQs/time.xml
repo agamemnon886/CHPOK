@@ -102,6 +102,57 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_JET_TIME_010" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_010</phrase></title>
+    <para>JetOS shall count the processor time of each process that a
+    partition creates, in nanoseconds since its creation: the time in
+    which the partition has the processor and the process is the one
+    that runs in it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The time windows of the other partitions don't belong to it.
+      The time of the services of the kernel and of the interrupts
+      belongs to the process that runs then: the standard for POSIX
+      leaves this to the implementation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_INTER_PARTITION_SWITCH_05
+        HLRQ_SCHED_JET_PARTITION_CPU_TIME_01
+        HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01
+        HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02
+        HLRQ_SCHED_ARINC_SCHED_ARINC_06
+        HLRQ_THREAD_INTERNAL_THREAD_CREATE_04
+        HLRQ_THREAD_JET_THREAD_CPU_TIME_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_TIME_011" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_011</phrase></title>
+    <para>JetOS shall give the processor time of a process to a
+    partition that asks for the time of the clock of this process, one
+    of its own.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The CPU-time clocks of the threads of POSIX are built on it
+      (<literal>pthread_getcpuclockid()</literal>).</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+        HLRQ_THREAD_JET_THREAD_CPU_TIME_01
+        HLRQ_TIME_POK_CLOCK_GETTIME_05</para>
+    </formalpara>
+  </section>
+
   <section xml:id="SRQ_JET_TIME_007" role="requirement">
     <title><phrase role="srq">SRQ_JET_TIME_007</phrase></title>
     <para>JetOS shall refuse with an error a request of a partition for
@@ -117,6 +168,7 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+        HLRQ_THREAD_JET_THREAD_CPU_TIME_02
         HLRQ_TIME_POK_CLOCK_GETTIME_02</para>
     </formalpara>
   </section>

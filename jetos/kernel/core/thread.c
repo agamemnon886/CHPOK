@@ -117,7 +117,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: pok_thread_create() takes a stack
  * in memory that the partition gives, and pok_thread_get_status() returns its
- * address.
+ * address. jet_thread_cpu_time().
  */
 
 /**
@@ -2044,6 +2044,106 @@ out:
 	pok_preemption_local_enable();
 
     return ret;
+}
+
+/**
+ * @funcname jet_thread_cpu_time
+ *
+ * @description
+ * Gives the processor time of a process of the current partition: how long it
+ * has run since its creation. The clock of the process
+ * (@p{CLOCK_THREAD_CPUTIME_FIRST}) shows it. Has to be called with preemption
+ * disabled.
+ *
+ * @params
+ * @table
+ * @row{id, pok_thread_id_t, [in] The ID of the process.}
+ * @row{cpu_time, pok_time_t *, [out] The time, in nanoseconds.}
+ * @endtable
+ *
+ * @return EOK, or ESRCH if there is no such process.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{part, const pok_partition_arinc_t *, The current partition}
+ * @row{t, const pok_thread_t *, The process}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_CPU_TIME_01}: If @p id is the ID of a process
+ *   of the current partition, @p jet_thread_cpu_time() shall store at
+ *   @p cpu_time how long the process has run since its creation, up to now, in
+ *   nanoseconds, and return @p{EOK}.
+ *   @traced_from{SRQ_JET_TIME_010, SRQ_JET_TIME_011}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_CPU_TIME_01,
+ *     LLRQ_THREAD_JET_THREAD_CPU_TIME_03}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_CPU_TIME_02}: If the current partition has no
+ *   process with the ID @p id, @p jet_thread_cpu_time() shall return @p{ESRCH}
+ *   without storing a time.
+ *   @traced_from{SRQ_JET_TIME_007}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_CPU_TIME_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_JET_THREAD_CPU_TIME_01}: If @p get_thread_by_id()
+ *   returns @p thread_current of the partition for @p id,
+ *   @p jet_thread_cpu_time() shall store @p cpu_time of this thread plus the
+ *   result of @p jet_partition_cpu_time() minus @p cpu_time_counted of the
+ *   partition at @p cpu_time, and return @p{EOK}.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_CPU_TIME_01}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_CPU_TIME_02}: If @p get_thread_by_id()
+ *   returns NULL for @p id, @p jet_thread_cpu_time() shall return @p{ESRCH} and
+ *   store nothing.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_CPU_TIME_02}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_CPU_TIME_03}: If @p get_thread_by_id()
+ *   returns another thread for @p id, @p jet_thread_cpu_time() shall store
+ *   @p cpu_time of this thread at @p cpu_time and return @p{EOK}.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_CPU_TIME_01}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_01},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_03}
+ * 2. Call @p get_thread_by_id() with the argument @p id, and store the result
+ *    in @p t. @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_01},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_02},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_03}
+ * 3. If @p t is NULL: @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_02}
+ *    1. Return @p{ESRCH}.
+ * 4. Set @p{*cpu_time} to @p{t->cpu_time}.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_01},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_03}
+ * 5. If @p t is equal to @p{part->thread_current}:
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_01}
+ *    1. Add @p{jet_partition_cpu_time() - part->cpu_time_counted} to
+ *       @p{*cpu_time}.
+ * 6. Return @p{EOK}. @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_01},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_CPU_TIME_03}
+ *
+ * @calls
+ * - get_thread_by_id()
+ * - jet_partition_cpu_time()
+ */
+int32_t jet_thread_cpu_time(pok_thread_id_t id, pok_time_t* cpu_time)
+{
+    const pok_partition_arinc_t* part = current_partition_arinc;
+    const pok_thread_t* t = get_thread_by_id(id);
+
+    if(t == NULL) {
+        return ESRCH;
+    }
+
+    *cpu_time = t->cpu_time;
+    if(t == part->thread_current) {
+        // Its time since the last switch isn't counted yet.
+        *cpu_time += jet_partition_cpu_time() - part->cpu_time_counted;
+    }
+
+    return EOK;
 }
 
 /**

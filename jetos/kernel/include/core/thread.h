@@ -87,7 +87,8 @@
  * string.
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: user_stack_addr, the address of a
- * stack that the partition gives itself.
+ * stack that the partition gives itself. cpu_time, the processor time of a
+ * thread, and jet_thread_cpu_time().
  */
 
 #ifndef POK_THREAD_H
@@ -328,6 +329,12 @@ typedef struct pok_thread {
      * and when process is not yet started (or not in normal mode).
      */
     pok_time_t          next_activation;
+
+    /**
+     * How long the thread has run since its creation, in nanoseconds: until the
+     * last switch from it to another one, if it is the current one.
+     */
+    pok_time_t          cpu_time;
 
     /**
      * Process state.
@@ -637,6 +644,12 @@ int32_t pok_thread_get_status(pok_thread_id_t id,
 
 int32_t pok_thread_set_priority(pok_thread_id_t id, uint32_t priority);
 int32_t pok_thread_resume(pok_thread_id_t id);
+
+/*
+ * The processor time of a process of the current partition, in nanoseconds. Has
+ * to be called with preemption disabled.
+ */
+int32_t jet_thread_cpu_time(pok_thread_id_t id, pok_time_t* cpu_time);
 /** @endprototypes */
 
 #ifdef POK_NEEDS_THREAD_SLEEP

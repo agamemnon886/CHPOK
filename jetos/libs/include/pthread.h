@@ -124,6 +124,7 @@ int pthread_attr_setstack(pthread_attr_t *attr, void *stackaddr,
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
                    void *(*start_routine)(void *), void *arg);
 int pthread_equal(pthread_t t1, pthread_t t2);
+int pthread_getcpuclockid(pthread_t thread_id, clockid_t *clock_id);
 int pthread_once(pthread_once_t *once_control, void (*init_routine)(void));
 pthread_t pthread_self(void);
 /** @endprototypes */
