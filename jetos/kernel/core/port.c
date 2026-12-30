@@ -76,6 +76,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: pok_port_queuing_clear() uses
  * pok_channel_queuing_r_clear(): the messages that the source port still holds
  * follow, and a process that waits on the port gets the next message.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a POSIX partition creates its
+ * ports in NORMAL mode, too; no other process of the partition runs meanwhile.
  */
 
 /**
@@ -516,10 +519,11 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * @funcname pok_port_queuing_create
  *
  * @description
- * Creates a queuing port (CREATE_QUEUING_PORT, outside NORMAL mode): the name
- * must be a port of the configuration, with its message size, number of
- * messages and direction; the channel side is initialized. A destination port
- * gets the messages that the source port of its channel still holds.
+ * Creates a queuing port (CREATE_QUEUING_PORT; in NORMAL mode only in a POSIX
+ * partition): the name must be a port of the configuration, with its message
+ * size, number of messages and direction; the channel side is initialized. A
+ * destination port gets the messages that the source port of its channel still
+ * holds. No other thread of the partition runs meanwhile.
  *
  * @params
  * @table
@@ -534,7 +538,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * @return EOK; EFAULT for a bad address;
  *         ENOENT for an unknown name; EEXIST if
  *         created already; EINVAL if an attribute differs from the
- *         configuration; EPERM in NORMAL mode.
+ *         configuration; EPERM in NORMAL mode, except in a POSIX partition.
  *
  * @globals
  * @table
@@ -546,6 +550,7 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  * @row{k_id, pok_port_id_t *, Kernel address of the result}
  * @row{k_name, const char *, Kernel address of the name}
  * @row{port_queuing, pok_port_queuing_t *, The port}
+ * @row{ret, int32_t, The result}
  * @endtable
  *
  * @hlr
@@ -554,10 +559,10 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   partition in the configuration that is not created, @p message_size,
  *   @p direction and @p max_nb_message agree with the configuration,
  *   @p discipline is @p{POK_QUEUING_DISCIPLINE_FIFO} or
- *   @p{POK_QUEUING_DISCIPLINE_PRIORITY} and the partition is not in @p{NORMAL}
- *   mode, @p pok_port_queuing_create() shall create the port, store its
- *   identifier at @p id and return @p{EOK}.
- *   @traced_from{SRQ_JET_IPC_002}
+ *   @p{POK_QUEUING_DISCIPLINE_PRIORITY} and the partition may create (it is not
+ *   in @p{NORMAL} mode or is a POSIX partition), @p pok_port_queuing_create()
+ *   shall create the port, store its identifier at @p id and return @p{EOK}.
+ *   @traced_from{SRQ_JET_IPC_002, SRQ_JET_PART_020}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03,
  *     LLRQ_PORT_POK_PORT_QUEUING_CREATE_04,
  *     LLRQ_PORT_POK_PORT_QUEUING_CREATE_05,
@@ -607,8 +612,9 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *     LLRQ_PORT_POK_PORT_QUEUING_CREATE_09}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_07}: If the arguments are valid
  *   for a queuing port of the current partition that is not created and the
- *   partition is in @p{NORMAL} mode, @p pok_port_queuing_create() shall return
- *   @p{EPERM} without creating a port.
+ *   partition is an ARINC 653 partition in @p{NORMAL} mode,
+ *   @p pok_port_queuing_create() shall return @p{EPERM} without creating a
+ *   port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10}
  * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_08}: If the port that
@@ -617,6 +623,13 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   port of its channel holds, as many as it has room for.
  *   @traced_from{SRQ_JET_IPC_023}
  *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11}
+ * - @hlrid{HLRQ_PORT_POK_PORT_QUEUING_CREATE_09}: If a queuing port of the
+ *   current partition in the configuration has the name @p name,
+ *   @p pok_port_queuing_create() shall let no other process of the partition
+ *   run from its check whether the port is created until it is created or
+ *   refused.
+ *   @traced_from{SRQ_JET_PART_021}
+ *   @traces_to{LLRQ_PORT_POK_PORT_QUEUING_CREATE_13}
  *
  * @llr
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_01}: If @p jet_user_to_kernel_ro()
@@ -666,12 +679,12 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10}: If all these checks pass and
- *   @p mode of the partition is @p{POK_PARTITION_MODE_NORMAL},
- *   @p pok_port_queuing_create() shall return @p{EPERM}.
+ *   @p jet_partition_may_create() returns false, @p pok_port_queuing_create()
+ *   shall return @p{EPERM}.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_07}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11}: If all these checks pass,
- *   @p mode is not @p{POK_PARTITION_MODE_NORMAL} and @p direction is
+ *   @p jet_partition_may_create() returns true and @p direction is
  *   @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_create() shall set
  *   @p is_created of the port to @p{TRUE} and its @p discipline to
  *   @p discipline, call @p pok_channel_queuing_side_init() with the channel,
@@ -681,11 +694,16 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_02,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_08}
  * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}: If all these checks pass,
- *   @p mode is not @p{POK_PARTITION_MODE_NORMAL} and @p direction is not
+ *   @p jet_partition_may_create() returns true and @p direction is not
  *   @p{POK_PORT_DIRECTION_IN}, @p pok_port_queuing_create() shall do the same
  *   with @p send of the channel in place of @p recv.
  *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_01,
  *     HLRQ_PORT_POK_PORT_QUEUING_CREATE_02}
+ * - @llrid{LLRQ_PORT_POK_PORT_QUEUING_CREATE_13}: If @p find_port_queuing()
+ *   returns a port, @p pok_port_queuing_create() shall call
+ *   @p pok_preemption_local_disable() once before it reads @p is_created of the
+ *   port, and @p pok_preemption_local_enable() once before it returns.
+ *   @traced_from{HLRQ_PORT_POK_PORT_QUEUING_CREATE_09}
  *
  * @design
  * 1. Call @p jet_user_to_kernel_ro() with the arguments @p name and
@@ -701,62 +719,85 @@ void pok_port_queuing_init(pok_port_queuing_t* port_queuing)
  *    result in @p port_queuing. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03}
  * 6. If @p port_queuing is NULL: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_03}
  *    1. Return @p{ENOENT}.
- * 7. If @p{port_queuing->is_created} is true:
+ * 7. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_13}
+ * 8. If @p{port_queuing->is_created} is true:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_04}
- *    1. Return @p{EEXIST}.
- * 8. If @p message_size is not equal to
+ *    1. Set @p ret to @p{EEXIST}.
+ *    2. Go to the label @p out.
+ * 9. If @p message_size is not equal to
  *    @p{port_queuing->channel->max_message_size}:
  *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_05}
- *    1. Return @p{EINVAL}.
- * 9. If @p direction is not equal to @p{port_queuing->direction}:
- *    @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
- *    1. Return @p{EINVAL}.
- * 10. If @p discipline is not equal to @p{POK_QUEUING_DISCIPLINE_FIFO} and
+ *    1. Set @p ret to @p{EINVAL}.
+ *    2. Go to the label @p out.
+ * 10. If @p direction is not equal to @p{port_queuing->direction}:
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_06}
+ *     1. Set @p ret to @p{EINVAL}.
+ *     2. Go to the label @p out.
+ * 11. If @p discipline is not equal to @p{POK_QUEUING_DISCIPLINE_FIFO} and
  *     @p discipline is not equal to @p{POK_QUEUING_DISCIPLINE_PRIORITY}:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_07}
- *     1. Return @p{EINVAL}.
- * 11. If @p direction is equal to @p{POK_PORT_DIRECTION_IN}:
+ *     1. Set @p ret to @p{EINVAL}.
+ *     2. Go to the label @p out.
+ * 12. If @p direction is equal to @p{POK_PORT_DIRECTION_IN}:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_08}
  *     1. If @p max_nb_message is not equal to
  *        @p{port_queuing->channel->recv.max_nb_message}:
- *        1. Return @p{EINVAL}.
- * 12. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_09}
+ *        1. Set @p ret to @p{EINVAL}.
+ *        2. Go to the label @p out.
+ * 13. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_09}
  *     1. If @p max_nb_message is not equal to
  *        @p{port_queuing->channel->send.max_nb_message}:
- *        1. Return @p{EINVAL}.
- * 13. If @p{current_partition_arinc->mode} is equal to
- *     @p{POK_PARTITION_MODE_NORMAL}:
+ *        1. Set @p ret to @p{EINVAL}.
+ *        2. Go to the label @p out.
+ * 14. If @p{jet_partition_may_create()} is false:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10}
- *     1. Return @p{EPERM}.
- * 14. Set @p{port_queuing->is_created} to @p{TRUE}.
+ *     1. Set @p ret to @p{EPERM}.
+ *     2. Go to the label @p out.
+ * 15. Set @p{port_queuing->is_created} to @p{TRUE}.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
- * 15. Set @p{port_queuing->discipline} to @p discipline.
+ * 16. Set @p{port_queuing->discipline} to @p discipline.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
- * 16. If @p direction is equal to @p{POK_PORT_DIRECTION_IN}:
+ * 17. If @p direction is equal to @p{POK_PORT_DIRECTION_IN}:
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11}
  *     1. Call @p pok_channel_queuing_side_init() with the arguments
  *        @p{port_queuing->channel}, the address of
  *        @p{port_queuing->channel->recv} and
  *        @p{port_queuing - current_partition_arinc->ports_queuing}.
- * 17. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
+ * 18. Otherwise: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
  *     1. Call @p pok_channel_queuing_side_init() with the arguments
  *        @p{port_queuing->channel}, the address of
  *        @p{port_queuing->channel->send} and
  *        @p{port_queuing - current_partition_arinc->ports_queuing}.
- * 18. Set @p{*k_id} to
+ * 19. Set @p{*k_id} to
  *     @p{port_queuing - current_partition_arinc->ports_queuing}.
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
- * 19. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
+ * 20. Set @p ret to @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
+ * 21. Label @p{out}: @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_13}
+ * 22. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_13}
+ * 23. Return @p ret. @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_04},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_05},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_06},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_07},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_08},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_09},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_10},
+ *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_11},
  *     @llrref{LLRQ_PORT_POK_PORT_QUEUING_CREATE_12}
  *
  * @calls
  * - jet_user_to_kernel_ro()
  * - jet_user_to_kernel()
  * - find_port_queuing()
+ * - pok_preemption_local_disable()
+ * - jet_partition_may_create()
  * - pok_channel_queuing_side_init()
+ * - pok_preemption_local_enable()
  */
 int32_t pok_port_queuing_create(
     const char* JET_USER              name,
@@ -766,6 +807,7 @@ int32_t pok_port_queuing_create(
     pok_queuing_discipline_e        discipline,
     pok_port_id_t* JET_USER           id)
 {
+    int32_t ret;
     pok_port_queuing_t* port_queuing;
 
     const char* JET_KUSER k_name = jet_user_to_kernel_ro(name, MAX_NAME_LENGTH);
@@ -784,37 +826,47 @@ int32_t pok_port_queuing_create(
         return ENOENT;
     }
 
+    // See pok_thread_create().
+    pok_preemption_local_disable();
+
     if(port_queuing->is_created) {
-        return EEXIST;
+        ret = EEXIST;
+        goto out;
     }
 
     if(message_size != port_queuing->channel->max_message_size) {
-        return EINVAL;
+        ret = EINVAL;
+        goto out;
     }
     if(direction != port_queuing->direction) {
-        return EINVAL;
+        ret = EINVAL;
+        goto out;
     }
     if((discipline != POK_QUEUING_DISCIPLINE_FIFO)
        && (discipline != POK_QUEUING_DISCIPLINE_PRIORITY)) {
-        return EINVAL;
+        ret = EINVAL;
+        goto out;
     }
 
     if(direction == POK_PORT_DIRECTION_IN)
     {
         if(max_nb_message != port_queuing->channel->recv.max_nb_message) {
-            return EINVAL;
+            ret = EINVAL;
+            goto out;
         }
     }
     else // (direction == POK_PORT_DIRECTION_OUT)
     {
         if(max_nb_message != port_queuing->channel->send.max_nb_message) {
-            return EINVAL;
+            ret = EINVAL;
+            goto out;
         }
     }
 
 
-    if(current_partition_arinc->mode == POK_PARTITION_MODE_NORMAL) {
-        return EPERM;
+    if(!jet_partition_may_create()) {
+        ret = EPERM;
+        goto out;
     }
 
     port_queuing->is_created = TRUE;
@@ -834,7 +886,12 @@ int32_t pok_port_queuing_create(
 
     *k_id = port_queuing - current_partition_arinc->ports_queuing;
 
-    return EOK;
+    ret = EOK;
+
+out:
+    pok_preemption_local_enable();
+
+    return ret;
 }
 
 /**
@@ -2328,7 +2385,7 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  * @row{id, pok_port_id_t * JET_USER, [out] Partition address of the result.}
  * @endtable
  *
- * @return EOK; EPERM in NORMAL mode; EFAULT for a
+ * @return EOK; EPERM in NORMAL mode, except in a POSIX partition; EFAULT for a
  *         bad address; ENOENT for an unknown name;
  *         EEXIST if created already; EINVAL for a bad
  *         attribute.
@@ -2345,31 +2402,33 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  * @row{k_refresh, const pok_time_t *, Kernel address of the refresh period}
  * @row{kernel_refresh, pok_time_t, The refresh period}
  * @row{port_sampling, pok_port_sampling_t *, The port}
+ * @row{ret, int32_t, The result}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}: If the current partition is
- *   not in @p{NORMAL} mode, the partition may read @p name and @p refresh and
- *   write @p id, @p name is that of a sampling port of the partition in the
- *   configuration that is not created, @p size and @p direction agree with the
- *   configuration and the refresh period is finite and above 0,
- *   @p pok_port_sampling_create() shall create the port, store its identifier
- *   at @p id and return @p{EOK}.
- *   @traced_from{SRQ_JET_IPC_002}
+ * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition), the
+ *   partition may read @p name and @p refresh and write @p id, @p name is that
+ *   of a sampling port of the partition in the configuration that is not
+ *   created, @p size and @p direction agree with the configuration and the
+ *   refresh period is finite and above 0, @p pok_port_sampling_create() shall
+ *   create the port, store its identifier at @p id and return @p{EOK}.
+ *   @traced_from{SRQ_JET_IPC_002, SRQ_JET_PART_020}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
- * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}: If the current partition is
- *   not in @p{NORMAL} mode and the partition may not read @p{MAX_NAME_LENGTH}
- *   bytes at @p name or the refresh period at @p refresh, or may not write the
- *   identifier at @p id, @p pok_port_sampling_create() shall return
- *   @p{EFAULT} without creating a port.
+ * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and the
+ *   partition may not read @p{MAX_NAME_LENGTH} bytes at @p name or the refresh
+ *   period at @p refresh, or may not write the identifier at @p id,
+ *   @p pok_port_sampling_create() shall return @p{EFAULT} without creating a
+ *   port.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_02,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_03,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}: If the current partition is
- *   in @p{NORMAL} mode, @p pok_port_sampling_create() shall return
- *   @p{EPERM} without creating a port.
+ *   an ARINC 653 partition in @p{NORMAL} mode, @p pok_port_sampling_create()
+ *   shall return @p{EPERM} without creating a port.
  *   @traced_from{SRQ_JET_IPC_017}
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}
  * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_04}: If the addresses are valid
@@ -2393,16 +2452,23 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_07,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_08,
  *     LLRQ_PORT_POK_PORT_SAMPLING_CREATE_09}
+ * - @hlrid{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_07}: If a sampling port of the
+ *   current partition in the configuration has the name @p name,
+ *   @p pok_port_sampling_create() shall let no other process of the partition
+ *   run from its check whether the port is created until it is created or
+ *   refused.
+ *   @traced_from{SRQ_JET_PART_021}
+ *   @traces_to{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_12}
  *
  * @llr
- * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}: If @p mode of the partition
- *   is @p{POK_PARTITION_MODE_NORMAL}, @p pok_port_sampling_create() shall
- *   return @p{EPERM}.
+ * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}: If
+ *   @p jet_partition_may_create() returns false, @p pok_port_sampling_create()
+ *   shall return @p{EPERM}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}
- * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}: If @p mode is not
- *   @p{POK_PARTITION_MODE_NORMAL} and @p jet_user_to_kernel_ro() returns NULL
- *   for @p name and @p{MAX_NAME_LENGTH}, @p pok_port_sampling_create() shall
- *   return @p{EFAULT}.
+ * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}: If
+ *   @p jet_partition_may_create() returns true and @p jet_user_to_kernel_ro()
+ *   returns NULL for @p name and @p{MAX_NAME_LENGTH},
+ *   @p pok_port_sampling_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_02}
  * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_03}: If the name is readable and
  *   @p jet_user_to_kernel_typed_ro() returns NULL for @p refresh,
@@ -2447,10 +2513,14 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  *   @p pok_channel_sampling_r_clear_message() in place of
  *   @p pok_channel_sampling_s_clear_message().
  *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}
+ * - @llrid{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_12}: If @p find_port_sampling()
+ *   returns a port, @p pok_port_sampling_create() shall call
+ *   @p pok_preemption_local_disable() once before it reads @p is_created of the
+ *   port, and @p pok_preemption_local_enable() once before it returns.
+ *   @traced_from{HLRQ_PORT_POK_PORT_SAMPLING_CREATE_07}
  *
  * @design
- * 1. If @p{current_partition_arinc->mode} is equal to
- *    @p{POK_PARTITION_MODE_NORMAL}:
+ * 1. If @p{jet_partition_may_create()} is false:
  *    @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_01}
  *    1. Return @p{EPERM}.
  * 2. Call @p jet_user_to_kernel_ro() with the arguments @p name and
@@ -2475,48 +2545,66 @@ void pok_port_sampling_init(pok_port_sampling_t* port_sampling)
  * 10. If @p port_sampling is NULL:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_05}
  *     1. Return @p{ENOENT}.
- * 11. If @p{port_sampling->is_created} is true:
+ * 11. Call @p pok_preemption_local_disable().
+ *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_12}
+ * 12. If @p{port_sampling->is_created} is true:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_06}
- *     1. Return @p{EEXIST}.
- * 12. If @p size is not equal to @p{port_sampling->channel->max_message_size}:
+ *     1. Set @p ret to @p{EEXIST}.
+ *     2. Go to the label @p out.
+ * 13. If @p size is not equal to @p{port_sampling->channel->max_message_size}:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_07}
- *     1. Return @p{EINVAL}.
- * 13. If @p direction is not equal to @p{port_sampling->direction}:
+ *     1. Set @p ret to @p{EINVAL}.
+ *     2. Go to the label @p out.
+ * 14. If @p direction is not equal to @p{port_sampling->direction}:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_08}
- *     1. Return @p{EINVAL}.
- * 14. If @p{pok_time_is_infinity(kernel_refresh) || (kernel_refresh == 0)}
+ *     1. Set @p ret to @p{EINVAL}.
+ *     2. Go to the label @p out.
+ * 15. If @p{pok_time_is_infinity(kernel_refresh) || (kernel_refresh == 0)}
  *     holds: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_09}
- *     1. Return @p{EINVAL}.
- * 15. Set @p{port_sampling->is_created} to @p{TRUE}.
+ *     1. Set @p ret to @p{EINVAL}.
+ *     2. Go to the label @p out.
+ * 16. Set @p{port_sampling->is_created} to @p{TRUE}.
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
- * 16. Set @p{port_sampling->refresh_period} to @p kernel_refresh.
+ * 17. Set @p{port_sampling->refresh_period} to @p kernel_refresh.
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
- * 17. Set @p{port_sampling->last_message_validity} to @p{FALSE}.
+ * 18. Set @p{port_sampling->last_message_validity} to @p{FALSE}.
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
- * 18. If @p{port_sampling->direction} is equal to @p{POK_PORT_DIRECTION_OUT}:
+ * 19. If @p{port_sampling->direction} is equal to @p{POK_PORT_DIRECTION_OUT}:
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10}
  *     1. Call @p pok_channel_sampling_s_clear_message() with the argument
  *        @p{port_sampling->channel}.
- * 19. Otherwise: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
+ * 20. Otherwise: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
  *     1. Call @p pok_channel_sampling_r_clear_message() with the argument
  *        @p{port_sampling->channel}.
- * 20. Set @p{*k_id} to
+ * 21. Set @p{*k_id} to
  *     @p{port_sampling - current_partition_arinc->ports_sampling}.
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
- * 21. Return @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
+ * 22. Set @p ret to @p{EOK}. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
+ *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
+ * 23. Label @p{out}: @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_12}
+ * 24. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_12}
+ * 25. Return @p ret. @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_06},
+ *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_07},
+ *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_08},
+ *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_09},
+ *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_10},
  *     @llrref{LLRQ_PORT_POK_PORT_SAMPLING_CREATE_11}
  *
  * @calls
+ * - jet_partition_may_create()
  * - jet_user_to_kernel_ro()
  * - jet_user_to_kernel()
  * - find_port_sampling()
+ * - pok_preemption_local_disable()
  * - pok_time_is_infinity()
  * - pok_channel_sampling_s_clear_message()
  * - pok_channel_sampling_r_clear_message()
+ * - pok_preemption_local_enable()
  */
 int32_t pok_port_sampling_create(
     const char* JET_USER          name,
@@ -2526,9 +2614,10 @@ int32_t pok_port_sampling_create(
     pok_port_id_t* JET_USER       id
 )
 {
+    int32_t ret;
     pok_port_sampling_t* port_sampling;
 
-    if(current_partition_arinc->mode == POK_PARTITION_MODE_NORMAL) {
+    if(!jet_partition_may_create()) {
         return EPERM;
     }
 
@@ -2555,19 +2644,27 @@ int32_t pok_port_sampling_create(
     if(port_sampling == NULL) {
         return ENOENT;
     }
+
+    // See pok_thread_create().
+    pok_preemption_local_disable();
+
     if(port_sampling->is_created) {
-        return EEXIST;
+        ret = EEXIST;
+        goto out;
     }
 
     if(size != port_sampling->channel->max_message_size) {
-        return EINVAL;
+        ret = EINVAL;
+        goto out;
     }
     if(direction != port_sampling->direction) {
-        return EINVAL;
+        ret = EINVAL;
+        goto out;
     }
     // ARINC specifies to check refresh period for any direction.
     if(pok_time_is_infinity(kernel_refresh) || (kernel_refresh == 0)) {
-        return EINVAL;
+        ret = EINVAL;
+        goto out;
     }
 
     port_sampling->is_created = TRUE;
@@ -2587,7 +2684,12 @@ int32_t pok_port_sampling_create(
 
     *k_id = port_sampling - current_partition_arinc->ports_sampling;
 
-    return EOK;
+    ret = EOK;
+
+out:
+    pok_preemption_local_enable();
+
+    return ret;
 }
 
 /**

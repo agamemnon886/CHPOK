@@ -32,6 +32,10 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: this was in stack_usage.py; written
 # anew in simple steps with comments, for readers who know C better than Python.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: the summary has the stack with the
+# fewest bytes left, no longer the one that needs most: the stacks of the main
+# processes have different sizes now.
 
 import os
 import sys
@@ -240,7 +244,8 @@ def text_of_functions(program, analysis):
 # The summary of all images
 # ----------------------------------------------------------------------------
 
-# Returns the tables of all images: for each use of a stack, the greatest need.
+# Returns the tables of all images: for each use of a stack, the one that has
+# the fewest bytes left.
 #
 #   images    the numbers of all images (class Numbers)
 def summary(images):
@@ -257,25 +262,33 @@ def summary(images):
     return text
 
 
+# Returns whether a stack comes closer to its end than another one for the same
+# use. If the sizes aren't known, it is the one that needs more.
+def is_worse(row, other):
+    if row.size is None:
+        return row.needed > other.needed
+    return row.size - row.needed < other.size - other.needed
+
+
 # Returns the table for the images of one kind.
 def summary_of_kind(kind, title, images):
-    # The row with the greatest need for each use. All stacks of partitions
-    # whose size isn't known are one use: None.
-    most = {}
+    # The worst row for each use. All stacks of partitions whose size isn't
+    # known are one use: None.
+    worst = {}
     for image in images:
         for row in image.rows:
             use = row.use
             if row.size is None:
                 use = None
-            if use not in most or row.needed > most[use].needed:
-                most[use] = Row(name_of(kind, image, row), row.size,
-                                row.needed)
+            if use not in worst or is_worse(row, worst[use]):
+                worst[use] = Row(name_of(kind, image, row), row.size,
+                                 row.needed)
 
     plural = 's'
     if len(images) == 1:
         plural = ''
     text = '\n%s (%d image%s)\n%s' % (title, len(images), plural,
-                                      table(most.values()))
+                                      table(worst.values()))
 
     unknown = ''
     for image in images:

@@ -271,7 +271,7 @@
       which has the highest priority of the partition (above all the
       priorities that the application can give), and configure its
       concurrency control, only while the partition is not in
-      <literal>NORMAL</literal> mode.</para>
+      <literal>NORMAL</literal> mode or if it is a POSIX partition.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The error handler must run before the other processes.</para>
@@ -287,7 +287,9 @@
         HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03
         HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04
         HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02
-        HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05</para>
+        HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05
+        HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01
+        HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_03</para>
     </formalpara>
   </section>
 

@@ -368,10 +368,33 @@ There are these limits:
 | `Count` of `<Threads>` | 128 processes, without the main process and the error handler |
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
-| `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, 8 KiB of stack for each process, and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
+| `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` |
+| `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, the stacks (`Stacks`, or 8 KiB for each process), and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
 | The image of a partition, with its variables | `Bytes` of its `<Memory>` |
 | The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, and 4 KiB for the console of each partition | 15 MiB, which are in front of the memory of the partitions on both boards |
 | `<Memory_Block>` | the addresses from 0x80000000 to 0xffffffff, from a multiple of 4096 on (see "Memory blocks") |
+
+A partition has one of two environments, the attribute `Environment` of its
+`<Definition>`:
+
+- `ARINC653`, also without the attribute: the partition creates its processes,
+  its ports and its error handler before it enters the mode `NORMAL`. After
+  that, these services return `INVALID_MODE`.
+- `POSIX`: the partition may create them in the mode `NORMAL`, too. The most
+  processes are still those of `<Threads>`, and the ports those of
+  `<ARINC653_Ports>`. A process that has ended keeps its place. Buffers,
+  blackboards, semaphores, events and mutexes of ARINC 653 are created only
+  before `NORMAL`, as in the other environment. libc doesn't have the threads
+  of POSIX yet.
+
+The stack of the main process has 8 KiB, or what `MainStack` of `<Memory>` says.
+`Stacks` is the memory for all stacks of a partition: that of the main process,
+those of the processes (`STACK_SIZE` in `CREATE_PROCESS()`) and that of the
+error handler. Without it, there are 8 KiB for each of them except the main
+process.
+
+    <Definition Name="P1" Environment="POSIX"/>
+    <Memory Bytes="300K" MainStack="16K" Stacks="256K"/>
 
 For a new example, test, benchmark or configuration, a directory with such a
 Makefile is enough: `make` finds it. A new library also has to be in the lists
@@ -472,6 +495,7 @@ The result, in bytes, for all images together (here those of `tests/`):
           8192      5512      2680  the main process: tests/libm/P1
                     3624            a process, if it starts in error_handler(): tests/libc/P2
 
+Of several stacks for the same use, the one with the fewest bytes left is shown.
 A stack that is too small, or whose need has no bound, is an error. The size of
 the stack of a process is that of `STACK_SIZE` in `CREATE_PROCESS()`, which the
 report doesn't know: it gives the need for each function that a process may
@@ -1124,7 +1148,8 @@ is a GDB thread:
 The tests under `tests/` check the APEX services against ARINC 653, the
 ports between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
-(`tests/objects`), the memory blocks (`tests/memblocks`), the wait
+(`tests/objects`), the two environments of a partition (`tests/threads`), the
+memory blocks (`tests/memblocks`), the wait
 queues of critical sections (`tests/msections`), the C library (`tests/libc`)
 and the mathematical library (`tests/libm`). They are built like the examples
 and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`

@@ -100,7 +100,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: an application message, and the
  * line about the restart of a partition, are one text for the console, which no
  * other one splits; the partition waits for the console with interrupts
- * enabled.
+ * enabled. A POSIX partition creates and configures its error handler in
+ * NORMAL mode, too; no other process of the partition runs meanwhile.
  */
 
 /**
@@ -242,9 +243,10 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  *
  * @description
  * Creates the error handler thread of the current partition
- * (CREATE_ERROR_HANDLER, outside NORMAL mode), at priority 254. There is always
- * an element of the array of threads for it: @p pok_thread_create() leaves the
- * last one free.
+ * (CREATE_ERROR_HANDLER; in NORMAL mode only in a POSIX partition), at priority
+ * 254. There is always an element of the array of threads for it:
+ * @p pok_thread_create() leaves the last one free. No other thread of the
+ * partition runs meanwhile.
  *
  * @params
  * @table
@@ -252,8 +254,9 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  * @row{entry, void * JET_USER, [in] The thread's entry point.}
  * @endtable
  *
- * @return EOK; EPERM in NORMAL mode; EEXIST if there is one; EFAULT for a bad
- *         entry; ENOMEM if the stack can't be allocated.
+ * @return EOK; EPERM in NORMAL mode, except in a POSIX partition; EEXIST if
+ *         there is one; EFAULT for a bad entry; ENOMEM if the stack can't be
+ *         allocated.
  *
  * @globals
  * @table
@@ -265,53 +268,65 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  * @row{error_thread_name, static const char[14], The thread's name:
  *   "Error_Handler"}
  * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{ret, int32_t, The result}
  * @row{t, pok_thread_t *, The new thread}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}: If the current
- *   partition is not in @p{NORMAL} mode and has no error handler, @p entry is
- *   in code that the partition can execute and a stack of @p stack_size bytes
- *   is left, @p pok_error_thread_create() shall create the error handler of the
+ *   partition may create (it is not in @p{NORMAL} mode or is a POSIX partition)
+ *   and has no error handler, @p entry is in code that the partition can
+ *   execute and a stack of @p stack_size bytes is left,
+ *   @p pok_error_thread_create() shall create the error handler of the
  *   partition at @p entry with that stack and a priority above all the
  *   priorities of the application, and return @p{EOK}.
- *   @traced_from{SRQ_JET_HM_006}
+ *   @traced_from{SRQ_JET_HM_006, SRQ_JET_PART_020}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04,
  *     LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}: If the current
- *   partition is not in @p{NORMAL} mode and has no error handler, and @p entry
- *   is not in code that the partition can execute,
- *   @p pok_error_thread_create() shall return @p{EFAULT} without
+ *   partition may create (it is not in @p{NORMAL} mode or is a POSIX partition)
+ *   and has no error handler, and @p entry is not in code that the partition
+ *   can execute, @p pok_error_thread_create() shall return @p{EFAULT} without
  *   creating a process.
  *   @traced_from{SRQ_JET_MEM_007}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}: If the current
- *   partition is in @p{NORMAL} mode, @p pok_error_thread_create() shall return
- *   @p{EPERM} without creating a process.
+ *   partition is an ARINC 653 partition in @p{NORMAL} mode,
+ *   @p pok_error_thread_create() shall return @p{EPERM} without creating a
+ *   process.
  *   @traced_from{SRQ_JET_HM_006}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}: If the current
- *   partition is not in @p{NORMAL} mode and has an error handler,
- *   @p pok_error_thread_create() shall return @p{EEXIST} without
- *   creating a process.
+ *   partition may create (it is not in @p{NORMAL} mode or is a POSIX partition)
+ *   and has an error handler, @p pok_error_thread_create() shall return
+ *   @p{EEXIST} without creating a process.
  *   @traced_from{SRQ_JET_HM_006}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}: If the current
- *   partition is not in @p{NORMAL} mode and has no error handler, @p entry is
- *   in code that the partition can execute and no stack of @p stack_size bytes
- *   is left, @p pok_error_thread_create() shall return @p{ENOMEM} without
- *   creating a process.
+ *   partition may create (it is not in @p{NORMAL} mode or is a POSIX partition)
+ *   and has no error handler, @p entry is in code that the partition can
+ *   execute and no stack of @p stack_size bytes is left,
+ *   @p pok_error_thread_create() shall return @p{ENOMEM} without creating a
+ *   process.
  *   @traced_from{SRQ_JET_MEM_008}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05}
+ * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}: If the current
+ *   partition may create (it is not in @p{NORMAL} mode or is a POSIX
+ *   partition), @p pok_error_thread_create() shall let no other process of the
+ *   partition run from its check for an error handler until the error handler
+ *   is created or refused.
+ *   @traced_from{SRQ_JET_PART_021}
+ *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
  *
  * @llr
- * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}: If @p mode of the
- *   partition (@p{current_partition_arinc}) is @p{POK_PARTITION_MODE_NORMAL},
- *   @p pok_error_thread_create() shall return @p{EPERM}.
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}: If
+ *   @p jet_partition_may_create() returns false, @p pok_error_thread_create()
+ *   shall return @p{EPERM}.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
- * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}: If @p mode is not
- *   @p{POK_PARTITION_MODE_NORMAL} and @p thread_error of the partition is not
- *   NULL, @p pok_error_thread_create() shall return @p{EEXIST}.
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}: If
+ *   @p jet_partition_may_create() returns true and @p thread_error of the
+ *   partition (@p{current_partition_arinc}) is not NULL,
+ *   @p pok_error_thread_create() shall return @p{EEXIST}.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}: If these checks pass
  *   and @p jet_check_access_exec() returns false for @p entry,
@@ -336,6 +351,12 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  *   the shared data (@p kshd) to @p nthreads_used, increment @p nthreads_used,
  *   set @p thread_error to the thread, and return @p{EOK}.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
+ * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}: If
+ *   @p jet_partition_may_create() returns true, @p pok_error_thread_create()
+ *   shall call @p pok_preemption_local_disable() once before it reads
+ *   @p thread_error, and @p pok_preemption_local_enable() once before it
+ *   returns.
+ *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -345,65 +366,82 @@ static inline const char* get_error_description(pok_error_id_t error_id)
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04},
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05},
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 2. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ * 2. If @p{jet_partition_may_create()} is false:
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01}
  *    1. Return @p{EPERM}.
- * 3. If @p{part->thread_error} is not NULL:
+ * 3. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 4. If @p{part->thread_error} is not NULL:
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02}
- *    1. Return @p{EEXIST}.
- * 4. If @p{jet_check_access_exec(entry)} is false:
+ *    1. Set @p ret to @p{EEXIST}.
+ *    2. Go to the label @p out.
+ * 5. If @p{jet_check_access_exec(entry)} is false:
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03}
- *    1. Return @p{EFAULT}.
- * 5. Set @p t to the address of @p{part->threads[part->nthreads_used]}.
+ *    1. Set @p ret to @p{EFAULT}.
+ *    2. Go to the label @p out.
+ * 6. Set @p t to the address of @p{part->threads[part->nthreads_used]}.
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 6. Call @p strncpy() with the arguments @p{t->name}, @p error_thread_name and
+ * 7. Call @p strncpy() with the arguments @p{t->name}, @p error_thread_name and
  *    @p{MAX_NAME_LENGTH}. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 7. Set @p{t->entry} to @p entry.
+ * 8. Set @p{t->entry} to @p entry.
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 8. Set @p{t->base_priority} to @p{ERROR_THREAD_PRIORITY}.
+ * 9. Set @p{t->base_priority} to @p{ERROR_THREAD_PRIORITY}.
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 9. Set @p{t->period} to @p{POK_TIME_INFINITY}.
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 10. Set @p{t->time_capacity} to @p{POK_TIME_INFINITY}.
+ * 10. Set @p{t->period} to @p{POK_TIME_INFINITY}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 11. Set @p{t->deadline} to @p{DEADLINE_SOFT}.
+ * 11. Set @p{t->time_capacity} to @p{POK_TIME_INFINITY}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 12. Set @p{t->user_stack_size} to @p stack_size.
+ * 12. Set @p{t->deadline} to @p{DEADLINE_SOFT}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
- * 13. If @p{thread_create(t)} is false:
+ * 13. Set @p{t->user_stack_size} to @p stack_size.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_04}
+ * 14. If @p{thread_create(t)} is false:
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05},
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- *     1. Return @p{ENOMEM}.
- * 14. Set @p{part->kshd->error_thread_id} to @p{part->nthreads_used}.
+ *     1. Set @p ret to @p{ENOMEM}.
+ *     2. Go to the label @p out.
+ * 15. Set @p{part->kshd->error_thread_id} to @p{part->nthreads_used}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 15. Increment @p{part->nthreads_used}.
+ * 16. Increment @p{part->nthreads_used}.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 16. Set @p{part->thread_error} to @p t.
+ * 17. Set @p{part->thread_error} to @p t.
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
- * 17. Return @p{EOK}.
+ * 18. Set @p ret to @p{EOK}.
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
+ * 19. Label @p{out}: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 20. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_07}
+ * 21. Return @p ret. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_02},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_03},
+ *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_05},
  *     @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06}
  *
  * @calls
+ * - jet_partition_may_create()
+ * - pok_preemption_local_disable()
  * - jet_check_access_exec()
  * - strncpy()
  * - thread_create()
+ * - pok_preemption_local_enable()
  */
 int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
 {
     static const char error_thread_name[] = "Error_Handler";
 
+    int32_t ret;
     pok_thread_t* t;
     pok_partition_arinc_t* part = current_partition_arinc;
 
-    /*
-     * We can create a thread only if the partition is in INIT mode
-     */
-    if (part->mode == POK_PARTITION_MODE_NORMAL) {
+    if (!jet_partition_may_create()) {
         return EPERM;
     }
 
+    // See pok_thread_create().
+    pok_preemption_local_disable();
+
     if(part->thread_error != NULL) {
-        return EEXIST;
+        ret = EEXIST;
+        goto out;
     }
 
     // pok_thread_create() has left a place for the error handler.
@@ -411,9 +449,9 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
 
     // do at least basic check of entry point
     if (!jet_check_access_exec(entry)) {
-        return EFAULT;
+        ret = EFAULT;
+        goto out;
     }
-
 
     t = &part->threads[part->nthreads_used];
 
@@ -426,7 +464,8 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
     t->user_stack_size = stack_size;
 
     if(!thread_create(t)) {
-       return ENOMEM;
+        ret = ENOMEM;
+        goto out;
     }
 
     // Update kernel shared data
@@ -436,15 +475,20 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
 
     part->thread_error = t;
 
-    return EOK;
+    ret = EOK;
+
+out:
+    pok_preemption_local_enable();
+
+    return ret;
 }
 
 /**
  * @funcname pok_error_thread_configure
  *
  * @description
- * Configures the error handler (CONFIGURE_ERROR_HANDLER, outside NORMAL mode):
- * its concurrency control and processor core.
+ * Configures the error handler (CONFIGURE_ERROR_HANDLER; in NORMAL mode only in
+ * a POSIX partition): its concurrency control and processor core.
  *
  * @params
  * @table
@@ -456,7 +500,8 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
  *
  * @return EOK; ESRCH without an error handler;
  *         EINVAL for a bad concurrency control; ERANGE for a
- *         bad core; EPERM in NORMAL mode.
+ *         bad core; EPERM in NORMAL mode, except in a POSIX
+ *         partition.
  *
  * @globals
  * @table
@@ -470,13 +515,14 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
  *
  * @hlr
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01}: If the current
- *   partition has an error handler and is not in @p{NORMAL} mode,
- *   @p concurrency_control is @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} or
+ *   partition has an error handler and may configure it (it is not in
+ *   @p{NORMAL} mode or is a POSIX partition), @p concurrency_control is
+ *   @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} or
  *   @p{POK_ERROR_HANDLER_PROCESSES_SCHEDULED} and @p processor_core_id is
  *   @p{POK_CORE_AFFINITY_NO_PREFERENCE} or 0, @p pok_error_thread_configure()
  *   shall make them the concurrency control and the processor core of the error
  *   handler and return @p{EOK}.
- *   @traced_from{SRQ_JET_HM_006}
+ *   @traced_from{SRQ_JET_HM_006, SRQ_JET_PART_020}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_02}: If the current
  *   partition has no error handler, @p pok_error_thread_configure() shall
@@ -500,10 +546,10 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
  *   @traced_from{SRQ_JET_SYS_005}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
  * - @hlrid{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}: If the current
- *   partition has an error handler and is in @p{NORMAL} mode, and
- *   @p concurrency_control and @p processor_core_id are valid,
- *   @p pok_error_thread_configure() shall return @p{EPERM}
- *   without changing the configuration.
+ *   partition is an ARINC 653 partition in @p{NORMAL} mode with an error
+ *   handler, and @p concurrency_control and @p processor_core_id are valid,
+ *   @p pok_error_thread_configure() shall return @p{EPERM} without changing the
+ *   configuration.
  *   @traced_from{SRQ_JET_HM_006}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
  *
@@ -524,11 +570,11 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
  *   shall return @p{ERANGE}.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}: If these checks
- *   pass and @p mode of the partition is @p{POK_PARTITION_MODE_NORMAL},
+ *   pass and @p jet_partition_may_create() returns false,
  *   @p pok_error_thread_configure() shall return @p{EPERM}.
  *   @traced_from{HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
  * - @llrid{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}: If these checks
- *   pass and @p mode is not @p{POK_PARTITION_MODE_NORMAL},
+ *   pass and @p jet_partition_may_create() returns true,
  *   @p pok_error_thread_configure() shall set @p error_handler_concurrency of
  *   the partition to @p concurrency_control and @p error_handler_core to
  *   @p processor_core_id, and return @p{EOK}.
@@ -553,18 +599,17 @@ int32_t pok_error_thread_create (uint32_t stack_size, void* JET_USER entry)
  *    @p{POK_CORE_AFFINITY_NO_PREFERENCE} and @p processor_core_id is not equal
  *    to @p 0: @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_03}
  *    1. Return @p{ERANGE}.
- * 5. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ * 5. If @p{jet_partition_may_create()} is false:
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_04}
  *    1. Return @p{EPERM}.
  * 6. Set @p{part->error_handler_concurrency} to @p concurrency_control.
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
  * 7. Set @p{part->error_handler_core} to @p processor_core_id.
  *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
- * 8. Return @p{EOK}.
- *    @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
+ * 8. Return @p{EOK}. @llrref{LLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_05}
  *
  * @calls
- * None.
+ * - jet_partition_may_create()
  */
 int32_t pok_error_thread_configure (uint32_t concurrency_control,
                                       int32_t processor_core_id)
@@ -587,7 +632,7 @@ int32_t pok_error_thread_configure (uint32_t concurrency_control,
         return ERANGE;
     }
 
-    if (part->mode == POK_PARTITION_MODE_NORMAL) {
+    if (!jet_partition_may_create()) {
         return EPERM;
     }
 

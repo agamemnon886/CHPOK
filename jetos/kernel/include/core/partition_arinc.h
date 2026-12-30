@@ -64,7 +64,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-26: the comment of nthreads says which
  * threads it counts.
  *
- * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_ARINC_MEMORY().
+ * Modified by Kirill Brazhnikov, 2026-12-27: JET_PARTITION_ARINC_MEMORY();
+ * is_posix and jet_partition_may_create() for POSIX partitions.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -100,6 +101,15 @@ struct pok_partition_arinc
     pok_bool_t sched_local_recheck_needed;
 
     pok_partition_mode_e   mode; /**< Current mode of the partition. */
+
+    /**
+     * Whether the configuration gives the partition the environment POSIX (a
+     * POSIX partition) and not ARINC653: it may create processes, ports and its
+     * error handler in NORMAL mode, too.
+     *
+     * Set in deployment.c.
+     */
+    pok_bool_t             is_posix;
 
     /**
      * Index in the elf array where partition's image is contained.
@@ -389,6 +399,9 @@ void pok_partition_arinc_reset(pok_partition_mode_e mode);
 void pok_partition_arinc_idle(void);
 
 int32_t pok_partition_set_mode_current (const pok_partition_mode_e mode);
+
+/* Whether the current partition may create processes, ports, ... now. */
+pok_bool_t jet_partition_may_create(void);
 
 int32_t pok_current_partition_get_status (pok_partition_status_t* status);
 

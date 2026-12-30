@@ -6,8 +6,8 @@
     partition can have.
 -->
 <Partition>
-    <Definition Name="P1" Identifier="1"/>
-    <Memory Bytes="300K" Heap="64K"/>
+    <Definition Name="P1" Identifier="1" Environment="POSIX"/>
+    <Memory Bytes="300K" Heap="64K" MainStack="8K" Stacks="32K"/>
     <Threads Count="2"/>
     <ARINC653_Buffers Count="2" Data_Size="1K"/>
     <ARINC653_Blackboards Count="2" Data_Size="512"/>

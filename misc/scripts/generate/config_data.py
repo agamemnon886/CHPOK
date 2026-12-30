@@ -52,6 +52,8 @@
 # only a message of the compiler, or none. The direction of a port is one of the
 # two words that the schema config.xsd has. count_tables() is for the check of
 # the memory of the kernel. The comments use the present names of the libraries.
+# A partition may be a POSIX partition, and it may give the sizes of the stack
+# of its main process and of all its stacks.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -159,8 +161,13 @@ MAX_OBJECTS = 256
 # jetos/kernel/include/asp/space.h.
 MAX_PARTITION_MEMORY = 1024 * 1024 * 1024
 
-# How many bytes a partition has for the stack of each process.
+# How many bytes a partition has for the stack of each process, if its
+# config.xml doesn't say anything else.
 STACK_SIZE = 8 * 1024
+
+# The least bytes for the stack of the main process. Its first functions, which
+# start the libraries and main(), need more than 3 KiB (make stack-report).
+MIN_MAIN_STACK = 4 * 1024
 
 # How many bytes libarinc653 needs in the heap of a partition for each buffer,
 # blackboard, ... of ARINC 653. The messages in buffers and blackboards come on
@@ -380,12 +387,20 @@ class Partition:
         self.part_index = index
         # Whether it is a system partition, which uses jetos/syspart.
         self.is_system = False
+        # Whether it is a POSIX partition, which may create processes, ports and
+        # its error handler in the mode NORMAL, too.
+        self.is_posix = False
 
         # The most processes that it creates, without its main process and its
         # error handler.
         self.num_threads = 0
         # The size of the heap that it asks for, in bytes.
         self.heap = 0
+        # The size of the stack of its main process, in bytes.
+        self.main_stack = STACK_SIZE
+        # The size of the memory for all its stacks, in bytes, or None if
+        # config.xml doesn't give it.
+        self.stacks = None
 
         # The most buffers, blackboards, ... of ARINC 653 that it creates.
         self.num_arinc653_buffers = 0
@@ -479,9 +494,15 @@ class Space:
         self.size = size
         self.part = partition
 
-    # For the template: the size of its stacks in bytes.
+    # For the template: the size of its stacks in bytes. The kernel rounds each
+    # stack up to a multiple of HEAP_ALIGNMENT, so the memory for them is one,
+    # too: then a main stack that fits in here also fits in the kernel.
     def get_stack_size(self):
-        return self.part.get_needed_threads() * STACK_SIZE
+        if self.part.stacks is not None:
+            return round_up(self.part.stacks, HEAP_ALIGNMENT)
+        others = self.part.get_needed_threads() - 1
+        return (round_up(self.part.main_stack, HEAP_ALIGNMENT)
+                + others * STACK_SIZE)
 
     # Returns how many bytes of memory the kernel takes for the partition. It
     # puts the heap behind the variables and the stacks behind the heap, and

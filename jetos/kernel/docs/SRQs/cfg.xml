@@ -515,4 +515,28 @@
       it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_023" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_023</phrase></title>
+    <para>JetOS shall be built only from a configuration in which the stack
+    of the main process of each partition has at least 4096 bytes, and the
+    memory for all stacks of a partition has room for that of its main
+    process.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The start of a partition needs more than 3 KiB of the stack. The
+      kernel creates the main process itself, so nobody could handle an
+      error.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

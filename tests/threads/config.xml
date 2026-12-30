@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the two environments: P1 is a POSIX partition, P2 is an ARINC 653
+    partition. See tests/README, P1/src/main.c and P2/src/main.c.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="40ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
+              PeriodicProcessingStart="true" />
+    </Schedule>
+
+    <!-- Each partition has both ends of its channels: nobody else creates
+         the ports. -->
+    <Connection_Table>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="QOUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="QIN" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="SOUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="SIN" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="QOUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="QIN" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="SOUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="SIN" />
+            </Destination>
+        </Channel>
+    </Connection_Table>
+</chpok-configuration>

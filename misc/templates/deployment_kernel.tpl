@@ -49,7 +49,8 @@
  * RAM for the partitions and the memory blocks. jet_kernel_memory: what the
  * kernel itself takes from its heap for the configuration, with the output
  * buffer of the console. A spare slot has the idle partition: it had none, and
- * the kernel failed when the slot began.
+ * the kernel failed when the slot began. Whether a partition is a POSIX
+ * partition; the size of the stack of its main process is that of config.xml.
  */
 
 #include <config.h>
@@ -253,7 +254,9 @@ pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
         .nthreads = {{part.get_needed_threads()}},
         .threads = partition_threads_{{loop.index0}},
 
-        .main_user_stack_size = 8192, {# TODO: This should be set in config somehow. #}
+        .is_posix = {%if part.is_posix%}TRUE{%else%}FALSE{%endif%},
+
+        .main_user_stack_size = {{part.main_stack}},
 
         .heap_size = {{part.get_heap_size()}},
 

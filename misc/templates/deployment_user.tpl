@@ -15,7 +15,12 @@
  *
  * Modified by Kirill Brazhnikov, 2026-11-01: added
  * arinc_config_nmutexes.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: a comment with the size of the
+ * stack of the main process, for make stack-report.
  */
+
+/* The stack of the main process has {{part.main_stack}} bytes. */
 
 #include <arinc_config.h>
 

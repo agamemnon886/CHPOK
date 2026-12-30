@@ -54,6 +54,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the memory of the kernel has the
 # output buffer of the console.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: the attributes Environment,
+# MainStack and Stacks.
 
 import contextlib
 import copy
@@ -129,7 +132,10 @@ XS = '{http://www.w3.org/2001/XMLSchema}'
 OPTIONAL = [
     ('Definition', 'Identifier'),
     ('Definition', 'System'),
+    ('Definition', 'Environment'),
     ('Memory', 'Heap'),
+    ('Memory', 'MainStack'),
+    ('Memory', 'Stacks'),
     ('Memory_Block', 'Type'),
     ('Memory_Block', 'UserAccess'),
     ('Queueing_Port', 'Protocol'),
@@ -172,6 +178,8 @@ TEXTS = [
     ('SRQ_JET_CFG_018', CONFIG, FIRST_SLOT, 'PeriodicProcessingStart',
      ['true', '1'], ['yes', 'True'], NOT_A),
     # The words.
+    ('SRQ_JET_CFG_018', P1, 'Definition', 'Environment',
+     ['ARINC653', 'POSIX'], ['', 'Posix', 'ARINC 653'], NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, LAST_SLOT, 'Type',
      ['Spare', 'Monitor', 'GDB'], ['spare', 'Idle'], NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, RAM, 'Type', ['DATA'], ['RAM'], NOT_A),
@@ -293,6 +301,19 @@ TEXTS = [
      ['0'], ['1073741825'], 'is from 0 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'ARINC653_Blackboards', 'Data_Size',
      ['0'], ['1073741825'], 'is from 0 to 1073741824, not %s'),
+    ('SRQ_JET_CFG_015', P1, 'Memory', 'MainStack',
+     [], ['1073741825'], 'is from 4096 to 1073741824, not %s'),
+    ('SRQ_JET_CFG_015', P1, 'Memory', 'Stacks',
+     [], ['1073741825'], 'is from 8192 to 1073741824, not %s'),
+    ('SRQ_JET_CFG_015', P1, 'Memory', 'Stacks',
+     [], ['1024M'], 'bytes together, more than 1073741824'),
+    # The stacks. The main process of P1 has 8 KiB, and all together 32 KiB.
+    ('SRQ_JET_CFG_023', P1, 'Memory', 'MainStack',
+     ['4096', '32K'], ['4095'], 'is from 4096 to 1073741824, not %s'),
+    ('SRQ_JET_CFG_023', P1, 'Memory', 'MainStack',
+     [], ['32769'], 'the Stacks of <Memory> is from 32769 to 1073741824'),
+    ('SRQ_JET_CFG_023', P1, 'Memory', 'Stacks',
+     ['8192'], ['8191'], 'is from 8192 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Bytes',
      [], ['1024M'], 'have 1073844224 bytes together, more than 1073741824'),
 
@@ -693,6 +714,46 @@ def test_ram():
                       % more, message)
 
 
+# Checks what the kernel gets for the environment and the stacks of P1, which
+# may create 2 processes.
+def test_environment_and_stacks():
+    # Each line has the attributes Environment, MainStack and Stacks (None: P1
+    # doesn't have it), and what deployment.c has to have for them: is_posix,
+    # the size of the main stack, and that of all stacks. The kernel gives each
+    # stack a multiple of 16 bytes.
+    for environment, main_stack, stacks, is_posix, main_size, all_size in (
+            (None, None, None, 'FALSE', 8192, 4 * 8192),
+            ('ARINC653', None, None, 'FALSE', 8192, 4 * 8192),
+            ('POSIX', None, None, 'TRUE', 8192, 4 * 8192),
+            (None, '16K', None, 'FALSE', 16384, 16384 + 3 * 8192),
+            (None, '4100', None, 'FALSE', 4100, 4112 + 3 * 8192),
+            (None, None, '64K', 'FALSE', 8192, 65536),
+            (None, '4100', '4100', 'FALSE', 4100, 4112)):
+        project = Project()
+        for place, attribute, text in (
+                ('Definition', 'Environment', environment),
+                ('Memory', 'MainStack', main_stack),
+                ('Memory', 'Stacks', stacks)):
+            if text is None:
+                del project.find(P1, place)[0].attrib[attribute]
+            else:
+                project.set(P1, place, attribute, text)
+        project.write()
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        with open('deployment.c', encoding='utf-8') as file:
+            text = file.read()
+        # search() finds the first partition, which is P1.
+        for pattern, expected in (
+                (r'\.is_posix = (\w+)', is_posix),
+                (r'\.main_user_stack_size = (\d+)', str(main_size)),
+                (r'\.size_stack = (\d+)', str(all_size))):
+            found = re.search(pattern, text)
+            if found.group(1) != expected:
+                result = result + found.group(0) + ' '
+        check('SRQ_JET_CFG_001: Environment %s, MainStack %s, Stacks %s'
+              % (environment, main_stack, stacks), '', result)
+
+
 # Checks what the kernel takes from its own memory for the configuration.
 def test_kernel_memory():
     # The number of page tables for the pages of the partitions, which is in
@@ -942,6 +1003,7 @@ def main(directory):
     test_missing_and_double()
     test_numbers()
     test_ram()
+    test_environment_and_stacks()
     test_kernel_memory()
     test_images()
     test_lists()

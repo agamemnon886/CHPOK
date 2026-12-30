@@ -110,6 +110,10 @@
  * more processes than the configuration gives. A partition without an error
  * handler could create one more: it took the place of the error handler, which
  * could no longer be created.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: pok_thread_create() creates
+ * processes in a POSIX partition in NORMAL mode, too, and no other process of
+ * the partition runs meanwhile.
  */
 
 /**
@@ -343,10 +347,12 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  * @funcname pok_thread_create
  *
  * @description
- * Creates a thread (ARINC 653 CREATE_PROCESS, only outside NORMAL mode): checks
- * the attributes, the name and the entry point, initializes the thread and
- * returns its ID. One element of the array of threads is for the error handler:
- * until the partition has created it, the last one stays free.
+ * Creates a thread (ARINC 653 CREATE_PROCESS; in NORMAL mode only in a POSIX
+ * partition): checks the attributes, the name and the entry point, initializes
+ * the thread and returns its ID. No other thread of the partition runs
+ * meanwhile: in NORMAL mode, it could create one, too. One element of the array
+ * of threads is for the error handler: until the partition has created it, the
+ * last one stays free.
  *
  * @params
  * @table
@@ -358,8 +364,9 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   result.}
  * @endtable
  *
- * @return EOK; EPERM in NORMAL mode; EFAULT for a bad address; EAGAIN if the
- *         partition has as many processes as its configuration gives; ERANGE
+ * @return EOK; EPERM in NORMAL mode, except in a POSIX partition; EFAULT for a
+ *         bad address; EAGAIN if the partition has as many processes as its
+ *         configuration gives; ERANGE
  *         for a bad priority or time capacity; EFAULT for an entry point
  *         outside the partition's code; EINVAL for a bad period; EEXIST for a
  *         name in use; ENOMEM if the stack can't be allocated.
@@ -377,56 +384,59 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  * @row{nthreads_max, uint32_t, The most threads that the partition may have
  *   with the new one}
  * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{ret, int32_t, The result}
  * @row{t, pok_thread_t *, The new thread}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_01}: If the current partition is not
- *   in @p{NORMAL} mode, may read @p attr and @p name and write @p thread_id,
- *   and has fewer processes than its configuration gives, the attributes are
- *   valid, no other process of the partition has the name and a stack of the
- *   size given is left, @p pok_thread_create() shall create a process with the
- *   name, entry point, priority, period, time capacity, deadline and stack size
- *   given, store its identifier at @p thread_id and return @p{EOK}.
- *   @traced_from{SRQ_JET_THR_001}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_01}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition), may read
+ *   @p attr and @p name and write @p thread_id, and has fewer processes than
+ *   its configuration gives, the attributes are valid, no other process of the
+ *   partition has the name and a stack of the size given is left,
+ *   @p pok_thread_create() shall create a process with the name, entry point,
+ *   priority, period, time capacity, deadline and stack size given, store its
+ *   identifier at @p thread_id and return @p{EOK}.
+ *   @traced_from{SRQ_JET_THR_001, SRQ_JET_PART_020}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_06,
  *     LLRQ_THREAD_POK_THREAD_CREATE_14, LLRQ_THREAD_POK_THREAD_CREATE_16}
- * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_02}: If the current partition is not
- *   in @p{NORMAL} mode and has fewer processes than its configuration gives,
- *   the addresses are valid, and the priority is outside 1 to 239, or, with a
- *   valid priority and period, the time capacity is neither positive nor
- *   infinite, or the process is periodic with an infinite time capacity or one
- *   greater than its period, @p pok_thread_create() shall return @p{ERANGE}
- *   without creating a process.
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_02}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and has fewer
+ *   processes than its configuration gives, the addresses are valid, and the
+ *   priority is outside 1 to 239, or, with a valid priority and period, the
+ *   time capacity is neither positive nor infinite, or the process is periodic
+ *   with an infinite time capacity or one greater than its period,
+ *   @p pok_thread_create() shall return @p{ERANGE} without creating a process.
  *   @traced_from{SRQ_JET_THR_014, SRQ_JET_THR_002}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_07,
  *     LLRQ_THREAD_POK_THREAD_CREATE_09, LLRQ_THREAD_POK_THREAD_CREATE_10,
  *     LLRQ_THREAD_POK_THREAD_CREATE_11}
- * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_03}: If the current partition is not
- *   in @p{NORMAL} mode and the partition may not read the attributes at @p attr
- *   or @p{MAX_NAME_LENGTH} bytes at @p name, or may not write the identifier at
- *   @p thread_id, @p pok_thread_create() shall return @p{EFAULT}
- *   without creating a process.
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_03}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and the
+ *   partition may not read the attributes at @p attr or @p{MAX_NAME_LENGTH}
+ *   bytes at @p name, or may not write the identifier at @p thread_id,
+ *   @p pok_thread_create() shall return @p{EFAULT} without creating a process.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_02,
  *     LLRQ_THREAD_POK_THREAD_CREATE_03, LLRQ_THREAD_POK_THREAD_CREATE_04}
- * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_04}: If the current partition is in
- *   @p{NORMAL} mode, @p pok_thread_create() shall return
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_04}: If the current partition is an
+ *   ARINC 653 partition in @p{NORMAL} mode, @p pok_thread_create() shall return
  *   @p{EPERM} without creating a process.
  *   @traced_from{SRQ_JET_THR_001}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_01}
- * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_05}: If the current partition is not
- *   in @p{NORMAL} mode, the addresses are valid and the partition has as many
- *   processes as its configuration gives (its main process and its error
- *   handler don't count, whether it has created the error handler or not),
- *   @p pok_thread_create() shall return @p{EAGAIN} without creating a process.
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_05}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition), the
+ *   addresses are valid and the partition has as many processes as its
+ *   configuration gives (its main process and its error handler don't count,
+ *   whether it has created the error handler or not), @p pok_thread_create()
+ *   shall return @p{EAGAIN} without creating a process.
  *   @traced_from{SRQ_JET_THR_025}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_05}
- * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_06}: If the current partition is not
- *   in @p{NORMAL} mode and has fewer processes than its configuration gives,
- *   the addresses are valid, the priority is from 1 to 239 and the period is
- *   neither positive nor infinite, @p pok_thread_create() shall return
- *   @p{EINVAL} without creating a process.
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_06}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and has fewer
+ *   processes than its configuration gives, the addresses are valid, the
+ *   priority is from 1 to 239 and the period is neither positive nor infinite,
+ *   @p pok_thread_create() shall return @p{EINVAL} without creating a process.
  *   @traced_from{SRQ_JET_THR_014}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_08}
  * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_07}: If the arguments are valid and
@@ -441,22 +451,29 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   @p{ENOMEM} without creating a process.
  *   @traced_from{SRQ_JET_MEM_008}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_15}
- * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_09}: If the current partition is not
- *   in @p{NORMAL} mode and has fewer processes than its configuration gives,
- *   the addresses are valid, the attributes are valid and the entry point is
- *   not in code that the partition can execute, @p pok_thread_create() shall
- *   return @p{EFAULT} without creating a process.
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_09}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and has fewer
+ *   processes than its configuration gives, the addresses are valid, the
+ *   attributes are valid and the entry point is not in code that the partition
+ *   can execute, @p pok_thread_create() shall return @p{EFAULT} without
+ *   creating a process.
  *   @traced_from{SRQ_JET_THR_014, SRQ_JET_MEM_007}
  *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_12}
+ * - @hlrid{HLRQ_THREAD_POK_THREAD_CREATE_10}: If the current partition may
+ *   create (it is not in @p{NORMAL} mode or is a POSIX partition) and the
+ *   addresses are valid, @p pok_thread_create() shall let no other process of
+ *   the partition run from its check for a free place until the process is
+ *   created or refused.
+ *   @traced_from{SRQ_JET_PART_021}
+ *   @traces_to{LLRQ_THREAD_POK_THREAD_CREATE_17}
  *
  * @llr
- * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_01}: If @p mode of the partition is
- *   @p{POK_PARTITION_MODE_NORMAL}, @p pok_thread_create() shall return
- *   @p{EPERM}.
+ * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_01}: If @p jet_partition_may_create()
+ *   returns false, @p pok_thread_create() shall return @p{EPERM}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_04}
- * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_02}: If @p mode is not
- *   @p{POK_PARTITION_MODE_NORMAL} and @p jet_user_to_kernel_typed_ro() returns
- *   NULL for @p attr, @p pok_thread_create() shall return @p{EFAULT}.
+ * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_02}: If @p jet_partition_may_create()
+ *   returns true and @p jet_user_to_kernel_typed_ro() returns NULL for @p attr,
+ *   @p pok_thread_create() shall return @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_03}
  * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_03}: If @p attr is readable and
  *   @p jet_user_to_kernel_typed() returns NULL for @p thread_id,
@@ -520,11 +537,16 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *   true, @p pok_thread_create() shall store @p nthreads_used at @p thread_id,
  *   increment @p nthreads_used and return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_01}
+ * - @llrid{LLRQ_THREAD_POK_THREAD_CREATE_17}: If these conversions give
+ *   addresses, @p pok_thread_create() shall call
+ *   @p pok_preemption_local_disable() once before it reads @p nthreads_used,
+ *   and @p pok_preemption_local_enable() once before it returns.
+ *   @traced_from{HLRQ_THREAD_POK_THREAD_CREATE_10}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 2. If @p{part->mode} is equal to @p{POK_PARTITION_MODE_NORMAL}:
+ * 2. If @p{jet_partition_may_create()} is false:
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_01}
  *    1. Return @p{EPERM}.
  * 3. Set @p k_attr to @p{jet_user_to_kernel_typed_ro(attr)}.
@@ -540,90 +562,114 @@ static pok_thread_t* get_thread_by_id(pok_thread_id_t id)
  *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_04}
  * 8. If @p k_name is NULL: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_04}
  *    1. Return @p{EFAULT}.
- * 9. Set @p nthreads_max to @p{part->nthreads}.
- *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05},
- *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 10. If @p{part->thread_error} is NULL:
+ * 9. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_THREAD_POK_THREAD_CREATE_17}
+ * 10. Set @p nthreads_max to @p{part->nthreads}.
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
+ * 11. If @p{part->thread_error} is NULL:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
  *     1. Decrement @p nthreads_max.
- * 11. If @p{part->nthreads_used} is greater than or equal to
- *     @p{nthreads_max}: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05}
- *     1. Return @p{EAGAIN}.
- * 12. Set @p t to the address of @p{part->threads[part->nthreads_used]}.
+ * 12. If @p{part->nthreads_used} is greater than or equal to @p{nthreads_max}:
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05}
+ *     1. Set @p ret to @p{EAGAIN}.
+ *     2. Go to the label @p out.
+ * 13. Set @p t to the address of @p{part->threads[part->nthreads_used]}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 13. Set @p{t->entry} to @p entry. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 14. Set @p{t->base_priority} to @p{k_attr->priority}.
+ * 14. Set @p{t->entry} to @p entry. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
+ * 15. Set @p{t->base_priority} to @p{k_attr->priority}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 15. Set @p{t->period} to @p{k_attr->period}.
+ * 16. Set @p{t->period} to @p{k_attr->period}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 16. Set @p{t->time_capacity} to @p{k_attr->time_capacity}.
+ * 17. Set @p{t->time_capacity} to @p{k_attr->time_capacity}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 17. Set @p{t->deadline} to @p{k_attr->deadline}.
+ * 18. Set @p{t->deadline} to @p{k_attr->deadline}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_06}
- * 18. If @p{t->base_priority} is greater than @p{MAX_PRIORITY_VALUE} or
+ * 19. If @p{t->base_priority} is greater than @p{MAX_PRIORITY_VALUE} or
  *     @p{t->base_priority} is less than @p{MIN_PRIORITY_VALUE}:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_07}
- *     1. Return @p{ERANGE}.
- * 19. If @p{t->period} is not equal to @p{POK_TIME_INFINITY} and @p{t->period}
+ *     1. Set @p ret to @p{ERANGE}.
+ *     2. Go to the label @p out.
+ * 20. If @p{t->period} is not equal to @p{POK_TIME_INFINITY} and @p{t->period}
  *     is less than or equal to @p 0: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_08}
- *     1. Return @p{EINVAL}.
- * 20. If @p{t->time_capacity} is not equal to @p{POK_TIME_INFINITY} and
+ *     1. Set @p ret to @p{EINVAL}.
+ *     2. Go to the label @p out.
+ * 21. If @p{t->time_capacity} is not equal to @p{POK_TIME_INFINITY} and
  *     @p{t->time_capacity} is less than or equal to @p 0:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_09}
- *     1. Return @p{ERANGE}.
- * 21. If @p{pok_time_is_infinity(t->period)} is false:
+ *     1. Set @p ret to @p{ERANGE}.
+ *     2. Go to the label @p out.
+ * 22. If @p{pok_time_is_infinity(t->period)} is false:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_10},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_11}
  *     1. If @p{pok_time_is_infinity(t->time_capacity)} is true:
  *        @llrref{LLRQ_THREAD_POK_THREAD_CREATE_10}
- *        1. Return @p{ERANGE}.
+ *        1. Set @p ret to @p{ERANGE}.
+ *        2. Go to the label @p out.
  *     2. If @p{t->time_capacity} is greater than @p{t->period}:
  *        @llrref{LLRQ_THREAD_POK_THREAD_CREATE_11}
- *        1. Return @p{ERANGE}.
- * 22. If @p{jet_check_access_exec(t->entry)} is false:
+ *        1. Set @p ret to @p{ERANGE}.
+ *        2. Go to the label @p out.
+ * 23. If @p{jet_check_access_exec(t->entry)} is false:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_12}
- *     1. Return @p{EFAULT}.
- * 23. Call @p memcpy() with the arguments @p{t->name}, @p k_name and
+ *     1. Set @p ret to @p{EFAULT}.
+ *     2. Go to the label @p out.
+ * 24. Call @p memcpy() with the arguments @p{t->name}, @p k_name and
  *     @p{MAX_NAME_LENGTH}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13}
- * 24. If @p{find_thread(t->name)} is not NULL:
+ * 25. If @p{find_thread(t->name)} is not NULL:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13}
- *     1. Return @p{EEXIST}.
- * 25. Set @p{t->user_stack_size} to @p{k_attr->stack_size}.
+ *     1. Set @p ret to @p{EEXIST}.
+ *     2. Go to the label @p out.
+ * 26. Set @p{t->user_stack_size} to @p{k_attr->stack_size}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_14}
- * 26. If @p{thread_create(t)} is false:
+ * 27. If @p{thread_create(t)} is false:
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_14},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15},
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- *     1. Return @p{ENOMEM}.
- *        @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15}
- * 27. Set @p{*k_thread_id} to @p{part->nthreads_used}.
+ *     1. Set @p ret to @p{ENOMEM}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15}
+ *     2. Go to the label @p out. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15}
+ * 28. Set @p{*k_thread_id} to @p{part->nthreads_used}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- * 28. Increment @p{part->nthreads_used}.
+ * 29. Increment @p{part->nthreads_used}.
  *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
- * 29. Return @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
+ * 30. Set @p ret to @p{EOK}. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
+ * 31. Label @p{out}: @llrref{LLRQ_THREAD_POK_THREAD_CREATE_17}
+ * 32. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_17}
+ * 33. Return @p ret. @llrref{LLRQ_THREAD_POK_THREAD_CREATE_05},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_07},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_08},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_09},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_10},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_11},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_12},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_13},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_15},
+ *     @llrref{LLRQ_THREAD_POK_THREAD_CREATE_16}
  *
  * @calls
+ * - jet_partition_may_create()
  * - jet_user_to_kernel_ro()
  * - jet_user_to_kernel()
+ * - pok_preemption_local_disable()
  * - pok_time_is_infinity()
  * - jet_check_access_exec()
  * - memcpy()
  * - find_thread()
  * - thread_create()
+ * - pok_preemption_local_enable()
  */
 int32_t pok_thread_create (const char* JET_USER name,
     void* JET_USER                    entry,
     const pok_thread_attr_t* JET_USER attr,
     pok_thread_id_t* JET_USER         thread_id)
 {
+    int32_t ret;
     pok_thread_t* t;
     pok_partition_arinc_t* part = current_partition_arinc;
 
-    /*
-     * We can create a thread only if the partition is in INIT mode
-     */
-    if (part->mode == POK_PARTITION_MODE_NORMAL) {
+    if (!jet_partition_may_create()) {
         return EPERM;
     }
 
@@ -644,6 +690,12 @@ int32_t pok_thread_create (const char* JET_USER name,
         return EFAULT;
     }
 
+    /*
+     * In NORMAL mode, another process of the partition could take the same
+     * place, or the same name, if it ran before this function has finished.
+     */
+    pok_preemption_local_disable();
+
     uint32_t nthreads_max = part->nthreads;
 
 #ifdef POK_NEEDS_ERROR_HANDLING
@@ -658,7 +710,8 @@ int32_t pok_thread_create (const char* JET_USER name,
 #endif
 
     if (part->nthreads_used >= nthreads_max) {
-        return EAGAIN;
+        ret = EAGAIN;
+        goto out;
     }
 
     t = &part->threads[part->nthreads_used];
@@ -676,7 +729,8 @@ int32_t pok_thread_create (const char* JET_USER name,
      */
     if ((t->base_priority > MAX_PRIORITY_VALUE) ||
         (t->base_priority < MIN_PRIORITY_VALUE)) {
-        return ERANGE;
+        ret = ERANGE;
+        goto out;
     }
 
     /*
@@ -685,22 +739,26 @@ int32_t pok_thread_create (const char* JET_USER name,
      * infinite, so compare with POK_TIME_INFINITY explicitly.
      */
     if ((t->period != POK_TIME_INFINITY) && (t->period <= 0)) {
-        return EINVAL;
+        ret = EINVAL;
+        goto out;
     }
     if ((t->time_capacity != POK_TIME_INFINITY) && (t->time_capacity <= 0)) {
-        return ERANGE;
+        ret = ERANGE;
+        goto out;
     }
 
     if(!pok_time_is_infinity(t->period))
     {
         if(pok_time_is_infinity(t->time_capacity)) {
             // periodic process must have definite time capacity
-            return ERANGE;
+            ret = ERANGE;
+            goto out;
         }
 
         if(t->time_capacity > t->period) {
             // for periodic process, time capacity <= period
-            return ERANGE;
+            ret = ERANGE;
+            goto out;
         }
 
         /*
@@ -713,26 +771,34 @@ int32_t pok_thread_create (const char* JET_USER name,
 
     // do at least basic check of entry point
     if (!jet_check_access_exec(t->entry)) {
-        return EFAULT;
+        ret = EFAULT;
+        goto out;
     }
 
     (void) memcpy(t->name, k_name, MAX_NAME_LENGTH);
 
     if(find_thread(t->name) != NULL) {
-        return EEXIST;
+        ret = EEXIST;
+        goto out;
     }
 
     t->user_stack_size = k_attr->stack_size;
 
     if(!thread_create(t)) {
-        return ENOMEM;
+        ret = ENOMEM;
+        goto out;
     }
 
     *k_thread_id = part->nthreads_used;
 
     part->nthreads_used++;
 
-    return EOK;
+    ret = EOK;
+
+out:
+    pok_preemption_local_enable();
+
+    return ret;
 }
 
 #ifdef POK_NEEDS_THREAD_SLEEP

@@ -34,6 +34,9 @@
   stops the build. What a schema can't check is left to config_reader.py and
   config_data.py: the limits of the numbers (README.md has a table), and
   whether the names in different places fit together.
+
+  Modified by Kirill Brazhnikov, 2026-12-27: the attributes Environment,
+  MainStack and Stacks of a partition.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -92,6 +95,14 @@
     <xs:restriction base="xs:string">
       <xs:enumeration value="SOURCE"/>
       <xs:enumeration value="DESTINATION"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- What the applications of a partition are written for. -->
+  <xs:simpleType name="Environment">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ARINC653"/>
+      <xs:enumeration value="POSIX"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -189,17 +200,26 @@
             <!-- true: a system partition, which uses jetos/syspart. The
                  Makefile has to name it in SYSTEM_PARTITIONS, too. -->
             <xs:attribute name="System" type="Boolean"/>
+            <!-- POSIX: the partition may create processes, ports and its error
+                 handler in the mode NORMAL, too. ARINC653, also without the
+                 attribute: only before. -->
+            <xs:attribute name="Environment" type="Environment"/>
           </xs:complexType>
         </xs:element>
 
         <!-- Bytes: the memory for the code and the variables. Heap: how much
              the partition itself takes from the heap (malloc(), ...). The
-             memory for the objects below and 8 KiB for the stack of each
-             process come on top of that. -->
+             memory for the objects below and the stacks come on top of that.
+             MainStack: the stack of the main process, 8 KiB without the
+             attribute. Stacks: the memory for all stacks together, also those
+             of the main process and of the error handler. Without the
+             attribute, it is MainStack and 8 KiB for each other process. -->
         <xs:element name="Memory">
           <xs:complexType>
             <xs:attribute name="Bytes" type="Size" use="required"/>
             <xs:attribute name="Heap" type="Size"/>
+            <xs:attribute name="MainStack" type="Size"/>
+            <xs:attribute name="Stacks" type="Size"/>
           </xs:complexType>
         </xs:element>
 

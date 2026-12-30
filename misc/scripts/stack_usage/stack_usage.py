@@ -51,6 +51,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the version of LLVM is in the
 # top-level Makefile.
+#
+# Modified by Kirill Brazhnikov, 2026-12-30: stacks.py gets the name of the
+# image, to find the size of the stack of the main process.
 
 import os
 import shutil
@@ -123,7 +126,7 @@ def check_stacks(path):
         found = stacks.hypervisor_stacks(program, analysis)
     else:
         analysis = ways.Analysis(program)
-        found = stacks.partition_stacks(program, analysis)
+        found = stacks.partition_stacks(path, program, analysis)
 
     if kind != PARTITION:
         messages.extend(calls.functions_not_called(program))

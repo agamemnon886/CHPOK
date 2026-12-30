@@ -448,6 +448,57 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_JET_PART_020" role="requirement">
+    <title><phrase role="srq">SRQ_JET_PART_020</phrase></title>
+    <para>JetOS shall let a POSIX partition, that is one to which the
+    configuration gives the environment <literal>POSIX</literal>, create
+    processes, ports and its error handler, and configure the error
+    handler, in <literal>NORMAL</literal> mode, too.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The applications of a POSIX partition create their threads
+      while they run. In an ARINC 653 partition, the initialization ends
+      when it enters <literal>NORMAL</literal> mode.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_02
+        HLRQ_THREAD_POK_THREAD_CREATE_01
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_01
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_01
+        HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_01
+        HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CONFIGURE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_PART_021" role="requirement">
+    <title><phrase role="srq">SRQ_JET_PART_021</phrase></title>
+    <para>JetOS shall let no other process of a partition run while it
+    creates a process, a port or the error handler for the
+    partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>In <literal>NORMAL</literal> mode, several threads of a POSIX
+      partition may create something at the same time. They must not get
+      the same place, or two processes with the same name.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_POK_THREAD_CREATE_10
+        HLRQ_PORT_POK_PORT_QUEUING_CREATE_09
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_07
+        HLRQ_ERROR_ARINC_POK_ERROR_THREAD_CREATE_06</para>
+    </formalpara>
+  </section>
+
   <section xml:id="SRQ_JET_PART_010" role="requirement">
     <title><phrase role="srq">SRQ_JET_PART_010</phrase></title>
     <para>JetOS shall run, if configured, kernel-only partitions without

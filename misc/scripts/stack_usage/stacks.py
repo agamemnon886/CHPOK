@@ -39,6 +39,10 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-26: this was in stack_usage.py; written
 # anew in simple steps with comments, for readers who know C better than Python.
+#
+# Modified by Kirill Brazhnikov, 2026-12-27: each partition has a size of its
+# own for the stack of its main process, which is in the file deployment.c next
+# to its image.
 
 import os
 import re
@@ -190,20 +194,22 @@ HYPERVISOR_STACKS = {
     ],
 }
 
-# The stack of the main process of a partition: the file with its size, and how
-# the size is written there.
-# Example: ".main_user_stack_size = 8192"
-MAIN_STACK_FILE = 'misc/templates/deployment_kernel.tpl'
-MAIN_STACK_SIZE = r'\.main_user_stack_size = (\d+)'
+# The stack of the main process of a partition: the file with its size, which
+# the build has made next to the image (misc/templates/deployment_user.tpl), and
+# how the size is written there.
+# Example: "The stack of the main process has 8192 bytes."
+MAIN_STACK_FILE = 'deployment.c'
+MAIN_STACK_SIZE = r'The stack of the main process has (\d+) bytes\.'
 
 
 # ----------------------------------------------------------------------------
 # The sizes
 # ----------------------------------------------------------------------------
 
-# Returns a size that is written in a file of the source tree.
+# Returns a size that is written in a file.
 #
-#   path       the name of the file from the top-level directory
+#   path       the name of the file from the top-level directory, or its whole
+#              name
 #   pattern    a regular expression; the part in parentheses is the size
 def size_in(path, pattern):
     with open(os.path.join(settings.ROOT, path), encoding='utf-8') as file:
@@ -324,11 +330,15 @@ def hypervisor_stacks(program, analysis):
 # function of the partition's own code that another process may start in. These
 # are the functions whose address is taken, but that no call is known to lead
 # to: the partition gives them to CREATE_PROCESS().
-def partition_stacks(program, analysis):
+#
+#   path    the name of the image
+def partition_stacks(path, program, analysis):
     return_address = frame.return_address_size(program.image)
     main = program.image.function_at(program.image.elf.entry)
+    deployment = os.path.join(os.path.dirname(os.path.abspath(path)),
+                              MAIN_STACK_FILE)
     stacks = [Stack('the main process',
-                    size_in(MAIN_STACK_FILE, MAIN_STACK_SIZE),
+                    size_in(deployment, MAIN_STACK_SIZE),
                     analysis.start(main, ANYTHING, return_address))]
 
     known = []

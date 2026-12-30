@@ -360,6 +360,16 @@ ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
         HLRQ_CHANNEL_...) verify it. A queue that discards messages when it is
         full isn't tested: no configuration can ask for it.
 
+threads Two partitions, one for each environment of config.xml. P1 is a POSIX
+        partition (Environment="POSIX"), and creates processes, queuing and
+        sampling ports and its error handler in NORMAL mode: they have to
+        work, and wrong arguments have to be refused as before NORMAL mode.
+        Then one process creates 60 others while a second one, which it
+        interrupts, tries to create one with a name in use: each new process
+        has to have its own attributes. P1 also checks the sizes of its
+        stacks (MainStack and Stacks). P2 is an ARINC 653 partition: the same
+        services return INVALID_MODE in NORMAL mode.
+
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096
         bytes to the console, reports application messages, and makes wrong

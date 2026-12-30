@@ -48,6 +48,8 @@
 # partition names a memory block only once. The attribute KernelAccess of a
 # memory block, which had no effect, is removed. The identifier of a partition
 # is at most 255: for a larger one, there was only a message of the compiler.
+# Three new attributes: Environment of <Definition>, MainStack and Stacks of
+# <Memory>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -60,8 +62,8 @@
 #
 #   <Partitions>
 #     <Partition>                                     read_partition()
-#       <Definition Name= Identifier= System= />
-#       <Memory Bytes= Heap= />
+#       <Definition Name= Identifier= System= Environment= />
+#       <Memory Bytes= Heap= MainStack= Stacks= />
 #       <Threads Count= />
 #       <ARINC653_Buffers Count= Data_Size= />, ...
 #       <ARINC653_Ports>                              read_ports()
@@ -290,10 +292,19 @@ def read_partition(conf, element, identifier):
     partition = conf.add_partition(name, identifier,
                                    read_memory(name, memory, 'Bytes', 1))
 
-    # Two attributes that need not be there.
+    # Attributes that need not be there.
     partition.is_system = boolean(definition, 'System')
+    partition.is_posix = definition.get('Environment') == 'POSIX'
     if memory.get('Heap') is not None:
         partition.heap = read_memory(name, memory, 'Heap', 0)
+    if memory.get('MainStack') is not None:
+        partition.main_stack = read_memory(name, memory, 'MainStack',
+                                           config_data.MIN_MAIN_STACK)
+    # The kernel creates the main process first, so there has to be room for its
+    # stack.
+    if memory.get('Stacks') is not None:
+        partition.stacks = read_memory(name, memory, 'Stacks',
+                                       partition.main_stack)
 
     partition.num_threads = read_count(name, element.find('Threads'),
                                        config_data.MAX_PROCESSES)

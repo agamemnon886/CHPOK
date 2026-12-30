@@ -78,15 +78,17 @@
   <section xml:id="SRQ_JET_IPC_002" role="requirement">
     <title><phrase role="srq">SRQ_JET_IPC_002</phrase></title>
     <para>JetOS shall create a port at the request of its partition only
-    while the partition is not in <literal>NORMAL</literal> mode, and
-    only if the name is that of a port of the partition in the
+    while the partition is not in <literal>NORMAL</literal> mode or if it is
+    a POSIX partition, and only if the name is that of a port of the
+    partition in the
     configuration and the maximum message size, the direction and, for a
     queuing port, the maximum number of messages of the request agree
     with it.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>A port is what the configuration says, and the set of ports
-        is fixed once the partition runs.</para>
+      <para>A port is what the configuration says, and the set of ports of
+        an ARINC 653 partition is fixed once the partition runs. For POSIX
+        partitions, see SRQ_JET_PART_020.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -105,15 +107,17 @@
         HLRQ_PORT_FIND_PORT_QUEUING_02
         HLRQ_PORT_POK_PORT_QUEUING_CREATE_05
         HLRQ_PORT_FIND_PORT_SAMPLING_02
-        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_05</para>
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_05
+        HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_JET_IPC_017" role="requirement">
     <title><phrase role="srq">SRQ_JET_IPC_017</phrase></title>
     <para>JetOS shall refuse with an error a request of a partition to
-    create a port in <literal>NORMAL</literal> mode, with a name that is
-    not that of a port of the partition in the configuration, or with a
+    create a port in <literal>NORMAL</literal> mode, unless it is a POSIX
+    partition, with a name that is not that of a port of the partition in
+    the configuration, or with a
     maximum message size, direction or maximum number of messages that
     does not agree with the configuration.</para>
     <formalpara>
@@ -136,7 +140,8 @@
         HLRQ_PORT_FIND_PORT_SAMPLING_02
         HLRQ_PORT_POK_PORT_SAMPLING_CREATE_03
         HLRQ_PORT_POK_PORT_SAMPLING_CREATE_04
-        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_06</para>
+        HLRQ_PORT_POK_PORT_SAMPLING_CREATE_06
+        HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_03</para>
     </formalpara>
   </section>
 

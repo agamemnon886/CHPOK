@@ -38,13 +38,14 @@
   <section xml:id="SRQ_JET_THR_001" role="requirement">
     <title><phrase role="srq">SRQ_JET_THR_001</phrase></title>
     <para>JetOS shall create a process of a partition only while the
-    partition is not in <literal>NORMAL</literal> mode, with the
-    attributes given: its name, entry point, base priority, period, time
-    capacity, deadline and stack size.</para>
+    partition is not in <literal>NORMAL</literal> mode or if it is a POSIX
+    partition, with the attributes given: its name, entry point, base
+    priority, period, time capacity, deadline and stack size.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>All processes exist when the partition starts to work
-        normally.</para>
+      <para>All processes of an ARINC 653 partition exist when it starts to
+        work normally. A POSIX partition creates its threads when it needs
+        them (SRQ_JET_PART_020).</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -54,7 +55,9 @@
       <title>Traces To:</title>
       <para>HLRQ_THREAD_POK_THREAD_CREATE_01
         HLRQ_THREAD_INTERNAL_THREAD_CREATE_01
-        HLRQ_THREAD_POK_THREAD_CREATE_04</para>
+        HLRQ_THREAD_POK_THREAD_CREATE_04
+        HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01
+        HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_03</para>
     </formalpara>
   </section>
 

@@ -93,6 +93,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: the GDB server is told before the
  * code of a partition is loaded, too (jet_gdb_space_loading()).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-27: jet_partition_may_create(): a
+ * POSIX partition creates its processes, its ports and its error handler in
+ * NORMAL mode, too.
  */
 
 /**
@@ -2173,6 +2177,73 @@ int32_t pok_current_partition_get_status(
     k_status->start_condition = current_partition->start_condition;
 
     return EOK;
+}
+
+/**
+ * @funcname jet_partition_may_create
+ *
+ * @description
+ * Tells whether the current partition may create a process, a port or its error
+ * handler now. An ARINC 653 partition creates all of them before it enters
+ * NORMAL mode. The threads of a POSIX partition do it at any time.
+ *
+ * @return TRUE if it may.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{part, const pok_partition_arinc_t *, The current partition}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01}: If the current
+ *   partition is not in @p{NORMAL} mode, @p jet_partition_may_create() shall
+ *   return @p{TRUE}.
+ *   @traced_from{SRQ_JET_THR_001, SRQ_JET_IPC_002, SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_02}: If the current
+ *   partition is a POSIX partition in @p{NORMAL} mode,
+ *   @p jet_partition_may_create() shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_PART_020}
+ *   @traces_to{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_03}: If the current
+ *   partition is an ARINC 653 partition in @p{NORMAL} mode,
+ *   @p jet_partition_may_create() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_THR_001, SRQ_JET_IPC_017, SRQ_JET_HM_006}
+ *   @traces_to{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01}: If @p mode of the
+ *   partition (@p{current_partition_arinc}) is not
+ *   @p{POK_PARTITION_MODE_NORMAL} or its @p is_posix is true,
+ *   @p jet_partition_may_create() shall return true.
+ *   @traced_from{HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01,
+ *     HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_02}
+ * - @llrid{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_02}: If @p mode of the
+ *   partition is @p{POK_PARTITION_MODE_NORMAL} and its @p is_posix is false,
+ *   @p jet_partition_may_create() shall return false.
+ *   @traced_from{HLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_03}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_02}
+ * 2. Return @p{(part->mode != POK_PARTITION_MODE_NORMAL) || part->is_posix}.
+ *    @llrref{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_01},
+ *    @llrref{LLRQ_PARTITION_ARINC_JET_PARTITION_MAY_CREATE_02}
+ *
+ * @calls
+ * None.
+ */
+pok_bool_t jet_partition_may_create(void)
+{
+    const pok_partition_arinc_t* part = current_partition_arinc;
+
+    return (part->mode != POK_PARTITION_MODE_NORMAL) || part->is_posix;
 }
 
 /**
