@@ -7,7 +7,7 @@
 -->
 <Partition>
     <Definition Name="P1" Identifier="1" Environment="POSIX"/>
-    <Memory Bytes="300K" Heap="64K" MainStack="8K" Stacks="32K"/>
+    <Memory Bytes="300K" Heap="64K" MainStack="8K" Stacks="40K"/>
     <Threads Count="2" TimeSlice="2ms"/>
     <ARINC653_Buffers Count="2" Data_Size="1K"/>
     <ARINC653_Blackboards Count="2" Data_Size="512"/>
@@ -18,6 +18,7 @@
         <Semaphore Name="/ready"/>
         <Semaphore Name="/Done-2.x"/>
     </Named_Semaphores>
+    <Timers Count="3"/>
     <ARINC653_Ports>
         <Queueing_Port Name="Q_OUT" Direction="SOURCE" MaxMessageSize="64"
             MaxNbMessage="4" Protocol="UDP"/>

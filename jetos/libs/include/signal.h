@@ -25,7 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: sigaction(), sigsuspend(), and
- * what a function that handles a signal gets.
+ * what a function that handles a signal gets. struct sigevent, and which timer
+ * has sent a signal.
  */
 
 /*
@@ -97,7 +98,33 @@ typedef struct {
     void *si_addr; /**< The address of a fault. */
     int si_status; /**< The exit status of a child process. */
     union sigval si_value; /**< The value that it carries. */
+    unsigned int __timer; /**< Its timer, counted from 1. 0: it has none. */
 } siginfo_t;
+
+/**
+ * @typename __libc_notify_fn_t
+ *
+ * @description
+ * A function that a thread calls when something has happened. Its argument is
+ * the value of the struct sigevent.
+ */
+typedef void (*__libc_notify_fn_t)(union sigval value);
+
+/**
+ * @typename struct sigevent
+ *
+ * @description
+ * How the partition learns that something has happened, such as the expiration
+ * of a timer.
+ */
+struct sigevent {
+    int sigev_notify; /**< The way: SIGEV_NONE, SIGEV_SIGNAL, SIGEV_THREAD. */
+    int sigev_signo; /**< The number of the signal. */
+    union sigval sigev_value; /**< A value for the signal or the function. */
+    /** The function that a thread calls. */
+    __libc_notify_fn_t sigev_notify_function;
+    pthread_attr_t *sigev_notify_attributes; /**< Those of the thread. */
+};
 
 /**
  * @macroname __LIBC_REGISTERS
@@ -463,6 +490,46 @@ struct sigaction {
  * By an asynchronous input or output.
  */
 #define SI_ASYNCIO (-4)
+
+/**
+ * @macroname SI_ALARM
+ *
+ * @description
+ * By alarm(). The standard has no name for this.
+ */
+#define SI_ALARM (-5)
+
+/** @} */
+
+/**
+ * @name Ways of a notification
+ * The values of sigev_notify.
+ * @{
+ */
+
+/**
+ * @macroname SIGEV_NONE
+ *
+ * @description
+ * Nothing says it.
+ */
+#define SIGEV_NONE 0
+
+/**
+ * @macroname SIGEV_SIGNAL
+ *
+ * @description
+ * A signal is sent.
+ */
+#define SIGEV_SIGNAL 1
+
+/**
+ * @macroname SIGEV_THREAD
+ *
+ * @description
+ * A thread calls a function.
+ */
+#define SIGEV_THREAD 2
 
 /** @} */
 

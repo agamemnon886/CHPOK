@@ -32,6 +32,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: __libc_time_init() and
  * __libc_time_start are removed: the kernel counts the time of clock().
+ * __libc_time_nsecs(), __libc_time_split(), __libc_time_now(),
+ * __libc_time_add() and __libc_time_check_clock().
  */
 
 /**
@@ -39,8 +41,10 @@
  * The data and the date computations shared by the <time.h> functions of libc.
  */
 
+#include <errno.h>
 #include <stdint.h>
 #include <time.h>
+#include <core/syscall.h>
 #include "time_internal.h"
 
 /*
@@ -457,4 +461,354 @@ int64_t __libc_time_seconds(const struct tm *timeptr)
     return (days * TIME_SECS_PER_DAY)
         + ((int64_t) timeptr->tm_hour * TIME_SECS_PER_HOUR)
         + ((int64_t) timeptr->tm_min * TIME_SECS_PER_MIN) + timeptr->tm_sec;
+}
+
+/**
+ * @funcname __libc_time_nsecs
+ *
+ * @description
+ * Converts a time into nanoseconds, in which the kernel and the timers count. A
+ * number that is too large for that stands for a time that never comes: it is
+ * more than 292 years away.
+ *
+ * @params
+ * @table
+ * @row{t, const struct timespec *, [in] The time. Its nanoseconds are from 0 to
+ *   999999999.}
+ * @endtable
+ *
+ * @return The nanoseconds; 0 if the time is negative; TIME_NEVER if there are
+ *         too many.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{result, int64_t, The number to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01}: If the time at @p t
+ *   is not negative and less than 9223372036 seconds, @p{__libc_time_nsecs()}
+ *   shall return its nanoseconds.
+ *   @traced_from{SRQ_LIBC_TIMER_001, SRQ_LIBC_TIMER_002, SRQ_LIBC_TIMER_009}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01}
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02}: If the time at @p t
+ *   is negative, @p{__libc_time_nsecs()} shall return 0.
+ *   @traced_from{SRQ_LIBC_TIMER_001, SRQ_LIBC_TIMER_002}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02}
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03}: If the time at @p t
+ *   has 9223372036 seconds or more, @p{__libc_time_nsecs()} shall return the
+ *   largest @p{int64_t}.
+ *   @traced_from{SRQ_LIBC_TIMER_001, SRQ_LIBC_TIMER_002, SRQ_LIBC_TIMER_009}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01}: If @p tv_sec at @p t
+ *   is not negative and less than @p{TIME_NEVER / TIME_NSECS_PER_SEC},
+ *   @p{__libc_time_nsecs()} shall return @p tv_sec times @p{TIME_NSECS_PER_SEC}
+ *   plus @p{tv_nsec}.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01}
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02}: If @p tv_sec at @p t
+ *   is negative, @p{__libc_time_nsecs()} shall return 0.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02}
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03}: If @p tv_sec at @p t
+ *   is @p{TIME_NEVER / TIME_NSECS_PER_SEC} or more, @p{__libc_time_nsecs()}
+ *   shall return @p{TIME_NEVER}.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03}
+ *
+ * @design
+ * 1. Set @p result to @p{TIME_NEVER}.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03}
+ * 2. If @p{t->tv_sec} is less than @p{0}:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02}
+ *    1. Set @p result to @p 0.
+ * 3. Otherwise, if @p{t->tv_sec} is less than
+ *    @p{TIME_NEVER / TIME_NSECS_PER_SEC}:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01}
+ *    1. Set @p result to @p{(t->tv_sec * TIME_NSECS_PER_SEC) + t->tv_nsec}.
+ * 4. Return @p result. @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01},
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02},
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03}
+ *
+ * @calls
+ * None.
+ */
+int64_t __libc_time_nsecs(const struct timespec *t)
+{
+    int64_t result = TIME_NEVER;
+
+    if (t->tv_sec < 0) {
+        result = 0;
+    } else if (t->tv_sec < (TIME_NEVER / TIME_NSECS_PER_SEC)) {
+        result = (t->tv_sec * TIME_NSECS_PER_SEC) + t->tv_nsec;
+    } else {
+        // It is too far away.
+    }
+
+    return result;
+}
+
+/**
+ * @funcname __libc_time_split
+ *
+ * @description
+ * Converts nanoseconds into a time with seconds and nanoseconds.
+ *
+ * @params
+ * @table
+ * @row{nsecs, int64_t, [in] The nanoseconds, not negative.}
+ * @row{t, struct timespec *, [out] The time.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01}:
+ *   @p{__libc_time_split()} shall store at @p t the whole seconds of @p nsecs,
+ *   and the nanoseconds that are left.
+ *   @traced_from{SRQ_LIBC_TIMER_003, SRQ_LIBC_TIMER_013}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01}:
+ *   @p{__libc_time_split()} shall set @p tv_sec at @p t to @p nsecs divided by
+ *   @p{TIME_NSECS_PER_SEC}, and @p tv_nsec to the remainder.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01}
+ *
+ * @design
+ * 1. Set @p{t->tv_sec} to @p{nsecs / TIME_NSECS_PER_SEC}.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01}
+ * 2. Set @p{t->tv_nsec} to @p{(long) (nsecs % TIME_NSECS_PER_SEC)}.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01}
+ *
+ * @calls
+ * None.
+ */
+void __libc_time_split(int64_t nsecs, struct timespec *t)
+{
+    t->tv_sec = nsecs / TIME_NSECS_PER_SEC;
+    t->tv_nsec = (long) (nsecs % TIME_NSECS_PER_SEC);
+}
+
+/**
+ * @funcname __libc_time_now
+ *
+ * @description
+ * Reads the clock CLOCK_MONOTONIC, which all timers and sleeps use.
+ *
+ * @return The time in nanoseconds.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{now, struct timespec, The time}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01}: @p{__libc_time_now()}
+ *   shall return the time of the clock @p{CLOCK_MONOTONIC} in nanoseconds.
+ *   @traced_from{SRQ_LIBC_TIMER_001, SRQ_LIBC_TIMER_011}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01}: @p{__libc_time_now()}
+ *   shall call @p clock_gettime() once with @p{CLOCK_MONOTONIC}, and return
+ *   what @p{__libc_time_nsecs()} makes of the time.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01}
+ *
+ * @design
+ * 1. Call @p clock_gettime() with the arguments @p{CLOCK_MONOTONIC} and the
+ *    address of @p now, and discard the result.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01}
+ * 2. Return @p{__libc_time_nsecs(&now)}.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01}
+ *
+ * @calls
+ * - clock_gettime()
+ * - `__libc_time_nsecs()`
+ */
+int64_t __libc_time_now(void)
+{
+    struct timespec now;
+
+    (void) clock_gettime(CLOCK_MONOTONIC, &now);
+
+    return __libc_time_nsecs(&now);
+}
+
+/**
+ * @funcname __libc_time_add
+ *
+ * @description
+ * Adds two times in nanoseconds. A sum that is too large stands for a time that
+ * never comes.
+ *
+ * @params
+ * @table
+ * @row{a, int64_t, [in] A time, not negative.}
+ * @row{b, int64_t, [in] Another one, not negative.}
+ * @endtable
+ *
+ * @return The sum, or TIME_NEVER if it is too large.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{result, int64_t, The number to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01}: If the sum of @p a and
+ *   @p b is less than the largest @p{int64_t}, @p{__libc_time_add()} shall
+ *   return it.
+ *   @traced_from{SRQ_LIBC_TIMER_001, SRQ_LIBC_TIMER_009}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01}
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02}: If the sum of @p a and
+ *   @p b is the largest @p{int64_t} or more, @p{__libc_time_add()} shall return
+ *   the largest @p{int64_t}.
+ *   @traced_from{SRQ_LIBC_TIMER_001, SRQ_LIBC_TIMER_009}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01}: If @p a is less than
+ *   @p{TIME_NEVER} minus @p b, @p{__libc_time_add()} shall return the sum of
+ *   @p a and @p b.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01}
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02}: If @p a is not less
+ *   than @p{TIME_NEVER} minus @p b, @p{__libc_time_add()} shall return
+ *   @p{TIME_NEVER}.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02}
+ *
+ * @design
+ * 1. Set @p result to @p{TIME_NEVER}.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02}
+ * 2. If @p a is less than @p{TIME_NEVER - b}:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01}
+ *    1. Set @p result to @p{a + b}.
+ * 3. Return @p result. @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01},
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02}
+ *
+ * @calls
+ * None.
+ */
+int64_t __libc_time_add(int64_t a, int64_t b)
+{
+    int64_t result = TIME_NEVER;
+
+    if (a < (TIME_NEVER - b)) {
+        result = a + b;
+    }
+
+    return result;
+}
+
+/**
+ * @funcname __libc_time_check_clock
+ *
+ * @description
+ * Tells whether a thread can wait for a time of a clock. The clocks that count
+ * the processor time of a thread or of the partition stand still while it
+ * waits.
+ *
+ * @params
+ * @table
+ * @row{clock_id, clockid_t, [in] The ID of the clock.}
+ * @endtable
+ *
+ * @return 0 if it can; ENOTSUP if the clock counts a processor time; EINVAL if
+ *         there is no such clock.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{error, int, The number to return}
+ * @row{now, pok_time_t, The time of the clock, which nobody needs}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01}: If @p clock_id
+ *   is @p{CLOCK_REALTIME} or @p{CLOCK_MONOTONIC}, @p{__libc_time_check_clock()}
+ *   shall return 0.
+ *   @traced_from{SRQ_LIBC_TIMER_002, SRQ_LIBC_TIMER_004}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01}
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02}: If @p clock_id
+ *   is another clock of the kernel, @p{__libc_time_check_clock()} shall return
+ *   @p{ENOTSUP}.
+ *   @traced_from{SRQ_LIBC_TIMER_002, SRQ_LIBC_TIMER_004}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02}
+ * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03}: If the kernel
+ *   has no clock @p clock_id, @p{__libc_time_check_clock()} shall return
+ *   @p{EINVAL}.
+ *   @traced_from{SRQ_LIBC_TIMER_002, SRQ_LIBC_TIMER_004}
+ *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01}: If @p clock_id
+ *   is @p{CLOCK_REALTIME} or @p{CLOCK_MONOTONIC}, @p{__libc_time_check_clock()}
+ *   shall return 0 without a syscall.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01}
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02}: If @p clock_id
+ *   is neither of them, and the syscall @p{POK_SYSCALL_CLOCK_GETTIME} for it
+ *   returns @p{EOK}, @p{__libc_time_check_clock()} shall return @p{ENOTSUP}.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02}
+ * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03}: If @p clock_id
+ *   is neither of them, and this syscall does not return @p{EOK},
+ *   @p{__libc_time_check_clock()} shall return @p{EINVAL}.
+ *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03}
+ *
+ * @design
+ * 1. Set @p error to @p 0.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01}
+ * 2. If @p clock_id is not equal to @p{CLOCK_REALTIME} and not equal to
+ *    @p{CLOCK_MONOTONIC}:
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01},
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02},
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03}
+ *    1. If @p pok_syscall2() with the arguments @p{POK_SYSCALL_CLOCK_GETTIME},
+ *       @p clock_id and the address of @p now returns @p{EOK}:
+ *       @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02}
+ *       1. Set @p error to @p{ENOTSUP}.
+ *    2. Otherwise: @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03}
+ *       1. Set @p error to @p{EINVAL}.
+ * 3. Return @p error.
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01},
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02},
+ *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03}
+ *
+ * @calls
+ * - pok_syscall2()
+ */
+int __libc_time_check_clock(clockid_t clock_id)
+{
+    pok_time_t now;
+    int error = 0;
+
+    if ((clock_id != CLOCK_REALTIME) && (clock_id != CLOCK_MONOTONIC)) {
+        /*
+         * The kernel knows all clocks. The others count a processor time.
+         *
+         * MISRA C:2025 Rule 11.4 deviation: system call arguments are passed as
+         * integers; the kernel converts the address back to a pointer.
+         */
+        if (pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t) clock_id,
+                         (uintptr_t) &now) == EOK) {
+            error = ENOTSUP;
+        } else {
+            error = EINVAL;
+        }
+    }
+
+    return error;
 }

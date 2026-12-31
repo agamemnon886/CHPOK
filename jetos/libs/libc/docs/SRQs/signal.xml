@@ -55,9 +55,12 @@
       <literal>pthread_attr_t</literal>, <literal>pthread_t</literal>,
       <literal>sig_atomic_t</literal>, <literal>siginfo_t</literal>,
       <literal>sigset_t</literal>, <literal>size_t</literal> and
-      <literal>uid_t</literal>, the union <literal>sigval</literal>, and the
-      macros <literal>SIG_BLOCK</literal>, <literal>SIG_SETMASK</literal>,
-      <literal>SIG_UNBLOCK</literal>, <literal>SI_ASYNCIO</literal>,
+      <literal>uid_t</literal>, the union <literal>sigval</literal>, the
+      structure <literal>sigevent</literal>, and the macros
+      <literal>SIG_BLOCK</literal>, <literal>SIG_SETMASK</literal>,
+      <literal>SIG_UNBLOCK</literal>, <literal>SIGEV_NONE</literal>,
+      <literal>SIGEV_SIGNAL</literal>, <literal>SIGEV_THREAD</literal>,
+      <literal>SI_ALARM</literal>, <literal>SI_ASYNCIO</literal>,
       <literal>SI_MESGQ</literal>, <literal>SI_QUEUE</literal>,
       <literal>SI_TIMER</literal> and <literal>SI_USER</literal>, integers of
       which no two in the same group are the same.</para>
@@ -310,7 +313,8 @@
         HLRQ_LIBC_SIGQUEUE_SIGQUEUE_02
         HLRQ_LIBC_SIGQUEUE_SIGQUEUE_03
         HLRQ_LIBC_SIGQUEUE_SIGQUEUE_04
-        HLRQ_LIBC_SIGQUEUE_SIGQUEUE_05</para>
+        HLRQ_LIBC_SIGQUEUE_SIGQUEUE_05
+        HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_02</para>
     </formalpara>
   </section>
 
@@ -399,7 +403,8 @@
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01
         HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_03
-        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01</para>
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01
+        HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_01</para>
     </formalpara>
   </section>
 
@@ -544,7 +549,8 @@
         HLRQ_LIBC_SIGWAIT_SIGWAIT_02
         HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01
         HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02
-        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05</para>
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05
+        HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_01</para>
     </formalpara>
   </section>
 

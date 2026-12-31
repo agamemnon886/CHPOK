@@ -522,7 +522,8 @@
     on which <literal>main()</literal> of each partition runs has at least
     4096 bytes, and the memory for all stacks of a partition has room for it
     and, in a POSIX partition, for the 8192 bytes on which the partition
-    starts.</para>
+    starts, and, if this partition has timers, for the 8192 bytes of the thread
+    that waits for them.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The start of a partition needs more than 3 KiB of the stack.
@@ -644,6 +645,27 @@
       <para>The library can create only the semaphores that the configuration
         lists. The names are those that POSIX allows in the names of files on
         each system. An ARINC 653 partition can't use them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+        configuration tool checks when the module is built; no function of the
+        kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_029" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_029</phrase></title>
+    <para>JetOS shall be built only from a configuration in which a POSIX
+      partition has at most 256 timers, and an ARINC 653 partition none.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library has the memory for the timers from the start. An ARINC
+        653 partition can't use them.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

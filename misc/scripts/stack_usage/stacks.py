@@ -389,7 +389,8 @@ def thread_stacks(program, analysis):
 # interrupts, as a list: it is empty if no function of the partition can handle
 # one. Signals that interrupt such a function need the same again.
 def signal_stacks(program, analysis):
-    if len(program.from_partition) == 0:
+    # Without sigaction(), the image has no entry for signals.
+    if calls.SIGNAL_ENTRY not in program.names:
         return []
     has_function = False
     for call in program.from_partition:

@@ -1,0 +1,574 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Sleeping and timers: <time.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-timer">
+  <title>Sleeping and timers: <literal>&lt;time.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XSH 2.8.5 (Clocks and Timers),
+    XSH <literal>clock_nanosleep()</literal>, <literal>nanosleep()</literal>,
+    <literal>timer_create()</literal>, <literal>timer_delete()</literal> and
+    <literal>timer_getoverrun()</literal>, which describes
+    <literal>timer_gettime()</literal> and <literal>timer_settime()</literal>,
+    too, and <literal>alarm()</literal> of
+    <literal>&lt;unistd.h&gt;</literal>.</para>
+  <para>They apply to a POSIX partition, as those of the chapter
+    <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
+    functions can't be linked. The configuration says how many timers a
+    partition has.</para>
+
+  <section xml:id="SRQ_LIBC_TIMER_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_001</phrase></title>
+    <para><literal>nanosleep()</literal> shall suspend the calling thread for at
+      least the interval at its first argument <literal>rqtp</literal>, a
+      time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread waits for something that needs time. The interval is
+        measured by <literal>CLOCK_MONOTONIC</literal>: the standard wants that
+        a new calendar time doesn't change it. The thread goes on in the next
+        window of the partition if the interval ends outside of one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_01
+        HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_03
+        HLRQ_LIBC_NANOSLEEP_SLEEP_FOR_01
+        HLRQ_LIBC_NANOSLEEP_SLEEP_FOR_04
+        HLRQ_LIBC_NANOSLEEP_NANOSLEEP_01
+        HLRQ_LIBC_NANOSLEEP_NANOSLEEP_03
+        HLRQ_LIBC_NANOSLEEP_NANOSLEEP_04
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_002</phrase></title>
+    <para><literal>clock_nanosleep()</literal> shall suspend the calling thread
+      for at least the interval at its third argument <literal>rqtp</literal>, a
+      time, or, if its second argument <literal>flags</literal> has
+      <literal>TIMER_ABSTIME</literal>, until the clock that its first argument
+      <literal>clock_id</literal> names has reached this time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>With an absolute time, a thread that works in a period doesn't
+        drift. The clocks that count a processor time stand still while a thread
+        sleeps, so they are refused.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01
+        HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_01
+        HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_03
+        HLRQ_LIBC_NANOSLEEP_SLEEP_FOR_01
+        HLRQ_LIBC_NANOSLEEP_SLEEP_FOR_04
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_01
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_02
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_05
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_06
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_07
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_08
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_09
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_003</phrase></title>
+    <para>If a function has handled a signal in a thread that sleeps, the
+      library shall end the sleep, and store the time that is left at the last
+      argument <literal>rmtp</literal> of the function that sleeps for an
+      interval.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard says that a sleep lasts until such a signal comes. This
+        also holds with the flag <literal>SA_RESTART</literal>: the application
+        knows best whether it wants to sleep again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_02
+        HLRQ_LIBC_NANOSLEEP_SLEEP_FOR_02
+        HLRQ_LIBC_NANOSLEEP_SLEEP_FOR_03
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_03
+        HLRQ_LIBC_NANOSLEEP_CLOCK_NANOSLEEP_04
+        HLRQ_LIBC_NANOSLEEP_NANOSLEEP_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_004</phrase></title>
+    <para><literal>timer_create()</literal> shall create a disarmed timer for
+      the clock that its first argument <literal>clockid</literal> names,
+      <literal>CLOCK_REALTIME</literal> or <literal>CLOCK_MONOTONIC</literal>,
+      as long as the partition has fewer than its configuration allows, and
+      store its ID at its third argument <literal>timerid</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition has room for the timers that the configuration gives it.
+        The ID of a deleted timer isn't used again soon, so that a mistake of
+        the application is found.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_02
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_CHECK_CLOCK_03
+        HLRQ_LIBC_TIMER___LIBC_TIMER_FIND_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_FIND_02
+        HLRQ_LIBC_TIMER_CREATE_FITNESS_01
+        HLRQ_LIBC_TIMER_CREATE_FITNESS_03
+        HLRQ_LIBC_TIMER_CREATE_FITNESS_04
+        HLRQ_LIBC_TIMER_CREATE_TAKE_TIMER_01
+        HLRQ_LIBC_TIMER_CREATE_TAKE_TIMER_02
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_01
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_03
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_04
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_005</phrase></title>
+    <para>When a timer expires that <literal>timer_create()</literal> has
+      created with <literal>SIGEV_SIGNAL</literal> in its second argument
+      <literal>evp</literal>, a <literal>struct sigevent</literal>, the library
+      shall send the signal with the number and the value of
+      <literal>evp</literal>, or, without this argument,
+      <literal>SIGALRM</literal> with the ID of the timer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This is the usual way in which a timer tells a thread that its time
+        has come: the thread waits with <literal>sigwait()</literal>, or a
+        function handles the signal.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIMER_SEND_SIGNAL_01
+        HLRQ_LIBC_TIMER_EXPIRE_03
+        HLRQ_LIBC_TIMER_RUN_TIMERS_02
+        HLRQ_LIBC_TIMER_CREATE_IS_EVENT_01
+        HLRQ_LIBC_TIMER_CREATE_IS_EVENT_02
+        HLRQ_LIBC_TIMER_CREATE_IS_EVENT_06
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_01
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_02
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_006</phrase></title>
+    <para>When a timer expires that <literal>timer_create()</literal> has
+      created with <literal>SIGEV_THREAD</literal>, the library shall let a
+      thread with the attributes of <literal>evp</literal> call the function of
+      <literal>evp</literal> with its value once.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants a new thread for each expiration. A partition
+        only has the threads for which its configuration has a place, and one
+        that has ended keeps this place. So each such timer has one thread,
+        which counts as one of the application, and calls the function for one
+        expiration after the other. The function finds the same environment as
+        in a new thread.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIMER_REQUEST_CALLS_01
+        HLRQ_LIBC_TIMER_REQUEST_CALLS_02
+        HLRQ_LIBC_TIMER_EXPIRE_04
+        HLRQ_LIBC_TIMER_CREATE_TAKE_CALL_01
+        HLRQ_LIBC_TIMER_CREATE_TAKE_CALL_02
+        HLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_01
+        HLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_02
+        HLRQ_LIBC_TIMER_CREATE_FITNESS_02
+        HLRQ_LIBC_TIMER_CREATE_FITNESS_03
+        HLRQ_LIBC_TIMER_CREATE_FITNESS_04
+        HLRQ_LIBC_TIMER_CREATE_TAKE_TIMER_02
+        HLRQ_LIBC_TIMER_CREATE_PROVIDE_THREAD_01
+        HLRQ_LIBC_TIMER_CREATE_PROVIDE_THREAD_02
+        HLRQ_LIBC_TIMER_CREATE_PROVIDE_THREAD_03
+        HLRQ_LIBC_TIMER_CREATE_PROVIDE_THREAD_04
+        HLRQ_LIBC_TIMER_CREATE_IS_EVENT_03
+        HLRQ_LIBC_TIMER_CREATE_IS_EVENT_04
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_01
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_05
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_007</phrase></title>
+    <para>When a timer expires that <literal>timer_create()</literal> has
+      created with <literal>SIGEV_NONE</literal>, the library shall tell
+      nobody.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The application only looks at the time that is left.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIMER_EXPIRE_05
+        HLRQ_LIBC_TIMER_CREATE_IS_EVENT_05
+        HLRQ_LIBC_TIMER_CREATE_TIMER_CREATE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_008</phrase></title>
+    <para><literal>timer_delete()</literal> shall delete the timer with the ID
+      of its argument <literal>timerid</literal>, and remove its pending
+      signal.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The place is free for another timer. The standard leaves it open
+        what happens to a pending signal: without it, the signal of a deleted
+        timer can't be taken for that of a new one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_01
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_02
+        HLRQ_LIBC_TIMER___LIBC_TIMER_FIND_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_FIND_02
+        HLRQ_LIBC_TIMER_CREATE_TIMER_DELETE_01
+        HLRQ_LIBC_TIMER_CREATE_TIMER_DELETE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_009</phrase></title>
+    <para><literal>timer_settime()</literal> shall let the timer with the ID of
+      its first argument <literal>timerid</literal> expire after the interval,
+      or, if its second argument <literal>flags</literal> has
+      <literal>TIMER_ABSTIME</literal>, at the time of its clock, that
+      <literal>it_value</literal> of its third argument <literal>value</literal>
+      gives, and then again each time after the period
+      <literal>it_interval</literal>, or disarm the timer if
+      <literal>it_value</literal> is 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The times of a timer with a period are multiples of the period after
+        the first one, so that they don't drift, however late a thread gets the
+        signal.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NSECS_03
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_01
+        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_ADD_02
+        HLRQ_LIBC_TIMER_EXPIRE_01
+        HLRQ_LIBC_TIMER_EXPIRE_02
+        HLRQ_LIBC_TIMER___LIBC_TIMER_ARM_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_ARM_02
+        HLRQ_LIBC_TIMER___LIBC_TIMER_ARM_03
+        HLRQ_LIBC_TIMER_SETTIME_IS_TIME_01
+        HLRQ_LIBC_TIMER_SETTIME_IS_TIME_02
+        HLRQ_LIBC_TIMER_SETTIME_SET_TIMES_01
+        HLRQ_LIBC_TIMER_SETTIME_SET_TIMES_02
+        HLRQ_LIBC_TIMER_SETTIME_SET_TIMES_03
+        HLRQ_LIBC_TIMER_SETTIME_SET_TIMES_05
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_SETTIME_01
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_SETTIME_02
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_SETTIME_03
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_SETTIME_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_010</phrase></title>
+    <para><literal>timer_settime()</literal> shall refuse an absolute time for a
+      timer of the clock <literal>CLOCK_REALTIME</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard 3.2 requires this (4.1.1.3): the
+        calendar time is the same for all partitions, and if one of them sets
+        it, the timers of the others would expire too early or too late. POSIX
+        allows such a timer; an application that needs one uses
+        <literal>clock_nanosleep()</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIMER_SETTIME_SET_TIMES_04
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_SETTIME_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_011</phrase></title>
+    <para>The library shall let a timer expire not before its time, and then as
+      soon as the partition runs, before all threads of the application.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A timer that expires outside a window of the partition has to wait
+        for the next one. Inside a window, it interrupts also the thread with
+        the highest priority.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_NOW_01
+        HLRQ_LIBC_TIMER_EXPIRE_01
+        HLRQ_LIBC_TIMER_EXPIRE_ALL_01
+        HLRQ_LIBC_TIMER_EXPIRE_ALL_02
+        HLRQ_LIBC_TIMER_WAIT_FOR_NEXT_01
+        HLRQ_LIBC_TIMER_WAIT_FOR_NEXT_02
+        HLRQ_LIBC_TIMER_RUN_TIMERS_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_START_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_ARM_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_012</phrase></title>
+    <para>The library shall keep at most one signal of each timer pending, and
+      always have room for this one.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Signals of <literal>sigqueue()</literal> can't push out those of a
+        timer. If a timer expires again while its signal is pending, there is no
+        other signal: this is an overrun.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01
+        HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02
+        HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_02
+        HLRQ_LIBC_SIGNAL_GIVE_SIGNAL_04
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_TAKE_03
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06
+        HLRQ_LIBC_TIMER_SEND_SIGNAL_01
+        HLRQ_LIBC_TIMER_SEND_SIGNAL_02
+        HLRQ_LIBC_TIMER_EXPIRE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_013</phrase></title>
+    <para><literal>timer_gettime()</literal> shall store at its second argument
+      <literal>value</literal> how long the timer with the ID of its first
+      argument <literal>timerid</literal> still runs, 0 if it is disarmed, and
+      its period.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The application can look how much time it has.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_SPLIT_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_LEFT_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_LEFT_02
+        HLRQ_LIBC_TIMER___LIBC_TIMER_LEFT_03
+        HLRQ_LIBC_TIMER_SETTIME_GET_TIMES_01
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_GETTIME_01
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_GETTIME_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_014</phrase></title>
+    <para>The library shall round up a period of a timer of less than 100
+      microseconds to 100 microseconds.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard lets an implementation round up times to its
+        resolution. With a period of some nanoseconds, the thread that waits for
+        the timers would leave no processor time for the others, and the
+        partition would stand still.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_TIMER___LIBC_TIMER_ARM_03
+        HLRQ_LIBC_TIMER___LIBC_TIMER_ARM_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_015</phrase></title>
+    <para><literal>alarm()</literal> shall let the signal
+      <literal>SIGALRM</literal> be sent to the partition after the number of
+      seconds of its argument <literal>seconds</literal>, a 32-bit unsigned
+      integer, in place of an alarm that is still to come, or cancel this one if
+      <literal>seconds</literal> is 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>There is one alarm for the partition, besides the timers of
+        <literal>timer_create()</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_ALARM_ALARM_01
+        HLRQ_LIBC_ALARM_ALARM_02
+        HLRQ_LIBC_ALARM_ALARM_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_016</phrase></title>
+    <para>The library shall create a thread of its own that waits for the timers
+      only in a partition whose configuration gives it timers.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition without timers doesn't need the memory for the thread.
+        An application that calls <literal>alarm()</literal>, which has no error
+        to return, can't be linked in such a partition.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_03
+        HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_04
+        HLRQ_LIBC_TIMER___LIBC_TIMER_START_01
+        HLRQ_LIBC_TIMER___LIBC_TIMER_START_02
+        HLRQ_LIBC_TIMER___LIBC_TIMER_START_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_017</phrase></title>
+    <para><literal>timer_getoverrun()</literal> shall return how often the timer
+      with the ID of its argument <literal>timerid</literal> has expired while
+      that signal was pending which a thread has got last, but at most
+      <literal>DELAYTIMER_MAX</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread that is too slow learns how many expirations it has
+        missed.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01
+        HLRQ_LIBC_TIMER_ADD_OVERRUNS_01
+        HLRQ_LIBC_TIMER_ADD_OVERRUNS_02
+        HLRQ_LIBC_TIMER_SEND_SIGNAL_01
+        HLRQ_LIBC_TIMER_SEND_SIGNAL_02
+        HLRQ_LIBC_TIMER_EXPIRE_03
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_GETOVERRUN_01
+        HLRQ_LIBC_TIMER_SETTIME_TIMER_GETOVERRUN_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIMER_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIMER_018</phrase></title>
+    <para><literal>alarm()</literal> shall return the number of seconds that
+      were left until the last alarm, rounded up, or 0 if none was to
+      come.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can set the last alarm again after it has used one of
+        its own.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_ALARM_ALARM_03
+        HLRQ_LIBC_ALARM_ALARM_04</para>
+    </formalpara>
+  </section>
+</chapter>

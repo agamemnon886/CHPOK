@@ -518,21 +518,26 @@
     <title><phrase role="srq">SRQ_LIBC_TIME_020</phrase></title>
     <para><literal>&lt;time.h&gt;</literal> shall declare the functions of
       this chapter and the object <literal>tzname</literal>, an array of two
-      pointers to the names of the time zone, and define the types <literal>clock_t</literal>, a 64-bit
-      signed integer that counts processor time, <literal>time_t</literal>, a
-      64-bit signed integer that counts seconds, <literal>clockid_t</literal>,
-      a 32-bit signed integer that names a clock, and
+      pointers to the names of the time zone, declare the functions of the
+      chapter <quote>Sleeping and timers</quote>, and define the types
+      <literal>clock_t</literal>, a 64-bit signed integer that counts processor
+      time, <literal>time_t</literal>, a 64-bit signed integer that counts
+      seconds, <literal>clockid_t</literal>, a 32-bit signed integer that names
+      a clock, <literal>timer_t</literal>, one that names a timer, and
       <literal>size_t</literal>, the structure <literal>struct tm</literal> of
       a broken-down time with the members of the standard,
       <literal>tm_gmtoff</literal> and <literal>tm_zone</literal> included,
       the structure <literal>struct timespec</literal> of a time in seconds
-      and nanoseconds, and the macros <literal>NULL</literal>,
+      and nanoseconds, the structure <literal>struct itimerspec</literal> of
+      the time and the period of a timer, and the macros
+      <literal>NULL</literal>,
       <literal>CLOCKS_PER_SEC</literal>, the number of units of
       <literal>clock()</literal> in a second, one million,
       <literal>CLOCK_REALTIME</literal> and
       <literal>CLOCK_MONOTONIC</literal>, the identifiers of the two clocks
       that all partitions share, <literal>CLOCK_PROCESS_CPUTIME_ID</literal>,
-      that of the clock of the processor time of the partition, and
+      that of the clock of the processor time of the partition,
+      <literal>TIMER_ABSTIME</literal>, the flag for a time of a clock, and
       <literal>TIME_UTC</literal>, the time base of
       <literal>timespec_get()</literal>, 1.</para>
     <formalpara>

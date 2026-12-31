@@ -59,7 +59,7 @@
 # MainStack and Stacks; the entry of a partition.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice; the
-# elements IO_Ports and Named_Semaphores.
+# elements IO_Ports, Named_Semaphores and Timers.
 
 import contextlib
 import copy
@@ -323,6 +323,10 @@ TEXTS = [
      ['', '/', 'ready', '//ready', '/a/b', '/a b', '/a"', '/' + 'n' * 255],
      NOT_A),
 
+    # The timers of P1. test_timers() checks what it gets for them.
+    ('SRQ_JET_CFG_029', P1, 'Timers', 'Count',
+     ['0', '256'], ['257'], 'is from 0 to 256, not %s'),
+
     # The memory of a partition: up to 1 GiB, also with its heap and stacks.
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Bytes',
      ['1'], ['0', '1073741825'], 'is from 1 to 1073741824, not %s'),
@@ -335,19 +339,20 @@ TEXTS = [
     ('SRQ_JET_CFG_015', P1, 'Memory', 'MainStack',
      [], ['1073741825'], 'is from 4096 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Stacks',
-     [], ['1073741825'], 'is from 16384 to 1073741824, not %s'),
+     [], ['1073741825'], 'is from 24576 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Stacks',
      [], ['1024M'], 'bytes together, more than 1073741824'),
-    # The stacks. All stacks of P1 have 32 KiB together: 8 KiB for its main(),
-    # and 8 KiB on which it starts, since it is a POSIX partition.
+    # The stacks. All stacks of P1 have 40 KiB together: 8 KiB for its main(),
+    # 8 KiB on which it starts, since it is a POSIX partition, and 8 KiB for the
+    # thread of libc that waits for its timers.
     ('SRQ_JET_CFG_023', P1, 'Memory', 'MainStack',
      ['4096', '24K'], ['4095'], 'is from 4096 to 1073741824, not %s'),
     ('SRQ_JET_CFG_023', P1, 'Memory', 'MainStack',
-     [], ['24577'], 'the Stacks of <Memory> is from 32769 to 1073741824'),
+     [], ['24577'], 'the Stacks of <Memory> is from 40961 to 1073741824'),
     ('SRQ_JET_CFG_023', P1, 'Memory', 'Stacks',
-     ['16384'], ['16383'], 'is from 16384 to 1073741824, not %s'),
+     ['24576'], ['24575'], 'is from 24576 to 1073741824, not %s'),
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Bytes',
-     [], ['1024M'], 'have 1073844224 bytes together, more than 1073741824'),
+     [], ['1024M'], 'have 1073852416 bytes together, more than 1073741824'),
 
     # The memory blocks. The block RAM has the two pages from 0xe0000000 on.
     ('SRQ_JET_CFG_003', CONFIG, DEVICE, 'VirtualAddress',
@@ -478,6 +483,7 @@ class Project:
     def remove_posix(self):
         del self.find(P1, 'Threads')[0].attrib['TimeSlice']
         self.remove(P1, 'Named_Semaphores')
+        self.remove(P1, 'Timers')
 
     # Puts a copy of the first element at a place behind it, and returns it.
     def double(self, file, place):
@@ -595,8 +601,8 @@ def test_names():
             # Only the slot of a partition needs them.
             missing = '<Slot Type="Partition"> has no attribute ' + attribute
         elif attribute == 'Environment':
-            # Then P1 is an ARINC 653 partition with a TimeSlice.
-            missing = 'only a POSIX partition can have the TimeSlice'
+            # Then P1 is an ARINC 653 partition with timers.
+            missing = 'only a POSIX partition can have <Timers>'
         elif (name, attribute) in OPTIONAL:
             missing = ''
         place = 'SRQ_JET_CFG_018: ' + place
@@ -646,6 +652,8 @@ def test_missing_and_double():
             if HAS_IO_PORTS:
                 project.remove(P1, 'IO_Ports' + inner)
             project.remove(P1, 'Named_Semaphores' + inner)
+            if inner == '':
+                project.remove(P1, 'Timers')
             project.remove(P1, 'HM_Table' + inner)
             project.remove(P1, 'ARINC653_Ports/*')
             project.remove(P2, 'ARINC653_Ports/*')
@@ -796,6 +804,9 @@ def test_environment_and_stacks():
                 project.set(P1, place, attribute, text)
         if environment != 'POSIX':
             project.remove_posix()
+        else:
+            # test_timers() looks at the thread for them.
+            project.remove(P1, 'Timers')
         project.write()
         result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
         with open('deployment.c', encoding='utf-8') as file:
@@ -837,6 +848,7 @@ def test_time_slice():
 
     project = Project()
     project.set(P1, 'Definition', 'Environment', 'ARINC653')
+    project.remove(P1, 'Timers')
     project.check('SRQ_JET_CFG_025: a TimeSlice in an ARINC 653 partition',
                   'only a POSIX partition can have the TimeSlice of <Threads>')
 
@@ -867,6 +879,7 @@ def test_named_semaphores():
     project = Project()
     project.set(P1, 'Definition', 'Environment', 'ARINC653')
     del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+    project.remove(P1, 'Timers')
     project.check('SRQ_JET_CFG_028: named semaphores in an ARINC 653 partition',
                   'only a POSIX partition can have <Named_Semaphores>')
 
@@ -891,6 +904,66 @@ def test_named_semaphores():
                 result = result + 'partition.c has not once: ' + line
         check('SRQ_LIBC_SEM_005: the semaphores ' + ' '.join(names), '',
               result)
+
+
+# Checks what a partition gets for its timers: the array with one more for
+# alarm(), room for their signals, and a process with a stack for the thread of
+# libc.
+def test_timers():
+    # The number in config.xml, and then that of the elements of the array, that
+    # of the timers and that of the processes of P1, which has 2 threads.
+    for count, elements, timers, processes in (
+            ('3', 4, 4, 6), ('0', 1, 1, 6), (None, 1, 0, 5)):
+        project = Project()
+        if count is None:
+            project.remove(P1, 'Timers')
+        else:
+            project.set(P1, 'Timers', 'Count', count)
+        # Then the generator works out the memory for the stacks: 8 KiB for each
+        # process, also for the main process and the error handler.
+        del project.find(P1, 'Memory')[0].attrib['Stacks']
+        project.write()
+        result = run_deployment(['partition', P1, 'partition.c'])
+        if result == '':
+            result = compile_file('partition.c', 'PARTITION_CFLAGS')
+        with open('partition.c', encoding='utf-8') as file:
+            text = file.read()
+        for line in ('posix_config_timers[%d];' % elements,
+                     'posix_config_timers_n = %dU;' % timers,
+                     'posix_config_signals[SIGQUEUE_MAX + %d];' % timers):
+            if text.count(line) != 1:
+                result = result + 'partition.c has not once: ' + line
+        if ('posix_config_alarm' in text) != (count is not None):
+            result = result + 'posix_config_alarm is wrong '
+        check('SRQ_LIBC_TIMER_004: Timers %s' % count, '', result)
+
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        with open('deployment.c', encoding='utf-8') as file:
+            text = file.read()
+        for pattern, expected in ((r'\.nthreads = (\d+)', processes),
+                                  (r'\.size_stack = (\d+)', processes * 8192)):
+            found = re.search(pattern, text)
+            if found.group(1) != str(expected):
+                result = result + found.group(0) + ' '
+        check('SRQ_LIBC_TIMER_016: Timers %s' % count, '', result)
+
+    # P1 has 8 KiB for its main() and 8 KiB on which it starts.
+    for timers, least in ((True, 24576), (False, 16384)):
+        for size in (least, least - 1):
+            project = Project()
+            if not timers:
+                project.remove(P1, 'Timers')
+            project.set(P1, 'Memory', 'Stacks', str(size))
+            message = ''
+            if size < least:
+                message = 'is from %d to 1073741824, not %d' % (least, size)
+            project.check('SRQ_JET_CFG_023: %d bytes of stacks, timers: %s'
+                          % (size, timers), message)
+
+    project = Project()
+    project.set(P1, 'Definition', 'Environment', 'ARINC653')
+    project.check('SRQ_JET_CFG_029: timers in an ARINC 653 partition',
+                  'only a POSIX partition can have <Timers>')
 
 
 # Gives a partition other I/O ports: puts the element <IO_Ports> with a list of
@@ -988,7 +1061,7 @@ def test_io_ports():
 def test_entry():
     for environment, entry, expected in (
             ('ARINC653', '-e pok_partition_start\n', None),
-            ('POSIX', '-e __libc_posix_start\n', ('16384', '5'))):
+            ('POSIX', '-e __libc_posix_start\n', ('16384', '6'))):
         project = Project()
         project.set(P1, 'Definition', 'Environment', environment)
         project.set(P1, 'Memory', 'MainStack', '16K')
@@ -1270,6 +1343,7 @@ def main(directory):
     test_environment_and_stacks()
     test_time_slice()
     test_named_semaphores()
+    test_timers()
     test_io_ports()
     test_entry()
     test_kernel_memory()

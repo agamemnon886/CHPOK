@@ -183,12 +183,35 @@
     <title><phrase role="srq">SRQ_LIBC_LIMITS_007</phrase></title>
     <para><literal>NSIG_MAX</literal>, which is greater than the number of each
       signal, shall be 64, <literal>RTSIG_MAX</literal>, the number of realtime
-      signals, 32, and <literal>SIGQUEUE_MAX</literal>, how many signals can be
-      pending in a partition, 32.</para>
+      signals, 32, and <literal>SIGQUEUE_MAX</literal>, how many signals of
+      <literal>sigqueue()</literal> can be pending in a partition, 32.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The numbers of all signals fit in the 64 bits of a set. The standard
         requires at least 8 realtime signals and 32 pending ones.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_008</phrase></title>
+    <para><literal>DELAYTIMER_MAX</literal>, the most overruns of a timer that
+      the library counts, shall be 2,147,483,647.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This is the largest result that
+        <literal>timer_getoverrun()</literal> can have. The number of timers is
+        that of the configuration, so <literal>TIMER_MAX</literal> is not
+        defined.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

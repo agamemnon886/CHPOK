@@ -420,6 +420,18 @@ signals Two POSIX partitions, with the signals of POSIX. The main() of P1 blocks
         it for good. It tells P1 before that, which must not happen a second
         time.
 
+timers  Three POSIX partitions, with the sleeping functions and the timers of
+        POSIX. P1 sleeps for intervals and until times of both clocks, also
+        until after the end of its window, and checks how long; a signal that a
+        function handles ends a sleep. It creates as many timers as its
+        config.xml allows, and checks when they expire, once or with a period,
+        inside and outside its window; the times that are left; the wrong times,
+        clocks, IDs and events; the signals and their overruns, also when all
+        places for signals of sigqueue() are taken; the functions that a thread
+        calls for a timer, with its attributes, and what happens if there is no
+        thread for them; and alarm(). P2 has no timers but alarm(): SIGALRM
+        starts it again. P3 has none at all, and can sleep all the same.
+
 sync    One POSIX partition, with the mutexes and semaphores of POSIX. main()
         lets six threads do the steps of short texts, such as "0lu": lock and
         unlock the mutex 0. Each thread writes what it has done into a log,

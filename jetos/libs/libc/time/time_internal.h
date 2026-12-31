@@ -52,7 +52,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: __libc_time_start is removed.
+ * Modified by Kirill Brazhnikov, 2026-12-31: __libc_time_start is removed. What
+ * the timers and the functions that sleep need.
  */
 
 #ifndef LIBJET_TIME_TIME_INTERNAL_H
@@ -157,6 +158,14 @@
  * (clock_getres()): 1, the unit of the times that JetOS gives.
  */
 #define TIME_RESOLUTION_NSECS 1
+
+/**
+ * @macroname TIME_NEVER
+ *
+ * @description
+ * A time in nanoseconds that never comes, after 292 years: the largest number.
+ */
+#define TIME_NEVER INT64_MAX
 
 /** @} */
 
@@ -625,6 +634,27 @@ int64_t __libc_time_days_from_civil(int64_t year, int64_t month, int64_t day);
 void __libc_time_civil_from_days(int64_t days, int64_t *year,
                                  int32_t *month, int32_t *day);
 int64_t __libc_time_seconds(const struct tm *timeptr);
+
+/*
+	The nanoseconds of a time whose member tv_nsec is right: 0 if it is
+	negative, TIME_NEVER if there are too many.
+*/
+int64_t __libc_time_nsecs(const struct timespec *t);
+
+// Makes a struct timespec of nanoseconds that aren't negative.
+void __libc_time_split(int64_t nsecs, struct timespec *t);
+
+// The time of CLOCK_MONOTONIC, in nanoseconds.
+int64_t __libc_time_now(void);
+
+/*
+	Whether a function can wait for a time of a clock: 0, ENOTSUP if the
+	clock counts a processor time, or EINVAL if there is no such clock.
+*/
+int __libc_time_check_clock(clockid_t clock_id);
+
+// The sum of two times that aren't negative, but at most TIME_NEVER.
+int64_t __libc_time_add(int64_t a, int64_t b);
 /** @endprototypes */
 
 #endif /*LIBJET_TIME_TIME_INTERNAL_H*/

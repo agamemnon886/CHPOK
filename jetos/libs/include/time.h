@@ -45,6 +45,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the functions that sleep, the
+ * timers of POSIX, struct itimerspec and TIMER_ABSTIME.
  */
 
 /*
@@ -84,6 +87,26 @@
  * The time base of timespec_get(): the calendar time in UTC, 1.
  */
 #define TIME_UTC 1
+
+/**
+ * @macroname TIMER_ABSTIME
+ *
+ * @description
+ * A flag for timer_settime() and clock_nanosleep(): the time is one of the
+ * clock, not an interval from now on.
+ */
+#define TIMER_ABSTIME 1
+
+/**
+ * @typename struct itimerspec
+ *
+ * @description
+ * When a POSIX timer expires.
+ */
+struct itimerspec {
+    struct timespec it_interval; /**< Its period, or 0 if it has none. */
+    struct timespec it_value; /**< The next time, or 0 if it is disarmed. */
+};
 
 /**
  * @typename struct tm
@@ -127,6 +150,18 @@ int timespec_get(struct timespec *ts, int base);
 void tzset(void);
 int clock_getres(clockid_t clock_id, struct timespec *res);
 int clock_gettime(clockid_t clock_id, struct timespec *tp);
+int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp,
+                    struct timespec *rmtp);
+int nanosleep(const struct timespec *rqtp, struct timespec *rmtp);
+
+// <signal.h> has the structure.
+struct sigevent;
+int timer_create(clockid_t clockid, struct sigevent *evp, timer_t *timerid);
+int timer_delete(timer_t timerid);
+int timer_getoverrun(timer_t timerid);
+int timer_gettime(timer_t timerid, struct itimerspec *value);
+int timer_settime(timer_t timerid, int flags, const struct itimerspec *value,
+                  struct itimerspec *ovalue);
 
 extern char *tzname[2];
 /** @endprototypes */

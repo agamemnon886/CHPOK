@@ -64,8 +64,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-30: thread_entry() of libc calls the
 # function of a thread.
 #
-# Modified by Kirill Brazhnikov, 2026-12-31: handle_signal() of libc calls the
-# functions of the partition that handle signals: class FromPartition.
+# Modified by Kirill Brazhnikov, 2026-12-31: handle_signal() and call_function()
+# of libc call the functions of the partition for signals and timers: class
+# FromPartition.
 
 import bisect
 import os
@@ -118,8 +119,8 @@ class Held:
 
 
 # A partition gives the pointer to the library in an object of any kind. So the
-# call may lead to each function whose address is taken and that no other call
-# explains: see assume_rest().
+# call may lead to each function of the partition's own code whose address is
+# taken and that no other call explains: see assume_rest().
 class FromPartition:
     pass
 
@@ -155,6 +156,11 @@ POINTERS = {
     'jetos/libs/libc/signal/sigaction.c': {
         # The function that handles a signal: a member of a struct sigaction.
         'handle_signal': FromPartition(),
+    },
+    'jetos/libs/libc/time/timer_create.c': {
+        # The function that the thread of a timer calls: a member of a struct
+        # sigevent.
+        'call_function': FromPartition(),
     },
     'jetos/libs/libc/stdlib/qsort.c': {
         'compare': Given(['qsort', 'qsort_r']),
@@ -809,13 +815,17 @@ def functions_left(program):
 # explains. If one of these functions leads to such a call again, this doesn't
 # help, and the calls stay unknown.
 #
-# The same functions are those to which a call with an entry FromPartition may
-# lead. If there is none, the partition has no such function, and the call is
-# never made.
+# A call with an entry FromPartition may lead to those of the same functions that
+# are the partition's own code: the libraries have none of these types. If there
+# is none, the partition has no such function, and the call is never made.
 def assume_rest(program):
     rest = functions_left(program)
+    own = set()
+    for function in rest:
+        if not program.source_of(function).startswith(KNOWN):
+            own.add(function)
     for call in program.from_partition:
-        call.targets = rest
+        call.targets = own
         call.is_assumed = True
 
     calls = []

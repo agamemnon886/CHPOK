@@ -368,10 +368,11 @@ There are these limits:
 | `<Port_Range>` | I/O ports from 0 to 0xffff, at most 1024 of them for each partition; see "I/O ports" |
 | `Count` of `<Threads>` | 128 processes and threads, without the one that runs `main()` and the error handler |
 | `TimeSlice` of `<Threads>` | from 100 µs to 1 s, only in a POSIX partition |
+| `Count` of `<Timers>` | 256, only in a POSIX partition |
 | `<Semaphore>` of `<Named_Semaphores>` | 256, only in a POSIX partition; a name is a slash and up to 254 letters, digits, points, hyphens and underscores |
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
-| `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` (in a POSIX partition, 8 KiB less) |
+| `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` (in a POSIX partition, 8 KiB less, and in one with `<Timers>` 16 KiB) |
 | `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, the stacks (`Stacks`, or 8 KiB for each process), and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
 | The image of a partition, with its variables | `Bytes` of its `<Memory>` |
 | The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, and 4 KiB for the console of each partition | 15 MiB, which are in front of the memory of the partitions on both boards |
@@ -416,13 +417,23 @@ nobody waits for and that a thread doesn't block does what the standard says:
 most of them end the partition, with the application error `Signal <number>` for
 the health monitor.
 
+`<Timers>` says how many timers a partition can create with `timer_create()`.
+When a timer expires, it sends a signal, or lets a thread call a function
+(`SIGEV_THREAD`); this thread counts in `<Threads>`. With this element, also
+with `Count="0"`, the partition can use `alarm()`, and the library has a thread
+of its own that waits for the timers, with the priority 239. This thread doesn't
+count in `<Threads>`, but needs 8 KiB of `Stacks`. Without the element, there is
+neither, and the linker says that `posix_config_alarm` is undefined if the
+partition calls `alarm()`. `nanosleep()` and `clock_nanosleep()` need no timers.
+
 The stack on which `main()` runs has 8 KiB, or what `MainStack` of `<Memory>`
 says. `Stacks` is the memory for all stacks of a partition: that of `main()`,
 those of the processes (`STACK_SIZE` in `CREATE_PROCESS()`), those of the
 threads (8 KiB, if the application doesn't give the memory with
 `pthread_attr_setstack()`), that of the error handler and, in a POSIX partition,
-8 KiB on which it starts. Without `Stacks`, there are 8 KiB for the error
-handler and for each place of `<Threads>`.
+8 KiB on which it starts, and 8 KiB for the thread of the timers if there are
+some. Without `Stacks`, there are 8 KiB for the error handler and for each place
+of `<Threads>`.
 
     <Definition Name="P1" Environment="POSIX"/>
     <Memory Bytes="300K" MainStack="16K" Stacks="256K"/>
@@ -430,6 +441,7 @@ handler and for each place of `<Threads>`.
     <Named_Semaphores>
         <Semaphore Name="/ready"/>
     </Named_Semaphores>
+    <Timers Count="2"/>
 
 For a new example, test, benchmark or configuration, a directory with such a
 Makefile is enough: `make` finds it. A new library also has to be in the lists
@@ -594,7 +606,7 @@ headers of the profile:
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `NSIG_MAX`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`) |
@@ -604,9 +616,9 @@ headers of the profile:
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `mode_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `getpid()` and `pause()` |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `mode_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `getpid()` and `pause()` |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
-| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()` |
+| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The
@@ -684,6 +696,19 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
 - A function that handles a signal uses the stack of the thread that the signal
   interrupts: about 1.6 KB, and what the function itself needs, for each signal
   that is handled at the same time. A signal in `sa_mask` has to wait.
+- A function that handles a signal ends `nanosleep()` and `clock_nanosleep()` of
+  its thread, also with the flag `SA_RESTART`. Intervals and timers follow
+  `CLOCK_MONOTONIC`, so a new calendar time doesn't change them.
+- `timer_settime()` gives `EINVAL` for an absolute time of a timer that uses
+  `CLOCK_REALTIME`. The standard allows it, but the FACE Technical Standard
+  (3.2, 4.1.1.3) doesn't: another partition can set this clock. A period of less
+  than 100 µs is rounded up to that. The configuration decides how many timers
+  there are, not the 32 of the standard (`_POSIX_TIMER_MAX`), so `TIMER_MAX`
+  isn't defined.
+- A timer with `SIGEV_THREAD` has one thread for all its expirations, not a new
+  one for each. It calls the function once for each expiration, one after the
+  other, each time with the environment of a new thread. When the timer is
+  deleted, the thread waits for the next timer that needs the same stack.
 - `<unistd.h>` defines the options `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
   scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
   priority ceiling, `_POSIX_SEMAPHORES` and `_POSIX_REALTIME_SIGNALS`, but no
@@ -1265,18 +1290,18 @@ is a GDB thread:
 
 ## Testing
 
-The tests under `tests/` check the APEX services against ARINC 653, the
-ports between partitions (`tests/ports`), a partition with as many processes as
+The tests under `tests/` check the APEX services against ARINC 653, the ports
+between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
-mutexes and semaphores of POSIX (`tests/sync`) and its signals
-(`tests/signals`), the memory blocks (`tests/memblocks`), the isolation of the
-partitions (`tests/isolation`), the start of the slots (`tests/timing`), the
-output of the console in short slots (`tests/console`), the wait queues of
-critical sections (`tests/msections`), the C library (`tests/libc`) and the
-mathematical library (`tests/libm`). They are built like the examples and run in
-QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be
-installed:
+mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
+and its timers (`tests/timers`), the memory blocks (`tests/memblocks`), the
+isolation of the partitions (`tests/isolation`), the start of the slots
+(`tests/timing`), the output of the console in short slots (`tests/console`),
+the wait queues of critical sections (`tests/msections`), the C library
+(`tests/libc`) and the mathematical library (`tests/libm`). They are built like
+the examples and run in QEMU on the host, so `qemu-system-x86_64` /
+`qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

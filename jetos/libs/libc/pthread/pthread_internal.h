@@ -27,6 +27,7 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: what the functions for the
  * scheduling share, how threads wait, and the result of a function with errno.
  * A signal can interrupt a thread, also one that waits.
+ * PTHREAD_PRIORITY_SERVICE.
  */
 
 /*
@@ -73,6 +74,14 @@
  * kept for the library itself.
  */
 #define PTHREAD_PRIORITY_MAX 238
+
+/**
+ * @macroname PTHREAD_PRIORITY_SERVICE
+ *
+ * @description
+ * The priority of the thread of the library itself, which waits for the timers.
+ */
+#define PTHREAD_PRIORITY_SERVICE (PTHREAD_PRIORITY_MAX + 1)
 
 /**
  * @macroname PTHREAD_PRIORITY_MAIN

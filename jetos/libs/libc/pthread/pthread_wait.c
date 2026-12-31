@@ -27,7 +27,7 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: a wait can have a limit of the
  * monotonic clock, and the signals use it, too: __libc_is_before(),
  * __libc_limit_after() and __libc_wake(). A signal can end a wait:
- * __libc_interrupt().
+ * __libc_interrupt(). time_of() uses __libc_time_nsecs().
  */
 
 /*
@@ -364,6 +364,7 @@ bool __libc_is_waited_for(const unsigned int *waiting)
  *
  * @locals
  * @table
+ * @row{nsecs, const int64_t, The nanoseconds of the limit}
  * @row{result, pok_time_t, The time}
  * @endtable
  *
@@ -371,7 +372,8 @@ bool __libc_is_waited_for(const unsigned int *waiting)
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01}: If @p limit is not NULL and its
  *   time is not negative and less than 9223372036 seconds, @p time_of() shall
  *   return this time in nanoseconds.
- *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_SEM_012, SRQ_LIBC_SIGNAL_021}
+ *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_SEM_012, SRQ_LIBC_SIGNAL_021,
+ *     SRQ_LIBC_TIMER_002}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}: If @p limit is NULL, or its time
  *   is 9223372036 seconds or more, @p time_of() shall return an infinite time.
@@ -381,52 +383,43 @@ bool __libc_is_waited_for(const unsigned int *waiting)
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}: If @p limit is not NULL and its
  *   time is negative, @p time_of() shall return 0, a time that is over.
  *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_SEM_012, SRQ_LIBC_SIGNAL_021}
- *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01}: If @p limit is NULL, or its
- *   @p tv_sec is not less than @p{INT64_MAX} divided by @p{TIME_NSECS_PER_SEC},
- *   @p time_of() shall return @p{POK_TIME_INFINITY}.
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01}: If @p limit is NULL, or
+ *   @p{__libc_time_nsecs()} returns @p{TIME_NEVER} for it, @p time_of() shall
+ *   return @p{POK_TIME_INFINITY}.
  *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
- * - @llrid{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}: If @p limit is not NULL and its
- *   @p tv_sec is not less than 0 and less than this quotient, @p time_of()
- *   shall return @p tv_sec times @p{TIME_NSECS_PER_SEC} plus @p tv_nsec.
- *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01}
- * - @llrid{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}: If @p limit is not NULL and its
- *   @p tv_sec is less than 0, @p time_of() shall return 0.
- *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}: If @p limit is not NULL, and
+ *   @p{__libc_time_nsecs()} returns another number for it, @p time_of() shall
+ *   return this number.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01,
+ *     HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}
  *
  * @design
  * 1. Set @p result to @p{POK_TIME_INFINITY}.
  *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01}
- * 2. If @p limit is not NULL and @p{limit->tv_sec} is less than
- *    @p{INT64_MAX / TIME_NSECS_PER_SEC}:
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01},
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02},
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}
- *    1. If @p{limit->tv_sec} is less than @p 0:
- *       @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}
- *       1. Set @p result to @p 0.
- *    2. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
- *       1. Set @p result to
- *          @p{(limit->tv_sec * TIME_NSECS_PER_SEC) + limit->tv_nsec}.
+ * 2. If @p limit is not NULL: @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
+ *    1. Set @p nsecs to @p{__libc_time_nsecs(limit)}.
+ *    2. If @p nsecs is not equal to @p{TIME_NEVER}:
+ *       1. Set @p result to @p nsecs.
+ *          @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
  * 3. Return @p result. @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01},
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02},
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
  *
  * @calls
- * None.
+ * - `__libc_time_nsecs()`
  */
 static pok_time_t time_of(const struct timespec *limit)
 {
     pok_time_t result = POK_TIME_INFINITY;
 
-    if ((limit != NULL) && (limit->tv_sec < (INT64_MAX / TIME_NSECS_PER_SEC))) {
-        if (limit->tv_sec < 0) {
-            // Over long ago. A negative time would be infinite.
-            result = 0;
-        } else {
-            result = (limit->tv_sec * TIME_NSECS_PER_SEC) + limit->tv_nsec;
+    if (limit != NULL) {
+        const int64_t nsecs = __libc_time_nsecs(limit);
+
+        if (nsecs != TIME_NEVER) {
+            result = nsecs;
         }
     }
 

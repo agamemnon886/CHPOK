@@ -32,7 +32,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_REALTIME_SIGNALS,
  * _POSIX_SEMAPHORES, _POSIX_THREAD_PRIO_PROTECT,
- * _POSIX_THREAD_PRIORITY_SCHEDULING, getpid() and pause().
+ * _POSIX_THREAD_PRIORITY_SCHEDULING, getpid() and pause(). alarm().
  */
 
 /*
@@ -115,6 +115,7 @@
 #define _POSIX_THREAD_PRIORITY_SCHEDULING 202405L
 
 /** @prototypes */
+unsigned int alarm(unsigned int seconds);
 pid_t getpid(void);
 int pause(void);
 /** @endprototypes */

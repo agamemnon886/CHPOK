@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: what sigaction(), sigsuspend() and
- * pause() need.
+ * pause() need. __libc_signal_withdraw().
  */
 
 // What the files of the signals of libc share.
@@ -156,11 +156,16 @@ bool __libc_signal_take(sigset_t set, siginfo_t *info);
 // Discards the pending signals of a set. In __libc_thread_section.
 void __libc_signal_discard(sigset_t set);
 
+// Removes the pending signal of a timer, if it has one: info.__timer. In
+// __libc_thread_section.
+void __libc_signal_withdraw(unsigned int timer);
+
 /*
 	Sends a signal to the partition: gives it to a thread that waits for it,
 	or lets it wait until a thread takes it. Returns 0, or EAGAIN if too
-	many signals wait. In __libc_thread_section, which the caller then
-	leaves with __libc_signal_leave().
+	many signals wait, but never for the only signal of a timer. In
+	__libc_thread_section, which the caller then leaves with
+	__libc_signal_leave().
 */
 int __libc_signal_send(const siginfo_t *info);
 

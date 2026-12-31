@@ -59,7 +59,8 @@
 # in a thread, which has the main stack; the main process has one of its own.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the time slices of the threads of a
-# POSIX partition; the I/O ports and the named semaphores of a partition.
+# POSIX partition; the I/O ports and the named semaphores of a partition. the
+# timers of a POSIX partition, and the thread of libc for them.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -461,6 +462,9 @@ class Partition:
         # The names of the semaphores that it may create with sem_open(), if it
         # is a POSIX partition.
         self.named_semaphores = []
+        # The most timers that it creates with timer_create(), if it is a POSIX
+        # partition; None if it has no <Timers> and so can't use alarm() either.
+        self.num_timers = None
         # How many bytes the messages in all its buffers need, and those in all
         # its blackboards.
         self.buffer_data_size = 0
@@ -525,12 +529,25 @@ class Partition:
 
     # For the template: the number of its processes, with its main process and
     # its error handler, and in a POSIX partition with the thread that runs
-    # main().
+    # main() and the one of libc.
     def get_needed_threads(self):
-        needed = 1 + 1 + self.num_threads
+        needed = 1 + 1 + self.num_threads + self.get_service_threads()
         if self.is_posix:
             needed = needed + 1
         return needed
+
+    # Returns how many threads libc creates for itself: one, if the partition
+    # has timers, which waits for their expiration.
+    def get_service_threads(self):
+        if self.num_timers is None:
+            return 0
+        return 1
+
+    # For the template: the number of its timers, with the one for alarm().
+    def get_needed_timers(self):
+        if self.num_timers is None:
+            return 0
+        return self.num_timers + 1
 
     # Returns how long the time slices of its threads are, in nanoseconds. In an
     # ARINC 653 partition, there are none: 0.
@@ -546,10 +563,12 @@ class Partition:
             return START_STACK
         return self.main_stack
 
-    # Returns how many bytes of stacks it needs until main() runs.
+    # Returns how many bytes of stacks it needs until main() runs. The thread of
+    # libc is created before.
     def get_first_stacks(self):
         if self.is_posix:
-            return START_STACK + self.main_stack
+            return (START_STACK + self.main_stack
+                    + self.get_service_threads() * STACK_SIZE)
         return self.main_stack
 
     # For the template: the size of its heap in bytes. libarinc653 takes the
@@ -575,10 +594,10 @@ class Space:
         self.part = partition
 
     # For the template: the size of its stacks in bytes. Without a size in
-    # config.xml, the error handler and each of the processes of <Threads> have
-    # STACK_SIZE bytes. The kernel rounds each stack up to a multiple of
-    # HEAP_ALIGNMENT, so the memory for them is one, too: then the first stacks
-    # that fit in here also fit in the kernel.
+    # config.xml, the error handler, each of the processes of <Threads> and the
+    # thread of libc have STACK_SIZE bytes. The kernel rounds each stack up to a
+    # multiple of HEAP_ALIGNMENT, so the memory for them is one, too: then the
+    # first stacks that fit in here also fit in the kernel.
     def get_stack_size(self):
         size = self.part.stacks
         if size is None:

@@ -25,7 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the scheduling policy of the
- * thread that runs main(), and signals that interrupt it.
+ * thread that runs main(), and signals that interrupt it. It starts the thread
+ * of the timers.
  */
 
 /*
@@ -51,6 +52,7 @@
 #include <core/partition.h>
 #include <core/syscall.h>
 #include <posix_config.h>
+#include "../time/timer_internal.h"
 #include "pthread_internal.h"
 
 /*
@@ -148,9 +150,9 @@ static void main_thread(void)
  *
  * @description
  * The entry of the main process of a POSIX partition: prepares the libraries,
- * creates the thread that runs main() and enters NORMAL mode, in which this
- * thread runs. It never returns. (The entry of an ARINC 653 partition is
- * pok_partition_start() of libcore.)
+ * creates the thread that runs main(), and the one that waits for the timers if
+ * there are some, and enters NORMAL mode, in which they run. It never returns.
+ * (The entry of an ARINC 653 partition is pok_partition_start() of libcore.)
  *
  * @globals
  * @table
@@ -158,6 +160,7 @@ static void main_thread(void)
  *   main()}
  * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
  *   thread}
+ * @row{posix_config_timers_n, const uint32_t, How many timers there are}
  * @endtable
  *
  * @locals
@@ -183,6 +186,16 @@ static void main_thread(void)
  *   @p abort() does.
  *   @traced_from{SRQ_LIBC_PTHREAD_003}
  *   @traces_to{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_03}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_03}: If the configuration
+ *   gives the partition timers, @p{__libc_posix_start()} shall create the
+ *   thread of the library that waits for them.
+ *   @traced_from{SRQ_LIBC_TIMER_016}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_05}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_04}: If the configuration
+ *   gives the partition no timers, @p{__libc_posix_start()} shall create no
+ *   other thread.
+ *   @traced_from{SRQ_LIBC_TIMER_016}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_01}:
@@ -208,6 +221,14 @@ static void main_thread(void)
  *   @p{POK_PARTITION_MODE_NORMAL}, again each time it returns, ignoring the
  *   results, and never return.
  *   @traced_from{HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_05}: If
+ *   @p{posix_config_timers_n} is greater than 0, @p{__libc_posix_start()} shall
+ *   call @p{__libc_timer_start()} once before NORMAL mode.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_03}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_06}: If
+ *   @p{posix_config_timers_n} is 0, @p{__libc_posix_start()} shall not call
+ *   @p{__libc_timer_start()}.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_04}
  *
  * @design
  * 1. Set @p{attr.priority} to @p{(uint8_t) PTHREAD_PRIORITY_MAIN}.
@@ -239,7 +260,12 @@ static void main_thread(void)
  * 13. Call @p pok_thread_delayed_start() with the arguments @p id and the
  *     address of @p no_delay, and discard the result.
  *     @llrref{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_04}
- * 14. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_04}
+ * 14. If @p{posix_config_timers_n} is greater than @p{0U}:
+ *     @llrref{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_05},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_06}
+ *     1. Call @p{__libc_timer_start()}.
+ *        @llrref{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_05}
+ * 15. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_MAIN___LIBC_POSIX_START_04}
  *     1. Call @p pok_partition_set_mode_current() with the argument
  *        @p{POK_PARTITION_MODE_NORMAL}, and discard the result.
  *
@@ -248,6 +274,7 @@ static void main_thread(void)
  * - pok_thread_create()
  * - abort()
  * - pok_thread_delayed_start()
+ * - `__libc_timer_start()`
  * - pok_partition_set_mode_current()
  */
 void __libc_posix_start(void)
@@ -277,6 +304,9 @@ void __libc_posix_start(void)
     posix_config_threads[id].priority = (uint8_t) PTHREAD_PRIORITY_MAIN;
     posix_config_threads[id].policy = (uint8_t) SCHED_FIFO;
     (void) pok_thread_delayed_start(id, &no_delay);
+    if (posix_config_timers_n > 0U) {
+        __libc_timer_start();
+    }
     for (;;) {
         // The thread runs now, and this process never again.
         (void) pok_partition_set_mode_current(POK_PARTITION_MODE_NORMAL);

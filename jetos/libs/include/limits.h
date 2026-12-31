@@ -45,6 +45,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: SEM_VALUE_MAX,
  * _POSIX_SEM_NSEMS_MAX and _POSIX_SEM_VALUE_MAX; the limits of the signals.
+ * DELAYTIMER_MAX, _POSIX_DELAYTIMER_MAX and _POSIX_TIMER_MAX.
  */
 
 /*
@@ -236,6 +237,14 @@
  */
 
 /**
+ * @macroname DELAYTIMER_MAX
+ *
+ * @description
+ * The most overruns that timer_getoverrun() counts: 2,147,483,647.
+ */
+#define DELAYTIMER_MAX INT_MAX
+
+/**
  * @macroname NL_ARGMAX
  *
  * @description
@@ -324,6 +333,14 @@
 #define _POSIX_CLOCKRES_MIN 20000000
 
 /**
+ * @macroname _POSIX_DELAYTIMER_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{DELAYTIMER_MAX}: 32.
+ */
+#define _POSIX_DELAYTIMER_MAX 32
+
+/**
  * @macroname _POSIX_RTSIG_MAX
  *
  * @description
@@ -375,6 +392,16 @@
  * not defined.
  */
 #define _POSIX_THREAD_THREADS_MAX 64
+
+/**
+ * @macroname _POSIX_TIMER_MAX
+ *
+ * @description
+ * How many timers an application of the standard can rely on: 32. A POSIX
+ * partition can create as many as its configuration says (Timers in
+ * config.xml), so TIMER_MAX, the number of the implementation, is not defined.
+ */
+#define _POSIX_TIMER_MAX 32
 
 /**
  * @macroname _POSIX_TZNAME_MAX

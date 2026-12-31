@@ -493,14 +493,15 @@
         <tbody valign="top">
           <row>
             <entry>F-101 <phrase role="page">28</phrase></entry>
-            <entry>partly</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
               <para>The clock <literal>CLOCK_MONOTONIC</literal>: a partition
-              can read it. Missing: timers.</para>
+              can read it, and set relative and absolute timers on it.</para>
               <para role="srqs">SRQ_JET_TIME_001 SRQ_JET_TIME_009
-              SRQ_LIBC_TIME_016 SRQ_LIBC_TIME_019</para>
-              <para role="tests">tests/libc</para>
+              SRQ_LIBC_TIME_016 SRQ_LIBC_TIME_019 SRQ_LIBC_TIMER_004
+              SRQ_LIBC_TIMER_009 SRQ_LIBC_TIMER_011</para>
+              <para role="tests">tests/libc tests/timers</para>
             </entry>
           </row>
           <row>
@@ -518,11 +519,14 @@
           </row>
           <row>
             <entry>F-103, F-106 <phrase role="page">28</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
               <para>Relative timers on <literal>CLOCK_REALTIME</literal>, and
-              the error for an absolute one: JetOS has no timers yet.</para>
+              the error <literal>EINVAL</literal> for an absolute one.</para>
+              <para role="srqs">SRQ_LIBC_TIMER_004 SRQ_LIBC_TIMER_009
+              SRQ_LIBC_TIMER_010</para>
+              <para role="tests">tests/timers</para>
             </entry>
           </row>
           <row>
@@ -897,12 +901,11 @@
             <entry>partly</entry>
             <entry>-</entry>
             <entry>
-              <para>The POSIX functions of the profile. Missing: timers and
-              sleeping, setting the calendar time, shared memory, and
-              sockets.</para>
+              <para>The POSIX functions of the profile. Missing: setting the
+              calendar time, shared memory, and sockets.</para>
               <para role="tests">tests/libc tests/libm tests/signals tests/sync
-              tests/threads</para>
-              <para role="suite"><literal>POSIX/security</literal>: 135 of 171
+              tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/security</literal>: 142 of 171
               tests pass</para>
             </entry>
           </row>
@@ -1040,8 +1043,8 @@
               queues, <function>select()</function>, files and
               directories.</para>
               <para role="tests">tests/libc tests/libm tests/signals tests/sync
-              tests/threads</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 151 of 255
+              tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 158 of 255
               tests pass</para>
             </entry>
           </row>

@@ -55,7 +55,8 @@
 # also need room for the one on which it starts.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
-# <Threads>; the elements <IO_Ports> and <Named_Semaphores>.
+# <Threads>; the elements <IO_Ports> and <Named_Semaphores>. The element
+# <Timers>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -73,6 +74,7 @@
 #       <Threads Count= TimeSlice= />
 #       <ARINC653_Buffers Count= Data_Size= />, ...
 #       <Named_Semaphores>                            read_named_semaphores()
+#       <Timers Count= />
 #       <ARINC653_Ports>                              read_ports()
 #       <HM_Table>                                    read_partition_errors()
 #       <Memory_Blocks>
@@ -308,6 +310,16 @@ def read_partition(conf, element, identifier):
     if memory.get('MainStack') is not None:
         partition.main_stack = read_memory(name, memory, 'MainStack',
                                            config_data.MIN_MAIN_STACK)
+    # The timers of POSIX. The thread of libc that waits for them needs a stack.
+    timers = element.find('Timers')
+    if timers is not None:
+        # An ARINC 653 partition can't use the timers of POSIX.
+        if not partition.is_posix:
+            raise ConfigError('partition %s: only a POSIX partition can have '
+                              '<Timers>' % name)
+        partition.num_timers = read_count(name, timers,
+                                          config_data.MAX_OBJECTS)
+
     # Without the first stacks, the partition couldn't start.
     if memory.get('Stacks') is not None:
         partition.stacks = read_memory(name, memory, 'Stacks',

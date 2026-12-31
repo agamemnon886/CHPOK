@@ -26,7 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the policy of a thread, the length
  * of a time slice, what a thread waits for and owns, the named semaphores, and
- * the signals that a thread blocks, waits for and has handled.
+ * the signals that a thread blocks, waits for and has handled. The timers, and
+ * the pending signals, which were in signal.c.
  */
 
 /*
@@ -51,6 +52,7 @@
 #include <semaphore.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <time.h>
 
@@ -117,6 +119,37 @@ typedef struct {
     sem_t semaphore; /**< The semaphore. */
 } __libc_named_semaphore_t;
 
+/**
+ * @typename __libc_timer_t
+ *
+ * @description
+ * What libc keeps for a timer of a POSIX partition.
+ */
+typedef struct {
+    bool is_used; /**< Whether timer_create() has created it. */
+    /** How often it was created: a part of its ID, so that the ID of a deleted
+     * timer isn't that of a new one. */
+    unsigned int uses;
+    clockid_t clock_id; /**< Its clock. */
+    int notify; /**< What it does when it expires: SIGEV_SIGNAL, ... */
+    siginfo_t info; /**< The signal that it sends. */
+    /** When it expires, in nanoseconds of CLOCK_MONOTONIC. 0: never, it is
+     * disarmed. */
+    int64_t expiry;
+    int64_t period; /**< Its period in nanoseconds, or 0. */
+    bool is_pending; /**< Whether its signal is pending. */
+    int overruns; /**< How often it has expired since it sent this signal. */
+    int delivered; /**< The overruns of the last signal that a thread got. */
+    __libc_notify_fn_t function; /**< The function for SIGEV_THREAD. */
+    /** The ID of the thread that calls it, which stays with the timer. 0: it
+     * never had one. */
+    uint32_t thread;
+    const void *stack; /**< The stack of this thread, or NULL. */
+    size_t stack_size; /**< The size of this stack. */
+    unsigned int waiting; /**< Whether the thread waits for a call: 1 or 0. */
+    unsigned int calls; /**< How many calls it still has to make. */
+} __libc_timer_t;
+
 /*
 	One for each process of the partition: the kernel gives the processes
 	their IDs from 0 on, and the ID is the index.
@@ -141,5 +174,29 @@ extern const struct timespec posix_config_time_slice;
 */
 extern __libc_named_semaphore_t posix_config_semaphores[];
 extern const uint32_t posix_config_semaphores_n;
+
+/*
+	The timers of the partition (Timers), and how many there are, with the
+	one for alarm(). Without the element Timers in config.xml, there are
+	none: then the number is 0, the array has one element all the same, and
+	posix_config_alarm, the index of the timer for alarm(), isn't defined.
+	So the linker reports a partition that calls alarm(), which has no error
+	to return.
+
+	MISRA C:2025 Rule 8.11 deviation: how many there are depends on the
+	configuration of the partition.
+*/
+extern __libc_timer_t posix_config_timers[];
+extern const uint32_t posix_config_timers_n;
+extern const uint32_t posix_config_alarm;
+
+/*
+	Room for the pending signals: SIGQUEUE_MAX of sigqueue(), and one of
+	each timer.
+
+	MISRA C:2025 Rule 8.11 deviation: how many timers there are depends on
+	the configuration of the partition.
+*/
+extern siginfo_t posix_config_signals[];
 
 #endif /* LIBJET_POSIX_CONFIG_H */

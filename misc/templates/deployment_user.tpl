@@ -22,8 +22,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-30: what libc needs for the threads of
  * a POSIX partition (<posix_config.h>).
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: the length of a time slice, and the
- * named semaphores.
+ * Modified by Kirill Brazhnikov, 2026-12-31: the length of a time slice, the
+ * named semaphores, the timers and the pending signals.
  */
 
 /* The stack of the main process has {{part.get_start_stack()}} bytes. */
@@ -61,6 +61,7 @@ size_t arinc_config_messages_memory_size = {{part.buffer_data_size + part.blackb
 #endif /* defined(POK_NEEDS_ARINC653_BUFFER) || defined(POK_NEEDS_ARINC653_BLACKBOARD) */
 
 {%if part.is_posix%}
+#include <limits.h>
 #include <posix_config.h>
 
 /* The stack of the thread that runs main() has {{part.main_stack}} bytes. */
@@ -85,6 +86,17 @@ __libc_named_semaphore_t posix_config_semaphores[] = {
 {%endfor%}
 };
 const uint32_t posix_config_semaphores_n = {{part.named_semaphores | length}}U;
+
+// The timers, with the one for alarm(), which is the first. An array can't be
+// empty: without timers, it has an element that nobody uses.
+__libc_timer_t posix_config_timers[{{[part.get_needed_timers(), 1] | max}}];
+const uint32_t posix_config_timers_n = {{part.get_needed_timers()}}U;
+{%if part.num_timers is not none%}
+const uint32_t posix_config_alarm = 0U;
+{%endif%}
+
+// The pending signals: those of sigqueue(), and one of each timer.
+siginfo_t posix_config_signals[SIGQUEUE_MAX + {{part.get_needed_timers()}}];
 {%endif%}
 
 {%if part.is_system%}

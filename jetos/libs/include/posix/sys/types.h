@@ -38,7 +38,7 @@
  * pthread_attr_t and pthread_once_t.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: pid_t, uid_t, mode_t, and the
- * types of mutexes: pthread_mutex_t and pthread_mutexattr_t.
+ * types of mutexes: pthread_mutex_t and pthread_mutexattr_t. timer_t.
  */
 
 /*
@@ -132,6 +132,14 @@ typedef unsigned int uid_t;
  * The permissions of a POSIX object.
  */
 typedef unsigned int mode_t;
+
+/**
+ * @typename timer_t
+ *
+ * @description
+ * The ID of a POSIX timer.
+ */
+typedef int timer_t;
 
 /**
  * @typename pthread_t
