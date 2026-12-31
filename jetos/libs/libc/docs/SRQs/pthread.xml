@@ -44,6 +44,12 @@
     <literal>pthread_create()</literal>, <literal>pthread_equal()</literal>,
     <literal>pthread_getcpuclockid()</literal>,
     <literal>pthread_getschedparam()</literal>,
+    <literal>pthread_mutex_clocklock()</literal>,
+    <literal>pthread_mutex_destroy()</literal>,
+    <literal>pthread_mutex_lock()</literal>,
+    <literal>pthread_mutexattr_destroy()</literal>,
+    <literal>pthread_mutexattr_getprioceiling()</literal>,
+    <literal>pthread_mutexattr_getprotocol()</literal>,
     <literal>pthread_once()</literal>, <literal>pthread_self()</literal>,
     <literal>pthread_setschedprio()</literal>,
     <literal>sched_get_priority_max()</literal>,
@@ -59,17 +65,25 @@
     relies on this number, the configuration has to give them. An image of an
     ARINC 653 partition that uses <literal>pthread_create()</literal> can't be
     linked.</para>
+  <para>The profile has no function that ends the use of a mutex either. When no
+    thread owns a mutex or waits for it, its memory can be used for something
+    else, or initialized again.</para>
 
   <section xml:id="SRQ_LIBC_PTHREAD_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_PTHREAD_001</phrase></title>
     <para><literal>&lt;pthread.h&gt;</literal> shall declare the functions of
       this chapter, make the names of <literal>&lt;sched.h&gt;</literal> and
       <literal>&lt;time.h&gt;</literal> visible, and define the types
-      <literal>pthread_attr_t</literal>, <literal>pthread_once_t</literal> and
-      <literal>pthread_t</literal> and the macros
+      <literal>pthread_attr_t</literal>, <literal>pthread_mutex_t</literal>,
+      <literal>pthread_mutexattr_t</literal>, <literal>pthread_once_t</literal>
+      and <literal>pthread_t</literal> and the macros
       <literal>PTHREAD_EXPLICIT_SCHED</literal>,
       <literal>PTHREAD_INHERIT_SCHED</literal>,
+      <literal>PTHREAD_MUTEX_INITIALIZER</literal>,
       <literal>PTHREAD_NULL</literal>, <literal>PTHREAD_ONCE_INIT</literal>,
+      <literal>PTHREAD_PRIO_INHERIT</literal>,
+      <literal>PTHREAD_PRIO_NONE</literal>,
+      <literal>PTHREAD_PRIO_PROTECT</literal>,
       <literal>PTHREAD_SCOPE_PROCESS</literal> and
       <literal>PTHREAD_SCOPE_SYSTEM</literal>.</para>
     <formalpara>
@@ -521,7 +535,40 @@
         HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_03
         HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_04
         HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_02
-        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_03</para>
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_03
+        HLRQ_LIBC_MUTEXATTR_IS_VALID_01
+        HLRQ_LIBC_MUTEXATTR_IS_VALID_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_DESTROY_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_GETPROTOCOL_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPROTOCOL_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPROTOCOL_03
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_GETPRIOCEILING_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPRIOCEILING_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPRIOCEILING_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_INIT_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_INIT_04
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_10
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_05
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_05
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_06
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_07
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03</para>
     </formalpara>
   </section>
 
@@ -642,7 +689,10 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_01
         HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_02
-        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_03</para>
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_04</para>
     </formalpara>
   </section>
 
@@ -665,7 +715,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_09
-        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_02</para>
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_05</para>
     </formalpara>
   </section>
 
@@ -731,6 +782,393 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01
         HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_028" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_028</phrase></title>
+    <para><literal>pthread_mutexattr_init()</literal> shall give its argument
+      <literal>attr</literal>, the attributes of a mutex, the default values:
+      the protocol <literal>PTHREAD_PRIO_NONE</literal> and the priority ceiling
+      238.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the default priority ceiling to the
+        implementation. With the highest priority, each thread may lock the
+        mutex.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_INIT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_029" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_029</phrase></title>
+    <para><literal>pthread_mutexattr_destroy()</literal> shall end the use of
+      its argument <literal>attr</literal>, the attributes of a mutex.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library then finds out if they are used by mistake.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_DESTROY_01
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_DESTROY_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_030" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_030</phrase></title>
+    <para><literal>pthread_mutexattr_getprotocol()</literal> and
+      <literal>pthread_mutexattr_setprotocol()</literal> shall read and set, in
+      their first argument <literal>attr</literal>, the attributes of a mutex,
+      the protocol: <literal>PTHREAD_PRIO_NONE</literal>, with which a mutex
+      leaves the priority of its owner as it is, or
+      <literal>PTHREAD_PRIO_PROTECT</literal>, with which it has a priority
+      ceiling.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A priority ceiling limits how long a thread waits for a mutex that
+        threads of lower priorities use. The inheritance of priorities
+        (<literal>PTHREAD_PRIO_INHERIT</literal>) does it, too, but is harder to
+        analyse: the FACE profile leaves it out.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_GETPROTOCOL_01
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_GETPROTOCOL_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPROTOCOL_01
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPROTOCOL_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPROTOCOL_03
+        HLRQ_LIBC_PTHREAD_MUTEX_GIVE_MUTEX_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_031" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_031</phrase></title>
+    <para><literal>pthread_mutexattr_getprioceiling()</literal> and
+      <literal>pthread_mutexattr_setprioceiling()</literal> shall read and set
+      the priority ceiling, a number from 1 to 238, in their first argument
+      <literal>attr</literal>, the attributes of a mutex.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The ceiling is the highest priority of the threads that lock the
+        mutex: only the application knows it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_GETPRIOCEILING_01
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_GETPRIOCEILING_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPRIOCEILING_01
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPRIOCEILING_02
+        HLRQ_LIBC_MUTEXATTR_PTHREAD_MUTEXATTR_SETPRIOCEILING_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_032" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_032</phrase></title>
+    <para><literal>pthread_mutex_init()</literal> shall make its first argument
+      <literal>mutex</literal>, a mutex, one that no thread owns, with its
+      second argument <literal>attr</literal>, the attributes of a mutex, or the
+      default ones if this is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A mutex lets several threads use the same data one after another.
+        Its memory may contain anything before.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_IS_IN_USE_01
+        HLRQ_LIBC_PTHREAD_MUTEX_IS_IN_USE_02
+        HLRQ_LIBC_PTHREAD_MUTEX_IS_IN_USE_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_INIT_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_INIT_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_INIT_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_INIT_04
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_033" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_033</phrase></title>
+    <para>An object of the type <literal>pthread_mutex_t</literal> with the
+      first value <literal>PTHREAD_MUTEX_INITIALIZER</literal> shall be a mutex
+      with the default attributes that no thread owns.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Such a mutex is ready before the first thread runs.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;pthread.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_034" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_034</phrase></title>
+    <para><literal>pthread_mutex_lock()</literal> shall make the calling thread
+      the owner of its argument <literal>mutex</literal>, a mutex, and wait
+      before that as long as another thread owns it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Only the owner uses the data that the mutex protects.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_GIVE_MUTEX_01
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_03
+        HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_035" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_035</phrase></title>
+    <para><literal>pthread_mutex_trylock()</literal> shall make the calling
+      thread the owner of its argument <literal>mutex</literal>, a mutex, if no
+      thread owns it, without waiting if one does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread can do something else as long as another one uses the
+        data.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_036" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_036</phrase></title>
+    <para><literal>pthread_mutex_timedlock()</literal> shall make the calling
+      thread the owner of its first argument <literal>mutex</literal>, a mutex,
+      as <literal>pthread_mutex_lock()</literal> does, but wait no longer than
+      until the clock <literal>CLOCK_REALTIME</literal> reaches the time of its
+      second argument <literal>abstime</literal>, a pointer to a time
+      structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread with a deadline can't wait for others for ever.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_05
+        HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01
+        HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02
+        HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_037" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_037</phrase></title>
+    <para><literal>pthread_mutex_unlock()</literal> shall end that the calling
+      thread owns its argument <literal>mutex</literal>, a mutex, and make the
+      thread with the highest priority of those that wait for it, and of several
+      the one that has waited the longest, its next owner.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The most urgent thread goes on first. A thread that isn't waiting
+        can't take the mutex before it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_GIVE_MUTEX_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05
+        HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_01
+        HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_02
+        HLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_01
+        HLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_038" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_038</phrase></title>
+    <para>The library shall refuse it with an error, and leave the mutex as it
+      is, if the owner of a mutex locks it again or if a thread that isn't its
+      owner unlocks it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves it to the implementation what a mutex of the
+        default type does then. An error shows the mistake at once, while a
+        thread that waits for itself would wait for ever.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_06
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_039" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_039</phrase></title>
+    <para>A thread that owns mutexes with the protocol
+      <literal>PTHREAD_PRIO_PROTECT</literal> shall run with the highest one of
+      its own priority and of the priority ceilings of these mutexes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>No other thread that uses these mutexes can preempt it then, so that
+        it soon unlocks them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_GIVE_MUTEX_02
+        HLRQ_LIBC_PTHREAD_MUTEX_REMOVE_CEILING_01
+        HLRQ_LIBC_PTHREAD_MUTEX_REMOVE_CEILING_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_CEILING_01
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_CEILING_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_01
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_05
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_040" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_040</phrase></title>
+    <para>A thread that goes back to a lower priority because it unlocks a mutex
+      shall go before the other ready threads of this priority.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It would have run on without the mutex, too: it loses
+        nothing.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_041" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_041</phrase></title>
+    <para>As long as a mutex lets a thread run with a higher priority than its
+      own one, <literal>pthread_setschedparam()</literal> and
+      <literal>pthread_setschedprio()</literal> shall change its own priority
+      and its policy, but not the priority of the mutex nor the place of the
+      thread among the ready threads.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Otherwise another thread could use the data that the mutex protects
+        at the same time as its owner.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_05
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_042" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_042</phrase></title>
+    <para>The library shall refuse it with an error if a process that isn't a
+      thread of POSIX, that is one that <literal>CREATE_PROCESS()</literal> has
+      created or the error handler, locks a mutex with the protocol
+      <literal>PTHREAD_PRIO_PROTECT</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library doesn't know the own priority of such a process, so it
+        couldn't give it back when the process unlocks the mutex.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_10
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_05
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_07</para>
     </formalpara>
   </section>
 </chapter>

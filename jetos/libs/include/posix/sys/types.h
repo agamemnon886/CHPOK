@@ -37,7 +37,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-30: the types of threads: pthread_t,
  * pthread_attr_t and pthread_once_t.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: pid_t.
+ * Modified by Kirill Brazhnikov, 2026-12-31: pid_t, and the types of mutexes:
+ * pthread_mutex_t and pthread_mutexattr_t.
  */
 
 /*
@@ -154,6 +155,35 @@ typedef struct {
     void *__stackaddr; /**< The lowest address of the stack, or NULL. */
     size_t __stacksize; /**< The size of the stack, in bytes. */
 } pthread_attr_t;
+
+/**
+ * @typename pthread_mutexattr_t
+ *
+ * @description
+ * The attributes of a POSIX mutex.
+ */
+typedef struct {
+    /** Whether pthread_mutexattr_init() has filled it. */
+    unsigned int __state;
+    int __protocol; /**< Whether a mutex has a priority ceiling. */
+    int __prioceiling; /**< The priority ceiling. */
+} pthread_mutexattr_t;
+
+/**
+ * @typename pthread_mutex_t
+ *
+ * @description
+ * A POSIX mutex.
+ */
+typedef struct __libc_mutex {
+    unsigned int __state; /**< Whether it is initialized. */
+    unsigned int __owner; /**< The ID of the thread that owns it, or 0. */
+    unsigned int __waiting; /**< How many threads wait for it. */
+    int __protocol; /**< Whether it has a priority ceiling. */
+    int __prioceiling; /**< The priority ceiling. */
+    /** The next one of the mutexes with a ceiling that its owner has. */
+    struct __libc_mutex *__next;
+} pthread_mutex_t;
 #endif
 
 #endif /* _JETOS_SYS_TYPES_H */

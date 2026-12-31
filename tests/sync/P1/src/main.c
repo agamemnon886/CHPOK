@@ -1,0 +1,51 @@
+/*
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+	Test of the mutexes of POSIX, in a POSIX partition.
+
+	main() has the priority 119. The threads A to F do what it tells them
+	(sync.h), and write what they have done into a log. Those with a lower
+	priority run when main() waits, those with a higher one at once. So the
+	log shows which thread gets a mutex, and when.
+
+	A check is named after the requirement that it verifies. The last line
+	is "P1 DONE: <n> failure(s)" (see tests/README).
+*/
+
+#include <pthread.h>
+#include <stdio.h>
+#include "sync.h"
+
+int main(void)
+{
+    create_workers();
+    test_mutexes();
+    test_ceilings();
+    (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
+    return 0;
+}

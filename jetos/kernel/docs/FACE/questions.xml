@@ -54,6 +54,19 @@
     system have to let partitions share a window?</para>
   </section>
 
+  <section xml:id="face-question-macros">
+    <title>The macros of options (F-213, F-223)</title>
+    <para>These rows name an option of POSIX with its macro
+    <literal>_POSIX_THREAD_PRIO_PROTECT</literal>, and the implementation guide
+    (volume 2, table 66) lists such macros for each profile. POSIX lets a system
+    define the macro of an option only if it has all functions of the option.
+    But the profiles leave some of them out, here
+    <function>pthread_mutex_getprioceiling()</function> and
+    <function>pthread_mutex_setprioceiling()</function>. JetOS follows POSIX: it
+    defines only the macros of options that it has as a whole. Does an operating
+    system have to define the others, too?</para>
+  </section>
+
   <section xml:id="face-question-minimum">
     <title>The network stack and the file system</title>
     <para>The certification guide (G223, section 6.2.5.1) names a network stack

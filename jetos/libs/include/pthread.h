@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: pthread_getschedparam(),
- * pthread_setschedparam() and pthread_setschedprio().
+ * pthread_setschedparam() and pthread_setschedprio(). The mutexes.
  */
 
 /*
@@ -33,13 +33,14 @@
 	(jetos/libs/libc/docs, chapter "Threads"). It has only what the profile
 	provides.
 
-	MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is the
-	<pthread.h> header of JetOS's own C library, so it declares and defines the
-	standard names. Its include guard is a name reserved for the
-	implementation, so that an application may use every other name.
+	MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
+	the <pthread.h> header of JetOS's own C library, so it declares and
+	defines the standard names. Its include guard and __PTHREAD_MUTEX_VALID
+	are names reserved for the implementation, so that an application may
+	use every other name.
 
-	MISRA C:2025 Rule 21.10 deviation (this header): the standard requires it
-	to make the names of <time.h> visible.
+	MISRA C:2025 Rule 21.10 deviation (this header): the standard requires
+	it to make the names of <time.h> visible.
 */
 #ifndef _LIBJET_PTHREAD_H
 #define _LIBJET_PTHREAD_H
@@ -90,6 +91,59 @@
 /** @} */
 
 /**
+ * @name The protocols of a mutex
+ * What pthread_mutexattr_setprotocol() takes: how a mutex changes the priority
+ * of the thread that owns it.
+ * @{
+ */
+
+/**
+ * @macroname PTHREAD_PRIO_NONE
+ *
+ * @description
+ * The mutex doesn't change the priority of its owner.
+ */
+#define PTHREAD_PRIO_NONE 0
+
+/**
+ * @macroname PTHREAD_PRIO_INHERIT
+ *
+ * @description
+ * The owner of the mutex gets the priority of the threads that wait for it. The
+ * library doesn't support it.
+ */
+#define PTHREAD_PRIO_INHERIT 1
+
+/**
+ * @macroname PTHREAD_PRIO_PROTECT
+ *
+ * @description
+ * The owner of the mutex runs at least with the priority ceiling of the mutex.
+ */
+#define PTHREAD_PRIO_PROTECT 2
+
+/** @} */
+
+/**
+ * @macroname __PTHREAD_MUTEX_VALID
+ *
+ * @description
+ * The state of an initialized mutex: the letters "mutx" as a number, which an
+ * object that nobody has initialized hardly ever has.
+ */
+#define __PTHREAD_MUTEX_VALID 0x6d757478U
+
+/**
+ * @macroname PTHREAD_MUTEX_INITIALIZER
+ *
+ * @description
+ * The first value of an object of type pthread_mutex_t: a mutex with the
+ * default attributes, which no thread owns.
+ */
+#define PTHREAD_MUTEX_INITIALIZER \
+    { .__state = __PTHREAD_MUTEX_VALID, .__protocol = PTHREAD_PRIO_NONE }
+
+/**
  * @macroname PTHREAD_NULL
  *
  * @description
@@ -130,6 +184,22 @@ int pthread_equal(pthread_t t1, pthread_t t2);
 int pthread_getcpuclockid(pthread_t thread_id, clockid_t *clock_id);
 int pthread_getschedparam(pthread_t thread, int *policy,
                           struct sched_param *param);
+int pthread_mutex_init(pthread_mutex_t *mutex,
+                       const pthread_mutexattr_t *attr);
+int pthread_mutex_lock(pthread_mutex_t *mutex);
+int pthread_mutex_timedlock(pthread_mutex_t *mutex,
+                            const struct timespec *abstime);
+int pthread_mutex_trylock(pthread_mutex_t *mutex);
+int pthread_mutex_unlock(pthread_mutex_t *mutex);
+int pthread_mutexattr_destroy(pthread_mutexattr_t *attr);
+int pthread_mutexattr_getprioceiling(const pthread_mutexattr_t *attr,
+                                     int *prioceiling);
+int pthread_mutexattr_getprotocol(const pthread_mutexattr_t *attr,
+                                  int *protocol);
+int pthread_mutexattr_init(pthread_mutexattr_t *attr);
+int pthread_mutexattr_setprioceiling(pthread_mutexattr_t *attr,
+                                     int prioceiling);
+int pthread_mutexattr_setprotocol(pthread_mutexattr_t *attr, int protocol);
 int pthread_once(pthread_once_t *once_control, void (*init_routine)(void));
 pthread_t pthread_self(void);
 int pthread_setschedparam(pthread_t thread, int policy,

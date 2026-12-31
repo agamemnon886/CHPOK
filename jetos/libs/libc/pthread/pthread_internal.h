@@ -32,8 +32,8 @@
 	What the files of libc for threads share, and the entry of a POSIX
 	partition.
 
-	MISRA C:2025 Rule 20.15 deviation (this header): the names that begin with
-	two underscores are reserved for the implementation, which this is.
+	MISRA C:2025 Rule 20.15 deviation (this header): the names that begin
+	with two underscores are reserved for the implementation, which this is.
 */
 
 #ifndef LIBJET_PTHREAD_INTERNAL_H
@@ -41,7 +41,11 @@
 
 #include <sched.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <time.h>
+#include <msection.h>
+#include "../time/time_internal.h"
 
 /**
  * @name The priorities of threads
@@ -125,6 +129,25 @@
 #define PTHREAD_ATTR_VALID 0x61747472U
 
 /**
+ * @macroname PTHREAD_MUTEXATTR_VALID
+ *
+ * @description
+ * The state of an object of type pthread_mutexattr_t between
+ * pthread_mutexattr_init() and pthread_mutexattr_destroy(): the letters "matr"
+ * as a number, which an object that nobody has initialized hardly ever has.
+ */
+#define PTHREAD_MUTEXATTR_VALID 0x6d617472U
+
+/**
+ * @macroname PTHREAD_ID_NONE
+ *
+ * @description
+ * The ID of no thread: it is that of the main process of the partition, which
+ * runs no thread.
+ */
+#define PTHREAD_ID_NONE 0U
+
+/**
  * @name The states of an object of type pthread_once_t
  * After its first value, PTHREAD_ONCE_INIT.
  * @{
@@ -170,13 +193,63 @@ static inline bool __libc_is_priority(int priority)
            (priority <= PTHREAD_PRIORITY_MAX);
 }
 
+// Whether a time limit is one: NULL, or a time whose nanoseconds are right.
+static inline bool __libc_is_limit(const struct timespec *limit)
+{
+    return (limit == NULL) ||
+           ((limit->tv_nsec >= 0) && (limit->tv_nsec < TIME_NSECS_PER_SEC));
+}
+
+/*
+	The critical section of what libc keeps for the threads (their policies,
+	their priorities, what they wait for) and of all objects for which
+	threads wait. One for all of them: each stay in it is short, and a
+	thread that waits can only be in one.
+*/
+extern msection_t __libc_thread_section;
+
 /** @prototypes */
 // Reads the scheduling policy and the priority of a thread.
 void __libc_thread_get_sched(uint32_t id, int *policy, int *priority);
 
 /*
-	The entry of a POSIX partition (the file entry in its directory of the build
-	names it to the linker).
+	The highest priority ceiling of the mutexes that a thread owns, 0 if
+	none has one. In __libc_thread_section.
+*/
+int __libc_thread_ceiling(uint32_t id);
+
+/*
+	Gives a thread the priority that it has to run with: the higher one of
+	its own and of the ceilings of its mutexes. In __libc_thread_section.
+*/
+void __libc_thread_update_priority(uint32_t id);
+
+/*
+	Whether a thread waits for an object, which may contain anything. Only
+	the address of waiting counts. In __libc_thread_section.
+*/
+bool __libc_is_waited_for(const unsigned int *waiting);
+
+/*
+	Lets the calling thread wait until __libc_wake_first() wakes it for the
+	same object, or until a time of CLOCK_REALTIME (NULL: without a limit).
+	waiting: the number of waiting threads that the object has. Returns 0,
+	ETIMEDOUT, or EDEADLK if the thread may not wait. In
+	__libc_thread_section, which the thread leaves while it waits.
+*/
+int __libc_wait(unsigned int *waiting, const struct timespec *limit);
+
+/*
+	Wakes the thread that is the first one to get an object: the one with
+	the highest priority, and of several that which has waited the longest.
+	Returns its ID, or PTHREAD_ID_NONE if none waits. In
+	__libc_thread_section.
+*/
+uint32_t __libc_wake_first(unsigned int *waiting);
+
+/*
+	The entry of a POSIX partition (the file entry in its directory of the
+	build names it to the linker).
 */
 void __libc_posix_start(void);
 

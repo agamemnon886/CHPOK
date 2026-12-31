@@ -397,6 +397,22 @@ threads Two partitions, one for each environment of config.xml. P1 is a POSIX
         the processor time of its process and clock() have to begin at 0
         again.
 
+sync    One POSIX partition, with the mutexes of POSIX. main()
+        lets six threads do the steps of short texts, such as "0lu": lock and
+        unlock the mutex 0. Each thread writes what it has done into a log,
+        which shows which thread gets a mutex, and when: by its
+        priority, also if this has changed while it waited, then by the time
+        that it has waited, and never a thread that comes in between. The test
+        checks all errors; the time limits, in the window of the partition and
+        outside it, also one that ends while a thread of a higher priority
+        runs; the priority ceilings of mutexes: which threads can run then, the
+        place of a thread after the unlock, changes of its priority and its
+        policy in the meantime, and that a thread with time slices that locks a
+        mutex all the time lets the others run. main() suspends and interrupts
+        such a thread some hundred times, also in the middle of
+        pthread_mutex_lock(). The error handler and a process of ARINC 653 use
+        mutexes, too.
+
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096
         bytes to the console, reports application messages, and makes wrong

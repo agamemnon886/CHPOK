@@ -24,16 +24,16 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: the policy of a thread, and the
- * length of a time slice.
+ * Modified by Kirill Brazhnikov, 2026-12-31: the policy of a thread, the length
+ * of a time slice, and what a thread waits for and owns.
  */
 
 /*
 	What the configuration of a POSIX partition gives to libc: the build
 	defines these objects in the deployment.c of the partition, from its
 	config.xml (misc/templates/deployment_user.tpl). An ARINC 653 partition
-	doesn't have them, so the linker reports them as undefined if it uses the
-	threads of POSIX.
+	doesn't have them, so the linker reports them as undefined if it uses
+	the threads of POSIX.
 
 	MISRA C:2025 Rule 21.10 deviation (this header): the length of a time
 	slice is a struct timespec of <time.h>, as sched_rr_get_interval() gives
@@ -74,11 +74,20 @@ typedef struct {
     uint8_t policy; /**< Its scheduling policy, which they can inherit, too. */
     /** How many threads the thread has created: for their names. */
     uint32_t created;
+    /** What the thread waits for: the number of waiting threads that a mutex
+     * has. NULL if it doesn't wait. */
+    const unsigned int *waits_for;
+    /** Which wait it is: a thread that began to wait later has a greater
+     * number. */
+    uint64_t wait_number;
+    /** The mutexes with a priority ceiling that the thread owns, the last one
+     * first. NULL if it has none. */
+    pthread_mutex_t *ceilings;
 } __libc_thread_t;
 
 /*
-	One for each process of the partition: the kernel gives the processes their
-	IDs from 0 on, and the ID is the index.
+	One for each process of the partition: the kernel gives the processes
+	their IDs from 0 on, and the ID is the index.
 
 	MISRA C:2025 Rule 8.11 deviation: how many there are depends on the
 	configuration of the partition.

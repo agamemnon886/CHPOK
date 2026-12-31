@@ -891,21 +891,27 @@
             <entry>partly</entry>
             <entry>-</entry>
             <entry>
-              <para>The POSIX functions of the profile. Missing: mutexes,
-              semaphores, signals, timers and sleeping, setting the calendar
-              time, shared memory, and sockets.</para>
-              <para role="tests">tests/libc tests/libm tests/threads</para>
-              <para role="suite"><literal>POSIX/security</literal>: 102 of 171
+              <para>The POSIX functions of the profile. Missing: semaphores,
+              signals, timers and sleeping, setting the calendar time, shared
+              memory, and sockets.</para>
+              <para role="tests">tests/libc tests/libm tests/sync
+              tests/threads</para>
+              <para role="suite"><literal>POSIX/security</literal>: 113 of 171
               tests pass</para>
             </entry>
           </row>
           <row>
             <entry>F-213 <phrase role="page">36</phrase></entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
-              <para>Mutexes with a priority ceiling: JetOS has no POSIX mutexes
-              yet.</para>
+              <para>Mutexes with a priority ceiling
+              (<literal>PTHREAD_PRIO_PROTECT</literal>). The macro of the option
+              isn't defined, see <xref linkend="face-questions"/>.</para>
+              <para role="srqs">SRQ_LIBC_PTHREAD_030 SRQ_LIBC_PTHREAD_031
+              SRQ_LIBC_PTHREAD_034 SRQ_LIBC_PTHREAD_037 SRQ_LIBC_PTHREAD_039
+              SRQ_LIBC_PTHREAD_040 SRQ_LIBC_PTHREAD_041</para>
+              <para role="tests">tests/sync</para>
             </entry>
           </row>
           <row>
@@ -988,7 +994,7 @@
           <row>
             <entry>F-223 <phrase role="page">37</phrase></entry>
             <entry>-</entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>
               <para>As F-213.</para>
             </entry>
@@ -1026,8 +1032,9 @@
               F-212, and condition variables, the values of a thread, message
               queues, <function>select()</function>, files and
               directories.</para>
-              <para role="tests">tests/libc tests/libm tests/threads</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 118 of 255
+              <para role="tests">tests/libc tests/libm tests/sync
+              tests/threads</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 129 of 255
               tests pass</para>
             </entry>
           </row>

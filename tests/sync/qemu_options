@@ -1,0 +1,7 @@
+# The options that QEMU gets for this test (tests/run_test.sh).
+#
+# The time of the system follows its instructions, 4 ns for each, as in
+# tests/timing, so that the computer has no influence on the processor time of
+# the threads and on their time slices: macOS wakes QEMU up to 25 % later than it
+# asks for.
+-icount shift=2,sleep=off

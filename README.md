@@ -401,6 +401,8 @@ partition interrupts it, it gets the rest of its time slice afterwards. So a
 time slice may be longer than the window of the partition (`Duration` of
 `<Slot>`): then the threads take turns only after several windows.
 
+The threads share data with mutexes (`pthread_mutex_...()`).
+
 The stack on which `main()` runs has 8 KiB, or what `MainStack` of `<Memory>`
 says. `Stacks` is the memory for all stacks of a partition: that of `main()`,
 those of the processes (`STACK_SIZE` in `CREATE_PROCESS()`), those of the
@@ -575,13 +577,13 @@ headers of the profile:
 | `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `PTHREAD_STACK_MIN`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
-| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO` |
+| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `pid_t`, `pthread_attr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()` |
 
@@ -623,8 +625,19 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   (`_POSIX_THREAD_THREADS_MAX`). A POSIX partition can create as many as its
   configuration says (`<Threads>`), so an application that relies on the 64
   needs them there, and `PTHREAD_THREADS_MAX` isn't defined.
+- A mutex reports the mistakes of its users, as the type
+  `PTHREAD_MUTEX_ERRORCHECK` of the standard does: `EDEADLK` if its owner locks
+  it again, `EPERM` if another thread unlocks it. The thread that unlocks a
+  mutex gives it to the waiting thread with the highest priority, so that no
+  other one can take it in between.
+- A mutex with the protocol `PTHREAD_PRIO_PROTECT` has a priority ceiling, and
+  its owner runs at least with this priority. `PTHREAD_PRIO_INHERIT` gives
+  `ENOTSUP`, as the profiles of the FACE Technical Standard don't have it. Only
+  a thread of POSIX can lock a mutex with a ceiling: a process that
+  `CREATE_PROCESS()` has created, and the error handler, get `EINVAL`.
 - `<unistd.h>` defines the option `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
-  scheduling of threads, but no other one for threads (`_POSIX_THREADS`, ...),
+  scheduling of threads, but no other one for threads (`_POSIX_THREADS`,
+  `_POSIX_THREAD_PRIO_PROTECT`, ...),
   since the profile doesn't have all functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
@@ -1206,13 +1219,13 @@ The tests under `tests/` check the APEX services against ARINC 653, the
 ports between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
-memory blocks (`tests/memblocks`), the isolation of the partitions
-(`tests/isolation`), the start of the slots (`tests/timing`), the output of the
-console in short slots (`tests/console`), the wait
-queues of critical sections (`tests/msections`), the C library (`tests/libc`)
-and the mathematical library (`tests/libm`). They are built like the examples
-and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`
-must be installed:
+mutexes of POSIX (`tests/sync`), the memory blocks (`tests/memblocks`), the
+isolation of the partitions (`tests/isolation`), the start of the slots
+(`tests/timing`), the output of the console in short slots (`tests/console`),
+the wait queues of critical sections (`tests/msections`), the C library
+(`tests/libc`) and the mathematical library (`tests/libm`). They are built like
+the examples and run in QEMU on the host, so `qemu-system-x86_64` /
+`qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64
