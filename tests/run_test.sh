@@ -58,7 +58,8 @@
 # line of a partition has to be complete.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: a test may have a partition that is
-# only built for one board (tests/isolation).
+# only built for one board (tests/isolation). The last line of a partition
+# counts once, also if the partition starts again and prints it again.
 
 set -u
 
@@ -96,6 +97,12 @@ for config in "$dir"/*/config.xml; do
         expected=$((expected + 1))
     fi
 done
+
+# How many partitions have printed their last line, the pattern $1. One that
+# starts again may print it again: this doesn't count.
+count_done() {
+    grep -ao "P[0-9]* $1" "$log" | sort -u | wc -l
+}
 
 # With COVERAGE=1: whether the kernel has printed all counters.
 has_counters() {
@@ -149,7 +156,7 @@ qemu_pid=$!
 # when QEMU stops by itself, or after the time-out. Polled 5 times a
 # second.
 ticks=0
-while { [ "$(grep -ac "$last_line" "$log")" -lt "$expected" ] \
+while { [ "$(count_done "$last_line")" -lt "$expected" ] \
         || ! has_counters; } \
     && [ "$ticks" -lt $((timeout * 5)) ] && kill -0 $qemu_pid 2> /dev/null; do
     sleep 0.2
@@ -168,8 +175,8 @@ show_new_lines
 
 passed=$(grep -ac 'TEST .*: PASS' "$log")
 failed=$(grep -ac ': FAIL' "$log")
-done_all=$(grep -ac "$last_line" "$log")
-done_ok=$(grep -ac 'DONE: 0 failure(s)' "$log")
+done_all=$(count_done "$last_line")
+done_ok=$(count_done 'DONE: 0 failure(s)')
 result="tests/$name on $bsp"
 
 if [ "$failed" -eq 0 ] && [ "$done_ok" -ge "$expected" ] && has_counters; then
