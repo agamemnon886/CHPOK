@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -91,6 +91,8 @@
  * of thread_set_eligible(), which begins a new time slice. thread_move_first()
  * and thread_move_last(). A new thread has no time slices, and no signal
  * interrupts it.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: thread_calendar_changed().
  */
 
 /**
@@ -915,12 +917,13 @@ static void thread_process_delayed_event(uint16_t handler_id)
  * @funcname thread_delay_event
  *
  * @description
- * Sets a thread's delayed event: a function called for the thread at a time.
+ * Sets a thread's delayed event: a function called for the thread at a system
+ * time.
  *
  * @params
  * @table
  * @row{t, pok_thread_t *, [in,out] The thread.}
- * @row{delay_time, pok_time_t, [in] The time.}
+ * @row{delay_time, pok_time_t, [in] The system time.}
  * @row{thread_delayed_func, void (*)(pok_thread_t* t), [in] The function.}
  * @endtable
  *
@@ -943,10 +946,11 @@ static void thread_process_delayed_event(uint16_t handler_id)
  *
  * @llr
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}: @p thread_delay_event()
- *   shall set @p thread_delayed_func of @p t to @p thread_delayed_func and call
- *   @p delayed_event_add() once with @p partition_delayed_events of the
- *   partition, @p{thread_delayed_event} of @p t, @p delay_time, the index of
- *   @p t in @p threads and @p{thread_process_delayed_event}.
+ *   shall set @p thread_delayed_func of @p t to @p thread_delayed_func and its
+ *   @p calendar_limit to @p{POK_TIME_INFINITY}, and call @p delayed_event_add()
+ *   once with @p partition_delayed_events of the partition,
+ *   @p{thread_delayed_event} of @p t, @p delay_time, the index of @p t in
+ *   @p threads and @p{thread_process_delayed_event}.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
  *
  * @design
@@ -954,7 +958,9 @@ static void thread_process_delayed_event(uint16_t handler_id)
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
  * 2. Set @p{t->thread_delayed_func} to @p thread_delayed_func.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
- * 3. Call @p delayed_event_add() with the arguments the address of
+ * 3. Set @p{t->calendar_limit} to @p{POK_TIME_INFINITY}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_DELAY_EVENT_01}
+ * 4. Call @p delayed_event_add() with the arguments the address of
  *    @p{part->partition_delayed_events}, the address of
  *    @p{t->thread_delayed_event}, @p delay_time, @p{t - part->threads} and the
  *    address of @p{thread_process_delayed_event}.
@@ -969,6 +975,8 @@ void thread_delay_event(pok_thread_t* t, pok_time_t delay_time,
     pok_partition_arinc_t* part = current_partition_arinc;
 
     t->thread_delayed_func = thread_delayed_func;
+    // A system time, unless the caller knows better.
+    t->calendar_limit = POK_TIME_INFINITY;
 
     delayed_event_add(&part->partition_delayed_events,
 	&t->thread_delayed_event, delay_time,
@@ -1101,6 +1109,95 @@ void thread_set_deadline(pok_thread_t* t, pok_time_t deadline_time)
 	&t->thread_deadline_event, deadline_time,
         t - part->threads,
 	&thread_deadline_occured);
+}
+
+/**
+ * @funcname thread_calendar_changed
+ *
+ * @description
+ * Works out again at which system time the waits of the current partition end
+ * that last until a calendar time, after a partition has set the calendar time.
+ * Called with local preemption disabled.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{i, uint32_t, The index of a thread}
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{t, pok_thread_t *, The thread}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01}: For each process
+ *   of the current partition that waits until a calendar time,
+ *   @p thread_calendar_changed() shall let the wait end at the system time at
+ *   which the calendar time is this one now.
+ *   @traced_from{SRQ_JET_TIME_016}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_02}:
+ *   @p thread_calendar_changed() shall leave all other delayed events of the
+ *   processes as they are.
+ *   @traced_from{SRQ_JET_TIME_016}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01}: For each of the
+ *   first @p nthreads_used threads of the partition for which
+ *   @p delayed_event_is_active() returns true for @p thread_delayed_event and
+ *   whose @p calendar_limit is not infinite, @p thread_calendar_changed() shall
+ *   call @p delayed_event_add() once with @p partition_delayed_events of the
+ *   partition, this event, the result of @p jet_calendar_to_system() for this
+ *   @p{calendar_limit}, the index of the thread and
+ *   @p{thread_process_delayed_event}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_02}: If
+ *   @p delayed_event_is_active() returns false for @p thread_delayed_event of a
+ *   thread, or its @p calendar_limit is infinite, @p thread_calendar_changed()
+ *   shall not change the thread.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_02}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads_used},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_02}
+ *    1. Set @p t to the address of @p{part->threads[i]}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01}
+ *    2. If @p{delayed_event_is_active(&t->thread_delayed_event)} is true and
+ *       @p{pok_time_is_infinity(t->calendar_limit)} is false:
+ *       1. Call @p delayed_event_add() with the arguments the address of
+ *          @p{part->partition_delayed_events}, the address of
+ *          @p{t->thread_delayed_event},
+ *          @p{jet_calendar_to_system(t->calendar_limit)}, @p{(uint16_t) i} and
+ *          the address of @p{thread_process_delayed_event}.
+ *          @llrref{LLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01}
+ *
+ * @calls
+ * - delayed_event_is_active()
+ * - jet_calendar_to_system()
+ * - delayed_event_add()
+ */
+void thread_calendar_changed(void)
+{
+    pok_partition_arinc_t* part = current_partition_arinc;
+
+    for(uint32_t i = 0U; i < part->nthreads_used; i++) {
+        pok_thread_t* t = &part->threads[i];
+
+        if(delayed_event_is_active(&t->thread_delayed_event)
+            && !pok_time_is_infinity(t->calendar_limit)) {
+            delayed_event_add(&part->partition_delayed_events,
+                &t->thread_delayed_event,
+                jet_calendar_to_system(t->calendar_limit),
+                (uint16_t) i, &thread_process_delayed_event);
+        }
+    }
 }
 
 /**

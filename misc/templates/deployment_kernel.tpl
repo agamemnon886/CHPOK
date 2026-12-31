@@ -56,7 +56,8 @@
  * the thread that runs main(), and its main process has another stack.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the time slices of a POSIX
- * partition; the I/O ports that the partitions may use.
+ * partition; the I/O ports that the partitions may use; whether a partition may
+ * set the calendar time.
  */
 
 #include <config.h>
@@ -263,6 +264,12 @@ pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
         .threads = partition_threads_{{loop.index0}},
 
         .is_posix = {%if part.is_posix%}TRUE{%else%}FALSE{%endif%},
+
+{%if part.sets_calendar_time%}
+        .sets_calendar_time = TRUE,
+{%else%}
+        .sets_calendar_time = FALSE,
+{%endif%}
 
         .time_slice = {{part.get_time_slice()}},
 

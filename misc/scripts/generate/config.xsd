@@ -42,7 +42,8 @@
   partition, whose main() runs in a thread.
 
   Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
-  <Threads>; the elements <IO_Ports>, <Named_Semaphores> and <Timers>.
+  <Threads>; the elements <IO_Ports>, <Named_Semaphores> and <Timers>; the
+  attribute SetCalendarTime.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -229,6 +230,9 @@
                  ARINC653, also without the attribute: main() runs before the
                  mode NORMAL, and the partition may create them only there. -->
             <xs:attribute name="Environment" type="Environment"/>
+            <!-- true: the partition may set the calendar time with
+                 clock_settime(). All partitions then have the new one. -->
+            <xs:attribute name="SetCalendarTime" type="Boolean"/>
           </xs:complexType>
         </xs:element>
 

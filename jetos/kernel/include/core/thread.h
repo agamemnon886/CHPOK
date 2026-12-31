@@ -92,7 +92,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: is_round_robin and slice_end: the
  * time slices of a thread. jet_thread_set_schedparam(),
- * jet_thread_set_schedprio() and jet_msection_wait_until().
+ * jet_thread_set_schedprio() and jet_msection_wait_until(). calendar_limit.
  */
 
 #ifndef POK_THREAD_H
@@ -259,6 +259,13 @@ typedef struct pok_thread {
      * Empty list if the process currently has no delayed event.
      */
     delayed_event_t thread_delayed_event;
+
+    /**
+     * If @p{thread_delayed_event} is for a time of the clock CLOCK_REALTIME,
+     * this time, in nanoseconds since the Epoch: the system time of the event
+     * changes when a partition sets this clock. Infinite for a system time.
+     */
+    pok_time_t calendar_limit;
 
     /** When process is started in INIT_* mode, it sets this field
      * to the delay.

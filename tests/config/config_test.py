@@ -58,8 +58,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-30: the attributes Environment,
 # MainStack and Stacks; the entry of a partition.
 #
-# Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice; the
-# elements IO_Ports, Named_Semaphores and Timers.
+# Modified by Kirill Brazhnikov, 2026-12-31: the attributes TimeSlice and
+# SetCalendarTime; the elements IO_Ports, Named_Semaphores and Timers.
 
 import contextlib
 import copy
@@ -138,6 +138,7 @@ OPTIONAL = [
     ('Definition', 'Identifier'),
     ('Definition', 'System'),
     ('Definition', 'Environment'),
+    ('Definition', 'SetCalendarTime'),
     ('Memory', 'Heap'),
     ('Memory', 'MainStack'),
     ('Memory', 'Stacks'),
@@ -823,6 +824,25 @@ def test_environment_and_stacks():
               % (environment, main_stack, stacks), '', result)
 
 
+# Checks whether the kernel lets P1 set the calendar time. P2 has no such
+# attribute.
+def test_calendar_time():
+    for text, expected in (
+            ('true', 'TRUE'), ('false', 'FALSE'), (None, 'FALSE')):
+        project = Project()
+        if text is None:
+            del project.find(P1, 'Definition')[0].attrib['SetCalendarTime']
+        else:
+            project.set(P1, 'Definition', 'SetCalendarTime', text)
+        project.write()
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        with open('deployment.c', encoding='utf-8') as file:
+            found = re.findall(r'\.sets_calendar_time = (\w+)', file.read())
+        if found != [expected, 'FALSE']:
+            result = result + str(found)
+        check('SRQ_JET_CFG_030: SetCalendarTime %s' % text, '', result)
+
+
 # Checks the length of the time slices that the kernel gets for P1.
 def test_time_slice():
     for environment, time_slice, expected in (
@@ -1310,13 +1330,13 @@ def test_files():
             result = compile_file('partition.c', 'PARTITION_CFLAGS')
         check('partition ' + ' '.join(arguments), message, result)
 
-    # A mistake in line 10 of the file of P1, and the file without all lines
+    # A mistake in line 11 of the file of P1, and the file without all lines
     # from line 21 on.
     with open(os.path.join(HERE, P1), encoding='utf-8') as file:
         text = file.read()
     for name, changed, message in (
-            ('a mistake in line 10', text.replace('Heap=', 'Hepa='),
-             P1 + ':10: Element \'Memory\', attribute \'Hepa\': The attribute'),
+            ('a mistake in line 11', text.replace('Heap=', 'Hepa='),
+             P1 + ':11: Element \'Memory\', attribute \'Hepa\': The attribute'),
             ('a file that breaks off', '\n'.join(text.split('\n')[:20]),
              'this isn\'t XML:\n%s:20: ' % P1)):
         with open(P1, 'w', encoding='utf-8') as file:
@@ -1341,6 +1361,7 @@ def main(directory):
     test_numbers()
     test_ram()
     test_environment_and_stacks()
+    test_calendar_time()
     test_time_slice()
     test_named_semaphores()
     test_timers()

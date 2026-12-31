@@ -678,4 +678,24 @@
         kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_030" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_030</phrase></title>
+    <para>The configuration shall tell for each partition whether it may set the
+      calendar time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>All partitions share the calendar time, so this is a decision about
+        the whole module. The FACE Technical Standard requires it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_TIME_JET_CLOCK_SETTIME_01
+        HLRQ_TIME_JET_CLOCK_SETTIME_04</para>
+    </formalpara>
+  </section>
 </chapter>

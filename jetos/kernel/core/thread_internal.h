@@ -35,7 +35,7 @@
  * misc/docs/Doxyfile.common (README.md, "Commands").
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: thread_move_first() and
- * thread_move_last().
+ * thread_move_last(). thread_calendar_changed().
  */
 
 #ifndef POK_THREAD_INTERNAL_H
@@ -95,6 +95,14 @@ void thread_delay_event_cancel(pok_thread_t* t);
  * Called with local preemption disabled.
  */
 void thread_set_deadline(pok_thread_t* t, pok_time_t deadline_time);
+
+/*
+ * Works out again when the waits end that last until a time of the clock
+ * CLOCK_REALTIME, after a partition has set it.
+ *
+ * Called with local preemption disabled.
+ */
+void thread_calendar_changed(void);
 
 /* 
  * Mark thread as waiting on any condition except suspension.

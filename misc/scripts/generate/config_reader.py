@@ -56,7 +56,7 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
 # <Threads>; the elements <IO_Ports> and <Named_Semaphores>. The element
-# <Timers>.
+# <Timers>. The attribute SetCalendarTime.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -305,6 +305,7 @@ def read_partition(conf, element, identifier):
     # Attributes that need not be there.
     partition.is_system = boolean(definition, 'System')
     partition.is_posix = definition.get('Environment') == 'POSIX'
+    partition.sets_calendar_time = boolean(definition, 'SetCalendarTime')
     if memory.get('Heap') is not None:
         partition.heap = read_memory(name, memory, 'Heap', 0)
     if memory.get('MainStack') is not None:

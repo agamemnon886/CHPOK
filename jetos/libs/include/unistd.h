@@ -33,6 +33,7 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_REALTIME_SIGNALS,
  * _POSIX_SEMAPHORES, _POSIX_THREAD_PRIO_PROTECT,
  * _POSIX_THREAD_PRIORITY_SCHEDULING, getpid() and pause(). alarm().
+ * _POSIX_TIMERS.
  */
 
 /*
@@ -113,6 +114,14 @@
  * The option for the scheduling of threads is provided: 202405L.
  */
 #define _POSIX_THREAD_PRIORITY_SCHEDULING 202405L
+
+/**
+ * @macroname _POSIX_TIMERS
+ *
+ * @description
+ * The clocks and the timers are provided: 202405L.
+ */
+#define _POSIX_TIMERS 202405L
 
 /** @prototypes */
 unsigned int alarm(unsigned int seconds);

@@ -514,6 +514,32 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_LIBC_TIME_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_025</phrase></title>
+    <para><literal>clock_settime()</literal> shall set the clock
+      <literal>CLOCK_REALTIME</literal>, which its first argument
+      <literal>clock_id</literal> names, for all partitions to the time at its
+      second argument <literal>tp</literal>, if the configuration allows the
+      partition to do that.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition with a better source of the time sets the clock of the
+        module. The clocks <literal>CLOCK_MONOTONIC</literal> and those of a
+        processor time can't be set.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CLOCK_SETTIME_CLOCK_SETTIME_01
+        HLRQ_LIBC_CLOCK_SETTIME_CLOCK_SETTIME_02
+        HLRQ_LIBC_CLOCK_SETTIME_CLOCK_SETTIME_03
+        HLRQ_LIBC_CLOCK_SETTIME_CLOCK_SETTIME_04</para>
+    </formalpara>
+  </section>
+
   <section xml:id="SRQ_LIBC_TIME_020" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_020</phrase></title>
     <para><literal>&lt;time.h&gt;</literal> shall declare the functions of

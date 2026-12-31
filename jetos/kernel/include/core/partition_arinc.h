@@ -72,7 +72,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: used_time: the processor time that
  * the partition has used. time_slice and slice_event: the time slices of its
- * threads.
+ * threads. sets_calendar_time and calendar_start.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -117,6 +117,20 @@ struct pok_partition_arinc
      * Set in deployment.c.
      */
     pok_bool_t             is_posix;
+
+    /**
+     * Whether the partition may set the calendar time (SetCalendarTime in
+     * config.xml).
+     *
+     * Set in deployment.c.
+     */
+    pok_bool_t             sets_calendar_time;
+
+    /**
+     * The result of jet_calendar_start() for which the times are right until
+     * which its threads wait.
+     */
+    pok_time_t             calendar_start;
 
     /**
      * Index in the elf array where partition's image is contained.

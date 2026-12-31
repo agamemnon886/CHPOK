@@ -13,7 +13,7 @@
  *
  * Created by julien on Thu Jan 15 23:34:13 2009
  *
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-02: MISRA C:2025: the header
  * guard isn't a reserved identifier; __user/__kuser are renamed
  * JET_USER/JET_KUSER; U suffixes for unsigned constants.
@@ -46,6 +46,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: JET_NS_PER_SEC;
  * POK_TIMER_FREQUENCY is removed, the timer has no fixed rate any more.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: jet_clock_settime(),
+ * jet_calendar_start(), jet_calendar_to_system(), JET_TIME_OVER and
+ * JET_CALENDAR_TIME_MAX.
  */
 
 #include <config.h>
@@ -69,6 +73,25 @@
 #define JET_NS_PER_SEC 1000000000ULL
 
 /**
+ * @macroname JET_CALENDAR_TIME_MAX
+ *
+ * @description
+ * The latest calendar time that can be set, in nanoseconds since the Epoch: 2
+ * to the power of 33 seconds, in the year 2242. The clock can then run 20 more
+ * years before the nanoseconds don't fit in 64 bits any more.
+ */
+#define JET_CALENDAR_TIME_MAX 8589934592000000000LL
+
+/**
+ * @macroname JET_TIME_OVER
+ *
+ * @description
+ * A system time that has always come: 1 nanosecond after the start of the
+ * module. 0 means "no timer" (delayed_event_queue_get_check_time()).
+ */
+#define JET_TIME_OVER 1
+
+/**
  * @macroname jet_system_time
  *
  * @description
@@ -89,6 +112,21 @@
 int32_t pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val);
 
 int32_t jet_time(time_t* JET_USER val);
+
+int32_t jet_clock_settime(clockid_t clk_id, const pok_time_t* JET_USER val);
+
+/*
+ * The calendar time at the start of the module, in nanoseconds since the
+ * Epoch, as if the calendar time that a partition has set had been right from
+ * the start: negative if it was set to a time soon after the Epoch.
+ */
+pok_time_t jet_calendar_start(void);
+
+/*
+ * The system time at which the clock CLOCK_REALTIME shows a time, or
+ * JET_TIME_OVER if this was before the start of the module.
+ */
+pok_time_t jet_calendar_to_system(pok_time_t calendar_time);
 
 /** @endprototypes */
 

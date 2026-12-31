@@ -103,7 +103,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the event for the end of a time
  * slice is initialized at the start of a partition. Its library handles no
- * mistake of a process then.
+ * mistake of a process then. The calendar time at its start.
  */
 
 /**
@@ -393,6 +393,11 @@ static void thread_init(pok_thread_t* t)
  *   handles no mistake of a process.
  *   @traced_from{SRQ_JET_SIG_008}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}:
+ *   @p partition_arinc_start() shall start the partition with the calendar time
+ *   of now.
+ *   @traced_from{SRQ_JET_TIME_014}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_14}
  *
  * @llr
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}: If and only if
@@ -469,6 +474,10 @@ static void thread_init(pok_thread_t* t)
  *   @p partition_arinc_start() shall set @p signal_entry and @p signal_faults
  *   in the shared data of the partition to 0.
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_14}:
+ *   @p partition_arinc_start() shall set @p calendar_start of the partition to
+ *   the result of @p jet_calendar_start().
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -581,7 +590,9 @@ static void thread_init(pok_thread_t* t)
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}
  * 37. Set @p{part->kshd->signal_faults} to @p{0U}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}
- * 38. Call @p sched_arinc_start().
+ * 38. Set @p{part->calendar_start} to @p jet_calendar_start().
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_14}
+ * 39. Call @p sched_arinc_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
@@ -600,6 +611,7 @@ static void thread_init(pok_thread_t* t)
  * - strncpy()
  * - thread_create()
  * - pok_assertion_fail()
+ * - jet_calendar_start()
  * - sched_arinc_start()
  */
 static void partition_arinc_start(void)
@@ -697,6 +709,7 @@ static void partition_arinc_start(void)
 	part->kshd->partition_mode = part->mode;
 	part->kshd->signal_entry = 0U;
 	part->kshd->signal_faults = 0U;
+	part->calendar_start = jet_calendar_start();
 
 	sched_arinc_start();
 

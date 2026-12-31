@@ -426,6 +426,14 @@ count in `<Threads>`, but needs 8 KiB of `Stacks`. Without the element, there is
 neither, and the linker says that `posix_config_alarm` is undefined if the
 partition calls `alarm()`. `nanosleep()` and `clock_nanosleep()` need no timers.
 
+All partitions share the calendar time, the clock `CLOCK_REALTIME`. Only a
+partition whose `<Definition>` has `SetCalendarTime="true"` may set it with
+`clock_settime()`, whichever its environment is; the others get `EPERM`. All
+partitions then have the new time, and a thread that waits for a time of this
+clock goes on when the clock shows it. The system time (`CLOCK_MONOTONIC`,
+`GET_TIME`), the windows, the time-outs and the timers don't change. The clock
+of the board keeps its time, so the old one is back after a reset of the module.
+
 The stack on which `main()` runs has 8 KiB, or what `MainStack` of `<Memory>`
 says. `Stacks` is the memory for all stacks of a partition: that of `main()`,
 those of the processes (`STACK_SIZE` in `CREATE_PROCESS()`), those of the
@@ -618,7 +626,7 @@ headers of the profile:
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
 | `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `mode_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `getpid()` and `pause()` |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
-| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
+| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), `clock_settime()` for the partitions that may use it, the calendar time in UTC, `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The
@@ -699,6 +707,8 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
 - A function that handles a signal ends `nanosleep()` and `clock_nanosleep()` of
   its thread, also with the flag `SA_RESTART`. Intervals and timers follow
   `CLOCK_MONOTONIC`, so a new calendar time doesn't change them.
+- `clock_settime()` takes times up to the year 2242 (8589934592 seconds since
+  the Epoch): the nanoseconds of the clock have to fit in 64 bits.
 - `timer_settime()` gives `EINVAL` for an absolute time of a timer that uses
   `CLOCK_REALTIME`. The standard allows it, but the FACE Technical Standard
   (3.2, 4.1.1.3) doesn't: another partition can set this clock. A period of less
@@ -711,9 +721,10 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   deleted, the thread waits for the next timer that needs the same stack.
 - `<unistd.h>` defines the options `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
   scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
-  priority ceiling, `_POSIX_SEMAPHORES` and `_POSIX_REALTIME_SIGNALS`, but no
-  other one for threads (`_POSIX_THREADS`, `_POSIX_TIMEOUTS`, ...), since the
-  profile doesn't have all functions of these options.
+  priority ceiling, `_POSIX_SEMAPHORES`, `_POSIX_REALTIME_SIGNALS` and
+  `_POSIX_TIMERS`, but no other one for threads (`_POSIX_THREADS`,
+  `_POSIX_TIMEOUTS`, ...), since the profile doesn't have all functions of these
+  options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
@@ -1295,13 +1306,13 @@ between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
 mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
-and its timers (`tests/timers`), the memory blocks (`tests/memblocks`), the
-isolation of the partitions (`tests/isolation`), the start of the slots
-(`tests/timing`), the output of the console in short slots (`tests/console`),
-the wait queues of critical sections (`tests/msections`), the C library
-(`tests/libc`) and the mathematical library (`tests/libm`). They are built like
-the examples and run in QEMU on the host, so `qemu-system-x86_64` /
-`qemu-system-aarch64` must be installed:
+and its timers (`tests/timers`), the calendar time (`tests/calendar`), the
+memory blocks (`tests/memblocks`), the isolation of the partitions
+(`tests/isolation`), the start of the slots (`tests/timing`), the output of the
+console in short slots (`tests/console`), the wait queues of critical sections
+(`tests/msections`), the C library (`tests/libc`) and the mathematical library
+(`tests/libm`). They are built like the examples and run in QEMU on the host, so
+`qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

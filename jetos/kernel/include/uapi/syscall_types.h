@@ -47,7 +47,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: POK_SYSCALL_THREAD_SET_SCHEDPARAM,
  * POK_SYSCALL_THREAD_SET_SCHEDPRIO, POK_SYSCALL_MSECTION_WAIT_UNTIL and
- * POK_SYSCALL_SIGNAL_RETURN.
+ * POK_SYSCALL_SIGNAL_RETURN. POK_SYSCALL_CLOCK_SETTIME.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
@@ -78,6 +78,10 @@ typedef enum
       * jet_time(): the calendar time.
       */
      POK_SYSCALL_TIME = 21,
+     /**
+      * jet_clock_settime(): sets the calendar time.
+      */
+     POK_SYSCALL_CLOCK_SETTIME = 22,
      /**
       * The interrupt number of syscalls. Not used as a syscall.
       */

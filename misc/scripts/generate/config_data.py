@@ -60,7 +60,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the time slices of the threads of a
 # POSIX partition; the I/O ports and the named semaphores of a partition. the
-# timers of a POSIX partition, and the thread of libc for them.
+# timers of a POSIX partition, and the thread of libc for them. Whether a
+# partition may set the calendar time.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -438,6 +439,8 @@ class Partition:
         # Whether it is a POSIX partition, which may create processes, ports and
         # its error handler in the mode NORMAL, too.
         self.is_posix = False
+        # Whether it may set the calendar time, which all partitions share.
+        self.sets_calendar_time = False
 
         # The most processes that it creates, without its main process and its
         # error handler.

@@ -60,6 +60,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: jet_thread_set_schedparam(),
  * jet_thread_set_schedprio() and jet_msection_wait_until().
+ * jet_clock_settime().
  */
 
 /*
@@ -119,6 +120,25 @@ static inline int32_t jet_console_write_user(const char* s, size_t length)
 }
 #endif
 #endif /* POK_NEEDS_CONSOLE || POK_NEEDS_DEBUG */
+
+/* POK_SYSCALL_CLOCK_SETTIME: jet_clock_settime() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_CLOCK_SETTIME(
+    const pok_syscall_args_t* args)
+{
+    return jet_clock_settime(
+        (clockid_t)args->arg1,
+        (const pok_time_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_clock_settime(clockid_t clk_id,
+    const pok_time_t* val)
+{
+    return pok_syscall2(POK_SYSCALL_CLOCK_SETTIME,
+        (uintptr_t)clk_id,
+        (uintptr_t)val);
+}
+#endif
 
 /* POK_SYSCALL_THREAD_CREATE: pok_thread_create() */
 #if defined(__JETOS_KERNEL__)

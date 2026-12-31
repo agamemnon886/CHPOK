@@ -47,7 +47,7 @@
  * of the libraries.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the functions that sleep, the
- * timers of POSIX, struct itimerspec and TIMER_ABSTIME.
+ * timers of POSIX, struct itimerspec and TIMER_ABSTIME. clock_settime().
  */
 
 /*
@@ -152,6 +152,7 @@ int clock_getres(clockid_t clock_id, struct timespec *res);
 int clock_gettime(clockid_t clock_id, struct timespec *tp);
 int clock_nanosleep(clockid_t clock_id, int flags, const struct timespec *rqtp,
                     struct timespec *rmtp);
+int clock_settime(clockid_t clock_id, const struct timespec *tp);
 int nanosleep(const struct timespec *rqtp, struct timespec *rmtp);
 
 // <signal.h> has the structure.

@@ -433,6 +433,16 @@ timers  Three POSIX partitions, with the sleeping functions and the timers of
         thread for them; and alarm(). P2 has no timers but alarm(): SIGALRM
         starts it again. P3 has none at all, and can sleep all the same.
 
+calendar Three partitions and clock_settime(). P1, a POSIX partition, sets the
+        calendar time forward, back, to the Epoch and to the last time that is
+        possible, with threads that wait: those for a time of this clock go on
+        when it shows this time, and those for an interval, for a time of the
+        system or for a timer as before. The errors, too. P2 may not set the
+        time (EPERM), but sees that of P1, and its threads wait for calendar
+        times while P1 changes the clock and P2 doesn't run, once with nothing
+        else that could wake P2. P3, a partition of ARINC 653, may set the time,
+        for which P1 then waits; its GET_TIME() goes on as before.
+
 sync    One POSIX partition, with the mutexes and semaphores of POSIX. main()
         lets six threads do the steps of short texts, such as "0lu": lock and
         unlock the mutex 0. Each thread writes what it has done into a log,

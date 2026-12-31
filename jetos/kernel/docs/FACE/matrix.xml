@@ -531,12 +531,17 @@
           </row>
           <row>
             <entry>F-104 <phrase role="page">28</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
               <para><function>clock_settime()</function> for the partitions that
-              the configuration allows to set the calendar time: JetOS doesn't
-              have it yet.</para>
+              the configuration allows to set the calendar time
+              (<literal>SetCalendarTime</literal> of
+              <literal>&lt;Definition&gt;</literal>). All partitions then have
+              the new time.</para>
+              <para role="srqs">SRQ_JET_TIME_014 SRQ_JET_TIME_015
+              SRQ_JET_TIME_016 SRQ_JET_CFG_030 SRQ_LIBC_TIME_025</para>
+              <para role="tests">tests/calendar</para>
             </entry>
           </row>
         </tbody>
@@ -901,11 +906,11 @@
             <entry>partly</entry>
             <entry>-</entry>
             <entry>
-              <para>The POSIX functions of the profile. Missing: setting the
-              calendar time, shared memory, and sockets.</para>
-              <para role="tests">tests/libc tests/libm tests/signals tests/sync
-              tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/security</literal>: 142 of 171
+              <para>The POSIX functions of the profile. Missing: shared memory
+              and sockets.</para>
+              <para role="tests">tests/calendar tests/libc tests/libm
+              tests/signals tests/sync tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/security</literal>: 143 of 171
               tests pass</para>
             </entry>
           </row>
@@ -1042,9 +1047,9 @@
               F-212, and condition variables, the values of a thread, message
               queues, <function>select()</function>, files and
               directories.</para>
-              <para role="tests">tests/libc tests/libm tests/signals tests/sync
-              tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 158 of 255
+              <para role="tests">tests/calendar tests/libc tests/libm
+              tests/signals tests/sync tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 159 of 255
               tests pass</para>
             </entry>
           </row>

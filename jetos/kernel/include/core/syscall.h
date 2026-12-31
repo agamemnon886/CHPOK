@@ -67,6 +67,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries. It includes <cons.h>, for the wrapper of the console write
  * system call.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: it includes <core/time.h>, for the
+ * wrapper of a syscall.
  */
 
 #ifndef POK_SYSCALL_H
@@ -82,6 +85,7 @@
 
 /* The syscall implementations called by <uapi/syscall_map_arinc.h>. */
 #include <core/thread.h>
+#include <core/time.h>
 #include <core/sched_arinc.h>
 #include <core/partition_arinc.h>
 #include <core/error_arinc.h>

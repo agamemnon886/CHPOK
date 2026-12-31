@@ -219,4 +219,25 @@
         function.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_009</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_TIMERS</literal> as <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides the clocks and the timers, with all their
+        functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
 </chapter>

@@ -65,7 +65,7 @@
     <para>JetOS shall give the calendar time, in nanoseconds since the
     Epoch, to a partition that asks for the time of the real-time clock:
     the calendar time read at the start of the module plus the system
-    time.</para>
+    time, as long as no partition has set it (SRQ_JET_TIME_014).</para>
     <formalpara>
       <title>Rationale</title>
       <para>The real-time clock of POSIX gives the calendar time; the
@@ -78,7 +78,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
-        HLRQ_TIME_POK_CLOCK_GETTIME_01</para>
+        HLRQ_TIME_POK_CLOCK_GETTIME_01
+        HLRQ_TIME_JET_CALENDAR_START_01</para>
     </formalpara>
   </section>
 
@@ -222,8 +223,8 @@
   <section xml:id="SRQ_JET_TIME_003" role="requirement">
     <title><phrase role="srq">SRQ_JET_TIME_003</phrase></title>
     <para>JetOS shall give the calendar time, in seconds, to a
-    partition that asks for it: the calendar time read at the start of
-    the module plus the system time.</para>
+    partition that asks for it: the same as that of the real-time clock
+    (SRQ_JET_TIME_002).</para>
     <formalpara>
       <title>Rationale</title>
       <para>Partitions need the date for logs and time stamps, and it
@@ -366,6 +367,88 @@
         HLRQ_PIT_POK_X86_QEMU_TIMER_INIT_02
         HLRQ_BSP_JA_BOOT_CALENDAR_TIME_01
         HLRQ_PIT_JA_BOOT_CALENDAR_TIME_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_TIME_014" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_014</phrase></title>
+    <para>JetOS shall set the calendar time of all partitions to the one that a
+      partition asks for, from 0 to 8589934592 seconds since the Epoch, if the
+      configuration allows this partition to set it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The module may have a better source of the time than the clock of
+        the board, such as a satellite receiver, which one partition reads. The
+        FACE Technical Standard requires that all partitions see the new time.
+        The clock of the board keeps its own, so the old time is back after a
+        reset of the module. The latest time is in the year 2242: the clock can
+        then run 20 more years before its nanoseconds don't fit in 64
+        bits.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09
+        HLRQ_TIME_JET_CALENDAR_START_01
+        HLRQ_TIME_POK_CLOCK_GETTIME_01
+        HLRQ_TIME_JET_TIME_01
+        HLRQ_TIME_SET_CALENDAR_TIME_01
+        HLRQ_TIME_JET_CLOCK_SETTIME_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_TIME_015" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_015</phrase></title>
+    <para>JetOS shall refuse to set a clock other than the real-time clock, a
+      calendar time out of this range, and the calendar time for a partition
+      that the configuration doesn't allow to set it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The time windows and the time-outs follow the system time, which no
+        partition may change. A wrong calendar time would disturb all
+        partitions, so the integrator of the module decides which one sets
+        it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_TIME_JET_CLOCK_SETTIME_03
+        HLRQ_TIME_JET_CLOCK_SETTIME_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_TIME_016" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_016</phrase></title>
+    <para>If a partition sets the calendar time, JetOS shall let each wait of a
+      process for a calendar time end when the calendar time reaches it,
+      whatever it was before.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>POSIX requires this: the new time also counts for waits that have
+        already begun, in all partitions. All other waits are measured by the
+        system time and go on as before.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SCHED_ARINC_08
+        HLRQ_THREAD_WAIT_IN_MSECTION_11
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_10
+        HLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_01
+        HLRQ_THREAD_INTERNAL_THREAD_CALENDAR_CHANGED_02
+        HLRQ_TIME_JET_CALENDAR_TO_SYSTEM_01
+        HLRQ_TIME_JET_CALENDAR_TO_SYSTEM_02
+        HLRQ_TIME_SET_CALENDAR_TIME_02
+        HLRQ_TIME_JET_CLOCK_SETTIME_05</para>
     </formalpara>
   </section>
 </chapter>

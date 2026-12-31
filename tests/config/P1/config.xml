@@ -6,7 +6,8 @@
     partition can have.
 -->
 <Partition>
-    <Definition Name="P1" Identifier="1" Environment="POSIX"/>
+    <Definition Name="P1" Identifier="1" Environment="POSIX"
+        SetCalendarTime="true"/>
     <Memory Bytes="300K" Heap="64K" MainStack="8K" Stacks="40K"/>
     <Threads Count="2" TimeSlice="2ms"/>
     <ARINC653_Buffers Count="2" Data_Size="1K"/>

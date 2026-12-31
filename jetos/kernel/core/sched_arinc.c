@@ -88,7 +88,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the processor time that a
  * partition has used: jet_partition_used_time(). The time slices of SCHED_RR:
- * jet_sched_new_slice(), set_slice() and slice_over().
+ * jet_sched_new_slice(), set_slice() and slice_over(). A partition can set the
+ * calendar time.
  */
 
 /**
@@ -1168,6 +1169,8 @@ static void slice_over(uint16_t handler_id)
  *
  * @locals
  * @table
+ * @row{calendar_start, const pok_time_t, The calendar time at the start of the
+ *   module}
  * @row{event, jet_partition_event_t, An event of the partition}
  * @row{new_sp, jet_context_t *, The context to run}
  * @row{new_thread, pok_thread_t *, The thread to run}
@@ -1231,6 +1234,13 @@ static void slice_over(uint16_t handler_id)
  *   if it has time slices, begin at this time.
  *   @traced_from{SRQ_JET_THR_026, SRQ_JET_THR_027}
  *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_31}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_08}: If a partition has set the
+ *   calendar time, @p sched_arinc() shall work out again when the waits of the
+ *   processes of the current partition end, before it handles its delayed
+ *   events.
+ *   @traced_from{SRQ_JET_TIME_016}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_32,
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_33}
  *
  * @llr
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_01}: If @p flag_test_and_reset()
@@ -1339,6 +1349,15 @@ static void slice_over(uint16_t handler_id)
  *   @p set_slice() once with the new thread, before it looks whether this is
  *   @p thread_current of the partition.
  *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_07}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_32}: If @p calendar_start of the
+ *   partition is not equal to the result of @p jet_calendar_start(),
+ *   @p sched_arinc() shall set it to this result and call
+ *   @p thread_calendar_changed() once, each time before it looks at @p is_event
+ *   of the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_08}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_33}: If both are equal,
+ *   @p sched_arinc() shall not call @p thread_calendar_changed().
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_08}
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_21}: @p sched_arinc() shall set
  *   @p thread_current of the partition to the new thread, and
  *   @p current_thread_id of the shared data of the partition (@p kshd) to the
@@ -1397,10 +1416,22 @@ static void slice_over(uint16_t handler_id)
  *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_05},
  *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06},
  *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
- *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_32},
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_33}
  *    1. Set @p recheck to @p{FALSE}. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
  *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
- *    2. If @p{flag_test_and_reset(&part->base_part.is_event)} is true:
+ *    2. Set @p calendar_start to @p jet_calendar_start().
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_32},
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_33}
+ *    3. If @p{part->calendar_start} is not equal to @p calendar_start:
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_32},
+ *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_33}
+ *       1. Set @p{part->calendar_start} to @p calendar_start.
+ *          @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_32}
+ *       2. Call @p thread_calendar_changed().
+ *          @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_32}
+ *    4. If @p{flag_test_and_reset(&part->base_part.is_event)} is true:
  *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_01},
  *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_05}
  *       1. While @p{pok_partition_get_event(&event)} is true:
@@ -1424,13 +1455,13 @@ static void slice_over(uint16_t handler_id)
  *             3. Otherwise (default): @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
  *                1. Use the macro @p unreachable().
  *                2. Leave the switch.
- *    3. Call @p delayed_event_queue_get_check_time() with the address of
+ *    5. Call @p delayed_event_queue_get_check_time() with the address of
  *       @p{part->partition_delayed_events}, and store the result in
  *       @p timer_new. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
- *    4. Call @p pok_partition_set_timer() with the arguments the address of
+ *    6. Call @p pok_partition_set_timer() with the arguments the address of
  *       @p{part->base_part} and @p timer_new.
  *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_06}
- *    5. If @p timer_new is not equal to @p 0:
+ *    7. If @p timer_new is not equal to @p 0:
  *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_07},
  *       @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_08}
  *       1. Set @p time_now to @p jet_system_time().
@@ -1569,6 +1600,16 @@ static void sched_arinc(void)
 
     do {
         recheck = FALSE;
+        /*
+         * If a partition has set the calendar time, this comes first: an event
+         * of the timer may be for a time that hasn't come any more.
+         */
+        const pok_time_t calendar_start = jet_calendar_start();
+        if(part->calendar_start != calendar_start)
+        {
+            part->calendar_start = calendar_start;
+            thread_calendar_changed();
+        }
         if(flag_test_and_reset(&part->base_part.is_event))
         {
             jet_partition_event_t event;
