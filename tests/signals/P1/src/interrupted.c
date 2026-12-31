@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: sigwait() waits again after a
+ * signal that it doesn't take.
  */
 
 // The checks of functions that a signal interrupts.
@@ -188,6 +191,10 @@ static void test_sigwait(void)
     settle();
     interrupt(FAILS);
     check_log("SRQ_LIBC_SIGNAL_030: sigwait() goes on", "Ah:10");
+    // It would never run if A only tried again and again.
+    start('B', LOWER, "n");
+    settle();
+    check_log("  by waiting again", "Bn");
     interrupt(SIGHUP);
     check_log("  until its signal comes", "Aw:1");
     start('A', LOW, "i");

@@ -4,13 +4,16 @@
 
     Test of the signals of POSIX, partition P1: their functions. The Identifier
     isn't 1, so that the ID of the process can't be right by chance.
+
+    Modified by Kirill Brazhnikov, 2026-12-31: more memory, for the build with
+    SANITIZE=1 for arm64.
 -->
 <Partition>
     <Definition Identifier="7" Name="P1" Environment="POSIX" />
     <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), and
          8 KiB for the error handler, for a thread and for a process of
          ARINC 653. The stacks of 5 threads are arrays of the test. -->
-    <Memory Bytes="420K" MainStack="16K" Stacks="48K" />
+    <Memory Bytes="484K" MainStack="16K" Stacks="48K" />
     <!-- 6 threads and a process. The thread that runs main() doesn't
          count. -->
     <Threads Count="7" />

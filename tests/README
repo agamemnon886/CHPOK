@@ -407,18 +407,19 @@ signals Two POSIX partitions, with the signals of POSIX. The main() of P1 blocks
         and that there is room for 32; the time-outs, also one that ends while a
         thread of a higher priority runs or in the moment in which the signal
         comes. It checks the functions that handle signals: which thread runs
-        one; what it blocks, with each flag of sigaction(); that the thread
-        then goes on with the same registers, errno and floating-point
-        environment, also if it was in malloc(); which services of POSIX fail
-        with EINTR and which go on; sigsuspend() and pause(). It makes mistakes
-        that become signals: a division by zero (x86_64), a wrong instruction,
-        and wrong addresses; without a function that handles them the health
-        monitor gets them. It checks the part of the kernel, too, also with
-        wrong stack pointers and contexts. An error handler stops a thread that
-        a signal wants to end: so the test tries all signals that end a
-        partition. P2 has none: SIGTERM starts it again, and SIGSTOP then stops
-        it for good. It tells P1 before that, which must not happen a second
-        time.
+        one; what it blocks, with each flag of sigaction(); that the thread then
+        goes on with the same registers, errno and floating-point environment,
+        also if it was in malloc(); which services of POSIX fail with EINTR and
+        which go on; sigsuspend() and pause(). It lets a signal be handled at
+        256 moments, 853 ns apart, while such a function begins to wait again:
+        none may overlook it. It makes mistakes that become signals: a division
+        by zero (x86_64), a wrong instruction, and wrong addresses; without a
+        function that handles them the health monitor gets them. It checks the
+        part of the kernel, too, also with wrong stack pointers and contexts. An
+        error handler stops a thread that a signal wants to end: so the test
+        tries all signals that end a partition. P2 has none: SIGTERM starts it
+        again, and SIGSTOP then stops it for good. It tells P1 before that,
+        which must not happen a second time.
 
 timers  Three POSIX partitions, with the sleeping functions and the timers of
         POSIX. P1 sleeps for intervals and until times of both clocks, also

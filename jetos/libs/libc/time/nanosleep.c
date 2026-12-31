@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: a signal that comes just before a
+ * wait ends the sleep, too.
  */
 
 // nanosleep() and clock_nanosleep() of libc.
@@ -101,18 +104,19 @@ static unsigned int sleeping;
  *   in the calling thread before that, @p sleep_until() shall return @p{EINTR}
  *   after it.
  *   @traced_from{SRQ_LIBC_TIMER_003}
- *   @traces_to{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_02}
+ *   @traces_to{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_02,
+ *     LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_05}
  * - @hlrid{HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_03}: If the calling process may not
  *   wait, @p sleep_until() shall return @p{EDEADLK}.
  *   @traced_from{SRQ_LIBC_TIMER_001, SRQ_LIBC_TIMER_002}
  *   @traces_to{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_04}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_01}: @p sleep_until() shall call
- *   @p{__libc_wait()} in the critical section @p{__libc_thread_section}, with
- *   the address of @p{sleeping}, @p clock_id, @p limit and the address of a
- *   number that is 0 at first, and do it again as long as this returns
- *   @p{EINTR} and @p handled of the calling thread is the same as at the start.
+ * - @llrid{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_01}: As long as the last result is
+ *   @p{EINTR} and @p handled of the calling thread is the same as at the start,
+ *   @p sleep_until() shall call @p{__libc_wait()} (again) in the critical
+ *   section @p{__libc_thread_section}, with the address of @p{sleeping},
+ *   @p clock_id, @p limit and the address of a number that is 0 at first.
  *   @traced_from{HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_01}
  * - @llrid{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_02}: If @p{__libc_wait()} returns
  *   @p{EINTR} and @p handled of the calling thread has changed after the
@@ -125,6 +129,11 @@ static unsigned int sleeping;
  *   another number than @p{EINTR} and @p{ETIMEDOUT}, @p sleep_until() shall
  *   return this number.
  *   @traced_from{HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_03}
+ * - @llrid{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_05}: If @p handled of the calling
+ *   thread has changed since the start when the thread has entered the section,
+ *   @p sleep_until() shall return @p{EINTR} without calling @p{__libc_wait()}
+ *   again.
+ *   @traced_from{HLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_02}
  *
  * @design
  * 1. Set @p self to the address of
@@ -140,10 +149,14 @@ static unsigned int sleeping;
  *    @llrref{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_01},
  *    @llrref{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_02}
  *    1. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    2. Call @p{__libc_wait()} with the arguments the address of @p{sleeping},
- *       @p clock_id, @p limit and the address of @p place, and store the result
- *       in @p error.
- *    3. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    2. If @p{self->handled} is equal to @p handled:
+ *       @llrref{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_01}
+ *       1. Call @p{__libc_wait()} with the arguments the address of
+ *          @p{sleeping}, @p clock_id, @p limit and the address of @p place, and
+ *          store the result in @p error.
+ *    3. Otherwise: @llrref{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_05}
+ *       1. Set @p error to @p{EINTR}.
+ *    4. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  * 5. If @p error is equal to @p{ETIMEDOUT}:
  *    @llrref{LLRQ_LIBC_NANOSLEEP_SLEEP_UNTIL_03}
  *    1. Set @p error to @p 0.
@@ -167,7 +180,12 @@ static int sleep_until(clockid_t clock_id, const struct timespec *limit)
     // The function that handles a signal runs in msection_leave().
     do {
         msection_enter(&__libc_thread_section);
-        error = __libc_wait(&sleeping, clock_id, limit, &place);
+        // A signal may have come since the last look at the number.
+        if (self->handled == handled) {
+            error = __libc_wait(&sleeping, clock_id, limit, &place);
+        } else {
+            error = EINTR;
+        }
         msection_leave(&__libc_thread_section);
     } while ((error == EINTR) && (self->handled == handled));
     if (error == ETIMEDOUT) {

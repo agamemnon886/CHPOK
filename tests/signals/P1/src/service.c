@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: signals that come just before a
+ * function begins to wait.
  */
 
 /*
@@ -50,6 +53,7 @@
 #include <time.h>
 #include <arinc653/error.h>
 #include <arinc653/process.h>
+#include <arinc653/time.h>
 #include <core/syscall.h>
 #include <kernel_shared_data.h>
 #include <msection.h>
@@ -79,6 +83,15 @@ static const uint32_t places[KEPT] = {
 // The number in the first of these registers; the next one has one more.
 #define KEPT_NUMBER 0x1234567800000000U
 
+/*
+	How many moments test_moments() tries, and how far they are apart, in
+	nanoseconds. That is a bit more than a step of the timer of x86_64 (838
+	ns), so that each one is at another place of the function that tries
+	again and again.
+*/
+#define MOMENTS 256
+#define MOMENT 853
+
 static msection_t section = {
     .owner = JET_THREAD_ID_NONE,
     .msection_kernel_flags = 0U
@@ -88,6 +101,8 @@ static volatile int32_t calls;
 static volatile int32_t calls_inside;
 static volatile int32_t calls_before;
 static volatile bool is_waiting;
+// How often the function that A calls has returned.
+static volatile int32_t returns;
 
 static void count_signal(int signo)
 {
@@ -310,6 +325,70 @@ static void test_places(void)
     empty_log();
 }
 
+static void note_return(void)
+{
+    returns++;
+}
+
+static void sleep_long(void)
+{
+    const struct timespec interval = { .tv_sec = 10, .tv_nsec = 0 };
+
+    (void) nanosleep(&interval, NULL);
+    returns++;
+}
+
+/*
+	As long as the library isn't where it should be, a function that waits
+	for a signal tries again and again. The signal is then handled at the
+	moment at which main() changes this: at each one, the function has to
+	see that. It also has to when it has looked for it just before, and is
+	about to wait.
+*/
+static void test_moments(const char *name, const char *steps,
+                         void (*function)(void))
+{
+    const uintptr_t entry = kshd.signal_entry;
+    int32_t overlooked = 0;
+
+    worker_of('A')->function = function;
+    for (int64_t i = 0; i < MOMENTS; i++) {
+        RETURN_CODE_TYPE ret;
+
+        returns = 0;
+        start('A', LOW, steps);
+        settle();
+        kshd.signal_entry = NOWHERE;
+        (void) send(SIGUSR1, 0);
+        TIMED_WAIT(MILLISECOND + (i * MOMENT), &ret);
+        kshd.signal_entry = entry;
+        settle();
+        if (returns == 0) {
+            overlooked++;
+            // Another signal lets it go on.
+            (void) send(SIGUSR1, 0);
+            settle();
+        }
+        empty_log();
+    }
+    check(name, overlooked, 0);
+}
+
+static void test_all_moments(void)
+{
+    worker_of('A')->set = set_of(SIGUSR2);
+    start('A', LOW, "b");
+    settle();
+    test_moments("SRQ_LIBC_SIGNAL_031: pause() overlooks no signal", "zf",
+                 note_return);
+    test_moments("SRQ_LIBC_SIGNAL_032: nor does sigsuspend()", "yf",
+                 note_return);
+    test_moments("SRQ_LIBC_SIGNAL_029: nor does sigwaitinfo()", "if",
+                 note_return);
+    test_moments("SRQ_LIBC_SIGNAL_029: nor does sem_wait()", "lf", note_return);
+    test_moments("SRQ_LIBC_TIMER_003: nor does nanosleep()", "f", sleep_long);
+}
+
 // jet_signal_return() with something that isn't a context.
 static void test_return(void)
 {
@@ -365,6 +444,7 @@ void test_service(void)
     check("  sigaction()", sigaction(SIGSEGV, &action, NULL), 0);
     test_section();
     test_places();
+    test_all_moments();
     test_return();
     worker_of('A')->set = all_signals();
     start('A', LOW, "b");

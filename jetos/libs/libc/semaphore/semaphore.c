@@ -78,6 +78,8 @@
  *   wait ends, or NULL for none.}
  * @row{place, uint64_t *, [in,out] The place among the waiting threads, 0 at
  *   first.}
+ * @row{before, uint32_t, [in] What @p interruptions of the calling thread was
+ *   before: if it is another number now, a signal has come just before.}
  * @endtable
  *
  * @return 0; EINVAL if the object isn't a semaphore, or if the thread would
@@ -87,6 +89,10 @@
  *
  * @globals
  * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
+ *   thread}
  * @row{__libc_thread_section, msection_t, The critical section of the threads
  *   and of what they wait for}
  * @endtable
@@ -94,6 +100,7 @@
  * @locals
  * @table
  * @row{error, int, The number of the error, or 0}
+ * @row{self, const __libc_thread_t *, What libc keeps for the calling thread}
  * @endtable
  *
  * @hlr
@@ -140,10 +147,12 @@
  *   @traced_from{SRQ_LIBC_SEM_017}
  *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
  * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_09}: If a signal comes for the
- *   calling thread while it waits, @p try_semaphore() shall return @p{EINTR},
- *   and the semaphore is as before.
+ *   calling thread while it waits, or a function has handled one just before so
+ *   that @p before is no longer the number of interruptions, @p try_semaphore()
+ *   shall return @p{EINTR}, and the semaphore is as before.
  *   @traced_from{SRQ_LIBC_SIGNAL_029}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05,
+ *     LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}: If @p{__state} of @p sem is
@@ -165,10 +174,11 @@
  *   return @p{EINVAL} without waiting.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}: If @p{__state} of @p sem is
- *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true and
- *   @p{__libc_is_limit()} returns true for @p limit, @p try_semaphore() shall
- *   call @p{__libc_wait()} once with the address of its @p{__waiting},
- *   @p clk_id, @p limit and @p place, and return the result.
+ *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true,
+ *   @p{__libc_is_limit()} returns true for @p{limit}, and @p interruptions of
+ *   the calling thread is equal to @p{before}, @p try_semaphore() shall call
+ *   @p{__libc_wait()} once with the address of its @p{__waiting}, @p clk_id,
+ *   @p limit and @p place, and return the result.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02,
  *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03,
  *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07,
@@ -179,34 +189,48 @@
  *   @p msection_leave() with @p{__libc_thread_section}.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01,
  *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07}: If @p{__state} of @p sem is
+ *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true,
+ *   @p{__libc_is_limit()} returns true for @p{limit}, and @p interruptions of
+ *   the calling thread is not equal to @p{before}, @p try_semaphore() shall
+ *   return @p{EINTR} without waiting.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_09}
  *
  * @design
- * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}
- * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ * 1. Set @p self to the address of
+ *    @p{posix_config_threads[kshd.current_thread_id]}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07}
+ * 2. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}
+ * 3. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
- * 3. If @p{sem->__state} is not equal to @p{SEMAPHORE_VALID}:
+ * 4. If @p{sem->__state} is not equal to @p{SEMAPHORE_VALID}:
  *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02}
  *    1. Set @p error to @p{EINVAL}.
- * 4. Otherwise, if @p{sem->__value} is greater than @p{0U}:
+ * 5. Otherwise, if @p{sem->__value} is greater than @p{0U}:
  *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}
  *    1. Decrement @p{sem->__value}.
- * 5. Otherwise, if @p may_wait is false:
+ * 6. Otherwise, if @p may_wait is false:
  *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03}
  *    1. Set @p error to @p{EAGAIN}.
- * 6. Otherwise, if @p{__libc_is_limit(limit)} is false:
+ * 7. Otherwise, if @p{__libc_is_limit(limit)} is false:
  *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04}
  *    1. Set @p error to @p{EINVAL}.
- * 7. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
+ * 8. Otherwise, if @p{self->interruptions} is not equal to @p{before}:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07}
+ *    1. Set @p error to @p{EINTR}.
+ * 9. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
  *    1. Call @p{__libc_wait()} with the arguments the address of
  *       @p{sem->__waiting}, @p clk_id, @p limit and @p place, and store the
  *       result in @p error.
- * 8. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
- * 9. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
+ * 10. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *     @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
+ * 11. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01},
+ *     @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02},
+ *     @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03},
+ *     @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04},
+ *     @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05},
+ *     @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07}
  *
  * @calls
  * - msection_enter()
@@ -215,8 +239,11 @@
  * - msection_leave()
  */
 static int try_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
-                         const struct timespec *limit, uint64_t *place)
+                         const struct timespec *limit, uint64_t *place,
+                         uint32_t before)
 {
+    const __libc_thread_t *self =
+        &posix_config_threads[kshd.current_thread_id];
     int error = 0;
 
     msection_enter(&__libc_thread_section);
@@ -228,6 +255,9 @@ static int try_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
         error = EAGAIN;
     } else if (!__libc_is_limit(limit)) {
         error = EINVAL;
+    } else if (self->interruptions != before) {
+        // The signal has come after the last look at the number.
+        error = EINTR;
     } else {
         // The thread that unlocks the semaphore gives it to this one.
         error = __libc_wait(&sem->__waiting, clk_id, limit, place);
@@ -300,8 +330,9 @@ static int try_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}: @p lock_semaphore() shall
- *   call @p try_semaphore() with @p sem, @p may_wait, @p clk_id, @p limit and
- *   the address of a number that is 0 at first, and return its last result.
+ *   call @p try_semaphore() with @p sem, @p may_wait, @p clk_id, @p{limit}, the
+ *   address of a number that is 0 at first and @p interruptions of the calling
+ *   thread at the start, and return its last result.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}: If @p try_semaphore()
  *   returns @p{EINTR}, and @p interruptions of the calling thread is another
@@ -328,8 +359,8 @@ static int try_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
  *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02},
  *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
  *    1. Call @p try_semaphore() with the arguments @p sem, @p may_wait,
- *       @p clk_id, @p limit and the address of @p place, and store the result
- *       in @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ *       @p clk_id, @p{limit}, the address of @p place and @p before, and store
+ *       the result in @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
  * 5. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
  *
  * @calls
@@ -346,7 +377,7 @@ static int lock_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
 
     // The function that handles a signal has run when try_semaphore() returns.
     do {
-        error = try_semaphore(sem, may_wait, clk_id, limit, &place);
+        error = try_semaphore(sem, may_wait, clk_id, limit, &place, before);
     } while ((error == EINTR) && (self->interruptions == before));
 
     return error;

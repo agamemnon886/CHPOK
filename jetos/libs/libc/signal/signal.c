@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -29,6 +29,9 @@
  * what they need. discard_signals() and end_partition() have new names. A timer
  * can send a signal: note_delivery(), remove_signal() and
  * __libc_signal_withdraw().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a signal that comes just before a
+ * wait ends it, too.
  */
 
 /*
@@ -1114,6 +1117,8 @@ int __libc_signal_send(const siginfo_t *info)
  *   (CLOCK_MONOTONIC), or NULL if there is no limit.}
  * @row{place, uint64_t *, [in,out] The place among the waiting threads, 0 at
  *   first.}
+ * @row{before, uint32_t, [in] What @p interruptions of the calling thread was
+ *   before: if it is another number now, a signal has come just before.}
  * @row{info, siginfo_t *, [out] Where the signal is stored.}
  * @endtable
  *
@@ -1166,9 +1171,12 @@ int __libc_signal_send(const siginfo_t *info)
  *   @traced_from{SRQ_LIBC_SIGNAL_019}
  *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
  * - @hlrid{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_06}: If another signal interrupts the
- *   calling thread while it waits, @p await_signal() shall return @p{EINTR}.
+ *   calling thread while it waits, or a function has handled one just before so
+ *   that @p before is no longer the number of interruptions, @p await_signal()
+ *   shall return @p{EINTR}.
  *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_SIGNAL_030}
- *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03,
+ *     LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01}: If @p{__libc_signal_take()}
@@ -1179,9 +1187,10 @@ int __libc_signal_send(const siginfo_t *info)
  *   @p{__libc_is_limit()} returns false for @p timeout, @p await_signal() shall
  *   return @p{EINVAL} without waiting.
  *   @traced_from{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}
- * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}: If it returns false and
- *   @p{__libc_is_limit()} returns true for @p timeout, @p await_signal() shall
- *   set @p awaited of the element of @p{posix_config_threads} for the calling
+ * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}: If it returns false,
+ *   @p{__libc_is_limit()} returns true for @p{timeout}, and @p interruptions of
+ *   the calling thread is equal to @p{before}, @p await_signal() shall set
+ *   @p awaited of the element of @p{posix_config_threads} for the calling
  *   thread to @p awaited and its @p received to @p info, call @p{__libc_wait()}
  *   once with the address of @p{awaiting}, @p{CLOCK_MONOTONIC}, @p limit and
  *   @p place, and return the result.
@@ -1192,6 +1201,11 @@ int __libc_signal_send(const siginfo_t *info)
  *   this in the critical section @p{__libc_thread_section}.
  *   @traced_from{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01,
  *     HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05}: If @p{__libc_signal_take()}
+ *   returns false, @p{__libc_is_limit()} returns true for @p{timeout}, and
+ *   @p interruptions of the calling thread is not equal to @p{before},
+ *   @p await_signal() shall return @p{EINTR} without waiting.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_06}
  *
  * @design
  * 1. Set @p self to the address of
@@ -1203,11 +1217,15 @@ int __libc_signal_send(const siginfo_t *info)
  * 4. If @p{__libc_signal_take(awaited, info)} is false:
  *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01},
  *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02},
- *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03},
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05}
  *    1. If @p{__libc_is_limit(timeout)} is false:
  *       @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02}
  *       1. Set @p error to @p{EINVAL}.
- *    2. Otherwise: @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
+ *    2. Otherwise, if @p{self->interruptions} is not equal to @p{before}:
+ *       @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05}
+ *       1. Set @p error to @p{EINTR}.
+ *    3. Otherwise: @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
  *       1. Set @p{self->awaited} to @p awaited.
  *       2. Set @p{self->received} to @p info.
  *       3. Call @p{__libc_wait()} with the arguments the address of
@@ -1217,7 +1235,8 @@ int __libc_signal_send(const siginfo_t *info)
  *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}
  * 6. Return @p error. @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01},
  *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02},
- *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03},
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05}
  *
  * @calls
  * - msection_enter()
@@ -1228,7 +1247,7 @@ int __libc_signal_send(const siginfo_t *info)
  */
 static int await_signal(sigset_t awaited, const struct timespec *timeout,
                         const struct timespec *limit, uint64_t *place,
-                        siginfo_t *info)
+                        uint32_t before, siginfo_t *info)
 {
     __libc_thread_t *self = &posix_config_threads[kshd.current_thread_id];
     int error = 0;
@@ -1237,6 +1256,9 @@ static int await_signal(sigset_t awaited, const struct timespec *timeout,
     if (!__libc_signal_take(awaited, info)) {
         if (!__libc_is_limit(timeout)) {
             error = EINVAL;
+        } else if (self->interruptions != before) {
+            // The signal has come after the last look at the number.
+            error = EINTR;
         } else {
             // The thread that sends the signal stores it for this one.
             self->awaited = awaited;
@@ -1286,8 +1308,8 @@ static int await_signal(sigset_t awaited, const struct timespec *timeout,
  *
  * @locals
  * @table
- * @row{before, const uint32_t, How many signals without the flag SA_RESTART
- *   have interrupted the thread before}
+ * @row{before, uint32_t, How many signals without the flag SA_RESTART have
+ *   interrupted the thread before}
  * @row{error, int, The error number, or 0}
  * @row{limit, struct timespec, When the wait ends}
  * @row{place, uint64_t, The place among the waiting threads}
@@ -1330,8 +1352,9 @@ static int await_signal(sigset_t awaited, const struct timespec *timeout,
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}: @p{__libc_signal_wait()}
  *   shall call @p await_signal() with these signals, @p timeout, the time that
  *   @p{__libc_limit_after()} has given for @p timeout once at the start, the
- *   address of a number that is 0 at first, and @p info, and return its last
- *   result.
+ *   address of a number that is 0 at first, @p interruptions of the calling
+ *   thread (the number at the start if @p may_fail is true, and the one just
+ *   before the call if it is false), and @p info, and return its last result.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01,
  *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}: If @p await_signal()
@@ -1342,7 +1365,7 @@ static int await_signal(sigset_t awaited, const struct timespec *timeout,
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}: If @p await_signal()
  *   returns @p{EINTR}, and @p may_fail is false or @p interruptions of the
  *   calling thread is the same as at the start, @p{__libc_signal_wait()} shall
- *   call it again with the same arguments.
+ *   call it again.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
  *
  * @design
@@ -1361,9 +1384,12 @@ static int await_signal(sigset_t awaited, const struct timespec *timeout,
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
- *    1. Call @p await_signal() with the arguments @p{set & SIGNALS_BLOCKABLE},
- *       @p timeout, @p until, the address of @p place and @p info, and store
- *       the result in @p error.
+ *    1. If @p may_fail is false:
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ *       1. Set @p before to @p{self->interruptions}.
+ *    2. Call @p await_signal() with the arguments @p{set & SIGNALS_BLOCKABLE},
+ *       @p timeout, @p until, the address of @p{place}, @p before and @p info,
+ *       and store the result in @p error.
  *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01},
  *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
  * 6. Return @p error. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02},
@@ -1378,7 +1404,7 @@ int __libc_signal_wait(sigset_t set, const struct timespec *timeout,
 {
     const __libc_thread_t *self =
         &posix_config_threads[kshd.current_thread_id];
-    const uint32_t before = self->interruptions;
+    uint32_t before = self->interruptions;
     struct timespec limit;
     const struct timespec *until = __libc_limit_after(timeout, &limit);
     uint64_t place = 0U;
@@ -1386,8 +1412,11 @@ int __libc_signal_wait(sigset_t set, const struct timespec *timeout,
 
     // The function that handles a signal has run when await_signal() returns.
     do {
+        if (!may_fail) {
+            before = self->interruptions;
+        }
         error = await_signal(set & SIGNALS_BLOCKABLE, timeout, until, &place,
-                             info);
+                             before, info);
     } while ((error == EINTR) &&
              (!may_fail || (self->interruptions == before)));
 
@@ -1963,7 +1992,8 @@ void __libc_signal_leave(void)
  *   @traced_from{SRQ_LIBC_SIGNAL_031, SRQ_LIBC_SIGNAL_032}
  *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01,
  *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05,
+ *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_07}
  * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}: If @p mask is not NULL,
  *   the calling thread shall block the signals at @p mask other than SIGKILL
  *   and SIGSTOP, and no others, while it waits.
@@ -2009,15 +2039,21 @@ void __libc_signal_leave(void)
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01,
  *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}: If @p act_on_signals()
- *   returns 0, @p{__libc_signal_suspend()} shall call @p{__libc_wait()} once
- *   with the address of @p{suspended}, @p{CLOCK_MONOTONIC}, NULL and the
- *   address of a number that is 0 at first, and return its last result.
+ *   returns 0, and @p handled of the calling thread is still the same as at the
+ *   start, @p{__libc_signal_suspend()} shall call @p{__libc_wait()} once with
+ *   the address of @p{suspended}, @p{CLOCK_MONOTONIC}, NULL and the address of
+ *   a number that is 0 at first, and return its last result.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01,
  *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_06}: At its end,
  *   @p{__libc_signal_suspend()} shall call @p pthread_sigmask() once with
  *   @p{SIG_SETMASK} and what @p blocked was at the start, ignoring its result.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_07}: If @p handled of the
+ *   calling thread has changed since the start when @p act_on_signals() has
+ *   returned, @p{__libc_signal_suspend()} shall return @p{EINTR} without
+ *   calling @p{__libc_wait()} again.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
  *
  * @design
  * 1. Set @p self to the address of
@@ -2049,9 +2085,10 @@ void __libc_signal_leave(void)
  *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}
  *    3. Call @p act_on_signals(), and store the result in @p ending.
  *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
- *    4. If @p ending is equal to @p 0:
- *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04},
- *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ *    4. If @p ending is equal to @p 0 and @p{self->handled} is equal to
+ *       @p{handled}: @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04},
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05},
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_07}
  *       1. Call @p{__libc_wait()} with the arguments the address of
  *          @p{suspended}, @p{CLOCK_MONOTONIC}, @p NULL and the address of
  *          @p place, and store the result in @p error.
@@ -2062,7 +2099,8 @@ void __libc_signal_leave(void)
  *     of @p before and @p NULL, and discard the result.
  *     @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_06}
  * 11. Return @p error. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03},
- *     @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ *     @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05},
+ *     @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_07}
  *
  * @calls
  * - msection_enter()
@@ -2093,7 +2131,8 @@ int __libc_signal_suspend(const sigset_t *mask)
         msection_enter(&__libc_thread_section);
         self->blocked = blocked;
         ending = act_on_signals();
-        if (ending == 0) {
+        // A signal may have come since the last look at the number.
+        if ((ending == 0) && (self->handled == handled)) {
             error = __libc_wait(&suspended, CLOCK_MONOTONIC, NULL, &place);
         }
         // The functions that handle signals run here.
