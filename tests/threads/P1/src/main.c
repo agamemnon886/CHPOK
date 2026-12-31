@@ -28,13 +28,17 @@
 /*
 	Test of the two environments, partition P1: a POSIX partition
 	(Environment="POSIX" in config.xml). Its main() is a thread, which runs in
-	NORMAL mode and tests, one after the other:
+	NORMAL mode. The first time, it only creates a thread that restarts the
+	partition in the middle of a time slice. After that, it tests, one after
+	the other:
 
 	  main() itself, its arguments and its stack: config.xml gives it 16 KiB
 	  the attributes of threads (pthread_attr_...())
 	  threads: pthread_create(), pthread_self(), pthread_equal()
 	  pthread_once()
 	  the processor time of threads: pthread_getcpuclockid()
+	  their scheduling: pthread_setschedparam(), pthread_setschedprio(),
+	  sched_yield() and the time slices of SCHED_RR
 	  the services of ARINC 653 that create something, which such a partition
 	  may call in NORMAL mode, too
 
@@ -99,12 +103,13 @@
 #include <arinc653/sampling.h>
 #include <arinc653/error.h>
 #include <core/syscall.h>
+#include <msection.h>
 #include "../../threads.h"
 
 // The stacks, in bytes. The two sizes with KIB are those of config.xml.
 #define KIB 1024U
 #define MAIN_STACK_BYTES (16U * KIB)
-#define ALL_STACKS_BYTES (193U * KIB)
+#define ALL_STACKS_BYTES (225U * KIB)
 #define STACK_BYTES (8U * KIB)
 #define BIG_STACK_BYTES (32U * KIB)
 // The stack of OWN: its last bytes aren't used, since a stack begins at a
@@ -155,19 +160,67 @@
 // A value that an object of type pthread_once_t never has.
 #define ONCE_WRONG (-1)
 /*
-	How long the processor time is measured: ten times the window of P2 is much
-	more than an emulator may be late. A thread that never waits gets the whole
-	window of P1, as in config.xml.
+	For how many schedules the processor time is measured. A thread that
+	never waits gets the whole window of P1, as in config.xml. main() itself
+	and the kernel take a little of it. (The computer has no influence on
+	the time: qemu_options.)
 */
 #define CPU_FRAMES 10
 #define P1_WINDOW (40 * MILLISECOND)
-#define CPU_TOLERANCE (CPU_FRAMES * (MAJOR_FRAME - P1_WINDOW) / 2)
+#define CPU_TOLERANCE (5 * MILLISECOND)
 /*
 	The number of no thread, 2^32 - 255. If nobody looked whether it is too
 	large, its clock would be CLOCK_MONOTONIC: 256, the clock of the thread 0,
 	plus 2^32 - 255 is 1.
 */
 #define NO_THREAD 0xffffff01U
+/*
+	The threads for the scheduling, A, B and C, have a lower priority than
+	main(): they run when it waits. Each time that main() resumes one of
+	them, it does what the variable work says:
+
+	  WORK_NOTE     writes its letter into the array order
+	  WORK_YIELD    writes it, lets the others run, and writes it again as a
+	                small letter
+	  WORK_RUN      runs without waiting until main() sets work_stop
+	  WORK_PAUSE    does the same, but calls sched_yield() once, when it has
+	                run for 20 ms, which is less than a time slice
+	  WORK_SECTION  runs for 100 ms in a critical section, which is longer
+	                than its time slice
+*/
+#define WORKERS 3
+#define WORK_NOTE 0
+#define WORK_YIELD 1
+#define WORK_RUN 2
+#define WORK_PAUSE 3
+#define WORK_SECTION 4
+#define PAUSE_TIME (20 * MILLISECOND)
+#define SECTION_TIME (100 * MILLISECOND)
+#define ORDER_BYTES 8
+// They have LOW_PRIORITY at first. This one is lower.
+#define LOWER_PRIORITY 100
+#define WRONG_POLICY 77
+/*
+	The time slice, as in config.xml, and for how many schedules two threads
+	share the processor. A time slice can only be a little longer than that.
+	If it ended with a window of P1, or each time that main() interrupts it,
+	the threads would take turns more often. If it began again then, it
+	would have the 40 ms from one interruption to the next.
+*/
+#define TIME_SLICE (30 * MILLISECOND)
+#define LONG_TIME_SLICE (31 * MILLISECOND)
+#define SLICE_FRAMES 20
+// So many are enough for a few time slices.
+#define SHORT_FRAMES 2
+// The partition has so many threads before it restarts: at least as many as
+// there are before A, B and C afterwards.
+#define THREADS_BEFORE 20
+// Another one waits so long: the partition restarts before.
+#define WAITER_TIME (100 * MILLISECOND)
+// The first main() waits so long for the restart of the partition.
+#define RESTART_TIME (10 * SECOND)
+// The priorities of the kernel are from 1 to 239.
+#define TOO_LARGE_PRIORITY 240U
 // The name of a check that has a number.
 #define NAME_BYTES 64
 
@@ -213,6 +266,29 @@ static volatile int32_t slow_begun;
 static volatile int32_t slow_ended;
 static volatile int32_t callers_ended;
 static volatile int32_t callers_correct;
+
+// A thread for the scheduling.
+typedef struct {
+    pthread_t id;
+    clockid_t its_clock;
+    char letter;
+    char small_letter;
+    // How often it has begun to run after another one, with WORK_RUN.
+    volatile int32_t turns;
+} worker_t;
+
+static worker_t workers[WORKERS] = {
+    { .letter = 'A', .small_letter = 'a' },
+    { .letter = 'B', .small_letter = 'b' },
+    { .letter = 'C', .small_letter = 'c' }
+};
+static const worker_t *volatile last_worker;
+static volatile int32_t work;
+static volatile bool work_stop;
+// The critical section of WORK_SECTION.
+static msection_t work_section;
+static char order[ORDER_BYTES];
+static volatile int32_t order_length;
 
 // The thread that runs until main() stops it.
 static volatile bool spin_stop;
@@ -487,6 +563,96 @@ static void *spin(void *arg)
     return arg;
 }
 
+// Does nothing.
+static void *nothing(void *arg)
+{
+    return arg;
+}
+
+// Waits for a time-out, which comes only after the restart of the partition.
+static void *waiter(void *arg)
+{
+    RETURN_CODE_TYPE ret;
+
+    TIMED_WAIT(WAITER_TIME, &ret);
+    check_ret("the partition restarts before", ret, INVALID_MODE);
+    return arg;
+}
+
+// Restarts the partition.
+static void *restarter(void *arg)
+{
+    RETURN_CODE_TYPE ret;
+
+    SET_PARTITION_MODE(WARM_START, &ret);
+    check_ret("SET_PARTITION_MODE() doesn't return", ret, NO_ERROR);
+    return arg;
+}
+
+// Writes a letter behind the others in the array order.
+static void write_letter(char letter)
+{
+    if (order_length < (ORDER_BYTES - 1)) {
+        order[order_length] = letter;
+        order_length++;
+    }
+}
+
+// Returns the time of a clock in nanoseconds, or -1 if there is no such clock.
+static int64_t time_of(clockid_t clock_id)
+{
+    struct timespec now;
+    int64_t result = -1;
+
+    if (clock_gettime(clock_id, &now) == 0) {
+        result = ((int64_t) now.tv_sec * SECOND) + now.tv_nsec;
+    }
+    return result;
+}
+
+// Runs without waiting until main() stops it, or for some processor time.
+static void run(worker_t *me, int64_t duration)
+{
+    const int64_t start = time_of(me->its_clock);
+
+    while (!work_stop && ((time_of(me->its_clock) - start) < duration)) {
+        if (last_worker != me) {
+            last_worker = me;
+            me->turns++;
+        }
+    }
+}
+
+// A, B and C.
+static void *worker(void *arg)
+{
+    // MISRA C:2025 Rule 11.5 deviation: the argument of a thread is a void *.
+    worker_t *me = arg;
+    RETURN_CODE_TYPE ret;
+
+    for (;;) {
+        SUSPEND_SELF(INFINITE_TIME_VALUE, &ret);
+        if (work == WORK_RUN) {
+            run(me, INT64_MAX);
+        } else if (work == WORK_PAUSE) {
+            run(me, PAUSE_TIME);
+            (void) sched_yield();
+            run(me, INT64_MAX);
+        } else if (work == WORK_SECTION) {
+            msection_enter(&work_section);
+            run(me, SECTION_TIME);
+            msection_leave(&work_section);
+        } else {
+            write_letter(me->letter);
+            if (work == WORK_YIELD) {
+                (void) sched_yield();
+                write_letter(me->small_letter);
+            }
+        }
+    }
+    return NULL;
+}
+
 // Runs on when main() returns: the partition has to stop it.
 static void *endless(void *arg)
 {
@@ -619,10 +785,14 @@ static void test_attributes(void)
           pthread_attr_setschedpolicy(&attr, SCHED_OTHER), 0);
     (void) pthread_attr_getschedpolicy(&attr, &number);
     check("  pthread_attr_getschedpolicy()", number, SCHED_OTHER);
+    check("SRQ_LIBC_PTHREAD_015: SCHED_RR",
+          pthread_attr_setschedpolicy(&attr, SCHED_RR), 0);
+    (void) pthread_attr_getschedpolicy(&attr, &number);
+    check("  pthread_attr_getschedpolicy()", number, SCHED_RR);
     check("SRQ_LIBC_PTHREAD_015: SCHED_FIFO",
           pthread_attr_setschedpolicy(&attr, SCHED_FIFO), 0);
-    check("SRQ_LIBC_PTHREAD_015: SCHED_RR",
-          pthread_attr_setschedpolicy(&attr, SCHED_RR), ENOTSUP);
+    check("SRQ_LIBC_PTHREAD_015: another policy",
+          pthread_attr_setschedpolicy(&attr, WRONG_POLICY), ENOTSUP);
     (void) pthread_attr_getschedpolicy(&attr, &number);
     check("  pthread_attr_getschedpolicy()", number, SCHED_FIFO);
     check("SRQ_LIBC_PTHREAD_016: PTHREAD_SCOPE_PROCESS",
@@ -830,29 +1000,18 @@ static void test_once(void)
     check("  the function has run once", slow_begun, 1);
 }
 
-// Returns the time of a clock in nanoseconds, or -1 if there is no such clock.
-static int64_t time_of(clockid_t clock_id)
-{
-    struct timespec now;
-    int64_t result = -1;
-
-    if (clock_gettime(clock_id, &now) == 0) {
-        result = ((int64_t) now.tv_sec * SECOND) + now.tv_nsec;
-    }
-    return result;
-}
-
 // Returns the time of clock() in nanoseconds.
 static int64_t used_time(void)
 {
     return ((int64_t) clock() * SECOND) / CLOCKS_PER_SEC;
 }
 
-// Checks a time that was measured over CPU_FRAMES schedules.
-static void check_time(const char *name, int64_t got, int64_t want)
+// Checks a time that was measured: it may be a little shorter or longer.
+static void check_time(const char *name, int64_t got, int64_t want,
+                       int64_t tolerance)
 {
-    bool is_right = (got >= (want - CPU_TOLERANCE)) &&
-                    (got <= (want + CPU_TOLERANCE));
+    bool is_right = (got >= (want - tolerance)) &&
+                    (got <= (want + tolerance));
 
     (void) printf("     %lld ms, %lld ms expected\n",
                   (long long) (got / MILLISECOND),
@@ -889,9 +1048,10 @@ static void test_cpu_time(void)
         // Only the processor time counts.
     }
     check_time("SRQ_LIBC_TIME_023: the time of main(), without P2",
-               time_of(main_clock) - main_time, CPU_FRAMES * P1_WINDOW);
+               time_of(main_clock) - main_time, CPU_FRAMES * P1_WINDOW,
+               CPU_TOLERANCE);
     check_time("SRQ_LIBC_TIME_003: clock() without P2", used_time() - used,
-               CPU_FRAMES * P1_WINDOW);
+               CPU_FRAMES * P1_WINDOW, CPU_TOLERANCE);
 
     // The thread has a lower priority than main(): it runs when main() waits.
     (void) pthread_attr_init(&attr);
@@ -906,11 +1066,11 @@ static void test_cpu_time(void)
     main_time = time_of(main_clock);
     TIMED_WAIT(CPU_FRAMES * MAJOR_FRAME, &ret);
     check_time("SRQ_LIBC_TIME_023: the time of the thread, main() waits",
-               time_of(its_clock), CPU_FRAMES * P1_WINDOW);
+               time_of(its_clock), CPU_FRAMES * P1_WINDOW, CPU_TOLERANCE);
     check_time("SRQ_LIBC_TIME_023: the time of main(), which waits",
-               time_of(main_clock) - main_time, 0);
+               time_of(main_clock) - main_time, 0, CPU_TOLERANCE);
     check_time("SRQ_LIBC_TIME_003: clock() counts all threads",
-               used_time() - used, CPU_FRAMES * P1_WINDOW);
+               used_time() - used, CPU_FRAMES * P1_WINDOW, CPU_TOLERANCE);
 
     // Now no thread runs.
     spin_stop = true;
@@ -921,7 +1081,7 @@ static void test_cpu_time(void)
     check("SRQ_LIBC_TIME_023: the clock of a thread that has ended",
           time_of(its_clock) - start, 0);
     check_time("SRQ_LIBC_TIME_003: clock() while all threads wait",
-               used_time() - used, 0);
+               used_time() - used, 0, CPU_TOLERANCE);
 
     // The next place has no thread yet.
     check("SRQ_LIBC_PTHREAD_020: PTHREAD_NULL has no clock",
@@ -935,6 +1095,398 @@ static void test_cpu_time(void)
     check("SRQ_LIBC_TIME_016: the clock of such a thread",
           time_of(its_clock + 1), -1);
     check("  its errno", errno, EINVAL);
+}
+
+// Checks what pthread_getschedparam() says of a thread.
+static void check_schedparam(const char *name, pthread_t id, int policy,
+                             int priority)
+{
+    struct sched_param param = { .sched_priority = -1 };
+    int found = -1;
+
+    check(name, pthread_getschedparam(id, &found, &param), 0);
+    check("  its policy", found, policy);
+    check("  its priority", param.sched_priority, priority);
+}
+
+static void test_schedparam(void)
+{
+    const pthread_t none = { .__id = NO_THREAD };
+    struct sched_param param = { .sched_priority = HIGH_PRIORITY };
+    pthread_t id = PTHREAD_NULL;
+    pthread_t later;
+    PROCESS_STATUS_TYPE status;
+    RETURN_CODE_TYPE ret;
+    int policy;
+
+    check_schedparam("SRQ_LIBC_PTHREAD_021: pthread_getschedparam() of main()",
+                     pthread_self(), SCHED_FIFO, MAIN_PRIORITY);
+    check("SRQ_LIBC_PTHREAD_022: pthread_setschedparam() of main()",
+          pthread_setschedparam(pthread_self(), SCHED_RR, &param), 0);
+    check_schedparam("  pthread_getschedparam()", pthread_self(), SCHED_RR,
+                     HIGH_PRIORITY);
+    GET_PROCESS_STATUS(process_of(pthread_self()), &status, &ret);
+    check("  the kernel has the priority, too", status.CURRENT_PRIORITY,
+          HIGH_PRIORITY);
+    check("a thread that inherits both",
+          pthread_create(&id, NULL, nothing, NULL), 0);
+    check_schedparam("SRQ_LIBC_PTHREAD_013: it has inherited them", id,
+                     SCHED_RR, HIGH_PRIORITY);
+    check("SRQ_LIBC_PTHREAD_023: pthread_setschedprio()",
+          pthread_setschedprio(pthread_self(), MAIN_PRIORITY), 0);
+
+    // Wrong values change nothing.
+    check("SRQ_LIBC_PTHREAD_022: another policy",
+          pthread_setschedparam(pthread_self(), WRONG_POLICY, &param),
+          ENOTSUP);
+    param.sched_priority = LEAST_PRIORITY - 1;
+    check("SRQ_LIBC_PTHREAD_022: a priority of 0",
+          pthread_setschedparam(pthread_self(), SCHED_FIFO, &param), ENOTSUP);
+    param.sched_priority = MOST_PRIORITY + 1;
+    check("SRQ_LIBC_PTHREAD_022: a priority of 239",
+          pthread_setschedparam(pthread_self(), SCHED_FIFO, &param), ENOTSUP);
+    check("SRQ_LIBC_PTHREAD_023: a priority of 0",
+          pthread_setschedprio(pthread_self(), LEAST_PRIORITY - 1), EINVAL);
+    check("SRQ_LIBC_PTHREAD_023: a priority of 239",
+          pthread_setschedprio(pthread_self(), MOST_PRIORITY + 1), EINVAL);
+    check_schedparam("  main() has the values from before", pthread_self(),
+                     SCHED_RR, MAIN_PRIORITY);
+
+    // The next place has no thread yet.
+    param.sched_priority = MAIN_PRIORITY;
+    later.__id = id.__id + 1U;
+    check("SRQ_LIBC_PTHREAD_021: PTHREAD_NULL",
+          pthread_getschedparam(PTHREAD_NULL, &policy, &param), ESRCH);
+    check("SRQ_LIBC_PTHREAD_021: a number that is too large",
+          pthread_getschedparam(none, &policy, &param), ESRCH);
+    check("SRQ_LIBC_PTHREAD_021: a thread that isn't created yet",
+          pthread_getschedparam(later, &policy, &param), ESRCH);
+    check("SRQ_LIBC_PTHREAD_022: a thread that isn't created yet",
+          pthread_setschedparam(later, SCHED_FIFO, &param), ESRCH);
+    check("SRQ_LIBC_PTHREAD_023: a thread that isn't created yet",
+          pthread_setschedprio(later, MAIN_PRIORITY), ESRCH);
+    check("main() has its own policy again",
+          pthread_setschedparam(pthread_self(), SCHED_FIFO, &param), 0);
+    check("  the priority of param is unchanged", param.sched_priority,
+          MAIN_PRIORITY);
+}
+
+static void test_sched_functions(void)
+{
+    static const int policies[] = { SCHED_FIFO, SCHED_RR, SCHED_OTHER };
+    struct timespec interval = { .tv_sec = -1, .tv_nsec = -1 };
+    size_t i;
+
+    for (i = 0; i < (sizeof(policies) / sizeof(policies[0])); i++) {
+        check("SRQ_LIBC_PTHREAD_026: sched_get_priority_max()",
+              sched_get_priority_max(policies[i]), MOST_PRIORITY);
+        check("SRQ_LIBC_PTHREAD_026: sched_get_priority_min()",
+              sched_get_priority_min(policies[i]), LEAST_PRIORITY);
+    }
+    errno = 0;
+    check("SRQ_LIBC_PTHREAD_026: the highest one of another policy",
+          sched_get_priority_max(WRONG_POLICY), -1);
+    check("  its errno", errno, EINVAL);
+    errno = 0;
+    check("SRQ_LIBC_PTHREAD_026: the lowest one of another policy",
+          sched_get_priority_min(WRONG_POLICY), -1);
+    check("  its errno", errno, EINVAL);
+
+    errno = 0;
+    check("SRQ_LIBC_PTHREAD_027: another process",
+          sched_rr_get_interval(1, &interval), -1);
+    check("  its errno", errno, ESRCH);
+    check("SRQ_LIBC_PTHREAD_027: sched_rr_get_interval()",
+          sched_rr_get_interval(0, &interval), 0);
+    check("SRQ_JET_CFG_024: the TimeSlice of config.xml",
+          ((int64_t) interval.tv_sec * SECOND) + interval.tv_nsec, TIME_SLICE);
+}
+
+// Returns what the test knows of the thread with a letter.
+static worker_t *worker_of(char letter)
+{
+    return &workers[letter - 'A'];
+}
+
+// Gives a thread a policy and a priority. It goes behind the ready ones.
+static void set_worker(char letter, int policy, int priority)
+{
+    const struct sched_param param = { .sched_priority = priority };
+
+    if (pthread_setschedparam(worker_of(letter)->id, policy, &param) != 0) {
+        check("SRQ_LIBC_PTHREAD_022: pthread_setschedparam()", 1, 0);
+    }
+}
+
+// Gives a thread a priority with pthread_setschedprio().
+static void set_priority(char letter, int priority)
+{
+    if (pthread_setschedprio(worker_of(letter)->id, priority) != 0) {
+        check("SRQ_LIBC_PTHREAD_023: pthread_setschedprio()", 1, 0);
+    }
+}
+
+// Makes threads ready, one after the other. They can't run before main() waits.
+static void resume(const char *letters)
+{
+    RETURN_CODE_TYPE ret;
+    int32_t i;
+
+    for (i = 0; letters[i] != '\0'; i++) {
+        RESUME(process_of(worker_of(letters[i])->id), &ret);
+    }
+}
+
+// Lets the threads run, and checks in which order they have written.
+static void check_order(const char *name, const char *expected)
+{
+    RETURN_CODE_TYPE ret;
+
+    TIMED_WAIT(MAJOR_FRAME, &ret);
+    order[order_length] = '\0';
+    (void) printf("     the order: %s, expected %s\n", order, expected);
+    check(name, strcmp(order, expected), 0);
+    order_length = 0;
+}
+
+static void create_workers(void)
+{
+    struct sched_param param = { .sched_priority = LOW_PRIORITY };
+    pthread_attr_t attr;
+    RETURN_CODE_TYPE ret;
+    int32_t created = 0;
+    int32_t i;
+
+    (void) pthread_attr_init(&attr);
+    (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+    (void) pthread_attr_setschedparam(&attr, &param);
+    for (i = 0; i < WORKERS; i++) {
+        if (workers[i].letter == 'C') {
+            (void) pthread_attr_setschedpolicy(&attr, SCHED_RR);
+        }
+        if ((pthread_create(&workers[i].id, &attr, worker,
+                            &workers[i]) == 0) &&
+            (pthread_getcpuclockid(workers[i].id,
+                                   &workers[i].its_clock) == 0)) {
+            created++;
+        }
+    }
+    check("the threads for the scheduling", created, WORKERS);
+    // Each of them runs until it suspends itself.
+    TIMED_WAIT(MAJOR_FRAME, &ret);
+}
+
+static void test_order(void)
+{
+    work = WORK_NOTE;
+    resume("ABC");
+    check_order("SRQ_JET_THR_004: the thread that is ready longest is first",
+                "ABC");
+    resume("ABC");
+    set_priority('A', LOW_PRIORITY);
+    check_order("SRQ_JET_THR_029: the same priority: A keeps its place", "ABC");
+    resume("ABC");
+    set_worker('A', SCHED_FIFO, LOW_PRIORITY);
+    check_order("SRQ_JET_THR_028: pthread_setschedparam(): A goes behind them",
+                "BCA");
+
+    // Both get the lower priority, first B, then A.
+    resume("ABC");
+    set_priority('B', LOWER_PRIORITY);
+    set_priority('A', LOWER_PRIORITY);
+    check_order("SRQ_JET_THR_029: a lower priority: A goes before B", "CAB");
+    // B gets the higher one, which C has.
+    resume("CAB");
+    set_priority('B', LOW_PRIORITY);
+    check_order("SRQ_JET_THR_029: a higher priority: B goes behind C", "CBA");
+    set_priority('A', LOW_PRIORITY);
+    resume("AB");
+    set_worker('B', SCHED_FIFO, LOWER_PRIORITY);
+    set_worker('A', SCHED_FIFO, LOWER_PRIORITY);
+    check_order("SRQ_JET_THR_028: a lower priority: A goes behind B", "BA");
+
+    work = WORK_YIELD;
+    resume("AB");
+    check_order("SRQ_LIBC_PTHREAD_025: sched_yield()", "ABab");
+    set_worker('A', SCHED_FIFO, LOW_PRIORITY);
+    set_worker('B', SCHED_FIFO, LOW_PRIORITY);
+
+    // A isn't ready when it gets the lower priority: it still waits then.
+    work = WORK_NOTE;
+    set_priority('A', LOWER_PRIORITY);
+    check_order("SRQ_JET_THR_029: a thread that waits isn't ready after it",
+                "");
+    resume("AB");
+    check_order("SRQ_JET_THR_029: but it has the lower priority", "BA");
+    set_priority('A', LOW_PRIORITY);
+}
+
+// What A and B have done while main() let them run.
+typedef struct {
+    // The part of the time that belongs to the windows of P1.
+    int64_t windows;
+    // The processor time of each thread, and how often it began to run.
+    int64_t times[WORKERS];
+    int32_t turns[WORKERS];
+} share_t;
+
+/*
+	Lets some threads run without waiting, for a number of schedules. main()
+	interrupts them once in each schedule. how is WORK_RUN or WORK_PAUSE.
+*/
+static share_t run_workers(const char *letters, int32_t frames, int32_t how)
+{
+    share_t share;
+    int64_t start;
+    RETURN_CODE_TYPE ret;
+    int32_t i;
+
+    work = how;
+    work_stop = false;
+    last_worker = NULL;
+    for (i = 0; i < WORKERS; i++) {
+        workers[i].turns = 0;
+        share.times[i] = -time_of(workers[i].its_clock);
+    }
+    start = time_of(CLOCK_MONOTONIC);
+    resume(letters);
+    for (i = 0; i < frames; i++) {
+        TIMED_WAIT(MAJOR_FRAME, &ret);
+    }
+    for (i = 0; i < WORKERS; i++) {
+        share.times[i] += time_of(workers[i].its_clock);
+        share.turns[i] = workers[i].turns;
+    }
+    share.windows = ((time_of(CLOCK_MONOTONIC) - start) * P1_WINDOW) /
+                    MAJOR_FRAME;
+    (void) printf("     A: %d ms, B: %d ms, C: %d ms, turns: %d, %d and %d\n",
+                  (int) (share.times[0] / MILLISECOND),
+                  (int) (share.times[1] / MILLISECOND),
+                  (int) (share.times[2] / MILLISECOND),
+                  (int) share.turns[0], (int) share.turns[1],
+                  (int) share.turns[2]);
+
+    // They suspend themselves again.
+    work_stop = true;
+    TIMED_WAIT(MAJOR_FRAME, &ret);
+    return share;
+}
+
+static void test_time_slices(void)
+{
+    share_t share;
+    int64_t used;
+    int32_t turns;
+
+    // The attributes of C have SCHED_RR, and those of A and B SCHED_FIFO.
+    share = run_workers("AB", SHORT_FRAMES, WORK_RUN);
+    check("SRQ_JET_THR_028: a new thread has no time slices", share.times[1],
+          0);
+    share = run_workers("CA", SHORT_FRAMES, WORK_RUN);
+    check_time("SRQ_LIBC_PTHREAD_024: a new thread with SCHED_RR has them",
+               share.times[2], TIME_SLICE, CPU_TOLERANCE);
+
+    set_worker('A', SCHED_RR, LOW_PRIORITY);
+    set_worker('B', SCHED_RR, LOW_PRIORITY);
+    share = run_workers("AB", SLICE_FRAMES, WORK_RUN);
+    check_time("SRQ_LIBC_PTHREAD_024: SCHED_RR: A has half of the time",
+               share.times[0], share.windows / 2, TIME_SLICE);
+    check_time("SRQ_LIBC_PTHREAD_024: SCHED_RR: B has half of the time",
+               share.times[1], share.windows / 2, TIME_SLICE);
+    // The last time slice isn't over.
+    used = share.times[0] + share.times[1];
+    turns = share.turns[0] + share.turns[1];
+    check("SRQ_JET_THR_027: no time slice is too short",
+          turns <= ((used / TIME_SLICE) + 1), true);
+    check("SRQ_JET_THR_027: no time slice begins again",
+          turns >= (used / LONG_TIME_SLICE), true);
+
+    /*
+	A and B run for 20 ms each. After sched_yield(), each has a whole time
+	slice: A has 30 ms of it, and B the last 10 ms.
+    */
+    share = run_workers("AB", SHORT_FRAMES, WORK_PAUSE);
+    check("SRQ_JET_THR_026: sched_yield() begins a new time slice: turns of A",
+          share.turns[0], 2);
+    check("  turns of B", share.turns[1], 2);
+    check_time("  the time of A", share.times[0], PAUSE_TIME + TIME_SLICE,
+               CPU_TOLERANCE);
+
+    share = run_workers("A", CPU_FRAMES, WORK_RUN);
+    check_time("SRQ_JET_THR_026: SCHED_RR: A alone has the whole time",
+               share.times[0], share.windows, CPU_TOLERANCE);
+
+    // After its time slice, A goes behind B, which runs on.
+    set_worker('B', SCHED_FIFO, LOW_PRIORITY);
+    share = run_workers("AB", CPU_FRAMES, WORK_RUN);
+    check("SRQ_LIBC_PTHREAD_024: SCHED_RR and SCHED_FIFO: A runs once",
+          share.turns[0], 1);
+    check("  B runs once", share.turns[1], 1);
+    check_time("  A has one time slice", share.times[0], TIME_SLICE,
+               CPU_TOLERANCE);
+
+    set_worker('A', SCHED_FIFO, LOW_PRIORITY);
+    share = run_workers("AB", CPU_FRAMES, WORK_RUN);
+    check_time("SRQ_LIBC_PTHREAD_024: SCHED_FIFO: A runs until it waits",
+               share.times[0], share.windows, CPU_TOLERANCE);
+    check("  B doesn't run at all", share.times[1], 0);
+    set_worker('A', SCHED_OTHER, LOW_PRIORITY);
+    set_worker('B', SCHED_OTHER, LOW_PRIORITY);
+    set_worker('C', SCHED_OTHER, LOW_PRIORITY);
+    share = run_workers("AB", CPU_FRAMES, WORK_RUN);
+    check_time("SRQ_LIBC_PTHREAD_024: SCHED_OTHER: A runs until it waits",
+               share.times[0], share.windows, CPU_TOLERANCE);
+    check("  B doesn't run at all", share.times[1], 0);
+}
+
+/*
+	main() suspends A in its critical section and wants to enter it, too. A
+	has to run on until it leaves the section. In the meantime, its time
+	slice ends, although it isn't among the ready threads.
+*/
+static void test_suspended_owner(void)
+{
+    const worker_t *a = worker_of('A');
+    int64_t start;
+    RETURN_CODE_TYPE ret;
+
+    msection_init(&work_section);
+    set_worker('A', SCHED_RR, LOW_PRIORITY);
+    work = WORK_SECTION;
+    work_stop = false;
+    start = time_of(a->its_clock);
+    resume("A");
+    TIMED_WAIT(PAUSE_TIME, &ret);
+    SUSPEND(process_of(a->id), &ret);
+    check_ret("main() suspends A in a critical section", ret, NO_ERROR);
+    msection_enter(&work_section);
+    check_time("SRQ_JET_SYNC_001: A runs until it has left the section",
+               time_of(a->its_clock) - start, SECTION_TIME, CPU_TOLERANCE);
+    msection_leave(&work_section);
+
+    // It suspends itself again.
+    resume("A");
+    TIMED_WAIT(MAJOR_FRAME, &ret);
+    set_worker('A', SCHED_OTHER, LOW_PRIORITY);
+}
+
+// Calls the kernel itself, with arguments that libc doesn't let through.
+static void test_kernel_scheduling(void)
+{
+    const uint32_t id = workers[0].id.__id;
+
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_02: the main process",
+          jet_thread_set_schedparam(0U, LOW_PRIORITY, 0U), ESRCH);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03: a priority of 0",
+          jet_thread_set_schedparam(id, 0U, 0U), ERANGE);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03: a priority of 240",
+          jet_thread_set_schedparam(id, TOO_LARGE_PRIORITY, 0U), ERANGE);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04: the main process",
+          jet_thread_set_schedprio(0U, LOW_PRIORITY), ESRCH);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05: a priority of 0",
+          jet_thread_set_schedprio(id, 0U), ERANGE);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05: a priority of 240",
+          jet_thread_set_schedprio(id, TOO_LARGE_PRIORITY), ERANGE);
 }
 
 // ---------------------------------------------------------------------------
@@ -1287,6 +1839,42 @@ static void end(void)
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
 }
 
+/*
+	Restarts the partition from a thread that has a time slice, while main()
+	and another thread wait for time-outs: after the restart, neither the
+	end of the time slice nor the time-outs may be left, and the new threads
+	that get the places of these ones have no time slices.
+*/
+static void restart_partition(void)
+{
+    struct sched_param param = { .sched_priority = HIGH_PRIORITY };
+    pthread_attr_t attr;
+    pthread_t id = PTHREAD_NULL;
+    RETURN_CODE_TYPE ret;
+    int32_t created = 0;
+    int32_t i;
+
+    // This thread waits already when pthread_create() returns.
+    (void) pthread_attr_init(&attr);
+    (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+    (void) pthread_attr_setschedparam(&attr, &param);
+    check("a thread that waits when the partition restarts",
+          pthread_create(&id, &attr, waiter, NULL), 0);
+
+    param.sched_priority = LOW_PRIORITY;
+    (void) pthread_attr_setschedparam(&attr, &param);
+    (void) pthread_attr_setschedpolicy(&attr, SCHED_RR);
+    for (i = 0; i < THREADS_BEFORE; i++) {
+        if (pthread_create(&id, &attr, restarter, NULL) == 0) {
+            created++;
+        }
+    }
+    check("the threads that restart the partition", created, THREADS_BEFORE);
+    // The first one of them does it.
+    TIMED_WAIT(RESTART_TIME, &ret);
+    check("the partition has restarted", 0, 1);
+}
+
 int main(int argc, char *argv[])
 {
     PARTITION_STATUS_TYPE status;
@@ -1301,6 +1889,9 @@ int main(int argc, char *argv[])
     check("  the array ends with NULL", argv[0] == NULL, true);
     GET_PARTITION_STATUS(&status, &ret);
     check_ret("GET_PARTITION_STATUS()", ret, NO_ERROR);
+    if (status.START_CONDITION != PARTITION_RESTART) {
+        restart_partition();
+    }
     check("SRQ_LIBC_PTHREAD_003: main() runs in NORMAL mode",
           (int64_t) status.OPERATING_MODE, (int64_t) NORMAL);
     GET_MY_ID(&pid, &ret);
@@ -1322,6 +1913,13 @@ int main(int argc, char *argv[])
     test_environment();
     test_once();
     test_cpu_time();
+    test_schedparam();
+    test_sched_functions();
+    create_workers();
+    test_time_slices();
+    test_suspended_owner();
+    test_order();
+    test_kernel_scheduling();
     test_processes();
     test_own_stack();
     test_ports();

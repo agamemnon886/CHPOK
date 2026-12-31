@@ -29,6 +29,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_THREAD_PRIORITY_SCHEDULING.
  */
 
 /*
@@ -77,5 +79,13 @@
  * The monotonic clock (@p{CLOCK_MONOTONIC}) is provided: 202405L.
  */
 #define _POSIX_MONOTONIC_CLOCK 202405L
+
+/**
+ * @macroname _POSIX_THREAD_PRIORITY_SCHEDULING
+ *
+ * @description
+ * The option for the scheduling of threads is provided: 202405L.
+ */
+#define _POSIX_THREAD_PRIORITY_SCHEDULING 202405L
 
 #endif /* _LIBJET_UNISTD_H */

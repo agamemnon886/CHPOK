@@ -33,6 +33,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-05: the function declarations are
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: thread_move_first().
  */
 
 #ifndef POK_THREAD_INTERNAL_H
@@ -211,5 +213,10 @@ void thread_start(pok_thread_t* t);
  * Called with local preemption disabled.
  */
 void thread_yield(pok_thread_t *t);
+
+/*
+ * Moves an eligible thread before the other threads of its priority.
+ */
+void thread_move_first(pok_thread_t* t);
 /** @endprototypes */
 #endif /* POK_THREAD_INTERNAL_H */

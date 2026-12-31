@@ -101,7 +101,8 @@
  * one of the clocks of the processes.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: a requirement is traced from the
- * one of the clock of the partition.
+ * one of the clock of the partition. The system calls
+ * POK_SYSCALL_THREAD_SET_SCHEDPARAM and POK_SYSCALL_THREAD_SET_SCHEDPRIO.
  */
 
 #include <config.h>
@@ -277,12 +278,14 @@ static int32_t unprotected_syscall(
  *   @p{POK_SYSCALL_THREAD_STATUS}, @p{POK_SYSCALL_THREAD_DELAYED_START},
  *   @p{POK_SYSCALL_THREAD_SET_PRIORITY}, @p{POK_SYSCALL_THREAD_RESUME},
  *   @p{POK_SYSCALL_THREAD_SUSPEND_TARGET}, @p{POK_SYSCALL_THREAD_YIELD},
- *   @p{POK_SYSCALL_THREAD_REPLENISH}, @p{POK_SYSCALL_THREAD_STOP},
- *   @p{POK_SYSCALL_THREAD_STOPSELF}, @p{POK_SYSCALL_THREAD_FIND},
- *   @p{POK_SYSCALL_RESCHED}, @p{POK_SYSCALL_MSECTION_ENTER_HELPER},
- *   @p{POK_SYSCALL_MSECTION_WAIT}, @p{POK_SYSCALL_MSECTION_NOTIFY},
- *   @p{POK_SYSCALL_MSECTION_WQ_NOTIFY}, @p{POK_SYSCALL_MSECTION_WQ_SIZE},
- *   @p{POK_SYSCALL_PARTITION_SET_MODE}, @p{POK_SYSCALL_PARTITION_GET_STATUS},
+ *   @p{POK_SYSCALL_THREAD_SET_SCHEDPARAM},
+ *   @p{POK_SYSCALL_THREAD_SET_SCHEDPRIO}, @p{POK_SYSCALL_THREAD_REPLENISH},
+ *   @p{POK_SYSCALL_THREAD_STOP}, @p{POK_SYSCALL_THREAD_STOPSELF},
+ *   @p{POK_SYSCALL_THREAD_FIND}, @p{POK_SYSCALL_RESCHED},
+ *   @p{POK_SYSCALL_MSECTION_ENTER_HELPER}, @p{POK_SYSCALL_MSECTION_WAIT},
+ *   @p{POK_SYSCALL_MSECTION_NOTIFY}, @p{POK_SYSCALL_MSECTION_WQ_NOTIFY},
+ *   @p{POK_SYSCALL_MSECTION_WQ_SIZE}, @p{POK_SYSCALL_PARTITION_SET_MODE},
+ *   @p{POK_SYSCALL_PARTITION_GET_STATUS},
  *   @p{POK_SYSCALL_PARTITION_INC_LOCK_LEVEL},
  *   @p{POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL},
  *   @p{POK_SYSCALL_ERROR_HANDLER_CREATE},
@@ -394,190 +397,199 @@ static int32_t unprotected_syscall(
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_THREAD_YIELD}.
  *        2. Leave the switch.
- *    14. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_REPLENISH)}:
+ *    14. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_SET_SCHEDPARAM)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_SET_SCHEDPARAM}.
+ *        2. Leave the switch.
+ *    15. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_SET_SCHEDPRIO)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_THREAD_SET_SCHEDPRIO}.
+ *        2. Leave the switch.
+ *    16. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_REPLENISH)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_THREAD_REPLENISH}.
  *        2. Leave the switch.
- *    15. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOP)}:
+ *    17. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOP)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_THREAD_STOP}.
  *        2. Leave the switch.
- *    16. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOPSELF)}:
+ *    18. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOPSELF)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_THREAD_STOPSELF}.
  *        2. Leave the switch.
- *    17. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_FIND)}:
+ *    19. Case @p{SYSCALL_ENTRY(POK_SYSCALL_THREAD_FIND)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_THREAD_FIND}.
  *        2. Leave the switch.
- *    18. Case @p{SYSCALL_ENTRY(POK_SYSCALL_RESCHED)}:
+ *    20. Case @p{SYSCALL_ENTRY(POK_SYSCALL_RESCHED)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_RESCHED}.
  *        2. Leave the switch.
- *    19. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_ENTER_HELPER)}:
+ *    21. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_ENTER_HELPER)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MSECTION_ENTER_HELPER}.
  *        2. Leave the switch.
- *    20. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WAIT)}:
+ *    22. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WAIT)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MSECTION_WAIT}.
  *        2. Leave the switch.
- *    21. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_NOTIFY)}:
+ *    23. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_NOTIFY)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MSECTION_NOTIFY}.
  *        2. Leave the switch.
- *    22. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_NOTIFY)}:
+ *    24. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_NOTIFY)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MSECTION_WQ_NOTIFY}.
  *        2. Leave the switch.
- *    23. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_SIZE)}:
+ *    25. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MSECTION_WQ_SIZE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MSECTION_WQ_SIZE}.
  *        2. Leave the switch.
- *    24. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_SET_MODE)}:
+ *    26. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_SET_MODE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_PARTITION_SET_MODE}.
  *        2. Leave the switch.
- *    25. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_GET_STATUS)}:
+ *    27. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_GET_STATUS)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_PARTITION_GET_STATUS}.
  *        2. Leave the switch.
- *    26. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_INC_LOCK_LEVEL)}:
+ *    28. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_INC_LOCK_LEVEL)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_PARTITION_INC_LOCK_LEVEL}.
  *        2. Leave the switch.
- *    27. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL)}:
+ *    29. Case @p{SYSCALL_ENTRY(POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_PARTITION_DEC_LOCK_LEVEL}.
  *        2. Leave the switch.
- *    28. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CREATE)}:
+ *    30. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CREATE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_ERROR_HANDLER_CREATE}.
  *        2. Leave the switch.
- *    29. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CONFIGURE)}:
+ *    31. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_HANDLER_CONFIGURE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_ERROR_HANDLER_CONFIGURE}.
  *        2. Leave the switch.
- *    30. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR)}:
+ *    32. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_ERROR_RAISE_APPLICATION_ERROR}.
  *        2. Leave the switch.
- *    31. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_GET)}:
+ *    33. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_GET)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_ERROR_GET}.
  *        2. Leave the switch.
- *    32. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE)}:
+ *    34. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_ERROR_REPORT_APPLICATION_MESSAGE}.
  *        2. Leave the switch.
- *    33. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_OS_ERROR)}:
+ *    35. Case @p{SYSCALL_ENTRY(POK_SYSCALL_ERROR_RAISE_OS_ERROR)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_ERROR_RAISE_OS_ERROR}.
  *        2. Leave the switch.
- *    34. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE)}:
+ *    36. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_CREATE}.
  *        2. Leave the switch.
- *    35. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE)}:
+ *    37. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_WRITE}.
  *        2. Leave the switch.
- *    36. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_READ)}:
+ *    38. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_READ)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_READ}.
  *        2. Leave the switch.
- *    37. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_ID)}:
+ *    39. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_ID)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_ID}.
  *        2. Leave the switch.
- *    38. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS)}:
+ *    40. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_STATUS}.
  *        2. Leave the switch.
- *    39. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK)}:
+ *    41. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_SAMPLING_CHECK}.
  *        2. Leave the switch.
- *    40. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE)}:
+ *    42. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CREATE}.
  *        2. Leave the switch.
- *    41. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND)}:
+ *    43. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_SEND}.
  *        2. Leave the switch.
- *    42. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE)}:
+ *    44. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE}.
  *        2. Leave the switch.
- *    43. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_ID)}:
+ *    45. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_ID)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_ID}.
  *        2. Leave the switch.
- *    44. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS)}:
+ *    46. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS}.
  *        2. Leave the switch.
- *    45. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR)}:
+ *    47. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR}.
  *        2. Leave the switch.
- *    46. Case @p{POK_SYSCALL_MEM_VIRT_TO_PHYS}:
+ *    48. Case @p{POK_SYSCALL_MEM_VIRT_TO_PHYS}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
  *        1. Call @p pok_virt_to_phys() with the argument @p{args->arg1}, and
  *           return its result.
  *        2. Leave the switch.
- *    47. Case @p{POK_SYSCALL_MEM_PHYS_TO_VIRT}:
+ *    49. Case @p{POK_SYSCALL_MEM_PHYS_TO_VIRT}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}
  *        1. Call @p pok_phys_to_virt() with the argument @p{args->arg1}, and
  *           return its result.
  *        2. Leave the switch.
- *    48. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS)}:
+ *    50. Case @p{SYSCALL_ENTRY(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MEMORY_BLOCK_GET_STATUS}.
  *        2. Leave the switch.
- *    49. Otherwise (default):
+ *    51. Otherwise (default):
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *        1. Call @p printf() with the arguments
  *           @p{"Tried to use syscall %%d\n"} and @p syscall_id.
  *        2. Call @p pok_raise_error() with the arguments
  *           @p{POK_ERROR_ID_ILLEGAL_REQUEST}, @p{TRUE} and @p NULL.
  *        3. Leave the switch.
- * 2. Return @p{EINVAL}.
- *    @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
+ * 2. Return @p{EINVAL}. @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *
  * @calls
  * - unprotected_syscall()
@@ -638,6 +650,8 @@ static inline int32_t pok_core_syscall_internal (
    SYSCALL_ENTRY(POK_SYSCALL_THREAD_RESUME)
    SYSCALL_ENTRY(POK_SYSCALL_THREAD_SUSPEND_TARGET)
    SYSCALL_ENTRY(POK_SYSCALL_THREAD_YIELD)
+   SYSCALL_ENTRY(POK_SYSCALL_THREAD_SET_SCHEDPARAM)
+   SYSCALL_ENTRY(POK_SYSCALL_THREAD_SET_SCHEDPRIO)
    SYSCALL_ENTRY(POK_SYSCALL_THREAD_REPLENISH)
    SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOP)
    SYSCALL_ENTRY(POK_SYSCALL_THREAD_STOPSELF)

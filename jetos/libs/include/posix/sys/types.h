@@ -36,6 +36,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: the types of threads: pthread_t,
  * pthread_attr_t and pthread_once_t.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: pid_t.
  */
 
 /*
@@ -105,6 +107,14 @@ typedef long long clock_t;
  * for the signed type of the size of @p{size_t}, @p{ptrdiff_t}.
  */
 typedef signed long long ssize_t;
+
+/**
+ * @typename pid_t
+ *
+ * @description
+ * The ID of a POSIX process.
+ */
+typedef int pid_t;
 
 /**
  * @typename pthread_t

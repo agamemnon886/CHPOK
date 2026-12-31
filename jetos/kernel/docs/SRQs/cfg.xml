@@ -542,4 +542,48 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_024" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_024</phrase></title>
+    <para>JetOS shall give the threads of a POSIX partition time slices as
+    long as the configuration of the partition says, or 1 millisecond long
+    if it doesn't say it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The best length depends on the time windows of the partition and
+      on what its threads do.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_025" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_025</phrase></title>
+    <para>JetOS shall be built only from a configuration in which a time
+    slice is from 100 microseconds to 1 second long and no ARINC 653
+    partition has one.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>With shorter time slices, the kernel would need a good part of the
+      processor time to switch between the threads. With longer ones, the
+      policy <literal>SCHED_RR</literal> would hardly differ from
+      <literal>SCHED_FIFO</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

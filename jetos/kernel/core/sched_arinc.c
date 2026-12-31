@@ -87,7 +87,8 @@
  * processes: count_cpu_time().
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the processor time that a
- * partition has used: jet_partition_used_time().
+ * partition has used: jet_partition_used_time(). The time slices of SCHED_RR:
+ * jet_sched_new_slice(), set_slice() and slice_over().
  */
 
 /**
@@ -267,6 +268,70 @@ static void count_cpu_time(void)
         part->used_time += passed;
     }
     part->cpu_time_counted = now;
+}
+
+/**
+ * @funcname jet_sched_new_slice
+ *
+ * @description
+ * Begins a new time slice for a process that goes behind the others of its
+ * priority. Has to be called with local preemption disabled.
+ *
+ * @params
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The process.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01}: If the process has time
+ *   slices, @p jet_sched_new_slice() shall let its present time slice end when
+ *   it has run for the length of a time slice from now on.
+ *   @traced_from{SRQ_JET_THR_026, SRQ_JET_CFG_024}
+ *   @traces_to{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01}
+ * - @hlrid{HLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_02}: If the process has no time
+ *   slices, @p jet_sched_new_slice() shall leave it as it is.
+ *   @traced_from{SRQ_JET_THR_026}
+ *   @traces_to{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01}: If @p is_round_robin of
+ *   @p t is true, @p jet_sched_new_slice() shall call @p count_cpu_time() once
+ *   and then set @p slice_end of @p t to its @p cpu_time plus @p time_slice of
+ *   the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01}
+ * - @llrid{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_02}: If @p is_round_robin of
+ *   @p t is false, @p jet_sched_new_slice() shall call nothing and leave @p t
+ *   as it is.
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_02}
+ *
+ * @design
+ * 1. If @p{t->is_round_robin} is true:
+ *    @llrref{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01},
+ *    @llrref{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_02}
+ *    1. Call @p count_cpu_time().
+ *       @llrref{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01}
+ *    2. Set @p{t->slice_end} to
+ *       @p{t->cpu_time + current_partition_arinc->time_slice}.
+ *       @llrref{LLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01}
+ *
+ * @calls
+ * - count_cpu_time()
+ */
+void jet_sched_new_slice(pok_thread_t* t)
+{
+    if(t->is_round_robin) {
+        // If it is the current process, its time isn't counted yet.
+        count_cpu_time();
+        t->slice_end = t->cpu_time + current_partition_arinc->time_slice;
+    }
 }
 
 /**
@@ -917,6 +982,177 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
     return new_thread;
 }
 
+// The end of a time slice: its event calls it (set_slice()).
+static void slice_over(uint16_t handler_id);
+
+/**
+ * @funcname set_slice
+ *
+ * @description
+ * Arranges the end of the time slice of the process that runs next: an event of
+ * the partition for the time at which the process will have used the rest of
+ * its slice, if nothing interrupts it. Its processor time has to be counted up
+ * to now.
+ *
+ * @params
+ * @table
+ * @row{t, const pok_thread_t *, [in] The process, or NULL if none runs.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{part, pok_partition_arinc_t *, The current partition}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_ARINC_SET_SLICE_01}: If the process that runs next has
+ *   time slices, @p set_slice() shall let the partition decide again when this
+ *   process has run for the rest of its time slice.
+ *   @traced_from{SRQ_JET_THR_026, SRQ_JET_THR_027}
+ *   @traces_to{LLRQ_SCHED_ARINC_SET_SLICE_01}
+ * - @hlrid{HLRQ_SCHED_ARINC_SET_SLICE_02}: If no process runs next, or one
+ *   without time slices, @p set_slice() shall arrange no end of a time slice.
+ *   @traced_from{SRQ_JET_THR_026}
+ *   @traces_to{LLRQ_SCHED_ARINC_SET_SLICE_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_ARINC_SET_SLICE_01}: If @p t is not NULL and its
+ *   @p is_round_robin is true, @p set_slice() shall call @p delayed_event_add()
+ *   once with @p partition_delayed_events and @p slice_event of the partition,
+ *   the result of @p jet_system_time() plus @p slice_end of @p t minus its
+ *   @p cpu_time, the index of @p t and @p{slice_over}, and then set @p is_event
+ *   of the base partition to true, so that @p sched_arinc() sets the timer.
+ *   @traced_from{HLRQ_SCHED_ARINC_SET_SLICE_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SET_SLICE_02}: If @p t is NULL or its
+ *   @p is_round_robin is false, @p set_slice() shall call
+ *   @p delayed_event_remove() once with @p partition_delayed_events and
+ *   @p slice_event of the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_SET_SLICE_02}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_SET_SLICE_01},
+ *    @llrref{LLRQ_SCHED_ARINC_SET_SLICE_02}
+ * 2. If @p t is not NULL and @p{t->is_round_robin} is true:
+ *    @llrref{LLRQ_SCHED_ARINC_SET_SLICE_01}
+ *    1. Call @p delayed_event_add() with the arguments the address of
+ *       @p{part->partition_delayed_events}, the address of
+ *       @p{part->slice_event},
+ *       @p{jet_system_time() + (t->slice_end - t->cpu_time)},
+ *       @p{t - part->threads} and the address of @p{slice_over}.
+ *    2. Set @p{part->base_part.is_event} to true.
+ * 3. Otherwise: @llrref{LLRQ_SCHED_ARINC_SET_SLICE_02}
+ *    1. Call @p delayed_event_remove() with the arguments the address of
+ *       @p{part->partition_delayed_events} and the address of
+ *       @p{part->slice_event}.
+ *
+ * @calls
+ * - ja_system_time()
+ * - delayed_event_add()
+ * - delayed_event_remove()
+ */
+static void set_slice(const pok_thread_t* t)
+{
+    pok_partition_arinc_t* part = current_partition_arinc;
+
+    if((t != NULL) && t->is_round_robin) {
+        delayed_event_add(&part->partition_delayed_events, &part->slice_event,
+            jet_system_time() + (t->slice_end - t->cpu_time),
+            t - part->threads, &slice_over);
+        // sched_arinc() goes through the events again and sets the timer.
+        flag_set(part->base_part.is_event);
+    }
+    else {
+        delayed_event_remove(&part->partition_delayed_events,
+            &part->slice_event);
+    }
+}
+
+/**
+ * @funcname slice_over
+ *
+ * @description
+ * The event for the end of the time slice of the current process
+ * (@p set_slice()). If other partitions have run in the meantime, a rest of the
+ * slice is left: only the processor time counts.
+ *
+ * @params
+ * @table
+ * @row{handler_id, uint16_t, [in] The index of the process.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{t, pok_thread_t *, The process}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_ARINC_SLICE_OVER_01}: If the process has used its time
+ *   slice, @p slice_over() shall put it behind the other ready processes of its
+ *   priority, with a new time slice.
+ *   @traced_from{SRQ_JET_THR_026}
+ *   @traces_to{LLRQ_SCHED_ARINC_SLICE_OVER_01, LLRQ_SCHED_ARINC_SLICE_OVER_02}
+ * - @hlrid{HLRQ_SCHED_ARINC_SLICE_OVER_02}: If the process has not used its
+ *   time slice yet, because other partitions had the processor, @p slice_over()
+ *   shall let it run for the rest of it.
+ *   @traced_from{SRQ_JET_THR_027}
+ *   @traces_to{LLRQ_SCHED_ARINC_SLICE_OVER_01, LLRQ_SCHED_ARINC_SLICE_OVER_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_ARINC_SLICE_OVER_01}: @p slice_over() shall call
+ *   @p count_cpu_time() once before it looks at @p cpu_time of the thread with
+ *   the index @p handler_id.
+ *   @traced_from{HLRQ_SCHED_ARINC_SLICE_OVER_01,
+ *     HLRQ_SCHED_ARINC_SLICE_OVER_02}
+ * - @llrid{LLRQ_SCHED_ARINC_SLICE_OVER_02}: If @p cpu_time of this thread is
+ *   not less than its @p slice_end, @p slice_over() shall call
+ *   @p thread_yield() once with the thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SLICE_OVER_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SLICE_OVER_03}: If @p cpu_time of this thread is
+ *   less than its @p slice_end, @p slice_over() shall call @p set_slice() once
+ *   with the thread.
+ *   @traced_from{HLRQ_SCHED_ARINC_SLICE_OVER_02}
+ *
+ * @design
+ * 1. Set @p t to the address of
+ *    @p{current_partition_arinc->threads[handler_id]}.
+ *    @llrref{LLRQ_SCHED_ARINC_SLICE_OVER_01}
+ * 2. Call @p count_cpu_time(). @llrref{LLRQ_SCHED_ARINC_SLICE_OVER_01}
+ * 3. If @p{t->cpu_time} is less than @p{t->slice_end}:
+ *    @llrref{LLRQ_SCHED_ARINC_SLICE_OVER_03}
+ *    1. Call @p set_slice() with the argument @p t.
+ * 4. Otherwise: @llrref{LLRQ_SCHED_ARINC_SLICE_OVER_02}
+ *    1. Call @p thread_yield() with the argument @p t.
+ *
+ * @calls
+ * - count_cpu_time()
+ * - set_slice()
+ * - thread_yield()
+ */
+static void slice_over(uint16_t handler_id)
+{
+    pok_thread_t* t = &current_partition_arinc->threads[handler_id];
+
+    count_cpu_time();
+    if(t->cpu_time < t->slice_end) {
+        // Another partition has had the processor: a rest is left.
+        set_slice(t);
+    }
+    else {
+        thread_yield(t);
+    }
+}
+
 /**
  * @funcname sched_arinc
  *
@@ -985,11 +1221,16 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_22, LLRQ_SCHED_ARINC_SCHED_ARINC_23,
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_26, LLRQ_SCHED_ARINC_SCHED_ARINC_27,
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_28, LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_06}: When it switches to another
- *   process, @p sched_arinc() shall count the time until the switch as
- *   processor time of the process that has run.
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_06}: When it chooses the process to
+ *   run, @p sched_arinc() shall count the time until then as processor time of
+ *   the process that has run.
  *   @traced_from{SRQ_JET_TIME_010}
  *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_30}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_07}: When it chooses the process to
+ *   run, @p sched_arinc() shall let the rest of the time slice of this process,
+ *   if it has time slices, begin at this time.
+ *   @traced_from{SRQ_JET_THR_026, SRQ_JET_THR_027}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_31}
  *
  * @llr
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_01}: If @p flag_test_and_reset()
@@ -1091,10 +1332,13 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *   @p{thread_start_func} and the address of its @p sp.
  *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_03,
  *     HLRQ_SCHED_ARINC_SCHED_ARINC_05}
- * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_30}: If the new thread is not
- *   @p thread_current of the partition, @p sched_arinc() shall call
- *   @p count_cpu_time() once, before it sets @p thread_current.
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_30}: @p sched_arinc() shall call
+ *   @p count_cpu_time() once after @p select_thread().
  *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_06}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_31}: @p sched_arinc() shall then call
+ *   @p set_slice() once with the new thread, before it looks whether this is
+ *   @p thread_current of the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_07}
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_21}: @p sched_arinc() shall set
  *   @p thread_current of the partition to the new thread, and
  *   @p current_thread_id of the shared data of the partition (@p kshd) to the
@@ -1238,7 +1482,10 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *     1. Set @p new_thread to @p NULL.
  * 12. Call @p select_thread() with the argument @p new_thread, and store the
  *     result in @p new_thread. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_18}
- * 13. If @p new_thread is equal to @p{old_thread}:
+ * 13. Call @p count_cpu_time(). @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_30}
+ * 14. Call @p set_slice() with the argument @p new_thread.
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_31}
+ * 15. If @p new_thread is equal to @p{old_thread}:
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
  *     1. If @p new_thread is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_19}
@@ -1252,19 +1499,18 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *        @p{new_thread->initial_sp}, the address of @p{thread_start_func} and
  *        the address of @p{new_thread->sp}.
  *        @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_20}
- * 14. Call @p count_cpu_time(). @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_30}
- * 15. Set @p{part->thread_current} to @p new_thread.
+ * 16. Set @p{part->thread_current} to @p new_thread.
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
- * 16. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
+ * 17. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_21}
  *     1. Set @p{part->kshd->current_thread_id} to
  *        @p{new_thread - part->threads}.
- * 17. If @p old_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ * 18. If @p old_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Set @p old_sp to the address of @p{old_thread->sp}.
- * 18. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
+ * 19. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Set @p old_sp to the address of @p{part->idle_sp}.
- * 19. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
+ * 20. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_23}
  *     1. Set @p new_sp to @p{new_thread->sp}.
  *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_22}
@@ -1272,7 +1518,7 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *           @p{new_thread->initial_sp} and the address of
  *           @p{thread_start_func}, and store the result in @p new_sp.
  *        2. Set @p{new_thread->sp} to @p new_sp.
- * 20. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
+ * 21. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_25}
  *     1. Set @p new_sp to @p{part->idle_sp}.
  *     2. If @p new_sp is NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_24}
@@ -1280,21 +1526,21 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  *           @p{part->base_part.initial_sp} and the address of
  *           @p{do_nothing_func}, and store the result in @p new_sp.
  *        2. Set @p{part->idle_sp} to @p new_sp.
- * 21. If the value at @p old_sp is NULL:
+ * 22. If the value at @p old_sp is NULL:
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28},
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Set @p old_sp to @p NULL. @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
- * 22. If @p old_thread is not NULL and @p{part->base_part.entry_sp_user} is not
+ * 23. If @p old_thread is not NULL and @p{part->base_part.entry_sp_user} is not
  *     NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_26}
  *     1. Set @p{old_thread->entry_sp_user} to
  *        @p{part->base_part.entry_sp_user}.
  *     2. Set @p{part->base_part.entry_sp_user} to @p NULL.
- * 23. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
+ * 24. If @p new_thread is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_27}
  *     1. Set @p{part->base_part.fp_store_current} to @p{new_thread->fp_store}.
- * 24. If @p old_sp is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
+ * 25. If @p old_sp is not NULL: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_28}
  *     1. Call @p ja_context_switch() with the arguments @p old_sp and
  *        @p new_sp.
- * 25. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
+ * 26. Otherwise: @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_29}
  *     1. Call @p ja_context_jump() with the argument @p new_sp.
  *
  * @calls
@@ -1308,8 +1554,9 @@ static pok_thread_t* select_thread(pok_thread_t* selected_thread)
  * - pok_partition_set_timer()
  * - list_empty()
  * - select_thread()
- * - ja_context_restart_and_save()
  * - count_cpu_time()
+ * - set_slice()
+ * - ja_context_restart_and_save()
  * - ja_context_init()
  * - ja_context_switch()
  * - ja_context_jump()
@@ -1432,6 +1679,9 @@ static void sched_arinc(void)
 
     new_thread = select_thread(new_thread);
 
+    count_cpu_time(); // The time until now is that of the old thread.
+    set_slice(new_thread);
+
     if(new_thread == old_thread)
     {
         if(new_thread == NULL) {
@@ -1459,7 +1709,6 @@ static void sched_arinc(void)
     }
 
     // Switch between different threads
-    count_cpu_time(); // The time until now is that of the old thread.
     part->thread_current = new_thread;
     // Update kernel shared data
     if(new_thread != NULL) {

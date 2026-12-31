@@ -85,6 +85,7 @@
     <title><phrase role="srq">SRQ_LIBC_UNISTD_003</phrase></title>
     <para><literal>&lt;sys/types.h&gt;</literal> shall define the types
       <literal>clock_t</literal>, <literal>clockid_t</literal>,
+      <literal>pid_t</literal>, a 32-bit signed integer that names a process,
       <literal>pthread_attr_t</literal>, <literal>pthread_once_t</literal>,
       <literal>pthread_t</literal>,
       <literal>size_t</literal>, <literal>ssize_t</literal>, a 64-bit signed
@@ -107,6 +108,28 @@
       <para>Not applicable: met by the declarations of
         <literal>&lt;unistd.h&gt;</literal> and
         <literal>&lt;sys/types.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_004</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_THREAD_PRIORITY_SCHEDULING</literal> as
+      <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides the option for the scheduling of threads, with
+        all its functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
         function.</para>
     </formalpara>
   </section>

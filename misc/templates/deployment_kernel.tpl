@@ -54,6 +54,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: a POSIX partition has a place for
  * the thread that runs main(), and its main process has another stack.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the time slices of a POSIX
+ * partition.
  */
 
 #include <config.h>
@@ -259,6 +262,8 @@ pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
         .threads = partition_threads_{{loop.index0}},
 
         .is_posix = {%if part.is_posix%}TRUE{%else%}FALSE{%endif%},
+
+        .time_slice = {{part.get_time_slice()}},
 
         .main_user_stack_size = {{part.get_start_stack()}},
 

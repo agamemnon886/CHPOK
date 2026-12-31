@@ -43,8 +43,12 @@
     <literal>pthread_attr_getstack()</literal>,
     <literal>pthread_create()</literal>, <literal>pthread_equal()</literal>,
     <literal>pthread_getcpuclockid()</literal>,
-    <literal>pthread_once()</literal> and
-    <literal>pthread_self()</literal>.</para>
+    <literal>pthread_getschedparam()</literal>,
+    <literal>pthread_once()</literal>, <literal>pthread_self()</literal>,
+    <literal>pthread_setschedprio()</literal>,
+    <literal>sched_get_priority_max()</literal>,
+    <literal>sched_rr_get_interval()</literal> and
+    <literal>sched_yield()</literal>.</para>
   <para>They apply to a POSIX partition, that is one to which the
     configuration gives the environment <literal>POSIX</literal>. Its threads
     are processes of the partition. The profile has no function that ends or
@@ -88,14 +92,17 @@
 
   <section xml:id="SRQ_LIBC_PTHREAD_002" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_PTHREAD_002</phrase></title>
-    <para><literal>&lt;sched.h&gt;</literal> shall define the structure
+    <para><literal>&lt;sched.h&gt;</literal> shall declare the functions of
+      this chapter whose names begin with <literal>sched_</literal>, and
+      define the type <literal>pid_t</literal>, the structure
       <literal>sched_param</literal> with the member
       <literal>sched_priority</literal>, a 32-bit signed integer, and the
       macros of the scheduling policies <literal>SCHED_FIFO</literal>,
       <literal>SCHED_RR</literal> and <literal>SCHED_OTHER</literal>.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The functions for the attributes of threads take them.</para>
+      <para>The functions for the scheduling of threads and for their
+        attributes take them.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -357,7 +364,8 @@
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETINHERITSCHED_02
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_01
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_02
-        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_03</para>
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETINHERITSCHED_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_GET_SCHED_01</para>
     </formalpara>
   </section>
 
@@ -391,17 +399,13 @@
     <title><phrase role="srq">SRQ_LIBC_PTHREAD_015</phrase></title>
     <para><literal>pthread_attr_getschedpolicy()</literal> and
       <literal>pthread_attr_setschedpolicy()</literal> shall read and set the
-      scheduling policy, <literal>SCHED_FIFO</literal> or
-      <literal>SCHED_OTHER</literal>, which the library treats in the same
-      way, in their first argument <literal>attr</literal>, the attributes of
-      a thread.</para>
+      scheduling policy, <literal>SCHED_FIFO</literal>,
+      <literal>SCHED_RR</literal> or <literal>SCHED_OTHER</literal>, in their
+      first argument <literal>attr</literal>, the attributes of a
+      thread.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The kernel schedules the processes of a partition as
-        <literal>SCHED_FIFO</literal> requires. The standard leaves
-        <literal>SCHED_OTHER</literal> to the implementation.
-        <literal>SCHED_RR</literal> needs time slices, which the kernel
-        doesn't have.</para>
+      <para>The standard requires these three policies.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -409,7 +413,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPOLICY_01
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPOLICY_01
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSCHEDPOLICY_02
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_01
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02
@@ -509,7 +514,14 @@
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACK_02
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_02
         HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACK_03
-        HLRQ_LIBC_PTHREAD_GETCPUCLOCKID_PTHREAD_GETCPUCLOCKID_02</para>
+        HLRQ_LIBC_PTHREAD_GETCPUCLOCKID_PTHREAD_GETCPUCLOCKID_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_IS_THREAD_01
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_IS_THREAD_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_GETSCHEDPARAM_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_04
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_03</para>
     </formalpara>
   </section>
 
@@ -557,6 +569,168 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_PTHREAD_GETCPUCLOCKID_PTHREAD_GETCPUCLOCKID_01
         HLRQ_LIBC_PTHREAD_GETCPUCLOCKID_PTHREAD_GETCPUCLOCKID_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_021</phrase></title>
+    <para><literal>pthread_getschedparam()</literal> shall store the
+      scheduling policy of the thread that its first argument
+      <literal>thread</literal>, a thread ID, names at its second argument
+      <literal>policy</literal>, a pointer to a 32-bit signed integer, and the
+      priority of this thread in its third argument <literal>param</literal>,
+      the scheduling parameters, both as they were set last.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard says that a priority which the thread has only for a
+        while, because of a mutex, is not shown.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_GET_SCHED_01
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_GETSCHEDPARAM_01
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_GETSCHEDPARAM_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_022" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_022</phrase></title>
+    <para><literal>pthread_setschedparam()</literal> shall give the thread
+      that its first argument <literal>thread</literal>, a thread ID, names
+      the scheduling policy of its second argument <literal>policy</literal>,
+      a 32-bit signed integer, and the priority in its third argument
+      <literal>param</literal>, the scheduling parameters, and put it behind
+      the ready threads of this priority.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can change how important a thread is while it
+        exists.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_01
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_03
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_023</phrase></title>
+    <para><literal>pthread_setschedprio()</literal> shall give the thread that
+      its first argument <literal>thread</literal>, a thread ID, names the
+      priority of its second argument <literal>prio</literal>, a 32-bit signed
+      integer, and put it before the ready threads of this priority if it is
+      lower than the old one, and behind them if it is higher.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread that raises its priority for a while loses nothing when
+        it lowers it again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_01
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_02
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_024</phrase></title>
+    <para>A thread with the policy <literal>SCHED_RR</literal> shall let the
+      other ready threads of its priority run after each time slice, while a
+      thread with the policy <literal>SCHED_FIFO</literal> or
+      <literal>SCHED_OTHER</literal> runs until it waits or ends.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The configuration gives the length of a time slice
+        (<literal>TimeSlice</literal>). The standard leaves it to the
+        implementation what <literal>SCHED_OTHER</literal> does.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_09
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_025</phrase></title>
+    <para><literal>sched_yield()</literal> shall put the calling thread behind
+      the ready threads of its priority.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread with the policy <literal>SCHED_FIFO</literal> can let the
+        others run without waiting.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SCHED_SCHED_YIELD_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_026</phrase></title>
+    <para><literal>sched_get_priority_max()</literal> and
+      <literal>sched_get_priority_min()</literal> shall return the highest and
+      the lowest priority of a thread, 238 and 1, with the scheduling policy
+      of their argument <literal>policy</literal>, a 32-bit signed
+      integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The numbers are different in other systems: an application
+        computes its priorities from them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SCHED_SCHED_GET_PRIORITY_MAX_01
+        HLRQ_LIBC_SCHED_SCHED_GET_PRIORITY_MAX_02
+        HLRQ_LIBC_SCHED_SCHED_GET_PRIORITY_MIN_01
+        HLRQ_LIBC_SCHED_SCHED_GET_PRIORITY_MIN_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_027</phrase></title>
+    <para><literal>sched_rr_get_interval()</literal> shall store the length of
+      a time slice of the process that its first argument
+      <literal>pid</literal>, a process ID, names in its second argument
+      <literal>interval</literal>, a pointer to a time structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can suit its work to it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01
+        HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02</para>
     </formalpara>
   </section>
 </chapter>

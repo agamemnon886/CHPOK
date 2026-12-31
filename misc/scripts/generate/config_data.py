@@ -58,6 +58,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-30: in a POSIX partition, main() runs
 # in a thread, which has the main stack; the main process has one of its own.
 #
+# Modified by Kirill Brazhnikov, 2026-12-31: the time slices of the threads of a
+# POSIX partition.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # The configuration of a project as structures. config_reader.py fills them in
@@ -163,6 +166,18 @@ MAX_OBJECTS = 256
 # its stacks: 1 GiB. It is POK_PARTITION_MEMORY_MAX_SIZE in
 # jetos/kernel/include/asp/space.h.
 MAX_PARTITION_MEMORY = 1024 * 1024 * 1024
+
+# How long a time slice of a thread with the policy SCHED_RR is, in nanoseconds,
+# if config.xml doesn't say anything else. The windows of the partitions are
+# longer, so several threads get their turn in one window.
+TIME_SLICE = MILLISECOND
+
+# The shortest and the longest time slice: 100 microseconds and 1 second. With
+# shorter ones, the kernel would need a good part of the processor time to
+# switch between the threads. With longer ones, SCHED_RR would hardly differ
+# from SCHED_FIFO.
+MIN_TIME_SLICE = 100 * 1000
+MAX_TIME_SLICE = 1000 * MILLISECOND
 
 # How many bytes a partition has for the stack of each process, if its
 # config.xml doesn't say anything else.
@@ -402,6 +417,9 @@ class Partition:
         # The most processes that it creates, without its main process and its
         # error handler.
         self.num_threads = 0
+        # How long a time slice of its threads is, in nanoseconds, if it is a
+        # POSIX partition.
+        self.time_slice = TIME_SLICE
         # The size of the heap that it asks for, in bytes.
         self.heap = 0
         # The size of the stack on which its main() runs, in bytes.
@@ -483,6 +501,13 @@ class Partition:
         if self.is_posix:
             needed = needed + 1
         return needed
+
+    # Returns how long the time slices of its threads are, in nanoseconds. In an
+    # ARINC 653 partition, there are none: 0.
+    def get_time_slice(self):
+        if self.is_posix:
+            return self.time_slice
+        return 0
 
     # For the templates: the size of the stack of its main process, in bytes.
     # In an ARINC 653 partition, main() runs on this stack.

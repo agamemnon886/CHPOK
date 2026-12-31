@@ -100,6 +100,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: the stack of the main process
  * comes from the memory for the stacks of the partition (user_stack_addr).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the event for the end of a time
+ * slice is initialized at the start of a partition.
  */
 
 /**
@@ -420,13 +423,13 @@ static void thread_init(pok_thread_t* t)
  *   @p pok_port_sampling_init() for each of the @p nports_sampling elements of
  *   @p ports_sampling, @p ja_ustack_init() with @p space_id,
  *   @p INIT_LIST_HEAD() for @p eligible_threads, @p delayed_event_queue_init()
- *   for @p partition_delayed_events and @p thread_reset() for each of the
- *   @p nthreads elements of @p threads, set @p nthreads_used to 0 and
- *   @p thread_current to NULL, and, with @p{POK_NEEDS_ERROR_HANDLING}, set
- *   @p thread_error to NULL, @p error_handler_concurrency to
- *   @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} and @p error_handler_core to
- *   @p{POK_CORE_AFFINITY_NO_PREFERENCE} and call @p INIT_LIST_HEAD() for
- *   @p error_list.
+ *   for @p partition_delayed_events, @p delayed_event_init() for @p slice_event
+ *   and @p thread_reset() for each of the @p nthreads elements of @p threads,
+ *   set @p nthreads_used to 0 and @p thread_current to NULL, and, with
+ *   @p{POK_NEEDS_ERROR_HANDLING}, set @p thread_error to NULL,
+ *   @p error_handler_concurrency to @p{POK_ERROR_HANDLER_PROCESSES_PAUSE} and
+ *   @p error_handler_core to @p{POK_CORE_AFFINITY_NO_PREFERENCE} and call
+ *   @p INIT_LIST_HEAD() for @p error_list.
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_02}
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}:
  *   @p partition_arinc_start() shall set, in
@@ -511,58 +514,60 @@ static void thread_init(pok_thread_t* t)
  * 13. Call @p delayed_event_queue_init() with the address of
  *     @p{part->partition_delayed_events}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 14. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads},
+ * 14. Call @p delayed_event_init() with the address of @p{part->slice_event}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * 15. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads},
  *     repeat (after each pass: increment @p i):
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
  *     1. Call @p thread_reset() with the address of @p{part->threads[i]}.
- * 15. Set @p{part->nthreads_used} to @p 0.
+ * 16. Set @p{part->nthreads_used} to @p 0.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 16. Set @p{part->thread_current} to @p NULL.
+ * 17. Set @p{part->thread_current} to @p NULL.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 17. Set @p{part->thread_error} to @p NULL.
+ * 18. Set @p{part->thread_error} to @p NULL.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 18. Set @p{part->error_handler_concurrency} to
+ * 19. Set @p{part->error_handler_concurrency} to
  *     @p{POK_ERROR_HANDLER_PROCESSES_PAUSE}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 19. Set @p{part->error_handler_core} to @p{POK_CORE_AFFINITY_NO_PREFERENCE}.
+ * 20. Set @p{part->error_handler_core} to @p{POK_CORE_AFFINITY_NO_PREFERENCE}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 20. Call @p INIT_LIST_HEAD() with the address of @p{part->error_list}.
+ * 21. Call @p INIT_LIST_HEAD() with the address of @p{part->error_list}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
- * 21. Set @p thread_main to the address of
+ * 22. Set @p thread_main to the address of
  *     @p{part->threads[POK_PARTITION_ARINC_MAIN_THREAD_ID]}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 22. Set @p{thread_main->entry} to @p{(void* JET_USER)part->main_entry}.
+ * 23. Set @p{thread_main->entry} to @p{(void* JET_USER)part->main_entry}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 23. Set @p{thread_main->base_priority} to @p 0.
+ * 24. Set @p{thread_main->base_priority} to @p 0.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 24. Set @p{thread_main->period} to @p{POK_TIME_INFINITY}.
+ * 25. Set @p{thread_main->period} to @p{POK_TIME_INFINITY}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 25. Set @p{thread_main->time_capacity} to @p{POK_TIME_INFINITY}.
+ * 26. Set @p{thread_main->time_capacity} to @p{POK_TIME_INFINITY}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 26. Set @p{thread_main->deadline} to @p{DEADLINE_SOFT}.
+ * 27. Set @p{thread_main->deadline} to @p{DEADLINE_SOFT}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 27. Call @p strncpy() with the arguments @p{thread_main->name},
+ * 28. Call @p strncpy() with the arguments @p{thread_main->name},
  *     @p main_thread_name and @p{MAX_NAME_LENGTH}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 28. Set @p{thread_main->user_stack_size} to @p{part->main_user_stack_size}.
+ * 29. Set @p{thread_main->user_stack_size} to @p{part->main_user_stack_size}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 29. Set @p{thread_main->user_stack_addr} to @p NULL.
+ * 30. Set @p{thread_main->user_stack_addr} to @p NULL.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 30. If @p{thread_create(thread_main)} is false:
+ * 31. If @p{thread_create(thread_main)} is false:
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08},
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
  *     1. Use the macro @p unreachable().
  *        @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
- * 31. Set @p{part->nthreads_used} to
+ * 32. Set @p{part->nthreads_used} to
  *     @p{POK_PARTITION_ARINC_MAIN_THREAD_ID + 1U}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
- * 32. Set @p{part->kshd->current_thread_id} to @p{JET_THREAD_ID_NONE}.
+ * 33. Set @p{part->kshd->current_thread_id} to @p{JET_THREAD_ID_NONE}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 33. Set @p{part->kshd->max_n_threads} to @p{part->nthreads}.
+ * 34. Set @p{part->kshd->max_n_threads} to @p{part->nthreads}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 34. Set @p{part->kshd->partition_mode} to @p{part->mode}.
+ * 35. Set @p{part->kshd->partition_mode} to @p{part->mode}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 35. Call @p sched_arinc_start().
+ * 36. Call @p sched_arinc_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
@@ -576,6 +581,7 @@ static void thread_init(pok_thread_t* t)
  * - ja_ustack_init()
  * - INIT_LIST_HEAD()
  * - delayed_event_queue_init()
+ * - delayed_event_init()
  * - thread_reset()
  * - strncpy()
  * - thread_create()
@@ -635,6 +641,7 @@ static void partition_arinc_start(void)
 
 	INIT_LIST_HEAD(&part->eligible_threads);
 	delayed_event_queue_init(&part->partition_delayed_events);
+	delayed_event_init(&part->slice_event);
 
 	for(uint32_t i = 0U; i < part->nthreads; i++)
 	{

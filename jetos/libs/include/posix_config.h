@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the policy of a thread, and the
+ * length of a time slice.
  */
 
 /*
@@ -31,6 +34,10 @@
 	config.xml (misc/templates/deployment_user.tpl). An ARINC 653 partition
 	doesn't have them, so the linker reports them as undefined if it uses the
 	threads of POSIX.
+
+	MISRA C:2025 Rule 21.10 deviation (this header): the length of a time
+	slice is a struct timespec of <time.h>, as sched_rr_get_interval() gives
+	it.
 */
 
 #ifndef LIBJET_POSIX_CONFIG_H
@@ -38,6 +45,7 @@
 
 #include <fenv.h>
 #include <stdint.h>
+#include <time.h>
 
 /**
  * @typename __libc_start_fn_t
@@ -60,8 +68,10 @@ typedef struct {
     void *arg; /**< The argument of this function. */
     /** The floating-point environment with which the thread starts. */
     fenv_t environment;
-    /** The priority of the thread, which its own threads can inherit. */
+    /** The priority of the thread, which its own threads can inherit. 0: no
+     * thread. */
     uint8_t priority;
+    uint8_t policy; /**< Its scheduling policy, which they can inherit, too. */
     /** How many threads the thread has created: for their names. */
     uint32_t created;
 } __libc_thread_t;
@@ -77,5 +87,8 @@ extern __libc_thread_t posix_config_threads[];
 
 // How many bytes the stack of the thread that runs main() has (MainStack).
 extern const uint32_t posix_config_main_stack;
+
+// How long a time slice of a thread with the policy SCHED_RR is (TimeSlice).
+extern const struct timespec posix_config_time_slice;
 
 #endif /* LIBJET_POSIX_CONFIG_H */

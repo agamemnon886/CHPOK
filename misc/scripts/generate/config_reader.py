@@ -54,6 +54,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-30: the stacks of a POSIX partition
 # also need room for the one on which it starts.
 #
+# Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
+# <Threads>.
+#
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
 # Reads the configuration of a project, config.xml, into the structures of
@@ -67,7 +70,7 @@
 #     <Partition>                                     read_partition()
 #       <Definition Name= Identifier= System= Environment= />
 #       <Memory Bytes= Heap= MainStack= Stacks= />
-#       <Threads Count= />
+#       <Threads Count= TimeSlice= />
 #       <ARINC653_Buffers Count= Data_Size= />, ...
 #       <ARINC653_Ports>                              read_ports()
 #       <HM_Table>                                    read_partition_errors()
@@ -308,8 +311,18 @@ def read_partition(conf, element, identifier):
         partition.stacks = read_memory(name, memory, 'Stacks',
                                        partition.get_first_stacks())
 
-    partition.num_threads = read_count(name, element.find('Threads'),
+    threads = element.find('Threads')
+    partition.num_threads = read_count(name, threads,
                                        config_data.MAX_PROCESSES)
+    if threads.get('TimeSlice') is not None:
+        # Nothing in an ARINC 653 partition would have such time slices.
+        if not partition.is_posix:
+            raise ConfigError('partition %s: only a POSIX partition can have '
+                              'the TimeSlice of <Threads>' % name)
+        partition.time_slice = time(threads, 'TimeSlice')
+        check_limits('partition %s: the TimeSlice of <Threads>' % name,
+                     partition.time_slice, config_data.MIN_TIME_SLICE,
+                     config_data.MAX_TIME_SLICE)
 
     # The objects of ARINC 653.
     buffers = element.find('ARINC653_Buffers')

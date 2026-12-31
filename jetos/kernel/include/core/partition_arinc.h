@@ -71,7 +71,8 @@
  * time of the processes.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: used_time: the processor time that
- * the partition has used.
+ * the partition has used. time_slice and slice_event: the time slices of its
+ * threads.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -159,6 +160,20 @@ struct pok_partition_arinc
      * in nanoseconds: up to cpu_time_counted.
      */
     pok_time_t             used_time;
+
+    /**
+     * How long a time slice of a thread is, in nanoseconds (TimeSlice in
+     * config.xml). 0 in an ARINC 653 partition: no thread has time slices.
+     *
+     * Set in deployment.c.
+     */
+    pok_time_t             time_slice;
+
+    /**
+     * The end of the time slice of the current thread. It is in
+     * partition_delayed_events only while a thread with time slices runs.
+     */
+    delayed_event_t        slice_event;
 
     /**
      * Thread, selected according to scheduling algorithm.

@@ -8,14 +8,14 @@
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
     <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), 8 KiB
-         for the error handler, for each of 5 processes and for each of 11
+         for the error handler, for each of 5 processes and for each of 15
          threads, 32 KiB for BIG, and 16 bytes for each of 60 processes that
-         never start: 197568 bytes, rounded up to 193 KiB. The others have
+         never start: 230336 bytes, rounded up to 225 KiB. The others have
          stacks in the memory for the variables. -->
-    <Memory Bytes="308K" MainStack="16K" Stacks="193K" />
-    <!-- 60 processes that never start, 7 others, and 13 threads. The thread
+    <Memory Bytes="308K" MainStack="16K" Stacks="225K" />
+    <!-- 60 processes that never start, 7 others, and 17 threads. The thread
          that runs main() doesn't count. -->
-    <Threads Count="80" />
+    <Threads Count="84" TimeSlice="30ms" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />

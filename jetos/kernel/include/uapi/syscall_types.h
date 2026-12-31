@@ -44,6 +44,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: POK_SYSCALL_THREAD_SET_SCHEDPARAM
+ * and POK_SYSCALL_THREAD_SET_SCHEDPRIO.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
@@ -143,6 +146,14 @@ typedef enum
       * pok_thread_find() (GET_PROCESS_ID).
       */
      POK_SYSCALL_THREAD_FIND = 68,
+     /**
+      * jet_thread_set_schedparam().
+      */
+     POK_SYSCALL_THREAD_SET_SCHEDPARAM = 69,
+     /**
+      * jet_thread_set_schedprio().
+      */
+     POK_SYSCALL_THREAD_SET_SCHEDPRIO = 70,
 
      /**
       * jet_resched().

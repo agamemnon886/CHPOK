@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: pthread_getschedparam(),
+ * pthread_setschedparam() and pthread_setschedprio().
  */
 
 /*
@@ -125,8 +128,13 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
                    void *(*start_routine)(void *), void *arg);
 int pthread_equal(pthread_t t1, pthread_t t2);
 int pthread_getcpuclockid(pthread_t thread_id, clockid_t *clock_id);
+int pthread_getschedparam(pthread_t thread, int *policy,
+                          struct sched_param *param);
 int pthread_once(pthread_once_t *once_control, void (*init_routine)(void));
 pthread_t pthread_self(void);
+int pthread_setschedparam(pthread_t thread, int policy,
+                          const struct sched_param *param);
+int pthread_setschedprio(pthread_t thread, int prio);
 /** @endprototypes */
 
 #endif /* _LIBJET_PTHREAD_H */

@@ -40,6 +40,9 @@
 
   Modified by Kirill Brazhnikov, 2026-12-30: what they mean for a POSIX
   partition, whose main() runs in a thread.
+
+  Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
+  <Threads>.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -167,6 +170,15 @@
     <xs:attribute name="Count" type="xs:nonNegativeInteger" use="required"/>
   </xs:complexType>
 
+  <!-- How many processes or threads a partition creates at most. TimeSlice is
+       only for a POSIX partition: how long a thread with the policy SCHED_RR
+       runs before the others of its priority get their turn. It is 1 ms
+       without the attribute. -->
+  <xs:complexType name="Threads">
+    <xs:attribute name="Count" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="TimeSlice" type="Time"/>
+  </xs:complexType>
+
   <!-- The same for objects with messages. Data_Size is the memory for the
        messages of all of them together. -->
   <xs:complexType name="MessageObjects">
@@ -230,7 +242,7 @@
 
         <!-- The processes or threads, without the one that runs main() and the
              error handler. -->
-        <xs:element name="Threads" type="Objects"/>
+        <xs:element name="Threads" type="Threads"/>
         <xs:element name="ARINC653_Buffers" type="MessageObjects"/>
         <xs:element name="ARINC653_Blackboards" type="MessageObjects"/>
         <xs:element name="ARINC653_Events" type="Objects"/>

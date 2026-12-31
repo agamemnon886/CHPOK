@@ -86,6 +86,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: a thread can have a stack in
  * memory that the partition gives. The processor time of a new thread is 0.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: thread_insert_eligible() is a part
+ * of thread_set_eligible(), which begins a new time slice. thread_move_first().
+ * A new thread has no time slices.
  */
 
 /**
@@ -162,6 +166,10 @@
  *   the processor time of the process that it creates to 0.
  *   @traced_from{SRQ_JET_TIME_010}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_05}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_05}: @p thread_create() shall
+ *   create a process without time slices.
+ *   @traced_from{SRQ_JET_THR_028}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_06}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: If @p user_stack_addr of
@@ -196,6 +204,10 @@
  *   @p t is not NULL or the result of @p ja_ustack_alloc() is not 0,
  *   @p thread_create() shall set @p cpu_time of @p t to 0.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_04}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_06}: If @p user_stack_addr of
+ *   @p t is not NULL or the result of @p ja_ustack_alloc() is not 0,
+ *   @p thread_create() shall set @p is_round_robin of @p t to @p{FALSE}.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_05}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -228,33 +240,35 @@
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 11. Set @p{t->cpu_time} to @p 0.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_05}
- * 12. Set @p{t->priority} to @p{t->base_priority}.
+ * 12. Set @p{t->is_round_robin} to @p{FALSE}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_06}
+ * 13. Set @p{t->priority} to @p{t->base_priority}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 13. Set @p{t->state} to @p{POK_STATE_STOPPED}.
+ * 14. Set @p{t->state} to @p{POK_STATE_STOPPED}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 14. Set @p{t->suspended} to @p{FALSE}.
+ * 15. Set @p{t->suspended} to @p{FALSE}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 15. Set @p{t->relations_stop.donate_target} to @p NULL.
+ * 16. Set @p{t->relations_stop.donate_target} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 16. Set @p{t->relations_stop.first_donator} to @p NULL.
+ * 17. Set @p{t->relations_stop.first_donator} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 17. Set @p{t->relations_stop.next_donator} to @p NULL.
+ * 18. Set @p{t->relations_stop.next_donator} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 18. Set @p{t->msection_entering} to @p NULL.
- *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 19. Call @p delayed_event_init() with the address of
- *     @p{t->thread_deadline_event}.
+ * 19. Set @p{t->msection_entering} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 20. Call @p delayed_event_init() with the address of
+ *     @p{t->thread_deadline_event}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 21. Call @p delayed_event_init() with the address of
  *     @p{t->thread_delayed_event}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 21. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
+ * 22. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 22. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
+ * 23. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 23. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
+ * 24. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 24. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 25. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  *
  * @calls
  * - ja_ustack_alloc()
@@ -302,6 +316,7 @@ pok_bool_t thread_create(pok_thread_t* t)
 #endif
 
     t->cpu_time = 0;
+    t->is_round_robin = FALSE;
 
     t->priority = t->base_priority;
     t->state = POK_STATE_STOPPED;
@@ -379,16 +394,18 @@ static pok_bool_t thread_is_eligible(pok_thread_t* t)
 }
 
 /**
- * @funcname thread_set_eligible
+ * @funcname thread_insert_eligible
  *
  * @description
- * Puts a thread into the eligible queue, after the threads of the same or a
- * higher priority; asks for a reschedule if it becomes first. The thread
- * mustn't be eligible already (NORMAL mode only).
+ * Puts a thread into the eligible queue; asks for a reschedule if it becomes
+ * first. The thread mustn't be eligible already (NORMAL mode only).
  *
  * @params
  * @table
  * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @row{limit, uint32_t, [in] The thread goes before the first one whose
+ *   priority is less: with its own priority behind the others of this priority,
+ *   with one more before them.}
  * @endtable
  *
  * @globals
@@ -404,52 +421,53 @@ static pok_bool_t thread_is_eligible(pok_thread_t* t)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
- *   @p thread_set_eligible() shall make a process of a partition in @p{NORMAL}
- *   mode ready, after the ready processes of the same or a higher priority, and
- *   make the partition choose again if it becomes the first.
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}:
+ *   @p thread_insert_eligible() shall make a process of a partition in
+ *   @p{NORMAL} mode ready, before the first ready process whose priority is
+ *   less than @p limit, and make the partition choose again if it becomes the
+ *   first.
  *   @traced_from{SRQ_JET_THR_004, SRQ_JET_THR_005}
- *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01,
- *     LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01,
+ *     LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_02}
  *
  * @llr
- * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
- *   @p thread_set_eligible() shall insert @p eligible_elem of @p t into
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}:
+ *   @p thread_insert_eligible() shall insert @p eligible_elem of @p t into
  *   @p eligible_threads of the partition with @p list_add_tail(), before the
- *   first thread whose @p priority is less than @p priority of @p t, or at the
- *   end if there is none.
- *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
- * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}: If and only if @p t is
- *   then the first thread of @p eligible_threads (@p{prev} of its
- *   @p eligible_elem is the head), @p thread_set_eligible() shall call
+ *   first thread whose @p priority is less than @p limit, or at the end if
+ *   there is none.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_02}: If and only if @p t
+ *   is then the first thread of @p eligible_threads (@p{prev} of its
+ *   @p eligible_elem is the head), @p thread_insert_eligible() shall call
  *   @p pok_sched_local_invalidate().
- *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
- *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}
  * 2. Set @p{next} to @p{part->eligible_threads.next}.
- *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}
  * 3. While @p{next} is not equal to the address of @p{part->eligible_threads}:
- *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}
  *    1. Set @p other_thread to
  *       @p{list_entry(next, pok_thread_t, eligible_elem)}.
- *    2. If @p{other_thread->priority} is less than @p{t->priority}:
+ *    2. If @p{other_thread->priority} is less than @p{limit}:
  *       1. Leave the loop.
  *    3. Set @p{next} to @p{next->next}.
  * 4. Call @p list_add_tail() with the arguments the address of
  *    @p{t->eligible_elem} and @p{next}.
- *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01}
  * 5. If @p{t->eligible_elem.prev} is equal to the address of
  *    @p{part->eligible_threads}:
- *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_02}
  *    1. Call @p pok_sched_local_invalidate().
  *
  * @calls
  * - list_add_tail()
  * - pok_sched_local_invalidate()
  */
-static void thread_set_eligible(pok_thread_t* t)
+static void thread_insert_eligible(pok_thread_t* t, uint32_t limit)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
     /* t is inserted before this element (the list head: at the end). */
@@ -463,7 +481,7 @@ static void thread_set_eligible(pok_thread_t* t)
         const pok_thread_t* other_thread =
             list_entry(next, pok_thread_t, eligible_elem);
 
-        if(other_thread->priority < t->priority)
+        if(other_thread->priority < limit)
         {
             break;
         }
@@ -476,6 +494,64 @@ static void thread_set_eligible(pok_thread_t* t)
         // Thread is inserted into the first position.
         pok_sched_local_invalidate();
     }
+}
+
+/**
+ * @funcname thread_set_eligible
+ *
+ * @description
+ * Puts a thread into the eligible queue, after the threads of the same or a
+ * higher priority, where a new time slice begins for it; asks for a reschedule
+ * if it becomes first. The thread mustn't be eligible already (NORMAL mode
+ * only).
+ *
+ * @params
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
+ *   @p thread_set_eligible() shall make a process of a partition in @p{NORMAL}
+ *   mode ready, after the ready processes of the same or a higher priority, and
+ *   make the partition choose again if it becomes the first.
+ *   @traced_from{SRQ_JET_THR_004, SRQ_JET_THR_005}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}: If the process has
+ *   time slices, @p thread_set_eligible() shall begin a new one.
+ *   @traced_from{SRQ_JET_THR_026}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}:
+ *   @p thread_set_eligible() shall call @p thread_insert_eligible() once with
+ *   @p t and its @p priority.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}:
+ *   @p thread_set_eligible() shall call @p jet_sched_new_slice() once with
+ *   @p t.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
+ *
+ * @design
+ * 1. Call @p thread_insert_eligible() with the arguments @p t and
+ *    @p{t->priority}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01}
+ * 2. Call @p jet_sched_new_slice() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02}
+ *
+ * @calls
+ * - thread_insert_eligible()
+ * - jet_sched_new_slice()
+ */
+static void thread_set_eligible(pok_thread_t* t)
+{
+    thread_insert_eligible(t, t->priority);
+    jet_sched_new_slice(t);
 }
 
 /**
@@ -635,6 +711,69 @@ static void thread_set_uneligible(pok_thread_t* t)
             pok_sched_local_invalidate();
         }
 	list_del_init(&t->eligible_elem);
+    }
+}
+
+/**
+ * @funcname thread_move_first
+ *
+ * @description
+ * Moves an eligible thread before the other threads of its priority (after its
+ * priority was lowered). Its time slice goes on.
+ *
+ * @params
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01}: If the process is ready,
+ *   @p thread_move_first() shall move it before the ready processes of its
+ *   priority.
+ *   @traced_from{SRQ_JET_THR_029}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02}: If the process is not
+ *   ready, @p thread_move_first() shall leave the ready processes as they are.
+ *   @traced_from{SRQ_JET_THR_029}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01}: If
+ *   @p thread_is_eligible() returns true for @p t, @p thread_move_first() shall
+ *   call @p thread_set_uneligible() once with @p t and then
+ *   @p thread_insert_eligible() once with @p t and its @p priority plus 1.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02}: If
+ *   @p thread_is_eligible() returns false for @p t, @p thread_move_first()
+ *   shall leave the eligible threads as they are.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02}
+ *
+ * @design
+ * 1. If @p{thread_is_eligible(t)} is true:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02}
+ *    1. Call @p thread_set_uneligible() with the argument @p t.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01}
+ *    2. Call @p thread_insert_eligible() with the arguments @p t and
+ *       @p{(uint32_t)t->priority + 1U}.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01}
+ *
+ * @calls
+ * - thread_is_eligible()
+ * - thread_set_uneligible()
+ * - thread_insert_eligible()
+ */
+void thread_move_first(pok_thread_t* t)
+{
+    if(thread_is_eligible(t)) {
+        thread_set_uneligible(t);
+        thread_insert_eligible(t, (uint32_t)t->priority + 1U);
     }
 }
 

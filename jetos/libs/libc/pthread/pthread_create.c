@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: a thread has a scheduling policy,
+ * and time slices with SCHED_RR.
  */
 
 /*
@@ -275,15 +278,17 @@ static void thread_entry(void)
  *     LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05}
  * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02}: If @p attr is NULL or
  *   its attribute inheritsched is @p{PTHREAD_INHERIT_SCHED}, the thread that
- *   @p pthread_create() creates shall have the priority of the calling thread.
+ *   @p pthread_create() creates shall have the policy and the priority of the
+ *   calling thread.
  *   @traced_from{SRQ_LIBC_PTHREAD_005, SRQ_LIBC_PTHREAD_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_01,
  *     LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02}
  * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03}: If the attribute
  *   inheritsched of @p attr is @p{PTHREAD_EXPLICIT_SCHED}, the thread that
- *   @p pthread_create() creates shall have the priority of the attributes.
+ *   @p pthread_create() creates shall have the policy and the priority of the
+ *   attributes.
  *   @traced_from{SRQ_LIBC_PTHREAD_005, SRQ_LIBC_PTHREAD_013,
- *     SRQ_LIBC_PTHREAD_014}
+ *     SRQ_LIBC_PTHREAD_014, SRQ_LIBC_PTHREAD_015}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}
  * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}: The thread that
  *   @p pthread_create() creates shall have the stack of the attributes: the
@@ -318,6 +323,11 @@ static void thread_entry(void)
  *   that this one has created with it.
  *   @traced_from{SRQ_LIBC_PTHREAD_019}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_09}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_09}: If the policy of the
+ *   thread that @p pthread_create() creates is @p{SCHED_RR}, this thread shall
+ *   have time slices.
+ *   @traced_from{SRQ_LIBC_PTHREAD_024}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_01}: If @p attr is NULL,
@@ -327,8 +337,8 @@ static void thread_entry(void)
  *     HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02}: If @p{__inheritsched}
  *   of the attributes is @p{PTHREAD_INHERIT_SCHED}, @p pthread_create() shall
- *   give the kernel @p priority of the calling thread in
- *   @p{posix_config_threads}.
+ *   take the policy and the priority that @p{__libc_thread_get_sched()} gives
+ *   for the calling thread.
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02}
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03}: If @p attr is NULL or
  *   @p{__state} of @p attr is @p{PTHREAD_ATTR_VALID}, @p pthread_create() shall
@@ -339,13 +349,13 @@ static void thread_entry(void)
  *     HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}: If @p{__inheritsched}
  *   of the attributes is not @p{PTHREAD_INHERIT_SCHED}, @p pthread_create()
- *   shall give the kernel @p{__priority} of the attributes.
+ *   shall take @p{__policy} and @p{__priority} of the attributes.
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03}
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05}: If
  *   @p pok_thread_create() returns @p{EOK}, @p pthread_create() shall store in
  *   the element of @p{posix_config_threads} for the new process
- *   @p start_routine, @p arg, the priority and, with @p fegetenv(), the
- *   floating-point environment, increment @p created of the calling thread,
+ *   @p start_routine, @p arg, the policy, the priority and, with @p fegetenv(),
+ *   the floating-point environment, increment @p created of the calling thread,
  *   store the ID in @p{__id} of @p thread, then call
  *   @p pok_thread_delayed_start() once with it and a delay of 0, and return 0.
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_01}
@@ -367,11 +377,15 @@ static void thread_entry(void)
  *   and @p created of the calling thread plus 1, the numbers with
  *   @p put_number().
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_08}
+ * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}: If and only if the
+ *   policy is @p{SCHED_RR}, @p pthread_create() shall call
+ *   @p jet_thread_set_schedparam() once with the ID of the new process, the
+ *   priority and 1, before it starts it.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_09}
  *
  * @design
  * 1. Set @p self to the address of
  *    @p{posix_config_threads[kshd.current_thread_id]}.
- *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02},
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05},
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_09}
  * 2. Set @p name to @p{"pthread "}.
@@ -387,10 +401,15 @@ static void thread_entry(void)
  * 7. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_01}
  *    1. Set @p used to @p{*attr}.
  * 8. If @p{used.__inheritsched} is equal to @p{PTHREAD_INHERIT_SCHED}:
- *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02}
- *    1. Set @p kernel_attr.priority to @p{self->priority}.
- * 9. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}
- *    1. Set @p kernel_attr.priority to @p{(uint8_t) used.__priority}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}
+ *    1. Call @p{__libc_thread_get_sched()} with the arguments
+ *       @p{kshd.current_thread_id} and the addresses of @p{used.__policy} and
+ *       @p{used.__priority}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02}
+ * 9. Set @p kernel_attr.priority to @p{(uint8_t) used.__priority}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}
  * 10. Set @p kernel_attr.period to @p{POK_TIME_INFINITY}.
  *     @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03}
  * 11. Set @p kernel_attr.time_capacity to @p{POK_TIME_INFINITY}.
@@ -424,14 +443,19 @@ static void thread_entry(void)
  *           2. Set @p{created->start} to @p start_routine.
  *           3. Set @p{created->arg} to @p arg.
  *           4. Set @p{created->priority} to @p kernel_attr.priority.
- *           5. Call @p fegetenv() with the address of @p{created->environment},
+ *           5. Set @p{created->policy} to @p{(uint8_t) used.__policy}.
+ *           6. Call @p fegetenv() with the address of @p{created->environment},
  *              and discard the result.
- *           6. Increment @p{self->created}.
- *           7. Set @p{thread->__id} to @p id.
- *           8. Call @p pok_thread_delayed_start() with the arguments @p id and
- *              the address of @p no_delay, and discard the result.
- *           9. Set @p result to @p 0.
- *           10. Leave the switch.
+ *           7. Increment @p{self->created}.
+ *           8. Set @p{thread->__id} to @p id.
+ *           9. If @p{used.__policy} is equal to @p{SCHED_RR}:
+ *              @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}
+ *              1. Call @p jet_thread_set_schedparam() with the arguments @p id,
+ *                 @p kernel_attr.priority and @p{1U}, and discard the result.
+ *           10. Call @p pok_thread_delayed_start() with the arguments @p id and
+ *               the address of @p no_delay, and discard the result.
+ *           11. Set @p result to @p 0.
+ *           12. Leave the switch.
  *        2. Case @p{EAGAIN}, case @p{ENOMEM}:
  *           @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_07}
  *           1. Set @p result to @p{EAGAIN}.
@@ -447,9 +471,11 @@ static void thread_entry(void)
  * @calls
  * - strlen()
  * - pthread_attr_init()
+ * - `__libc_thread_get_sched()`
  * - put_number()
  * - pok_thread_create()
  * - fegetenv()
+ * - lja_do_syscall()
  * - pok_thread_delayed_start()
  */
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
@@ -472,10 +498,10 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
     }
 
     if (used.__inheritsched == PTHREAD_INHERIT_SCHED) {
-        kernel_attr.priority = self->priority;
-    } else {
-        kernel_attr.priority = (uint8_t) used.__priority;
+        __libc_thread_get_sched(kshd.current_thread_id, &used.__policy,
+                                &used.__priority);
     }
+    kernel_attr.priority = (uint8_t) used.__priority;
     kernel_attr.period = POK_TIME_INFINITY;
     kernel_attr.time_capacity = POK_TIME_INFINITY;
     kernel_attr.deadline = DEADLINE_SOFT;
@@ -500,10 +526,14 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
             created->start = start_routine;
             created->arg = arg;
             created->priority = kernel_attr.priority;
+            created->policy = (uint8_t) used.__policy;
             (void) fegetenv(&created->environment);
             self->created++;
             // The new thread may run at once, so its ID is stored before.
             thread->__id = id;
+            if (used.__policy == SCHED_RR) {
+                (void) jet_thread_set_schedparam(id, kernel_attr.priority, 1U);
+            }
             (void) pok_thread_delayed_start(id, &no_delay);
             result = 0;
             break;

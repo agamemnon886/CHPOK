@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: what the functions for the
+ * scheduling share.
  */
 
 /*
@@ -35,6 +38,10 @@
 
 #ifndef LIBJET_PTHREAD_INTERNAL_H
 #define LIBJET_PTHREAD_INTERNAL_H
+
+#include <sched.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 /**
  * @name The priorities of threads
@@ -149,7 +156,24 @@
  */
 #define PTHREAD_DECIMAL_BASE 10U
 
+// Whether the library has a scheduling policy.
+static inline bool __libc_is_policy(int policy)
+{
+    return (policy == SCHED_FIFO) || (policy == SCHED_RR) ||
+           (policy == SCHED_OTHER);
+}
+
+// Whether a thread can have a priority.
+static inline bool __libc_is_priority(int priority)
+{
+    return (priority >= PTHREAD_PRIORITY_MIN) &&
+           (priority <= PTHREAD_PRIORITY_MAX);
+}
+
 /** @prototypes */
+// Reads the scheduling policy and the priority of a thread.
+void __libc_thread_get_sched(uint32_t id, int *policy, int *priority);
+
 /*
 	The entry of a POSIX partition (the file entry in its directory of the build
 	names it to the linker).

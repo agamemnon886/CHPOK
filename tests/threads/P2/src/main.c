@@ -50,6 +50,7 @@
 	<time.h>.
 */
 
+#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -61,6 +62,7 @@
 #include <arinc653/queueing.h>
 #include <arinc653/sampling.h>
 #include <arinc653/error.h>
+#include <core/syscall.h>
 #include "../../threads.h"
 
 #define STACK_BYTES 8192
@@ -185,6 +187,15 @@ static void first(void)
                             &ret);
     check_ret("SRQ_JET_HM_006: CONFIGURE_ERROR_HANDLER() in NORMAL mode", ret,
               INVALID_MODE);
+
+    // Such a partition has no time slices.
+    GET_MY_ID(&pid, &ret);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04: time slices",
+          jet_thread_set_schedparam((pok_thread_id_t) pid - 1U,
+                                    FIRST_PRIORITY, 1U), ENOTSUP);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01: only the priority",
+          jet_thread_set_schedparam((pok_thread_id_t) pid - 1U,
+                                    FIRST_PRIORITY, 0U), EOK);
 
     RECEIVE_QUEUING_MESSAGE(end_port, INFINITE_TIME_VALUE, message, &length,
                             &ret);

@@ -57,6 +57,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: the attributes Environment,
 # MainStack and Stacks; the entry of a partition.
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice.
 
 import contextlib
 import copy
@@ -136,6 +138,7 @@ OPTIONAL = [
     ('Memory', 'Heap'),
     ('Memory', 'MainStack'),
     ('Memory', 'Stacks'),
+    ('Threads', 'TimeSlice'),
     ('Memory_Block', 'Type'),
     ('Memory_Block', 'UserAccess'),
     ('Queueing_Port', 'Protocol'),
@@ -178,7 +181,7 @@ TEXTS = [
     ('SRQ_JET_CFG_018', CONFIG, FIRST_SLOT, 'PeriodicProcessingStart',
      ['true', '1'], ['yes', 'True'], NOT_A),
     # The words.
-    ('SRQ_JET_CFG_018', P1, 'Definition', 'Environment',
+    ('SRQ_JET_CFG_018', P2, 'Definition', 'Environment',
      ['ARINC653', 'POSIX'], ['', 'Posix', 'ARINC 653'], NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, LAST_SLOT, 'Type',
      ['Spare', 'Monitor', 'GDB'], ['spare', 'Idle'], NOT_A),
@@ -291,6 +294,13 @@ TEXTS = [
      ['0', '256'], ['257'], 'is from 0 to 256, not %s'),
     ('SRQ_JET_CFG_014', P1, 'ARINC653_Mutexes', 'Count',
      ['0', '256'], ['257'], 'is from 0 to 256, not %s'),
+
+    # The time slices of the threads of P1, a POSIX partition.
+    ('SRQ_JET_CFG_025', P1, 'Threads', 'TimeSlice',
+     ['100000', '100000ns', '2ms', '1s'], ['99999', '1000000001', '0'],
+     'is from 100000 to 1000000000, not %s'),
+    ('SRQ_JET_CFG_018', P1, 'Threads', 'TimeSlice',
+     ['1ms'], ['', '-1ms', '200us', '1 ms', '0.5s'], NOT_A),
 
     # The memory of a partition: up to 1 GiB, also with its heap and stacks.
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Bytes',
@@ -549,6 +559,9 @@ def test_names():
         elif attribute in ('PartitionNameRef', 'PeriodicProcessingStart'):
             # Only the slot of a partition needs them.
             missing = '<Slot Type="Partition"> has no attribute ' + attribute
+        elif attribute == 'Environment':
+            # Then P1 is an ARINC 653 partition with a TimeSlice.
+            missing = 'only a POSIX partition can have the TimeSlice'
         elif (name, attribute) in OPTIONAL:
             missing = ''
         place = 'SRQ_JET_CFG_018: ' + place
@@ -742,6 +755,8 @@ def test_environment_and_stacks():
                 del project.find(P1, place)[0].attrib[attribute]
             else:
                 project.set(P1, place, attribute, text)
+        if environment != 'POSIX':
+            del project.find(P1, 'Threads')[0].attrib['TimeSlice']
         project.write()
         result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
         with open('deployment.c', encoding='utf-8') as file:
@@ -758,6 +773,33 @@ def test_environment_and_stacks():
               % (environment, main_stack, stacks), '', result)
 
 
+# Checks the length of the time slices that the kernel gets for P1.
+def test_time_slice():
+    for environment, time_slice, expected in (
+            ('POSIX', None, '1000000'), ('POSIX', '250000ns', '250000'),
+            ('POSIX', '20ms', '20000000'), ('ARINC653', None, '0')):
+        project = Project()
+        project.set(P1, 'Definition', 'Environment', environment)
+        if time_slice is None:
+            del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+        else:
+            project.set(P1, 'Threads', 'TimeSlice', time_slice)
+        project.write()
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        with open('deployment.c', encoding='utf-8') as file:
+            found = re.search(r'\.time_slice = (\d+)', file.read())
+        # search() finds the first partition, which is P1.
+        if found.group(1) != expected:
+            result = result + found.group(0)
+        check('SRQ_JET_CFG_024: Environment %s, TimeSlice %s'
+              % (environment, time_slice), '', result)
+
+    project = Project()
+    project.set(P1, 'Definition', 'Environment', 'ARINC653')
+    project.check('SRQ_JET_CFG_025: a TimeSlice in an ARINC 653 partition',
+                  'only a POSIX partition can have the TimeSlice of <Threads>')
+
+
 # Checks what a partition gets for its environment: the function at which it
 # starts, and in a POSIX partition the size of the stack of main() and a table
 # for its threads.
@@ -768,6 +810,8 @@ def test_entry():
         project = Project()
         project.set(P1, 'Definition', 'Environment', environment)
         project.set(P1, 'Memory', 'MainStack', '16K')
+        if environment != 'POSIX':
+            del project.find(P1, 'Threads')[0].attrib['TimeSlice']
         project.write()
         result = run_deployment(['partition', P1, 'partition.c'])
         if result == '':
@@ -1039,6 +1083,7 @@ def main(directory):
     test_numbers()
     test_ram()
     test_environment_and_stacks()
+    test_time_slice()
     test_entry()
     test_kernel_memory()
     test_images()

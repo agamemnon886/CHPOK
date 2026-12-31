@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the policy SCHED_RR is supported.
  */
 
 /*
@@ -602,7 +604,8 @@ int pthread_attr_setschedparam(pthread_attr_t *attr,
  * @params
  * @table
  * @row{attr, const pthread_attr_t *, [in] The attributes.}
- * @row{policy, int *, [out] The policy: @p{SCHED_FIFO} or @p{SCHED_OTHER}.}
+ * @row{policy, int *, [out] The policy: @p{SCHED_FIFO}, @p{SCHED_RR} or
+ *   @p{SCHED_OTHER}.}
  * @endtable
  *
  * @return 0; EINVAL if the attributes aren't initialized.
@@ -676,8 +679,8 @@ int pthread_attr_getschedpolicy(const pthread_attr_t *attr, int *policy)
  * @params
  * @table
  * @row{attr, pthread_attr_t *, [in,out] The attributes.}
- * @row{policy, int, [in] The policy: @p{SCHED_FIFO}, or @p{SCHED_OTHER}, which
- *   the library treats in the same way.}
+ * @row{policy, int, [in] The policy: @p{SCHED_FIFO}, @p{SCHED_RR}, or
+ *   @p{SCHED_OTHER}, which the library treats as @p{SCHED_FIFO}.}
  * @endtable
  *
  * @return 0; EINVAL if the attributes aren't initialized; ENOTSUP if the
@@ -693,9 +696,9 @@ int pthread_attr_getschedpolicy(const pthread_attr_t *attr, int *policy)
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_01}: If the
- *   attributes at @p attr are initialized and @p policy is @p{SCHED_FIFO} or
- *   @p{SCHED_OTHER}, @p pthread_attr_setschedpolicy() shall make it the
- *   scheduling policy of the attributes and return 0.
+ *   attributes at @p attr are initialized and @p policy is @p{SCHED_FIFO},
+ *   @p{SCHED_RR} or @p{SCHED_OTHER}, @p pthread_attr_setschedpolicy() shall
+ *   make it the scheduling policy of the attributes and return 0.
  *   @traced_from{SRQ_LIBC_PTHREAD_015}
  *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_03}
  * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02}: If the
@@ -704,9 +707,10 @@ int pthread_attr_getschedpolicy(const pthread_attr_t *attr, int *policy)
  *   @traced_from{SRQ_LIBC_PTHREAD_015, SRQ_LIBC_PTHREAD_018}
  *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_03}: If the
- *   attributes at @p attr are initialized and @p policy is neither
- *   @p{SCHED_FIFO} nor @p{SCHED_OTHER}, @p pthread_attr_setschedpolicy() shall
- *   return @p{ENOTSUP} and leave them as they are.
+ *   attributes at @p attr are initialized and @p policy is none of
+ *   @p{SCHED_FIFO}, @p{SCHED_RR} and @p{SCHED_OTHER},
+ *   @p pthread_attr_setschedpolicy() shall return @p{ENOTSUP} and leave them as
+ *   they are.
  *   @traced_from{SRQ_LIBC_PTHREAD_015, SRQ_LIBC_PTHREAD_018}
  *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02}
  *
@@ -716,13 +720,13 @@ int pthread_attr_getschedpolicy(const pthread_attr_t *attr, int *policy)
  *   shall return @p{EINVAL} and leave @p attr as it is.
  *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02}
  * - @llrid{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02}: If
- *   @p is_valid() returns true for @p attr and @p policy is neither
- *   @p{SCHED_FIFO} nor @p{SCHED_OTHER}, @p pthread_attr_setschedpolicy() shall
- *   return @p{ENOTSUP} and leave @p attr as it is.
+ *   @p is_valid() returns true for @p attr and @p{__libc_is_policy()} returns
+ *   false for @p policy, @p pthread_attr_setschedpolicy() shall return
+ *   @p{ENOTSUP} and leave @p attr as it is.
  *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_03}
  * - @llrid{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_03}: If
- *   @p is_valid() returns true for @p attr and @p policy is @p{SCHED_FIFO} or
- *   @p{SCHED_OTHER}, @p pthread_attr_setschedpolicy() shall set @p{__policy} of
+ *   @p is_valid() returns true for @p attr and @p{__libc_is_policy()} for
+ *   @p policy, @p pthread_attr_setschedpolicy() shall set @p{__policy} of
  *   @p attr to @p policy and return 0.
  *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_01}
  *
@@ -732,8 +736,7 @@ int pthread_attr_getschedpolicy(const pthread_attr_t *attr, int *policy)
  * 2. If @p{is_valid(attr)} is false:
  *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_01}
  *    1. Set @p result to @p{EINVAL}.
- * 3. Otherwise, if @p policy is not equal to @p{SCHED_FIFO} and @p policy is
- *    not equal to @p{SCHED_OTHER}:
+ * 3. Otherwise, if @p{__libc_is_policy(policy)} is false:
  *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_02}
  *    1. Set @p result to @p{ENOTSUP}.
  * 4. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSCHEDPOLICY_03}
@@ -745,6 +748,7 @@ int pthread_attr_getschedpolicy(const pthread_attr_t *attr, int *policy)
  *
  * @calls
  * - is_valid()
+ * - `__libc_is_policy()`
  */
 int pthread_attr_setschedpolicy(pthread_attr_t *attr, int policy)
 {
@@ -752,7 +756,7 @@ int pthread_attr_setschedpolicy(pthread_attr_t *attr, int policy)
 
     if (!is_valid(attr)) {
         result = EINVAL;
-    } else if ((policy != SCHED_FIFO) && (policy != SCHED_OTHER)) {
+    } else if (!__libc_is_policy(policy)) {
         result = ENOTSUP;
     } else {
         attr->__policy = policy;

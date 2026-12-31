@@ -123,7 +123,11 @@
       <para>HLRQ_THREAD_POK_THREAD_CREATE_02
         HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01
         HLRQ_THREAD_POK_THREAD_SET_PRIORITY_02
-        HLRQ_THREAD_POK_THREAD_SET_PRIORITY_04</para>
+        HLRQ_THREAD_POK_THREAD_SET_PRIORITY_04
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05</para>
     </formalpara>
   </section>
 
@@ -201,7 +205,8 @@
         HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01
         HLRQ_THREAD_INTERNAL_THREAD_SET_UNELIGIBLE_01
         HLRQ_SCHED_ARINC_SELECT_THREAD_05
-        HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02</para>
+        HLRQ_THREAD_INTERNAL_THREAD_IS_ELIGIBLE_02
+        HLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01</para>
     </formalpara>
   </section>
 
@@ -221,7 +226,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_SCHED_ARINC_SCHED_ARINC_02
-        HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01</para>
+        HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_01
+        HLRQ_THREAD_INTERNAL_THREAD_INSERT_ELIGIBLE_01</para>
     </formalpara>
   </section>
 
@@ -469,7 +475,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01
-        HLRQ_THREAD_POK_THREAD_SET_PRIORITY_03</para>
+        HLRQ_THREAD_POK_THREAD_SET_PRIORITY_03
+        HLRQ_THREAD_SET_CURRENT_PRIORITY_01</para>
     </formalpara>
   </section>
 
@@ -489,6 +496,122 @@
       <title>Traces To:</title>
       <para>HLRQ_THREAD_POK_THREAD_SET_PRIORITY_01
         HLRQ_THREAD_INTERNAL_THREAD_YIELD_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_THR_026" role="requirement">
+    <title><phrase role="srq">SRQ_JET_THR_026</phrase></title>
+    <para>JetOS shall put a process that has time slices behind the
+    ready processes of its priority each time that it has run for the
+    length of a time slice.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The policy <literal>SCHED_RR</literal> of POSIX: the threads
+      of one priority take turns.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_01
+        HLRQ_SCHED_ARINC_JET_SCHED_NEW_SLICE_02
+        HLRQ_SCHED_ARINC_SET_SLICE_01
+        HLRQ_SCHED_ARINC_SET_SLICE_02
+        HLRQ_SCHED_ARINC_SLICE_OVER_01
+        HLRQ_SCHED_ARINC_SCHED_ARINC_07
+        HLRQ_THREAD_INTERNAL_THREAD_SET_ELIGIBLE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_THR_027" role="requirement">
+    <title><phrase role="srq">SRQ_JET_THR_027</phrase></title>
+    <para>JetOS shall let a process with time slices that was
+    interrupted, by a process of a higher priority or by the end of the
+    time window of its partition, run for the rest of its time slice
+    when it runs again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>POSIX requires it. So a process loses nothing if it is
+      interrupted.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SET_SLICE_01
+        HLRQ_SCHED_ARINC_SLICE_OVER_02
+        HLRQ_SCHED_ARINC_SCHED_ARINC_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_THR_028" role="requirement">
+    <title><phrase role="srq">SRQ_JET_THR_028</phrase></title>
+    <para>JetOS shall let a process of a POSIX partition set the current
+    priority of a process together with whether this process has time
+    slices, which puts this process behind the ready processes of its
+    new priority.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para><literal>pthread_setschedparam()</literal> is built on it. A
+      new process has no time slices.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01
+        HLRQ_THREAD_INTERNAL_THREAD_CREATE_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_THR_030" role="requirement">
+    <title><phrase role="srq">SRQ_JET_THR_030</phrase></title>
+    <para>JetOS shall refuse with an error a request of an ARINC 653
+    partition to give a process time slices.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>ARINC 653 has no time slices, and the configuration of such
+      a partition gives no length for them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_THR_029" role="requirement">
+    <title><phrase role="srq">SRQ_JET_THR_029</phrase></title>
+    <para>JetOS shall let a process set the current priority of a
+    process in such a way that this process goes before the ready
+    processes of its new priority if this is lower than before, behind
+    them if it is higher, and keeps its place if it is the same.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para><literal>pthread_setschedprio()</literal> is built on it. A
+      process that raises its priority for a while then goes on where it
+      was.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03
+        HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01
+        HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02</para>
     </formalpara>
   </section>
 

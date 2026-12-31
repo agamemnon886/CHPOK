@@ -39,12 +39,14 @@
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: jet_partition_used_time().
+ * jet_sched_new_slice().
  */
 
 #ifndef POK_SCHED_ARINC_H
 #define POK_SCHED_ARINC_H
 
 #include <core/sched.h>
+#include <core/thread.h>
 
 /* 
  * Local scheduler for ARINC partition.
@@ -104,6 +106,12 @@ void pok_sched_arinc_on_event(void);
  * partition, with preemption disabled.
  */
 pok_time_t jet_partition_used_time(void);
+
+/*
+ * Begins a new time slice, if the process has time slices. Has to be called
+ * with local preemption disabled.
+ */
+void jet_sched_new_slice(pok_thread_t* t);
 
 /* Syscall: reschedule after leaving an msection (see <uapi/msection.h>). */
 int32_t jet_resched(void);

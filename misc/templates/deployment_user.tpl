@@ -21,6 +21,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: what libc needs for the threads of
  * a POSIX partition (<posix_config.h>).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the length of a time slice.
  */
 
 /* The stack of the main process has {{part.get_start_stack()}} bytes. */
@@ -62,6 +64,12 @@ size_t arinc_config_messages_memory_size = {{part.buffer_data_size + part.blackb
 
 /* The stack of the thread that runs main() has {{part.main_stack}} bytes. */
 const uint32_t posix_config_main_stack = {{part.main_stack}};
+
+// How long a time slice of a thread with the policy SCHED_RR is.
+const struct timespec posix_config_time_slice = {
+    .tv_sec = {{part.get_time_slice() // 1000000000}},
+    .tv_nsec = {{part.get_time_slice() % 1000000000}}
+};
 
 // What libc keeps for each thread. The ID of a thread is its place here.
 __libc_thread_t posix_config_threads[{{part.get_needed_threads()}}];

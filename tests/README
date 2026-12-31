@@ -369,10 +369,16 @@ threads Two partitions, one for each environment of config.xml. P1 is a POSIX
         pthread_once(), also while other threads wait in it and one of them is
         stopped; the clocks of the processor time of threads and clock(),
         while main() runs, while it waits and a thread runs, and while no
-        thread runs; that pthread_create() says when no stack and no place is
-        left;
+        thread runs; the order in which threads run after
+        pthread_setschedparam(), pthread_setschedprio() and sched_yield(), and
+        how two threads with SCHED_RR share the processor, although main() and
+        the window of P2 interrupt them; that a suspended thread runs on until
+        it has left its critical section, although its time slice ends; that
+        pthread_create() says when no stack and no place is left;
         and that the partition writes its buffered output and stops its
         threads when main() returns.
+        Before all that, a thread of P1 restarts the partition in the middle of
+        its time slice.
         P1 also creates processes, queuing and sampling ports and its error
         handler with the services of ARINC 653, in NORMAL mode: they have to
         work, and wrong arguments have to be refused as before NORMAL mode.

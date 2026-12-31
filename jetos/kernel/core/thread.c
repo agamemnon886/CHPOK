@@ -118,6 +118,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-30: pok_thread_create() takes a stack
  * in memory that the partition gives, and pok_thread_get_status() returns its
  * address. jet_thread_cpu_time().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: jet_thread_set_schedparam() and
+ * jet_thread_set_schedprio() for the functions of POSIX.
  */
 
 /**
@@ -2044,6 +2047,376 @@ out:
 	pok_preemption_local_enable();
 
     return ret;
+}
+
+/**
+ * @funcname set_current_priority
+ *
+ * @description
+ * Sets the current priority of a process, also in the data that the kernel
+ * shares with the partition. Its place among the ready processes is left to the
+ * caller.
+ *
+ * @params
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The process.}
+ * @row{priority, uint32_t, [in] The priority, a valid one.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{part, const pok_partition_arinc_t *, The current partition}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_SET_CURRENT_PRIORITY_01}: @p set_current_priority()
+ *   shall make @p priority the current priority of the process, also in the
+ *   area that the kernel shares with the partition.
+ *   @traced_from{SRQ_JET_THR_010, SRQ_JET_MEM_009}
+ *   @traces_to{LLRQ_THREAD_SET_CURRENT_PRIORITY_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_SET_CURRENT_PRIORITY_01}: @p set_current_priority()
+ *   shall set @p priority of @p t and @p priority of its shared data
+ *   (@p{kshd->tshd} plus its index) to @p priority.
+ *   @traced_from{HLRQ_THREAD_SET_CURRENT_PRIORITY_01}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_THREAD_SET_CURRENT_PRIORITY_01}
+ * 2. Set @p{t->priority} to @p{(uint8_t)priority}.
+ *    @llrref{LLRQ_THREAD_SET_CURRENT_PRIORITY_01}
+ * 3. Set @p{part->kshd->tshd[t - part->threads].priority} to
+ *    @p{(uint8_t)priority}. @llrref{LLRQ_THREAD_SET_CURRENT_PRIORITY_01}
+ *
+ * @calls
+ * None.
+ */
+static void set_current_priority(pok_thread_t* t, uint32_t priority)
+{
+    const pok_partition_arinc_t* part = current_partition_arinc;
+
+    t->priority = (uint8_t)priority;
+    part->kshd->tshd[t - part->threads].priority = (uint8_t)priority;
+}
+
+/**
+ * @funcname jet_thread_set_schedparam
+ *
+ * @description
+ * Sets the current priority of a process and whether it has time slices
+ * (pthread_setschedparam() of POSIX): it goes behind the ready processes of its
+ * new priority, where a new time slice begins. A stopped process gets its base
+ * priority again when it is started, but keeps the time slices.
+ *
+ * @params
+ * @table
+ * @row{id, pok_thread_id_t, [in] The ID of the process.}
+ * @row{priority, uint32_t, [in] The priority.}
+ * @row{is_round_robin, uint32_t, [in] 0: no time slices; another value: time
+ *   slices.}
+ * @endtable
+ *
+ * @return EOK; ESRCH if there is no such process; ERANGE for a bad priority;
+ *         ENOTSUP for time slices in an ARINC 653 partition.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{t, pok_thread_t *, The process}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}: If @p id is the ID of a
+ *   process of the current partition, @p priority is from 1 to 239, and
+ *   @p is_round_robin is 0 or the partition has time slices,
+ *   @p jet_thread_set_schedparam() shall make @p priority its current priority,
+ *   give it time slices if @p is_round_robin is not 0 and take them from it if
+ *   it is 0, put it behind the ready processes of this priority, and return
+ *   @p{EOK}.
+ *   @traced_from{SRQ_JET_THR_028, SRQ_JET_THR_002}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_05,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_06}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_02}: If the current partition
+ *   has no process with the ID @p id, @p jet_thread_set_schedparam() shall
+ *   return @p{ESRCH}.
+ *   @traced_from{SRQ_JET_SYS_005}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03}: If @p id is the ID of a
+ *   process of the current partition and @p priority is outside 1 to 239,
+ *   @p jet_thread_set_schedparam() shall return @p{ERANGE} without changing the
+ *   process.
+ *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_THR_002}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_02}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04}: If @p id is the ID of a
+ *   process of the current partition, @p priority is from 1 to 239,
+ *   @p is_round_robin is not 0 and the partition is an ARINC 653 partition,
+ *   which has no time slices, @p jet_thread_set_schedparam() shall return
+ *   @p{ENOTSUP} without changing the process.
+ *   @traced_from{SRQ_JET_THR_030}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}: If @p get_thread_by_id()
+ *   returns NULL for @p id, @p jet_thread_set_schedparam() shall return
+ *   @p{ESRCH}.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_02}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_02}: If the thread exists and
+ *   @p priority is less than @p{MIN_PRIORITY_VALUE} or greater than
+ *   @p{MAX_PRIORITY_VALUE}, @p jet_thread_set_schedparam() shall return
+ *   @p{ERANGE} and leave the thread as it is.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03}: If the thread exists,
+ *   @p priority is in this range, @p is_round_robin is not 0 and @p time_slice
+ *   of the partition is 0, @p jet_thread_set_schedparam() shall return
+ *   @p{ENOTSUP} and leave the thread as it is.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04}: If the thread exists,
+ *   @p priority is in this range, and @p is_round_robin is 0 or @p time_slice
+ *   of the partition is not 0, @p jet_thread_set_schedparam() shall set
+ *   @p is_round_robin of the thread to true if @p is_round_robin is not 0 and
+ *   to false if it is 0.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_05}: In the case of
+ *   @p{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04},
+ *   @p jet_thread_set_schedparam() shall then call @p set_current_priority()
+ *   once with the thread and @p priority and @p thread_yield() once with the
+ *   thread, and return @p{EOK}.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_06}: In the case of
+ *   @p{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04},
+ *   @p jet_thread_set_schedparam() shall call @p pok_preemption_local_disable()
+ *   before it changes the thread and @p pok_preemption_local_enable() before it
+ *   returns.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}
+ *
+ * @design
+ * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
+ *    in @p t. @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}
+ * 2. If @p t is NULL: @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01}
+ *    1. Return @p{ESRCH}.
+ * 3. If @p priority is less than @p{MIN_PRIORITY_VALUE} or @p priority is
+ *    greater than @p{MAX_PRIORITY_VALUE}:
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_02}
+ *    1. Return @p{ERANGE}.
+ * 4. If @p is_round_robin is not equal to @p{0U} and
+ *    @p{current_partition_arinc->time_slice} is equal to @p{0}:
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03}
+ *    1. Return @p{ENOTSUP}.
+ * 5. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_06}
+ * 6. Set @p{t->is_round_robin} to @p{is_round_robin != 0U}.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04}
+ * 7. Call @p set_current_priority() with the arguments @p t and @p priority.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_05}
+ * 8. Call @p thread_yield() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_05}
+ * 9. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_06}
+ * 10. Return @p{EOK}. @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_05}
+ *
+ * @calls
+ * - get_thread_by_id()
+ * - pok_preemption_local_disable()
+ * - set_current_priority()
+ * - thread_yield()
+ * - pok_preemption_local_enable()
+ */
+int32_t jet_thread_set_schedparam(pok_thread_id_t id, uint32_t priority,
+    uint32_t is_round_robin)
+{
+    pok_thread_t* t = get_thread_by_id(id);
+
+    if(t == NULL) {
+        return ESRCH;
+    }
+    if((priority < MIN_PRIORITY_VALUE) || (priority > MAX_PRIORITY_VALUE)) {
+        return ERANGE;
+    }
+    if((is_round_robin != 0U) && (current_partition_arinc->time_slice == 0)) {
+        return ENOTSUP;
+    }
+
+    pok_preemption_local_disable();
+    t->is_round_robin = (is_round_robin != 0U);
+    set_current_priority(t, priority);
+    thread_yield(t);
+    pok_preemption_local_enable();
+
+    return EOK;
+}
+
+/**
+ * @funcname jet_thread_set_schedprio
+ *
+ * @description
+ * Sets the current priority of a process as pthread_setschedprio() of POSIX
+ * does. Its place among the ready processes depends on the direction: with a
+ * higher priority it goes behind those of the new priority, with a lower one
+ * before them, and with the same priority it keeps its place.
+ *
+ * @params
+ * @table
+ * @row{id, pok_thread_id_t, [in] The ID of the process.}
+ * @row{priority, uint32_t, [in] The priority.}
+ * @endtable
+ *
+ * @return EOK; ESRCH if there is no such process; ERANGE for a bad priority.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{t, pok_thread_t *, The process}
+ * @row{old_priority, uint32_t, Its priority before}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}: If @p id is the ID of a
+ *   process of the current partition and @p priority is from 1 to 239 and
+ *   higher than its current priority, @p jet_thread_set_schedprio() shall make
+ *   @p priority its current priority, put it behind the ready processes of this
+ *   priority, and return @p{EOK}.
+ *   @traced_from{SRQ_JET_THR_029, SRQ_JET_THR_002}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}: If @p id is the ID of a
+ *   process of the current partition and @p priority is from 1 to 239 and lower
+ *   than its current priority, @p jet_thread_set_schedprio() shall make
+ *   @p priority its current priority, put it before the ready processes of this
+ *   priority, and return @p{EOK}.
+ *   @traced_from{SRQ_JET_THR_029}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}: If @p id is the ID of a
+ *   process of the current partition and @p priority is its current priority,
+ *   @p jet_thread_set_schedprio() shall leave its place as it is and return
+ *   @p{EOK}.
+ *   @traced_from{SRQ_JET_THR_029}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}: If the current partition
+ *   has no process with the ID @p id, @p jet_thread_set_schedprio() shall
+ *   return @p{ESRCH}.
+ *   @traced_from{SRQ_JET_SYS_005}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}: If @p id is the ID of a
+ *   process of the current partition and @p priority is outside 1 to 239,
+ *   @p jet_thread_set_schedprio() shall return @p{ERANGE} without changing the
+ *   process.
+ *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_THR_002}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}: If @p get_thread_by_id()
+ *   returns NULL for @p id, @p jet_thread_set_schedprio() shall return
+ *   @p{ESRCH}.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}: If the thread exists and
+ *   @p priority is less than @p{MIN_PRIORITY_VALUE} or greater than
+ *   @p{MAX_PRIORITY_VALUE}, @p jet_thread_set_schedprio() shall return
+ *   @p{ERANGE} and leave the thread as it is.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}: If the thread exists and
+ *   @p priority is in this range, @p jet_thread_set_schedprio() shall call
+ *   @p set_current_priority() once with the thread and @p priority, between
+ *   @p pok_preemption_local_disable() and @p pok_preemption_local_enable(), and
+ *   return @p{EOK}.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01,
+ *     HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02,
+ *     HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}: If @p priority is in this
+ *   range and greater than @p priority of the thread before,
+ *   @p jet_thread_set_schedprio() shall then call @p thread_yield() once with
+ *   the thread.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}: If @p priority is in this
+ *   range and less than @p priority of the thread before,
+ *   @p jet_thread_set_schedprio() shall then call @p thread_move_first() once
+ *   with the thread.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}: If @p priority is equal to
+ *   @p priority of the thread before, @p jet_thread_set_schedprio() shall call
+ *   neither @p thread_yield() nor @p thread_move_first().
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ *
+ * @design
+ * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
+ *    in @p t. @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
+ * 2. If @p t is NULL: @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
+ *    1. Return @p{ESRCH}.
+ * 3. If @p priority is less than @p{MIN_PRIORITY_VALUE} or @p priority is
+ *    greater than @p{MAX_PRIORITY_VALUE}:
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}
+ *    1. Return @p{ERANGE}.
+ * 4. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ * 5. Set @p old_priority to @p{t->priority}.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}
+ * 6. Call @p set_current_priority() with the arguments @p t and @p priority.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ * 7. If @p priority is greater than @p{old_priority}:
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}
+ *    1. Call @p thread_yield() with the argument @p t.
+ * 8. Otherwise, if @p priority is less than @p{old_priority}:
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}
+ *    1. Call @p thread_move_first() with the argument @p t.
+ *       @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}
+ * 9. Call @p pok_preemption_local_enable().
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ * 10. Return @p{EOK}. @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ *
+ * @calls
+ * - get_thread_by_id()
+ * - pok_preemption_local_disable()
+ * - set_current_priority()
+ * - thread_yield()
+ * - thread_move_first()
+ * - pok_preemption_local_enable()
+ */
+int32_t jet_thread_set_schedprio(pok_thread_id_t id, uint32_t priority)
+{
+    pok_thread_t* t = get_thread_by_id(id);
+    uint32_t old_priority;
+
+    if(t == NULL) {
+        return ESRCH;
+    }
+    if((priority < MIN_PRIORITY_VALUE) || (priority > MAX_PRIORITY_VALUE)) {
+        return ERANGE;
+    }
+
+    pok_preemption_local_disable();
+    old_priority = t->priority;
+    set_current_priority(t, priority);
+    if(priority > old_priority) {
+        thread_yield(t);
+    }
+    else if(priority < old_priority) {
+        thread_move_first(t);
+    }
+    else {
+        // It keeps its place.
+    }
+    pok_preemption_local_enable();
+
+    return EOK;
 }
 
 /**

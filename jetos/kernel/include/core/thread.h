@@ -89,6 +89,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-30: user_stack_addr, the address of a
  * stack that the partition gives itself. cpu_time, the processor time of a
  * thread, and jet_thread_cpu_time().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: is_round_robin and slice_end: the
+ * time slices of a thread. jet_thread_set_schedparam() and
+ * jet_thread_set_schedprio().
  */
 
 #ifndef POK_THREAD_H
@@ -335,6 +339,19 @@ typedef struct pok_thread {
      * last switch from it to another one, if it is the current one.
      */
     pok_time_t          cpu_time;
+
+    /**
+     * Whether the thread has time slices (SCHED_RR of POSIX): at the end of
+     * each one, it goes behind the other ready threads of its priority.
+     */
+    pok_bool_t          is_round_robin;
+
+    /**
+     * The processor time (cpu_time) at which its present time slice ends.
+     *
+     * Used only in conjunction with is_round_robin.
+     */
+    pok_time_t          slice_end;
 
     /**
      * Process state.
@@ -643,6 +660,12 @@ int32_t pok_thread_get_status(pok_thread_id_t id,
     pok_thread_status_t* JET_USER status);
 
 int32_t pok_thread_set_priority(pok_thread_id_t id, uint32_t priority);
+
+/* For pthread_setschedparam() and pthread_setschedprio() of POSIX. */
+int32_t jet_thread_set_schedparam(pok_thread_id_t id, uint32_t priority,
+    uint32_t is_round_robin);
+int32_t jet_thread_set_schedprio(pok_thread_id_t id, uint32_t priority);
+
 int32_t pok_thread_resume(pok_thread_id_t id);
 
 /*

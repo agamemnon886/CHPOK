@@ -94,7 +94,7 @@
  * _POSIX_THREAD_THREADS_MAX.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: clock() is checked against the
- * clock of the processor time.
+ * clock of the processor time. A check of _POSIX_THREAD_PRIORITY_SCHEDULING.
  */
 
 /*
@@ -3264,6 +3264,8 @@ static void test_profile(void)
               _POSIX_SUBPROFILE, 1);
     check_int("SRQ_LIBC_UNISTD_002: _POSIX_MONOTONIC_CLOCK is 202405L",
               _POSIX_MONOTONIC_CLOCK, 202405L);
+    check_int("SRQ_LIBC_UNISTD_004: _POSIX_THREAD_PRIORITY_SCHEDULING",
+              _POSIX_THREAD_PRIORITY_SCHEDULING, 202405L);
     check_true("SRQ_LIBC_UNISTD_003: ssize_t is a 64-bit signed integer",
                (sizeof(ssize_t) == sizeof(int64_t)) && ((ssize_t) -1 < 0));
     check_true("SRQ_LIBC_UNISTD_003: time_t and clock_t have 64 bits",

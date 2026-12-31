@@ -57,6 +57,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries. The console write system call.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: jet_thread_set_schedparam() and
+ * jet_thread_set_schedprio().
  */
 
 /*
@@ -339,6 +342,47 @@ static inline int32_t pok_sched_replenish(const pok_time_t* budget)
 {
     return pok_syscall1(POK_SYSCALL_THREAD_REPLENISH,
         (uintptr_t)budget);
+}
+#endif
+
+/* POK_SYSCALL_THREAD_SET_SCHEDPARAM: jet_thread_set_schedparam() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_SCHEDPARAM(
+    const pok_syscall_args_t* args)
+{
+    return jet_thread_set_schedparam(
+        (pok_thread_id_t)args->arg1,
+        (uint32_t)args->arg2,
+        (uint32_t)args->arg3);
+}
+#else
+static inline int32_t jet_thread_set_schedparam(pok_thread_id_t thread_id,
+    uint32_t priority,
+    uint32_t is_round_robin)
+{
+    return pok_syscall3(POK_SYSCALL_THREAD_SET_SCHEDPARAM,
+        (uintptr_t)thread_id,
+        (uintptr_t)priority,
+        (uintptr_t)is_round_robin);
+}
+#endif
+
+/* POK_SYSCALL_THREAD_SET_SCHEDPRIO: jet_thread_set_schedprio() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_SCHEDPRIO(
+    const pok_syscall_args_t* args)
+{
+    return jet_thread_set_schedprio(
+        (pok_thread_id_t)args->arg1,
+        (uint32_t)args->arg2);
+}
+#else
+static inline int32_t jet_thread_set_schedprio(pok_thread_id_t thread_id,
+    uint32_t priority)
+{
+    return pok_syscall2(POK_SYSCALL_THREAD_SET_SCHEDPRIO,
+        (uintptr_t)thread_id,
+        (uintptr_t)priority);
 }
 #endif
 

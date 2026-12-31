@@ -165,10 +165,11 @@
         </listitem>
       </varlistentry>
       <varlistentry>
-        <term>a 32-bit signed integer, a 32-bit unsigned integer</term>
+        <term>a 32-bit signed integer, a 32-bit unsigned integer, a pointer to
+        a 32-bit signed integer</term>
         <listitem>
-          <para><literal>int</literal>,
-          <literal>unsigned int</literal>.</para>
+          <para><literal>int</literal>, <literal>unsigned int</literal>,
+          <literal>int *</literal>.</para>
         </listitem>
       </varlistentry>
       <varlistentry>
@@ -284,6 +285,20 @@
         <listitem>
           <para>a pointer to a function that takes a <literal>void *</literal>
           and returns one.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>the scheduling parameters</term>
+        <listitem>
+          <para>a pointer to a <literal>struct sched_param</literal>, which
+          holds a priority.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>a process ID</term>
+        <listitem>
+          <para><literal>pid_t</literal>, a 32-bit signed integer that names a
+          process.</para>
         </listitem>
       </varlistentry>
       <varlistentry>
