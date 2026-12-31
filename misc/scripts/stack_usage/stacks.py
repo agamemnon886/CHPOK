@@ -32,7 +32,8 @@
 #                          and for each process
 #   hypervisor_stacks()    hv.elf: a stack for each CPU
 #   partition_stacks()     part.elf: that of the main process, and those of the
-#                          other processes and of the threads
+#                          other processes and of the threads; and what a signal
+#                          needs on top of one of them
 #
 # The sizes come from the sources: from macros of headers, and from the numbers
 # in the code that allocates a stack.
@@ -46,6 +47,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: the stacks of the threads of a
 # POSIX partition: the one that runs main(), and those of pthread_create().
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: signal_stacks().
 
 import os
 import re
@@ -65,7 +68,7 @@ from common import settings
 from stack_usage import calls
 from stack_usage import frame
 from stack_usage.frame import StackError
-from stack_usage.ways import ANYTHING, State
+from stack_usage.ways import ANYTHING, State, Step
 
 HELP = '''\
 Usage: misc/scripts/stack_usage/stack_usage.py uses this file; it isn't run by
@@ -215,6 +218,14 @@ MAIN_THREAD_SIZE = (r'The stack of the thread that runs main\(\) has (\d+) '
 # main(), and that of all others, which calls the function of the thread.
 MAIN_THREAD = ('jetos/libs/libc/pthread/pthread_main.c', 'main_thread')
 THREAD_ENTRY = ('jetos/libs/libc/pthread/pthread_create.c', 'thread_entry')
+
+# What the kernel puts on the stack of a thread that it interrupts for a signal:
+# it leaves the bytes of the macro free, in which the thread may have data, and
+# stores a jet_signal_context_t, 36 numbers of 8 bytes, at a multiple of 16.
+SIGNAL_HEADER = 'jetos/kernel/include/core/signal.h'
+SIGNAL_FREE = 'JET_SIGNAL_RED_ZONE'
+SIGNAL_CONTEXT = 36 * 8
+SIGNAL_ALIGNMENT = 15
 
 
 # ----------------------------------------------------------------------------
@@ -374,6 +385,26 @@ def thread_stacks(program, analysis):
     return stacks
 
 
+# Returns what a signal needs on top of the stack of the thread that it
+# interrupts, as a list: it is empty if no function of the partition can handle
+# one. Signals that interrupt such a function need the same again.
+def signal_stacks(program, analysis):
+    if len(program.from_partition) == 0:
+        return []
+    has_function = False
+    for call in program.from_partition:
+        if len(call.targets) > 0:
+            has_function = True
+    if not has_function:
+        return []
+    used = (value_of_macro(SIGNAL_HEADER, SIGNAL_FREE) + SIGNAL_CONTEXT
+            + SIGNAL_ALIGNMENT)
+    way = analysis.start_named(calls.SIGNAL_ENTRY, ANYTHING, used)
+    # start() takes these bytes for a return address.
+    way.steps[0] = Step('(what the kernel leaves free and stores)', used, None)
+    return [Stack('a signal, on top of a thread', None, way)]
+
+
 # Returns the stacks of a partition: that of the main process, those of the
 # threads, and one for each function of the partition's own code that another
 # process may start in. These are the functions whose address is taken, but that
@@ -395,6 +426,7 @@ def partition_stacks(path, program, analysis):
                             analysis.start(main_thread, ANYTHING,
                                            return_address)))
     stacks.extend(thread_stacks(program, analysis))
+    stacks.extend(signal_stacks(program, analysis))
 
     known = []
     for call in calls.calls_with_pointer(program):

@@ -23,17 +23,22 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the functions that handle signals.
  */
 
 /*
-	Test of the signals of POSIX, partition P1: the functions.
+	Test of the signals of POSIX, partition P1: the functions. Here are the
+	checks of the sets and of the waits for a signal; handlers.c has those
+	of sigaction(), interrupted.c what a signal does to a wait, faults.c the
+	mistakes that become signals, and service.c the part of the kernel.
 
 	main() has the priority 119 and blocks all signals, and so do the
 	threads A to E that it creates. They do what it tells them (signals.h),
 	and write what they have done into a log. Those with a lower priority
 	run when main() waits, those with a higher one at once. So the log shows
 	which thread gets a signal, and when. The process P is one of ARINC 653:
-	it can use the functions, but a signal never goes to it by itself.
+	it can use the functions, but no signal goes to it.
 
 	The error handler stops a thread that a signal wants to end, with the
 	whole partition. So the test can try all these signals. What happens
@@ -96,6 +101,10 @@ int main(void)
     test_pending();
     test_waiting();
     test_actions();
+    test_handlers();
+    test_interrupted();
+    test_faults();
+    test_service();
     while (now() < END) {
         settle();
     }

@@ -50,6 +50,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: msection_wq_del() leaves the queue
  * as it is if the kernel has already removed the thread. Before, it emptied the
  * queue then, and the threads that still waited in it were never woken.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: msection_leave() lets the kernel
+ * interrupt a thread for which a signal has come meanwhile.
  */
 
 /**
@@ -178,8 +181,9 @@ void msection_enter(msection_t* section)
  *
  * @description
  * Leaves an msection; reschedules if the thread has been killed meanwhile (it
- * is killed now) or someone waits on the section. On error the partition is
- * terminated (but can be restarted).
+ * is killed now), if a signal has come for it (the kernel interrupts it now) or
+ * if someone waits on the section. On error the partition is terminated (but can
+ * be restarted).
  *
  * @params
  * @table
@@ -206,9 +210,10 @@ void msection_enter(msection_t* section)
  * 1. Set @p tshd_current to @p{kshd.tshd + kshd.current_thread_id}.
  * 2. Set @p{section->owner} to @p{JET_THREAD_ID_NONE}.
  * 3. Decrement @p{tshd_current->msection_count}.
- * 4. If @p{tshd_current->msection_count} is equal to @p{0U} and
+ * 4. If @p{tshd_current->msection_count} is equal to @p{0U}, and
  *    @p{(tshd_current->thread_kernel_flags & THREAD_KERNEL_FLAG_KILLED)} is not
- *    equal to @p{0U}:
+ *    equal to @p{0U} or @p{tshd_current->signal_request} is not equal to
+ *    @p{0U}:
  *    1. Call @p jet_resched().
  * 5. Otherwise, if @p{(section->msection_kernel_flags &}
  *    @p{MSECTION_KERNEL_FLAG_RESCHED_AFTER_LEAVE)} is not equal to @p{0U}:
@@ -228,10 +233,11 @@ void msection_leave(msection_t* section)
     tshd_current->msection_count--;
 
     if((tshd_current->msection_count == 0U)
-        && ((tshd_current->thread_kernel_flags & THREAD_KERNEL_FLAG_KILLED)
-            != 0U))
+        && (((tshd_current->thread_kernel_flags & THREAD_KERNEL_FLAG_KILLED)
+             != 0U)
+            || (tshd_current->signal_request != 0U)))
     {
-        // Let us being killed.
+        // Let us being killed, or interrupted by a signal.
         (void) jet_resched();
     }
     else if((section->msection_kernel_flags

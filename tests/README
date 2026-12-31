@@ -399,17 +399,26 @@ threads Two partitions, one for each environment of config.xml. P1 is a POSIX
 
 signals Two POSIX partitions, with the signals of POSIX. The main() of P1 blocks
         all signals, and lets five threads and a process of ARINC 653 do the
-        steps of short texts, as in tests/sync: wait for a signal, send one,
-        change what they block, or end. The log shows which one gets a signal,
-        and when. The test checks each number, also those that no signal has;
-        what a thread blocks, also a new one; the order of pending signals with
-        the same number and with different ones, and that there is room for 32;
-        the time-outs, also one that ends while a thread of a higher priority
-        runs or in the moment in which the signal comes. An error handler stops
-        a thread that a signal wants to end: so the test tries all signals that
-        end a partition. P2 has none: SIGTERM starts it again, and SIGSTOP then
-        stops it for good. It tells P1 before that, which must not happen a
-        second time.
+        steps of short texts, as in tests/sync: wait for a signal or for
+        something else, send one, change what they block, or end. The log shows
+        which one gets a signal, and when. The test checks each number, also
+        those that no signal has; what a thread blocks, also a new one; the
+        order of pending signals with the same number and with different ones,
+        and that there is room for 32; the time-outs, also one that ends while a
+        thread of a higher priority runs or in the moment in which the signal
+        comes. It checks the functions that handle signals: which thread runs
+        one; what it blocks, with each flag of sigaction(); that the thread
+        then goes on with the same registers, errno and floating-point
+        environment, also if it was in malloc(); which services of POSIX fail
+        with EINTR and which go on; sigsuspend() and pause(). It makes mistakes
+        that become signals: a division by zero (x86_64), a wrong instruction,
+        and wrong addresses; without a function that handles them the health
+        monitor gets them. It checks the part of the kernel, too, also with
+        wrong stack pointers and contexts. An error handler stops a thread that
+        a signal wants to end: so the test tries all signals that end a
+        partition. P2 has none: SIGTERM starts it again, and SIGSTOP then stops
+        it for good. It tells P1 before that, which must not happen a second
+        time.
 
 sync    One POSIX partition, with the mutexes and semaphores of POSIX. main()
         lets six threads do the steps of short texts, such as "0lu": lock and

@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: a thread has a scheduling policy,
- * time slices with SCHED_RR, and signals that it blocks.
+ * time slices with SCHED_RR, and signals that it blocks or that interrupt it.
  */
 
 /*
@@ -192,6 +192,10 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *   signal.
  *   @traced_from{SRQ_LIBC_SIGNAL_022}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}: @p thread_entry() shall
+ *   let signals interrupt the thread before its function starts.
+ *   @traced_from{SRQ_LIBC_SIGNAL_024}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_01}: @p thread_entry() shall
@@ -210,6 +214,10 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *   of the element to @p{SIGNALS_ALL}, once, in the critical section
  *   @p{__libc_thread_section}.
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
+ * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}: Before it calls the
+ *   function of the thread, @p thread_entry() shall call
+ *   @p{__libc_signals_on()} once.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}
  *
  * @design
  * 1. Set @p self to the address of
@@ -218,19 +226,22 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_02}
  * 2. Call @p fesetenv() with the address of @p{self->environment}, and discard
  *    the result. @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_01}
- * 3. Call the function @p{self->start} with the argument @p{self->arg}, and
+ * 3. Call @p{__libc_signals_on()}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}
+ * 4. Call the function @p{self->start} with the argument @p{self->arg}, and
  *    discard the result. @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_02}
- * 4. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ * 5. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
- * 5. Set @p{self->blocked} to @p{SIGNALS_ALL}.
+ * 6. Set @p{self->blocked} to @p{SIGNALS_ALL}.
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
- * 6. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ * 7. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
- * 7. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
+ * 8. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
  *    1. Call @p pok_thread_stop(), and discard the result.
  *
  * @calls
  * - fesetenv()
+ * - `__libc_signals_on()`
  * - `self->start()` (indirect)
  * - msection_enter()
  * - msection_leave()
@@ -241,6 +252,7 @@ static void thread_entry(void)
     __libc_thread_t *self = &posix_config_threads[kshd.current_thread_id];
 
     (void) fesetenv(&self->environment);
+    __libc_signals_on();
     (void) self->start(self->arg);
     msection_enter(&__libc_thread_section);
     self->blocked = SIGNALS_ALL;

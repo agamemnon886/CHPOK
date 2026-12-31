@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: another signal can interrupt the
+ * thread that waits.
  */
 
 // sigwait(), sigwaitinfo() and sigtimedwait() of libc.
@@ -81,12 +84,17 @@
  *   and no such signal is pending, @p sigwait() shall return @p{EDEADLK}.
  *   @traced_from{SRQ_LIBC_SIGNAL_019}
  *   @traces_to{LLRQ_LIBC_SIGWAIT_SIGWAIT_01, LLRQ_LIBC_SIGWAIT_SIGWAIT_03}
+ * - @hlrid{HLRQ_LIBC_SIGWAIT_SIGWAIT_03}: If a function handles another signal
+ *   in the calling thread while it waits, @p sigwait() shall go on waiting.
+ *   @traced_from{SRQ_LIBC_SIGNAL_030}
+ *   @traces_to{LLRQ_LIBC_SIGWAIT_SIGWAIT_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SIGWAIT_SIGWAIT_01}: @p sigwait() shall call
- *   @p{__libc_signal_wait()} once with the set at @p{set}, without a time-out,
- *   and return its result.
- *   @traced_from{HLRQ_LIBC_SIGWAIT_SIGWAIT_01, HLRQ_LIBC_SIGWAIT_SIGWAIT_02}
+ *   @p{__libc_signal_wait()} once with the set at @p{set}, without a time-out
+ *   and without failing after another signal, and return its result.
+ *   @traced_from{HLRQ_LIBC_SIGWAIT_SIGWAIT_01, HLRQ_LIBC_SIGWAIT_SIGWAIT_02,
+ *     HLRQ_LIBC_SIGWAIT_SIGWAIT_03}
  * - @llrid{LLRQ_LIBC_SIGWAIT_SIGWAIT_02}: If this result is 0, @p sigwait()
  *   shall store @p si_signo of the signal at @p sig.
  *   @traced_from{HLRQ_LIBC_SIGWAIT_SIGWAIT_01}
@@ -95,8 +103,8 @@
  *   @traced_from{HLRQ_LIBC_SIGWAIT_SIGWAIT_02}
  *
  * @design
- * 1. Call @p{__libc_signal_wait()} with the arguments @p{*set}, @p NULL and the
- *    address of @p info, and store the result in @p error.
+ * 1. Call @p{__libc_signal_wait()} with the arguments @p{*set}, @p NULL, false
+ *    and the address of @p info, and store the result in @p error.
  *    @llrref{LLRQ_LIBC_SIGWAIT_SIGWAIT_01}
  * 2. If @p error is equal to @p{0}: @llrref{LLRQ_LIBC_SIGWAIT_SIGWAIT_02},
  *    @llrref{LLRQ_LIBC_SIGWAIT_SIGWAIT_03}
@@ -110,7 +118,7 @@
 int sigwait(const sigset_t *set, int *sig)
 {
     siginfo_t info;
-    const int error = __libc_signal_wait(*set, NULL, &info);
+    const int error = __libc_signal_wait(*set, NULL, false, &info);
 
     if (error == 0) {
         *sig = info.si_signo;
@@ -153,13 +161,19 @@ int sigwait(const sigset_t *set, int *sig)
  *   @p{EDEADLK} and return -1.
  *   @traced_from{SRQ_LIBC_SIGNAL_020, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SIGWAIT_SIGWAITINFO_01}
+ * - @hlrid{HLRQ_LIBC_SIGWAIT_SIGWAITINFO_03}: If a function handles another
+ *   signal in the calling thread while it waits, and the action of this signal
+ *   has not the flag @p{SA_RESTART}, @p sigwaitinfo() shall set @p errno to
+ *   @p{EINTR} and return -1.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SIGWAIT_SIGWAITINFO_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SIGWAIT_SIGWAITINFO_01}: @p sigwaitinfo() shall call
  *   @p sigtimedwait() once with @p{set}, @p info and no time-out, and return
  *   its result.
  *   @traced_from{HLRQ_LIBC_SIGWAIT_SIGWAITINFO_01,
- *     HLRQ_LIBC_SIGWAIT_SIGWAITINFO_02}
+ *     HLRQ_LIBC_SIGWAIT_SIGWAITINFO_02, HLRQ_LIBC_SIGWAIT_SIGWAITINFO_03}
  *
  * @design
  * 1. Return @p{sigtimedwait(set, info, NULL)}.
@@ -230,10 +244,17 @@ int sigwaitinfo(const sigset_t *set, siginfo_t *info)
  *   to @p{EDEADLK} and return -1.
  *   @traced_from{SRQ_LIBC_SIGNAL_021, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_05}
+ * - @hlrid{HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_06}: If a function handles another
+ *   signal in the calling thread while it waits, and the action of this signal
+ *   has not the flag @p{SA_RESTART}, @p sigtimedwait() shall set @p errno to
+ *   @p{EINTR} and return -1.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_01}: @p sigtimedwait() shall call
- *   @p{__libc_signal_wait()} once with the set at @p set and @p timeout.
+ *   @p{__libc_signal_wait()} once with the set at @p set and @p timeout,
+ *   letting it fail after another signal.
  *   @traced_from{HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_01,
  *     HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_04}
  * - @llrid{LLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_02}: If this returns 0,
@@ -250,11 +271,11 @@ int sigwaitinfo(const sigset_t *set, siginfo_t *info)
  *   @p sigtimedwait() shall set @p errno to it, store nothing at @p info and
  *   return -1.
  *   @traced_from{HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_03,
- *     HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_05}
+ *     HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_05, HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_06}
  *
  * @design
- * 1. Call @p{__libc_signal_wait()} with the arguments @p{*set}, @p timeout and
- *    the address of @p received, and store the result in @p error.
+ * 1. Call @p{__libc_signal_wait()} with the arguments @p{*set}, @p timeout,
+ *    true and the address of @p received, and store the result in @p error.
  *    @llrref{LLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_01}
  * 2. If @p error is equal to @p{0}: @llrref{LLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_02},
  *    @llrref{LLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_03}
@@ -279,7 +300,8 @@ int sigtimedwait(const sigset_t *set, siginfo_t *info,
                  const struct timespec *timeout)
 {
     siginfo_t received;
-    const int error = __libc_signal_wait(*set, timeout, &received);
+    const int error = __libc_signal_wait(*set, timeout, true,
+                                         &received);
     int result;
 
     if (error == 0) {

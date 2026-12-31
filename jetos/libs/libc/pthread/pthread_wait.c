@@ -26,7 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: a wait can have a limit of the
  * monotonic clock, and the signals use it, too: __libc_is_before(),
- * __libc_limit_after() and __libc_wake().
+ * __libc_limit_after() and __libc_wake(). A signal can end a wait:
+ * __libc_interrupt().
  */
 
 /*
@@ -554,6 +555,10 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  * The thread that wakes this one gives it what it has waited for. So nobody
  * else can take it before this thread runs.
  *
+ * A signal for the thread ends the wait, too. The caller leaves the critical
+ * section then, where a function of the application handles the signal, and may
+ * wait again with the same place among the waiting threads.
+ *
  * @params
  * @table
  * @row{waiting, unsigned int *, [in,out] The number of waiting threads that the
@@ -562,11 +567,13 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *   CLOCK_MONOTONIC.}
  * @row{limit, const struct timespec *, [in] The time of this clock at which the
  *   wait ends, or NULL for none.}
+ * @row{place, uint64_t *, [in,out] The place of the thread among those that
+ *   wait: the number of its wait. 0 for a new wait, which gets a number.}
  * @endtable
  *
- * @return 0 if it was woken; ETIMEDOUT if the time has come before; EINVAL if
- *         it is another clock; EDEADLK if the thread may not wait (the error
- *         handler).
+ * @return 0 if it was woken; ETIMEDOUT if the time has come before; EINTR if a
+ *         signal has come before; EINVAL if it is another clock; EDEADLK if the
+ *         thread may not wait (the error handler).
  *
  * @globals
  * @table
@@ -581,6 +588,7 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  * @locals
  * @table
  * @row{error, int32_t, The result of the wait}
+ * @row{id, const uint32_t, The ID of the calling thread}
  * @row{next_number, static uint64_t, The number of the next wait}
  * @row{self, __libc_thread_t *, What libc keeps for the calling thread}
  * @row{until, const pok_time_t, When the wait ends, as the kernel takes it}
@@ -588,13 +596,16 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}: If the calling thread may
- *   wait, @p{__libc_wait()} shall let it wait, outside the critical section of
- *   the threads, until another one wakes it for the object with the number
- *   @p waiting, and then return 0.
- *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_SEM_010, SRQ_LIBC_SIGNAL_019}
+ *   wait and no signal has come for it, @p{__libc_wait()} shall let it wait,
+ *   outside the critical section of the threads, until another one wakes it for
+ *   the object with the number @p waiting, and then return 0.
+ *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_SEM_010, SRQ_LIBC_SIGNAL_019,
+ *     SRQ_LIBC_SEM_017}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
- *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03}
+ *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03,
+ *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_06,
+ *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_07}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02}: If @p limit is not NULL and
  *   the clock @p clk_id reaches its time before another thread has woken the
  *   calling one, @p{__libc_wait()} shall end the wait and return @p{ETIMEDOUT}.
@@ -613,24 +624,32 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *   @traced_from{SRQ_LIBC_SEM_017}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05}: If a signal comes for the
+ *   calling thread before another thread has woken it, or has come before the
+ *   call, @p{__libc_wait()} shall end the wait and return @p{EINTR}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_024}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05,
+ *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_08}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}: @p{__libc_wait()} shall set
- *   @p waits_for of the calling thread to @p waiting and its @p wait_number to
- *   a number that is greater than that of each wait before, and increment the
- *   number at @p waiting, before the thread waits.
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}: If @p signal_request of the
+ *   calling thread is 0, @p{__libc_wait()} shall set @p waits_for of the thread
+ *   to @p waiting, its @p wait_number to the number at @p place and its
+ *   @p is_interrupted to false, and increment the number at @p waiting, before
+ *   the thread waits.
  *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
- * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02}: @p{__libc_wait()} shall call
- *   @p jet_msection_wait_until() once with the section
- *   @p{__libc_thread_section}, @p clk_id and the time that @p time_of() gives
- *   for @p limit, and return its result.
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02}: In this case,
+ *   @p{__libc_wait()} shall call @p jet_msection_wait_until() once with the
+ *   section @p{__libc_thread_section}, @p clk_id and the time that @p time_of()
+ *   gives for @p limit, and return its result unless a signal has ended the
+ *   wait.
  *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01,
  *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
  *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03,
  *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
  * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03}: If @p waits_for of the
- *   thread is NULL after the wait, @p{__libc_wait()} shall leave the number at
- *   @p waiting as it is.
+ *   thread is NULL after the wait and its @p is_interrupted is false,
+ *   @p{__libc_wait()} shall leave the number at @p waiting as it is.
  *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
  * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}: If @p waits_for of the
  *   thread is not NULL after the wait, @p{__libc_wait()} shall set it to NULL
@@ -638,52 +657,106 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
  *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03,
  *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05}: If @p signal_request of the
+ *   calling thread is not 0, @p{__libc_wait()} shall return @p{EINTR} without
+ *   waiting.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05}
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_06}: If the number at @p place is
+ *   0, @p{__libc_wait()} shall store a number there that is greater than that
+ *   of each wait before.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_07}: If the number at @p place is
+ *   not 0, @p{__libc_wait()} shall leave it as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_08}: If @p waits_for of the
+ *   thread is NULL after the wait and its @p is_interrupted is true,
+ *   @p{__libc_wait()} shall return @p{EINTR}.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05}
  *
  * @design
- * 1. Set @p self to the address of
- *    @p{posix_config_threads[kshd.current_thread_id]}.
+ * 1. Set @p id to @p{kshd.current_thread_id}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05}
+ * 2. Set @p self to the address of @p{posix_config_threads[id]}.
  *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
- * 2. Set @p until to @p{time_of(limit)}.
+ * 3. Set @p until to @p{time_of(limit)}.
  *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02}
- * 3. Set @p{self->waits_for} to @p waiting.
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
- * 4. Set @p{self->wait_number} to @p next_number.
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
- * 5. Increment @p next_number. @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
- * 6. Increment @p{*waiting}. @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
- * 7. Call @p jet_msection_wait_until() with the arguments the address of
- *    @p{__libc_thread_section}, @p clk_id and the address of @p until, and
- *    store the result in @p error.
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02}
- * 8. If @p{self->waits_for} is not NULL:
+ * 4. Set @p error to @p{EINTR}. @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05}
+ * 5. If @p{*place} is equal to @p{0U}:
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_06},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_07}
+ *    1. Set @p{*place} to @p next_number.
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_06}
+ *    2. Increment @p next_number.
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_06}
+ * 6. If @p{kshd.tshd[id].signal_request} is equal to @p{0U}:
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02},
  *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03},
- *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
- *    1. Set @p{self->waits_for} to @p NULL.
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_08}
+ *    1. Set @p{self->waits_for} to @p waiting.
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
+ *    2. Set @p{self->wait_number} to @p{*place}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
+ *    3. Set @p{self->is_interrupted} to false.
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
+ *    4. Increment @p{*waiting}. @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}
+ *    5. Call @p jet_msection_wait_until() with the arguments the address of
+ *       @p{__libc_thread_section}, @p clk_id and the address of @p until, and
+ *       store the result in @p error.
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02}
+ *    6. If @p{self->waits_for} is not NULL:
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03},
  *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
- *    2. Decrement @p{*waiting}. @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
- * 9. Return @p error. @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02}
+ *       1. Set @p{self->waits_for} to @p NULL.
+ *          @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
+ *       2. Decrement @p{*waiting}.
+ *          @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
+ *    7. Otherwise, if @p{self->is_interrupted} is true:
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03},
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_08}
+ *       1. Set @p error to @p{EINTR}.
+ *          @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_08}
+ * 7. Return @p error. @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_08}
  *
  * @calls
  * - time_of()
  * - lja_do_syscall()
  */
 int __libc_wait(unsigned int *waiting, clockid_t clk_id,
-                const struct timespec *limit)
+                const struct timespec *limit, uint64_t *place)
 {
-    static uint64_t next_number = 0U;
-    __libc_thread_t *self = &posix_config_threads[kshd.current_thread_id];
+    static uint64_t next_number = 1U;
+    const uint32_t id = kshd.current_thread_id;
+    __libc_thread_t *self = &posix_config_threads[id];
     const pok_time_t until = time_of(limit);
-    int32_t error;
+    int32_t error = EINTR;
 
-    self->waits_for = waiting;
-    self->wait_number = next_number;
-    next_number++;
-    (*waiting)++;
-    error = jet_msection_wait_until(&__libc_thread_section, clk_id, &until);
-    if (self->waits_for != NULL) {
-        // The wait has ended by itself, and nobody has given it anything.
-        self->waits_for = NULL;
-        (*waiting)--;
+    if (*place == 0U) {
+        *place = next_number;
+        next_number++;
+    }
+    // If a signal has come just before, the thread doesn't wait at all.
+    if (kshd.tshd[id].signal_request == 0U) {
+        self->waits_for = waiting;
+        self->wait_number = *place;
+        self->is_interrupted = false;
+        (*waiting)++;
+        error = jet_msection_wait_until(&__libc_thread_section, clk_id,
+                                        &until);
+        if (self->waits_for != NULL) {
+            // The wait has ended by itself, and nobody has given it anything.
+            self->waits_for = NULL;
+            (*waiting)--;
+        } else if (self->is_interrupted) {
+            error = EINTR;
+        } else {
+            // Another thread has given it what it has waited for.
+        }
     }
 
     return error;
@@ -763,6 +836,75 @@ bool __libc_wake(unsigned int *waiting, uint32_t id)
     (*waiting)--;
 
     return msection_notify(&__libc_thread_section, (pok_thread_id_t) id) == EOK;
+}
+
+/**
+ * @funcname __libc_interrupt
+ *
+ * @description
+ * Ends the wait of a thread for which a signal has come. If the thread doesn't
+ * wait, or if its time limit has just ended the wait, nothing happens: it takes
+ * the signal without that. Called in the critical section of the threads.
+ *
+ * @params
+ * @table
+ * @row{id, uint32_t, [in] The ID of the thread.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
+ *   thread}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{thread, __libc_thread_t *, What libc keeps for the thread}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01}: If the thread @p id
+ *   waits in @p{__libc_wait()}, @p{__libc_interrupt()} shall end its wait, so
+ *   that @p{__libc_wait()} returns @p{EINTR}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_024}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_02}: If the thread @p id
+ *   does not wait in @p{__libc_wait()}, @p{__libc_interrupt()} shall change
+ *   nothing.
+ *   @traced_from{SRQ_LIBC_SIGNAL_033}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01}: If @p waits_for of the
+ *   element @p id of @p{posix_config_threads} is not NULL,
+ *   @p{__libc_interrupt()} shall call @p{__libc_wake()} once with it and @p id,
+ *   and set @p is_interrupted of the element to the result.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_02}: If @p waits_for of this
+ *   element is NULL, @p{__libc_interrupt()} shall leave the element as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_02}
+ *
+ * @design
+ * 1. Set @p thread to the address of @p{posix_config_threads[id]}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01}
+ * 2. If @p{thread->waits_for} is not NULL:
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_02}
+ *    1. Set @p{thread->is_interrupted} to
+ *       @p{__libc_wake(thread->waits_for, id)}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01}
+ *
+ * @calls
+ * - `__libc_wake()`
+ */
+void __libc_interrupt(uint32_t id)
+{
+    __libc_thread_t *thread = &posix_config_threads[id];
+
+    if (thread->waits_for != NULL) {
+        // Not if its time limit has just ended the wait.
+        thread->is_interrupted = __libc_wake(thread->waits_for, id);
+    }
 }
 
 /**

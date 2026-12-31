@@ -26,7 +26,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the policy of a thread, the length
  * of a time slice, what a thread waits for and owns, the named semaphores, and
- * the signals that a thread blocks and waits for.
+ * the signals that a thread blocks, waits for and has handled.
  */
 
 /*
@@ -83,7 +83,7 @@ typedef struct {
     uint32_t created;
     /** What the thread waits for: the number of waiting threads that a mutex or
      * a semaphore has. NULL if it doesn't wait. */
-    const unsigned int *waits_for;
+    unsigned int *waits_for;
     /** Which wait it is: a thread that began to wait later has a greater
      * number. */
     uint64_t wait_number;
@@ -94,6 +94,11 @@ typedef struct {
     sigset_t awaited; /**< The signals for one of which it waits. */
     /** Where the thread that sends such a signal stores it. */
     siginfo_t *received;
+    bool is_interrupted; /**< Whether a signal has ended its last wait. */
+    uint32_t handled; /**< How many signals functions have handled in it. */
+    /** How many of these signals let a function that they interrupt fail: their
+     * actions don't have the flag SA_RESTART. */
+    uint32_t interruptions;
 } __libc_thread_t;
 
 /**

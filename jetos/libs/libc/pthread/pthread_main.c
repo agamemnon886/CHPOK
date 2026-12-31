@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the scheduling policy of the
- * thread that runs main().
+ * thread that runs main(), and signals that interrupt it.
  */
 
 /*
@@ -90,6 +90,10 @@
  *   mode @p{IDLE}, whatever @p main() returned.
  *   @traced_from{SRQ_LIBC_PTHREAD_004}
  *   @traces_to{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_03}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_04}: @p main_thread() shall let
+ *   signals interrupt the thread before @p main() starts.
+ *   @traced_from{SRQ_LIBC_SIGNAL_024}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_04}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_01}: @p main_thread() shall call
@@ -104,18 +108,24 @@
  *   @p{POK_PARTITION_MODE_IDLE}, again each time it returns, ignoring its
  *   result, and never return.
  *   @traced_from{HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_03}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_04}: Before it calls @p main(),
+ *   @p main_thread() shall call @p{__libc_signals_on()} once.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_04}
  *
  * @design
  * 1. Set @p{argv[0]} to @p NULL. @llrref{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_01}
- * 2. Call @p main() with the arguments @p 0 and @p argv, and discard the
+ * 2. Call @p{__libc_signals_on()}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_04}
+ * 3. Call @p main() with the arguments @p 0 and @p argv, and discard the
  *    result. @llrref{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_01}
- * 3. Call @p fflush() with the argument @p NULL, and discard the result.
+ * 4. Call @p fflush() with the argument @p NULL, and discard the result.
  *    @llrref{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_02}
- * 4. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_03}
+ * 5. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_03}
  *    1. Call @p pok_partition_set_mode_current() with the argument
  *       @p{POK_PARTITION_MODE_IDLE}, and discard the result.
  *
  * @calls
+ * - `__libc_signals_on()`
  * - main()
  * - fflush()
  * - pok_partition_set_mode_current()
@@ -124,6 +134,7 @@ static void main_thread(void)
 {
     char *argv[] = { NULL };
 
+    __libc_signals_on();
     (void) main(0, argv);
     (void) fflush(NULL);
     for (;;) {

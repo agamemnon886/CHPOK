@@ -26,7 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the clock of a time limit is an
  * argument of __libc_wait(), and the result of a function comes from
- * __libc_result(). sem_clockwait() and sem_destroy() are new.
+ * __libc_result(). sem_clockwait() and sem_destroy() are new. A signal can
+ * interrupt a thread that waits: try_semaphore().
  */
 
 /*
@@ -52,17 +53,21 @@
 #include <semaphore.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <time.h>
+#include <kernel_shared_data.h>
 #include <msection.h>
+#include <posix_config.h>
 #include "../pthread/pthread_internal.h"
 #include "semaphore_internal.h"
 
 /**
- * @funcname lock_semaphore
+ * @funcname try_semaphore
  *
  * @description
- * Locks a semaphore: the common part of sem_wait(), sem_trywait(),
- * sem_timedwait() and sem_clockwait().
+ * Locks a semaphore, or lets the calling thread wait until it has locked the
+ * semaphore, a time has come or a signal interrupts it. A function has handled
+ * this signal when try_semaphore() returns.
  *
  * @params
  * @table
@@ -71,12 +76,14 @@
  * @row{clk_id, clockid_t, [in] The clock of the limit.}
  * @row{limit, const struct timespec *, [in] The time of this clock at which the
  *   wait ends, or NULL for none.}
+ * @row{place, uint64_t *, [in,out] The place among the waiting threads, 0 at
+ *   first.}
  * @endtable
  *
  * @return 0; EINVAL if the object isn't a semaphore, or if the thread would
  *         have to wait and the clock or the time limit is none; EAGAIN if the
  *         value is 0 and the thread doesn't wait; EDEADLK if it may not wait;
- *         ETIMEDOUT if the time has come.
+ *         ETIMEDOUT if the time has come; EINTR if a signal has come before.
  *
  * @globals
  * @table
@@ -90,112 +97,116 @@
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}: If the value of the
- *   semaphore at @p sem is greater than 0, @p lock_semaphore() shall decrement
- *   it and return 0.
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}: If the value of the semaphore
+ *   at @p sem is greater than 0, @p try_semaphore() shall decrement it and
+ *   return 0.
  *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_SEM_011, SRQ_LIBC_SEM_012,
  *     SRQ_LIBC_SEM_017}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01,
- *     LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}: If the value of the
- *   semaphore is 0 and @p may_wait is true, @p lock_semaphore() shall wait
- *   until another thread unlocks the semaphore for the calling one, and then
- *   return 0.
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01,
+ *     LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02}: If the value of the semaphore
+ *   is 0 and @p may_wait is true, @p try_semaphore() shall wait until another
+ *   thread unlocks the semaphore for the calling one, and then return 0.
  *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_SEM_012, SRQ_LIBC_SEM_017}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05,
- *     LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}: If the clock @p clk_id
- *   reaches the time of @p limit before that, @p lock_semaphore() shall return
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05,
+ *     LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03}: If the clock @p clk_id
+ *   reaches the time of @p limit before that, @p try_semaphore() shall return
  *   @p{ETIMEDOUT}, and the semaphore is as before.
  *   @traced_from{SRQ_LIBC_SEM_012, SRQ_LIBC_SEM_017}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}: If the object at @p sem is
- *   not a semaphore, @p lock_semaphore() shall return @p{EINVAL}.
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04}: If the object at @p sem is
+ *   not a semaphore, @p try_semaphore() shall return @p{EINVAL}.
  *   @traced_from{SRQ_LIBC_SEM_010}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}: If the value of the
- *   semaphore is 0 and @p may_wait is false, @p lock_semaphore() shall return
- *   @p{EAGAIN}.
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}: If the value of the semaphore
+ *   is 0 and @p may_wait is false, @p try_semaphore() shall return @p{EAGAIN}.
  *   @traced_from{SRQ_LIBC_SEM_011}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}: If the calling thread would
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}: If the calling thread would
  *   have to wait, and the nanoseconds of @p limit are less than 0 or not less
- *   than 1000000000, @p lock_semaphore() shall return @p{EINVAL} without
+ *   than 1000000000, @p try_semaphore() shall return @p{EINVAL} without
  *   waiting.
  *   @traced_from{SRQ_LIBC_SEM_012, SRQ_LIBC_SEM_017}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07}: If the calling thread would
- *   have to wait and may not, @p lock_semaphore() shall return @p{EDEADLK}.
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07}: If the calling thread would
+ *   have to wait and may not, @p try_semaphore() shall return @p{EDEADLK}.
  *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_SEM_012, SRQ_LIBC_SEM_017}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
- * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_08}: If the calling thread would
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_08}: If the calling thread would
  *   have to wait, and @p clk_id is neither @p{CLOCK_REALTIME} nor
- *   @p{CLOCK_MONOTONIC}, @p lock_semaphore() shall return @p{EINVAL} without
+ *   @p{CLOCK_MONOTONIC}, @p try_semaphore() shall return @p{EINVAL} without
  *   waiting.
  *   @traced_from{SRQ_LIBC_SEM_017}
- *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_09}: If a signal comes for the
+ *   calling thread while it waits, @p try_semaphore() shall return @p{EINTR},
+ *   and the semaphore is as before.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}: If @p{__state} of @p sem is
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}: If @p{__state} of @p sem is
  *   @p{SEMAPHORE_VALID} and its @p{__value} is greater than 0,
- *   @p lock_semaphore() shall decrement @p{__value} and return 0.
- *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
- * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}: If @p{__state} of @p sem is
- *   not @p{SEMAPHORE_VALID}, @p lock_semaphore() shall return @p{EINVAL} and
+ *   @p try_semaphore() shall decrement @p{__value} and return 0.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02}: If @p{__state} of @p sem is
+ *   not @p{SEMAPHORE_VALID}, @p try_semaphore() shall return @p{EINVAL} and
  *   leave the object as it is.
- *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}
- * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}: If @p{__state} of @p sem is
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03}: If @p{__state} of @p sem is
  *   @p{SEMAPHORE_VALID}, its @p{__value} is 0 and @p may_wait is false,
- *   @p lock_semaphore() shall return @p{EAGAIN} and leave the semaphore as it
+ *   @p try_semaphore() shall return @p{EAGAIN} and leave the semaphore as it
  *   is.
- *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
- * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}: If @p{__state} of @p sem is
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04}: If @p{__state} of @p sem is
  *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true and
- *   @p{__libc_is_limit()} returns false for @p limit, @p lock_semaphore() shall
+ *   @p{__libc_is_limit()} returns false for @p limit, @p try_semaphore() shall
  *   return @p{EINVAL} without waiting.
- *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
- * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}: If @p{__state} of @p sem is
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}: If @p{__state} of @p sem is
  *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true and
- *   @p{__libc_is_limit()} returns true for @p limit, @p lock_semaphore() shall
+ *   @p{__libc_is_limit()} returns true for @p limit, @p try_semaphore() shall
  *   call @p{__libc_wait()} once with the address of its @p{__waiting},
- *   @p clk_id and @p limit, and return the result.
- *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02,
- *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03,
- *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07,
- *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_08}
- * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}: @p lock_semaphore() shall do
+ *   @p clk_id, @p limit and @p place, and return the result.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02,
+ *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03,
+ *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_07,
+ *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_08,
+ *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_09}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}: @p try_semaphore() shall do
  *   all this between one call of @p msection_enter() and one of
  *   @p msection_leave() with @p{__libc_thread_section}.
- *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01,
- *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01,
+ *     HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02}
  *
  * @design
- * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}
  * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
  * 3. If @p{sem->__state} is not equal to @p{SEMAPHORE_VALID}:
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02}
  *    1. Set @p error to @p{EINVAL}.
  * 4. Otherwise, if @p{sem->__value} is greater than @p{0U}:
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01}
  *    1. Decrement @p{sem->__value}.
  * 5. Otherwise, if @p may_wait is false:
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03}
  *    1. Set @p error to @p{EAGAIN}.
  * 6. Otherwise, if @p{__libc_is_limit(limit)} is false:
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04}
  *    1. Set @p error to @p{EINVAL}.
- * 7. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ * 7. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
  *    1. Call @p{__libc_wait()} with the arguments the address of
- *       @p{sem->__waiting}, @p clk_id and @p limit, and store the result in
- *       @p error.
+ *       @p{sem->__waiting}, @p clk_id, @p limit and @p place, and store the
+ *       result in @p error.
  * 8. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
- * 9. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04},
- *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_06}
+ * 9. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_03},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_04},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_05}
  *
  * @calls
  * - msection_enter()
@@ -203,8 +214,8 @@
  * - `__libc_wait()`
  * - msection_leave()
  */
-static int lock_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
-                          const struct timespec *limit)
+static int try_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
+                         const struct timespec *limit, uint64_t *place)
 {
     int error = 0;
 
@@ -219,9 +230,124 @@ static int lock_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
         error = EINVAL;
     } else {
         // The thread that unlocks the semaphore gives it to this one.
-        error = __libc_wait(&sem->__waiting, clk_id, limit);
+        error = __libc_wait(&sem->__waiting, clk_id, limit, place);
     }
     msection_leave(&__libc_thread_section);
+
+    return error;
+}
+
+/**
+ * @funcname lock_semaphore
+ *
+ * @description
+ * Locks a semaphore: the common part of sem_wait(), sem_trywait(),
+ * sem_timedwait() and sem_clockwait().
+ *
+ * If a signal interrupts the thread, it waits again after a function has
+ * handled the signal if the action of the signal has the flag SA_RESTART. This
+ * function also finds that no signal was handled: another thread may have taken
+ * it.
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [in,out] The semaphore.}
+ * @row{may_wait, bool, [in] Whether the thread waits if the value is 0.}
+ * @row{clk_id, clockid_t, [in] The clock of the limit.}
+ * @row{limit, const struct timespec *, [in] The time of this clock at which the
+ *   wait ends, or NULL for none.}
+ * @endtable
+ *
+ * @return The result of try_semaphore(). EINTR only if a function has handled a
+ *         signal without the flag SA_RESTART.
+ *
+ * @globals
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
+ *   thread}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{before, const uint32_t, How many such signals have interrupted the
+ *   thread before}
+ * @row{error, int, The number of the error, or 0}
+ * @row{place, uint64_t, The place among the waiting threads}
+ * @row{self, const __libc_thread_t *, What libc keeps for the calling thread}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}: @p lock_semaphore() shall
+ *   lock the semaphore at @p sem, or return an error, as @p try_semaphore()
+ *   does.
+ *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_SEM_011, SRQ_LIBC_SEM_012,
+ *     SRQ_LIBC_SEM_017}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}: If a function handles a
+ *   signal in the calling thread while it waits, and the action of the signal
+ *   has not the flag @p{SA_RESTART}, @p lock_semaphore() shall return
+ *   @p{EINTR}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}: If only signals whose
+ *   actions have the flag @p{SA_RESTART} interrupt the calling thread,
+ *   @p lock_semaphore() shall let it wait again after they were handled, with
+ *   the same place among the waiting threads and until the same time.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}: @p lock_semaphore() shall
+ *   call @p try_semaphore() with @p sem, @p may_wait, @p clk_id, @p limit and
+ *   the address of a number that is 0 at first, and return its last result.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}: If @p try_semaphore()
+ *   returns @p{EINTR}, and @p interruptions of the calling thread is another
+ *   number than at the start, @p lock_semaphore() shall return @p{EINTR}.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}: If @p try_semaphore()
+ *   returns @p{EINTR}, and @p interruptions of the calling thread is the same
+ *   as at the start, @p lock_semaphore() shall call it again with the same
+ *   arguments.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ *
+ * @design
+ * 1. Set @p self to the address of
+ *    @p{posix_config_threads[kshd.current_thread_id]}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ * 2. Set @p before to @p{self->interruptions}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ * 3. Set @p place to @p{0U}. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ * 4. Repeat the following while @p error is equal to @p{EINTR} and
+ *    @p{self->interruptions} is equal to @p before (at least once):
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ *    1. Call @p try_semaphore() with the arguments @p sem, @p may_wait,
+ *       @p clk_id, @p limit and the address of @p place, and store the result
+ *       in @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ * 5. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ *
+ * @calls
+ * - try_semaphore()
+ */
+static int lock_semaphore(sem_t *sem, bool may_wait, clockid_t clk_id,
+                          const struct timespec *limit)
+{
+    const __libc_thread_t *self =
+        &posix_config_threads[kshd.current_thread_id];
+    const uint32_t before = self->interruptions;
+    uint64_t place = 0U;
+    int error;
+
+    // The function that handles a signal has run when try_semaphore() returns.
+    do {
+        error = try_semaphore(sem, may_wait, clk_id, limit, &place);
+    } while ((error == EINTR) && (self->interruptions == before));
 
     return error;
 }
@@ -487,7 +613,8 @@ int sem_destroy(sem_t *sem)
  * @endtable
  *
  * @return 0; -1 if there is an error, with its number in errno: EINVAL if the
- *         object isn't a semaphore, EDEADLK if the thread may not wait.
+ *         object isn't a semaphore, EINTR if a function has handled a signal
+ *         without the flag SA_RESTART, EDEADLK if the thread may not wait.
  *
  * @globals
  * None.
@@ -515,6 +642,12 @@ int sem_destroy(sem_t *sem)
  *   @p{errno}.
  *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_05}: If a function handles a signal in
+ *   the calling thread while it waits, and the action of the signal has not the
+ *   flag @p{SA_RESTART}, @p sem_wait() shall return -1 and store @p{EINTR} in
+ *   @p{errno}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}: @p sem_wait() shall call
@@ -522,7 +655,7 @@ int sem_destroy(sem_t *sem)
  *   and return the result of @p{__libc_result()} for its result.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_01,
  *     HLRQ_LIBC_SEMAPHORE_SEM_WAIT_02, HLRQ_LIBC_SEMAPHORE_SEM_WAIT_03,
- *     HLRQ_LIBC_SEMAPHORE_SEM_WAIT_04}
+ *     HLRQ_LIBC_SEMAPHORE_SEM_WAIT_04, HLRQ_LIBC_SEMAPHORE_SEM_WAIT_05}
  *
  * @design
  * 1. Return
@@ -614,7 +747,8 @@ int sem_trywait(sem_t *sem)
  * @return 0; -1 if there is an error, with its number in errno: ETIMEDOUT if
  *         the time has come before the thread got the semaphore, EINVAL if the
  *         object isn't a semaphore, or if the thread would have to wait and the
- *         nanoseconds of the time are wrong, EDEADLK if it may not wait.
+ *         nanoseconds of the time are wrong, EINTR if a function has handled
+ *         a signal without the flag SA_RESTART, EDEADLK if it may not wait.
  *
  * @globals
  * None.
@@ -655,6 +789,12 @@ int sem_trywait(sem_t *sem)
  *   @p{EDEADLK} in @p{errno}.
  *   @traced_from{SRQ_LIBC_SEM_012, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_07}: If a function handles a
+ *   signal in the calling thread while it waits, and the action of the signal
+ *   has not the flag @p{SA_RESTART}, @p sem_timedwait() shall return -1 and
+ *   store @p{EINTR} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}: @p sem_timedwait() shall call
@@ -665,7 +805,8 @@ int sem_trywait(sem_t *sem)
  *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_03,
  *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_04,
  *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_05,
- *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_06}
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_06,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_07}
  *
  * @design
  * 1. Return
@@ -701,7 +842,8 @@ int sem_timedwait(sem_t *sem, const struct timespec *abstime)
  *         the time has come before the thread got the semaphore, EINVAL if the
  *         object isn't a semaphore, or if the thread would have to wait and the
  *         clock is another one or the nanoseconds of the time are wrong,
- *         EDEADLK if it may not wait.
+ *         EINTR if a function has handled a signal without the flag
+ *         SA_RESTART, EDEADLK if it may not wait.
  *
  * @globals
  * None.
@@ -747,6 +889,12 @@ int sem_timedwait(sem_t *sem, const struct timespec *abstime)
  *   @p{EDEADLK} in @p{errno}.
  *   @traced_from{SRQ_LIBC_SEM_017, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_08}: If a function handles a
+ *   signal in the calling thread while it waits, and the action of the signal
+ *   has not the flag @p{SA_RESTART}, @p sem_clockwait() shall return -1 and
+ *   store @p{EINTR} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_01}: @p sem_clockwait() shall call
@@ -758,7 +906,8 @@ int sem_timedwait(sem_t *sem, const struct timespec *abstime)
  *     HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_04,
  *     HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_05,
  *     HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_06,
- *     HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_07}
+ *     HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_07,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_08}
  *
  * @design
  * 1. Return @p{__libc_result(lock_semaphore(sem, true, clock_id, abstime))}.

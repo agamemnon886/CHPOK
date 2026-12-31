@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: functions of the application can
+ * handle signals (sigaction.c): request_handlers(), __libc_signal_suspend() and
+ * what they need. discard_signals() and end_partition() have new names.
  */
 
 /*
@@ -66,8 +70,14 @@
 static siginfo_t pending_signals[SIGQUEUE_MAX];
 static uint32_t pending_n;
 
+sigset_t __libc_signals_caught;
+sigset_t __libc_signals_ignored = SIGNALS_IGNORED;
+
 // How many threads wait for a signal. Its address stands for all signals.
 static unsigned int awaiting;
+
+// How many threads wait until a function has handled a signal in them.
+static unsigned int suspended;
 
 /**
  * @funcname unblocked_signals
@@ -328,7 +338,7 @@ static bool give_signal(const siginfo_t *info)
 }
 
 /**
- * @funcname discard_signals
+ * @funcname __libc_signal_discard
  *
  * @description
  * Removes pending signals, which have no effect then.
@@ -347,24 +357,25 @@ static bool give_signal(const siginfo_t *info)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_SIGNAL_DISCARD_SIGNALS_01}: @p discard_signals() shall
- *   remove all pending signals of @p set.
- *   @traced_from{SRQ_LIBC_SIGNAL_018}
- *   @traces_to{LLRQ_LIBC_SIGNAL_DISCARD_SIGNALS_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_DISCARD_01}:
+ *   @p{__libc_signal_discard()} shall remove all pending signals of @p set.
+ *   @traced_from{SRQ_LIBC_SIGNAL_018, SRQ_LIBC_SIGNAL_027}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_DISCARD_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SIGNAL_DISCARD_SIGNALS_01}: @p discard_signals() shall
- *   call @p{__libc_signal_take()} with @p set until it returns false.
- *   @traced_from{HLRQ_LIBC_SIGNAL_DISCARD_SIGNALS_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_DISCARD_01}:
+ *   @p{__libc_signal_discard()} shall call @p{__libc_signal_take()} with @p set
+ *   until it returns false.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_DISCARD_01}
  *
  * @design
  * 1. While @p{__libc_signal_take(set, &info)} is true, repeat.
- *    @llrref{LLRQ_LIBC_SIGNAL_DISCARD_SIGNALS_01}
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_DISCARD_01}
  *
  * @calls
  * - `__libc_signal_take()`
  */
-static void discard_signals(sigset_t set)
+void __libc_signal_discard(sigset_t set)
 {
     siginfo_t info;
 
@@ -374,7 +385,7 @@ static void discard_signals(sigset_t set)
 }
 
 /**
- * @funcname end_partition
+ * @funcname __libc_signal_end
  *
  * @description
  * Does what a signal does by default that ends or stops the partition. It never
@@ -404,57 +415,57 @@ static void discard_signals(sigset_t set)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_SIGNAL_END_PARTITION_01}: If @p signo is not SIGSTOP,
- *   SIGTSTP, SIGTTIN or SIGTTOU, @p end_partition() shall report an application
- *   error with the message @p{Signal}, a space and the number of the signal
- *   with two digits.
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}: If @p signo is not SIGSTOP,
+ *   SIGTSTP, SIGTTIN or SIGTTOU, @p{__libc_signal_end()} shall report an
+ *   application error with the message @p{Signal}, a space and the number of
+ *   the signal with two digits.
  *   @traced_from{SRQ_LIBC_SIGNAL_015}
- *   @traces_to{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
- * - @hlrid{HLRQ_LIBC_SIGNAL_END_PARTITION_02}: If @p signo is SIGSTOP, SIGTSTP,
- *   SIGTTIN or SIGTTOU, or if the health monitor lets the thread go on after
- *   the application error, @p end_partition() shall set the partition to the
- *   IDLE mode.
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02}: If @p signo is SIGSTOP,
+ *   SIGTSTP, SIGTTIN or SIGTTOU, or if the health monitor lets the thread go on
+ *   after the application error, @p{__libc_signal_end()} shall set the
+ *   partition to the IDLE mode.
  *   @traced_from{SRQ_LIBC_SIGNAL_015, SRQ_LIBC_SIGNAL_016}
- *   @traces_to{LLRQ_LIBC_SIGNAL_END_PARTITION_02,
- *     LLRQ_LIBC_SIGNAL_END_PARTITION_03}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02,
+ *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_03}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SIGNAL_END_PARTITION_01}: If @p signo is not in
- *   @p{SIGNALS_STOPPING}, @p end_partition() shall call
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}: If @p signo is not in
+ *   @p{SIGNALS_STOPPING}, @p{__libc_signal_end()} shall call
  *   @p pok_error_raise_application_error() once with @p{"Signal "}, the two
  *   digits of @p signo, and the length of this text without its null byte.
- *   @traced_from{HLRQ_LIBC_SIGNAL_END_PARTITION_01}
- * - @llrid{LLRQ_LIBC_SIGNAL_END_PARTITION_02}: If @p signo is in
- *   @p{SIGNALS_STOPPING}, @p end_partition() shall not report an error.
- *   @traced_from{HLRQ_LIBC_SIGNAL_END_PARTITION_02}
- * - @llrid{LLRQ_LIBC_SIGNAL_END_PARTITION_03}: After that, @p end_partition()
- *   shall call @p pok_partition_set_mode_current() with
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02}: If @p signo is in
+ *   @p{SIGNALS_STOPPING}, @p{__libc_signal_end()} shall not report an error.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_03}: After that,
+ *   @p{__libc_signal_end()} shall call @p pok_partition_set_mode_current() with
  *   @p{POK_PARTITION_MODE_IDLE}, again each time it returns, ignoring its
  *   result, and never return.
- *   @traced_from{HLRQ_LIBC_SIGNAL_END_PARTITION_02}
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02}
  *
  * @design
  * 1. Set @p digits to @p{"0123456789"}.
- *    @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
  * 2. Set @p message to @p{"Signal 00"}.
- *    @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
  * 3. Set @p length to @p{strlen(message)}.
- *    @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
  * 4. Set @p number to @p{(unsigned int) signo}.
- *    @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
  * 5. If @p{SIGNAL_SET(signo) & SIGNALS_STOPPING} is equal to @p{0U}:
- *    @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01},
- *    @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_02}
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02}
  *    1. Set @p{message[length - 2U]} to
  *       @p{digits[number / PTHREAD_DECIMAL_BASE]}.
- *       @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
  *    2. Set @p{message[length - 1U]} to
  *       @p{digits[number % PTHREAD_DECIMAL_BASE]}.
- *       @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
  *    3. Call @p pok_error_raise_application_error() with the arguments
  *       @p message and @p length, and discard the result.
- *       @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_01}
- * 6. Repeat forever: @llrref{LLRQ_LIBC_SIGNAL_END_PARTITION_03}
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01}
+ * 6. Repeat forever: @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_03}
  *    1. Call @p pok_partition_set_mode_current() with the argument
  *       @p{POK_PARTITION_MODE_IDLE}, and discard the result.
  *
@@ -463,7 +474,7 @@ static void discard_signals(sigset_t set)
  * - pok_error_raise_application_error()
  * - pok_partition_set_mode_current()
  */
-static void end_partition(int signo)
+void __libc_signal_end(int signo)
 {
     static const char digits[] = "0123456789";
     char message[] = "Signal 00";
@@ -735,16 +746,17 @@ bool __libc_signal_take(sigset_t set, siginfo_t *info)
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_03}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04}: If @p si_signo of @p info
  *   is in @p{SIGNALS_STOPPING}, @p{__libc_signal_send()} shall call
- *   @p discard_signals() once with the set of @p{SIGCONT} before
+ *   @p{__libc_signal_discard()} once with the set of @p{SIGCONT} before
  *   @p give_signal().
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05}: If @p si_signo of @p info
- *   is @p{SIGCONT}, @p{__libc_signal_send()} shall call @p discard_signals()
- *   once with @p{SIGNALS_STOPPING} before @p give_signal().
+ *   is @p{SIGCONT}, @p{__libc_signal_send()} shall call
+ *   @p{__libc_signal_discard()} once with @p{SIGNALS_STOPPING} before
+ *   @p give_signal().
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06}: If @p si_signo of @p info
  *   is neither in @p{SIGNALS_STOPPING} nor @p{SIGCONT},
- *   @p{__libc_signal_send()} shall not call @p discard_signals().
+ *   @p{__libc_signal_send()} shall not call @p{__libc_signal_discard()}.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02}
  *
  * @design
@@ -755,13 +767,14 @@ bool __libc_signal_take(sigset_t set, siginfo_t *info)
  * 3. If @p{set & SIGNALS_STOPPING} is not equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06}
- *    1. Call @p discard_signals() with the argument @p{SIGNAL_SET(SIGCONT)}.
+ *    1. Call @p{__libc_signal_discard()} with the argument
+ *       @p{SIGNAL_SET(SIGCONT)}.
  *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04}
  * 4. Otherwise, if @p{info->si_signo} is equal to @p{SIGCONT}:
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06}
- *    1. Call @p discard_signals() with the argument @p{SIGNALS_STOPPING}.
- *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05}
+ *    1. Call @p{__libc_signal_discard()} with the argument
+ *       @p{SIGNALS_STOPPING}. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05}
  * 5. If @p{give_signal(info)} is false:
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_01},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02},
@@ -777,7 +790,7 @@ bool __libc_signal_take(sigset_t set, siginfo_t *info)
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_03}
  *
  * @calls
- * - discard_signals()
+ * - `__libc_signal_discard()`
  * - give_signal()
  */
 int __libc_signal_send(const siginfo_t *info)
@@ -786,9 +799,9 @@ int __libc_signal_send(const siginfo_t *info)
     int error = 0;
 
     if ((set & SIGNALS_STOPPING) != 0U) {
-        discard_signals(SIGNAL_SET(SIGCONT));
+        __libc_signal_discard(SIGNAL_SET(SIGCONT));
     } else if (info->si_signo == SIGCONT) {
-        discard_signals(SIGNALS_STOPPING);
+        __libc_signal_discard(SIGNALS_STOPPING);
     } else {
         // It has nothing to do with stopping.
     }
@@ -806,22 +819,30 @@ int __libc_signal_send(const siginfo_t *info)
 }
 
 /**
- * @funcname __libc_signal_wait
+ * @funcname await_signal
  *
  * @description
- * Takes a pending signal of a set, or waits until another thread sends one. The
- * thread that sends it stores it for this one.
+ * Takes a pending signal of a set, or waits until another thread sends one, a
+ * time has come, or a signal that is not in the set interrupts the thread. The
+ * thread that sends the signal stores it for this one. If another signal has
+ * interrupted the thread, a function has handled it when await_signal()
+ * returns.
  *
  * @params
  * @table
- * @row{set, sigset_t, [in] The set. SIGKILL and SIGSTOP in it have no effect.}
- * @row{timeout, const struct timespec *, [in] How long the thread waits at
- *   most, or NULL if there is no limit.}
+ * @row{awaited, sigset_t, [in] The set, without SIGKILL and SIGSTOP.}
+ * @row{timeout, const struct timespec *, [in] The time-out of the caller: only
+ *   whether it is one counts.}
+ * @row{limit, const struct timespec *, [in] When the wait ends
+ *   (CLOCK_MONOTONIC), or NULL if there is no limit.}
+ * @row{place, uint64_t *, [in,out] The place among the waiting threads, 0 at
+ *   first.}
  * @row{info, siginfo_t *, [out] Where the signal is stored.}
  * @endtable
  *
- * @return 0; ETIMEDOUT if none has come in time; EINVAL if the time-out isn't
- *         one; EDEADLK if the thread may not wait (the error handler).
+ * @return 0; ETIMEDOUT if none has come in time; EINTR if another signal has
+ *         interrupted the thread; EINVAL if the time-out isn't one; EDEADLK if
+ *         the thread may not wait (the error handler).
  *
  * @globals
  * @table
@@ -836,115 +857,103 @@ int __libc_signal_send(const siginfo_t *info)
  *
  * @locals
  * @table
- * @row{awaited, const sigset_t, The signals for which the thread can wait}
  * @row{error, int, The error number, or 0}
- * @row{limit, struct timespec, When the wait ends}
  * @row{self, __libc_thread_t *, What libc keeps for the calling thread}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01}: If a signal of @p set other
- *   than SIGKILL and SIGSTOP is pending, @p{__libc_signal_wait()} shall take it
- *   as @p{__libc_signal_take()} does, and return 0.
+ * - @hlrid{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01}: If a signal of @p awaited is
+ *   pending, @p await_signal() shall take it as @p{__libc_signal_take()} does,
+ *   and return 0.
  *   @traced_from{SRQ_LIBC_SIGNAL_019}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05}
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}: If no such signal is
- *   pending, @p{__libc_signal_wait()} shall let the calling thread wait until
- *   another one sends such a signal, store it at @p info and return 0.
+ *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01,
+ *     LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02}: If no signal of @p awaited is
+ *   pending, @p await_signal() shall let the calling thread wait until another
+ *   one sends such a signal, store it at @p info and return 0.
  *   @traced_from{SRQ_LIBC_SIGNAL_019}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05}
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}: If no such signal is
- *   pending, and none is sent within the time at @p timeout, measured by the
- *   clock @p{CLOCK_MONOTONIC}, @p{__libc_signal_wait()} shall return
- *   @p{ETIMEDOUT}.
+ *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03,
+ *     LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}: If the time @p limit comes before
+ *   that, @p await_signal() shall return @p{ETIMEDOUT}.
  *   @traced_from{SRQ_LIBC_SIGNAL_021}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}: If no such signal is
+ *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}: If no signal of @p awaited is
  *   pending, and the nanoseconds at @p timeout are negative or 1000000000 or
- *   more, @p{__libc_signal_wait()} shall return @p{EINVAL} without waiting.
+ *   more, @p await_signal() shall return @p{EINVAL} without waiting.
  *   @traced_from{SRQ_LIBC_SIGNAL_021}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05}: If no such signal is
- *   pending, and the calling thread may not wait, @p{__libc_signal_wait()}
- *   shall return @p{EDEADLK}.
+ *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05}: If no signal of @p awaited is
+ *   pending, and the calling thread may not wait, @p await_signal() shall
+ *   return @p{EDEADLK}.
  *   @traced_from{SRQ_LIBC_SIGNAL_019}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_06}: If another signal interrupts the
+ *   calling thread while it waits, @p await_signal() shall return @p{EINTR}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_SIGNAL_030}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01}: @p{__libc_signal_wait()}
- *   shall only use the signals of @p set that are in @p{SIGNALS_BLOCKABLE}.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01,
- *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}: If @p{__libc_signal_take()}
- *   returns true for them and @p info, @p{__libc_signal_wait()} shall return 0
+ * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01}: If @p{__libc_signal_take()}
+ *   returns true for @p awaited and @p info, @p await_signal() shall return 0
  *   without waiting.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}: If it returns false and
- *   @p{__libc_is_limit()} returns false for @p timeout,
- *   @p{__libc_signal_wait()} shall return @p{EINVAL} without waiting.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}: If it returns false and
- *   @p{__libc_is_limit()} returns true for @p timeout, @p{__libc_signal_wait()}
- *   shall set @p awaited of the element of @p{posix_config_threads} for the
- *   calling thread to them and its @p received to @p info, call
- *   @p{__libc_wait()} once with the address of @p awaiting, @p{CLOCK_MONOTONIC}
- *   and the result of @p{__libc_limit_after()} for @p timeout, and return the
- *   result.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02,
- *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03,
- *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05}: @p{__libc_signal_wait()}
- *   shall do all this in the critical section @p{__libc_thread_section}.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01,
- *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ *   @traced_from{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02}: If it returns false and
+ *   @p{__libc_is_limit()} returns false for @p timeout, @p await_signal() shall
+ *   return @p{EINVAL} without waiting.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}
+ * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}: If it returns false and
+ *   @p{__libc_is_limit()} returns true for @p timeout, @p await_signal() shall
+ *   set @p awaited of the element of @p{posix_config_threads} for the calling
+ *   thread to @p awaited and its @p received to @p info, call @p{__libc_wait()}
+ *   once with the address of @p{awaiting}, @p{CLOCK_MONOTONIC}, @p limit and
+ *   @p place, and return the result.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02,
+ *     HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03, HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05,
+ *     HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_06}
+ * - @llrid{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}: @p await_signal() shall do all
+ *   this in the critical section @p{__libc_thread_section}.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01,
+ *     HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02}
  *
  * @design
  * 1. Set @p self to the address of
  *    @p{posix_config_threads[kshd.current_thread_id]}.
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
- * 2. Set @p awaited to @p{set & SIGNALS_BLOCKABLE}.
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01}
- * 3. Set @p error to @p 0. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
- * 4. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05}
- * 5. If @p{__libc_signal_take(awaited, info)} is false:
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02},
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03},
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
+ * 2. Set @p error to @p 0. @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01}
+ * 3. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}
+ * 4. If @p{__libc_signal_take(awaited, info)} is false:
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
  *    1. If @p{__libc_is_limit(timeout)} is false:
- *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}
+ *       @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02}
  *       1. Set @p error to @p{EINVAL}.
- *    2. Otherwise: @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ *    2. Otherwise: @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
  *       1. Set @p{self->awaited} to @p awaited.
  *       2. Set @p{self->received} to @p info.
  *       3. Call @p{__libc_wait()} with the arguments the address of
- *          @p awaiting, @p{CLOCK_MONOTONIC} and
- *          @p{__libc_limit_after(timeout, &limit)}, and store the result in
- *          @p error.
- * 6. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05}
- * 7. Return @p error. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02},
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03},
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ *          @p{awaiting}, @p{CLOCK_MONOTONIC}, @p limit and @p place, and store
+ *          the result in @p error.
+ * 5. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04}
+ * 6. Return @p error. @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03}
  *
  * @calls
  * - msection_enter()
  * - `__libc_signal_take()`
  * - `__libc_is_limit()`
  * - `__libc_wait()`
- * - `__libc_limit_after()`
  * - msection_leave()
  */
-int __libc_signal_wait(sigset_t set, const struct timespec *timeout,
-                       siginfo_t *info)
+static int await_signal(sigset_t awaited, const struct timespec *timeout,
+                        const struct timespec *limit, uint64_t *place,
+                        siginfo_t *info)
 {
     __libc_thread_t *self = &posix_config_threads[kshd.current_thread_id];
-    const sigset_t awaited = set & SIGNALS_BLOCKABLE;
-    struct timespec limit;
     int error = 0;
 
     msection_enter(&__libc_thread_section);
@@ -955,8 +964,7 @@ int __libc_signal_wait(sigset_t set, const struct timespec *timeout,
             // The thread that sends the signal stores it for this one.
             self->awaited = awaited;
             self->received = info;
-            error = __libc_wait(&awaiting, CLOCK_MONOTONIC,
-                                __libc_limit_after(timeout, &limit));
+            error = __libc_wait(&awaiting, CLOCK_MONOTONIC, limit, place);
         }
     }
     msection_leave(&__libc_thread_section);
@@ -965,107 +973,856 @@ int __libc_signal_wait(sigset_t set, const struct timespec *timeout,
 }
 
 /**
+ * @funcname __libc_signal_wait
+ *
+ * @description
+ * Takes a pending signal of a set, or waits until another thread sends one: the
+ * common part of sigwait(), sigwaitinfo() and sigtimedwait().
+ *
+ * Another signal, which is not in the set, can interrupt the thread. After a
+ * function has handled it, the thread waits again until the same time, unless
+ * the caller wants to know of it and the action of the signal has not the flag
+ * SA_RESTART.
+ *
+ * @params
+ * @table
+ * @row{set, sigset_t, [in] The set. SIGKILL and SIGSTOP in it have no effect.}
+ * @row{timeout, const struct timespec *, [in] How long the thread waits at
+ *   most, or NULL if there is no limit.}
+ * @row{may_fail, bool, [in] Whether a signal without the flag SA_RESTART lets
+ *   the function fail.}
+ * @row{info, siginfo_t *, [out] Where the signal is stored.}
+ * @endtable
+ *
+ * @return 0; ETIMEDOUT if none has come in time; EINTR if a function has
+ *         handled another signal, only if @p may_fail is true; EINVAL if the
+ *         time-out isn't one; EDEADLK if the thread may not wait (the error
+ *         handler).
+ *
+ * @globals
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
+ *   thread}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{before, const uint32_t, How many signals without the flag SA_RESTART
+ *   have interrupted the thread before}
+ * @row{error, int, The error number, or 0}
+ * @row{limit, struct timespec, When the wait ends}
+ * @row{place, uint64_t, The place among the waiting threads}
+ * @row{self, const __libc_thread_t *, What libc keeps for the calling thread}
+ * @row{until, const struct timespec *, The address of limit, or NULL if there
+ *   is no limit}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01}: If a signal of @p set other
+ *   than SIGKILL and SIGSTOP is pending, or as soon as another thread sends
+ *   one, @p{__libc_signal_wait()} shall take it, store it at @p info and return
+ *   0.
+ *   @traced_from{SRQ_LIBC_SIGNAL_019}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01,
+ *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}: If none is sent within the
+ *   time at @p timeout, measured by the clock @p{CLOCK_MONOTONIC},
+ *   @p{__libc_signal_wait()} shall return @p{ETIMEDOUT}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_021}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}: If a function handles
+ *   another signal in the calling thread while it waits, the action of this
+ *   signal has not the flag @p{SA_RESTART}, and @p may_fail is true,
+ *   @p{__libc_signal_wait()} shall return @p{EINTR}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}: If @p may_fail is false, or
+ *   all signals that interrupt the calling thread have the flag @p{SA_RESTART},
+ *   @p{__libc_signal_wait()} shall let the thread wait again after a function
+ *   has handled such a signal, with the same place among the waiting threads
+ *   and until the same time.
+ *   @traced_from{SRQ_LIBC_SIGNAL_029, SRQ_LIBC_SIGNAL_030}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01}: @p{__libc_signal_wait()}
+ *   shall only use the signals of @p set that are in @p{SIGNALS_BLOCKABLE}.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}: @p{__libc_signal_wait()}
+ *   shall call @p await_signal() with these signals, @p timeout, the time that
+ *   @p{__libc_limit_after()} has given for @p timeout once at the start, the
+ *   address of a number that is 0 at first, and @p info, and return its last
+ *   result.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01,
+ *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}: If @p await_signal()
+ *   returns @p{EINTR}, @p may_fail is true, and @p interruptions of the calling
+ *   thread is another number than at the start, @p{__libc_signal_wait()} shall
+ *   return @p{EINTR}.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}: If @p await_signal()
+ *   returns @p{EINTR}, and @p may_fail is false or @p interruptions of the
+ *   calling thread is the same as at the start, @p{__libc_signal_wait()} shall
+ *   call it again with the same arguments.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ *
+ * @design
+ * 1. Set @p self to the address of
+ *    @p{posix_config_threads[kshd.current_thread_id]}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ * 2. Set @p before to @p{self->interruptions}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ * 3. Set @p until to @p{__libc_limit_after(timeout, &limit)}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ * 4. Set @p place to @p{0U}. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ * 5. Repeat the following while @p error is equal to @p{EINTR}, and @p may_fail
+ *    is false or @p{self->interruptions} is equal to @p before (at least once):
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04}
+ *    1. Call @p await_signal() with the arguments @p{set & SIGNALS_BLOCKABLE},
+ *       @p timeout, @p until, the address of @p place and @p info, and store
+ *       the result in @p error.
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01},
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02}
+ * 6. Return @p error. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03}
+ *
+ * @calls
+ * - `__libc_limit_after()`
+ * - await_signal()
+ */
+int __libc_signal_wait(sigset_t set, const struct timespec *timeout,
+                       bool may_fail, siginfo_t *info)
+{
+    const __libc_thread_t *self =
+        &posix_config_threads[kshd.current_thread_id];
+    const uint32_t before = self->interruptions;
+    struct timespec limit;
+    const struct timespec *until = __libc_limit_after(timeout, &limit);
+    uint64_t place = 0U;
+    int error;
+
+    // The function that handles a signal has run when await_signal() returns.
+    do {
+        error = await_signal(set & SIGNALS_BLOCKABLE, timeout, until, &place,
+                             info);
+    } while ((error == EINTR) &&
+             (!may_fail || (self->interruptions == before)));
+
+    return error;
+}
+
+/**
+ * @funcname is_taker
+ *
+ * @description
+ * Tells whether a thread can take a signal of a set: it is a thread of POSIX,
+ * and doesn't block all of them.
+ *
+ * @params
+ * @table
+ * @row{id, uint32_t, [in] The ID of the thread.}
+ * @row{set, sigset_t, [in] The set.}
+ * @endtable
+ *
+ * @return true if it can, false if not.
+ *
+ * @globals
+ * @table
+ * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
+ *   thread}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SIGNAL_IS_TAKER_01}: If @p id is a thread of POSIX that
+ *   does not block at least one signal of @p set, @p is_taker() shall return
+ *   true.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_028}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_IS_TAKER_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_IS_TAKER_02}: If @p id is not a thread of POSIX,
+ *   @p is_taker() shall return false.
+ *   @traced_from{SRQ_LIBC_SIGNAL_028}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_IS_TAKER_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_IS_TAKER_03}: If the thread @p id blocks all
+ *   signals of @p set, or @p set is empty, @p is_taker() shall return false.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_IS_TAKER_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SIGNAL_IS_TAKER_01}: If @p priority of the element @p id
+ *   of @p{posix_config_threads} is not 0, and a bit of @p set is 0 in its
+ *   @p blocked, @p is_taker() shall return true.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_IS_TAKER_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL_IS_TAKER_02}: If @p priority of this element is 0,
+ *   @p is_taker() shall return false.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_IS_TAKER_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL_IS_TAKER_03}: If all bits of @p set are 1 in
+ *   @p blocked of this element, @p is_taker() shall return false.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_IS_TAKER_03}
+ *
+ * @design
+ * 1. Return whether @p{posix_config_threads[id].priority} is not equal to
+ *    @p{0U} and @p{set & ~posix_config_threads[id].blocked} is not equal to
+ *    @p{0U}. @llrref{LLRQ_LIBC_SIGNAL_IS_TAKER_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_IS_TAKER_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL_IS_TAKER_03}
+ *
+ * @calls
+ * None.
+ */
+static bool is_taker(uint32_t id, sigset_t set)
+{
+    return (posix_config_threads[id].priority != 0U) &&
+           ((set & ~posix_config_threads[id].blocked) != 0U);
+}
+
+/**
+ * @funcname first_taker
+ *
+ * @description
+ * Finds the thread that is the first one to take a signal of a set: the one
+ * with the highest priority, and of several the one that was created first.
+ *
+ * @params
+ * @table
+ * @row{set, sigset_t, [in] The set.}
+ * @endtable
+ *
+ * @return The ID of the thread, or PTHREAD_ID_NONE if there is none.
+ *
+ * @globals
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{first, uint32_t, The first one of those that were looked at}
+ * @row{i, uint32_t, The ID of a thread}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SIGNAL_FIRST_TAKER_01}: If threads can take a signal of
+ *   @p set, @p first_taker() shall return the one with the highest priority of
+ *   them, and of several the one that was created first.
+ *   @traced_from{SRQ_LIBC_SIGNAL_028}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_FIRST_TAKER_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_FIRST_TAKER_02}: If no thread can take a signal of
+ *   @p set, @p first_taker() shall return 0.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_FIRST_TAKER_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SIGNAL_FIRST_TAKER_01}: Of the threads from 1 to
+ *   @p{kshd.max_n_threads} minus 1 for which @p is_taker() returns true with
+ *   @p{set}, @p first_taker() shall return the one with the greatest
+ *   @p priority in @p{kshd.tshd}, and of several the one with the lowest ID.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_FIRST_TAKER_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL_FIRST_TAKER_02}: If there is no such thread,
+ *   @p first_taker() shall return @p{PTHREAD_ID_NONE}.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_FIRST_TAKER_02}
+ *
+ * @design
+ * 1. Set @p first to @p{PTHREAD_ID_NONE}.
+ *    @llrref{LLRQ_LIBC_SIGNAL_FIRST_TAKER_02}
+ * 2. Set @p i to @p{1U}; then while @p i is less than @p{kshd.max_n_threads},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_LIBC_SIGNAL_FIRST_TAKER_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_FIRST_TAKER_02}
+ *    1. If @p{is_taker(i, set)} is true, and @p first is equal to
+ *       @p{PTHREAD_ID_NONE} or @p{kshd.tshd[i].priority} is greater than
+ *       @p{kshd.tshd[first].priority}:
+ *       1. Set @p first to @p i. @llrref{LLRQ_LIBC_SIGNAL_FIRST_TAKER_01}
+ * 3. Return @p first. @llrref{LLRQ_LIBC_SIGNAL_FIRST_TAKER_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_FIRST_TAKER_02}
+ *
+ * @calls
+ * - is_taker()
+ */
+static uint32_t first_taker(sigset_t set)
+{
+    uint32_t first = PTHREAD_ID_NONE;
+
+    for (uint32_t i = 1U; i < kshd.max_n_threads; i++) {
+        if (is_taker(i, set) &&
+            ((first == PTHREAD_ID_NONE) ||
+             (kshd.tshd[i].priority > kshd.tshd[first].priority))) {
+            first = i;
+        }
+    }
+
+    return first;
+}
+
+/**
+ * @funcname request_handlers
+ *
+ * @description
+ * Chooses a thread for each pending signal that a function of the application
+ * handles, if a thread does not block it. The kernel interrupts the calling
+ * thread when it leaves the critical section, and another one as soon as it
+ * runs. If such a thread waits in the library, its wait ends.
+ *
+ * The signals stay pending until the thread takes them itself: if it blocks one
+ * of them before that, another thread can have it. Called in the critical
+ * section of the threads.
+ *
+ * @globals
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
+ *   thread}
+ * @row{__libc_signals_caught, sigset_t, The signals that functions of the
+ *   application handle}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{id, uint32_t, The ID of a thread}
+ * @row{left, sigset_t, The signals that have no thread yet}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01}: If a function handles a
+ *   pending signal, and the calling thread is a thread of POSIX that does not
+ *   block it, @p request_handlers() shall let this signal interrupt the calling
+ *   thread.
+ *   @traced_from{SRQ_LIBC_SIGNAL_024, SRQ_LIBC_SIGNAL_028}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01,
+ *     LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}: If a function handles a
+ *   pending signal, and the calling thread cannot take it,
+ *   @p request_handlers() shall let it interrupt the thread with the highest
+ *   priority that does not block it, and of several the one that was created
+ *   first.
+ *   @traced_from{SRQ_LIBC_SIGNAL_024, SRQ_LIBC_SIGNAL_028}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02,
+ *     LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}: If all threads block a
+ *   pending signal, or no function handles it, @p request_handlers() shall
+ *   interrupt no thread for it.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01}: If @p is_taker() returns true
+ *   for the calling thread and the signals that are pending and in
+ *   @p{__libc_signals_caught}, @p request_handlers() shall choose the calling
+ *   thread first.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}: For each thread that it
+ *   chooses, @p request_handlers() shall set @p signal_request in @p{kshd.tshd}
+ *   to 1, call @p{__libc_interrupt()} once, and go on with those of the signals
+ *   that are in @p blocked of the thread.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01,
+ *     HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}: For the signals that are
+ *   left, or for all if the calling thread cannot take one,
+ *   @p request_handlers() shall choose the thread that @p first_taker()
+ *   returns.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_04}: When @p first_taker() returns
+ *   @p{PTHREAD_ID_NONE}, @p request_handlers() shall choose no other thread.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}
+ *
+ * @design
+ * 1. Set @p left to @p{__libc_signal_pending() & __libc_signals_caught}.
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}
+ * 2. Set @p id to @p{kshd.current_thread_id}.
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01}
+ * 3. If @p{is_taker(id, left)} is false:
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}
+ *    1. Set @p id to @p{first_taker(left)}.
+ *       @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}
+ * 4. While @p id is not equal to @p{PTHREAD_ID_NONE}:
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03},
+ *    @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_04}
+ *    1. Set @p{kshd.tshd[id].signal_request} to @p{1U}.
+ *       @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}
+ *    2. Call @p{__libc_interrupt()} with the argument @p id.
+ *       @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}
+ *    3. Set @p left to @p{left & posix_config_threads[id].blocked}.
+ *       @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02}
+ *    4. Set @p id to @p{first_taker(left)}.
+ *       @llrref{LLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03}
+ *
+ * @calls
+ * - `__libc_signal_pending()`
+ * - is_taker()
+ * - first_taker()
+ * - `__libc_interrupt()`
+ */
+static void request_handlers(void)
+{
+    sigset_t left = __libc_signal_pending() & __libc_signals_caught;
+    uint32_t id = kshd.current_thread_id;
+
+    if (!is_taker(id, left)) {
+        id = first_taker(left);
+    }
+    while (id != PTHREAD_ID_NONE) {
+        kshd.tshd[id].signal_request = 1U;
+        __libc_interrupt(id);
+        left &= posix_config_threads[id].blocked;
+        id = first_taker(left);
+    }
+}
+
+/**
+ * @funcname act_on_signals
+ *
+ * @description
+ * Lets the pending signals that at least one thread doesn't block take effect,
+ * as far as this is possible in the critical section of the threads: those that
+ * are ignored are removed, and those that functions handle get their threads.
+ * The caller has to end the partition.
+ *
+ * @return The number of the signal that ends or stops the partition, or 0 if
+ *         there is none.
+ *
+ * @globals
+ * @table
+ * @row{__libc_signals_caught, sigset_t, The signals that functions of the
+ *   application handle}
+ * @row{__libc_signals_ignored, sigset_t, The signals that have no effect}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{ending, int, The number to return}
+ * @row{info, siginfo_t, A signal}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01}: If a pending signal whose
+ *   default action ends or stops the partition has this action, and a thread
+ *   does not block it, @p act_on_signals() shall take it, and return its
+ *   number, that of the one with the lowest number if there are several.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_014, SRQ_LIBC_SIGNAL_015,
+ *     SRQ_LIBC_SIGNAL_016}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01,
+ *     LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02}: If a pending signal has no
+ *   effect, and a thread does not block it, @p act_on_signals() shall remove
+ *   it.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_017}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01,
+ *     LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03}: If a function handles a pending
+ *   signal, and a thread does not block it, @p act_on_signals() shall let the
+ *   signal interrupt a thread, as @p request_handlers() does.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_024}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_04}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_04}: If all threads block a pending
+ *   signal, @p act_on_signals() shall leave it pending.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01}: @p act_on_signals() shall call
+ *   @p{__libc_signal_take()} with the signals of @p unblocked_signals() that
+ *   are not in @p{__libc_signals_caught}, until it returns false or a signal
+ *   that is not in @p{__libc_signals_ignored}.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01,
+ *     HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02, HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_04}
+ * - @llrid{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02}: If it has taken a signal that
+ *   is not in @p{__libc_signals_ignored}, @p act_on_signals() shall return its
+ *   number.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03}: If all signals that it has
+ *   taken are in @p{__libc_signals_ignored}, or it has taken none,
+ *   @p act_on_signals() shall return 0.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_04}: After that, @p act_on_signals()
+ *   shall call @p request_handlers() once.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03}
+ *
+ * @design
+ * 1. Set @p ending to @p 0. @llrref{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03}
+ * 2. While @p ending is equal to @p 0 and
+ *    @p{__libc_signal_take(unblocked_signals() & ~__libc_signals_caught,
+ *    &info)} is true: @llrref{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01}
+ *    1. If @p{SIGNAL_SET(info.si_signo) & __libc_signals_ignored} is equal to
+ *       @p{0U}: @llrref{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01},
+ *       @llrref{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02}
+ *       1. Set @p ending to @p{info.si_signo}.
+ * 3. Call @p request_handlers(). @llrref{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_04}
+ * 4. Return @p ending. @llrref{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03}
+ *
+ * @calls
+ * - unblocked_signals()
+ * - `__libc_signal_take()`
+ * - request_handlers()
+ */
+static int act_on_signals(void)
+{
+    siginfo_t info;
+    int ending = 0;
+
+    while ((ending == 0) &&
+           __libc_signal_take(unblocked_signals() & ~__libc_signals_caught,
+                              &info)) {
+        if ((SIGNAL_SET(info.si_signo) & __libc_signals_ignored) == 0U) {
+            ending = info.si_signo;
+        }
+    }
+    request_handlers();
+
+    return ending;
+}
+
+/**
+ * @funcname leave_section
+ *
+ * @description
+ * Leaves the critical section of the threads after act_on_signals(). If a
+ * signal ends or stops the partition, this happens here, outside the section,
+ * so that an error handler can stop the thread. Then the function does not
+ * return.
+ *
+ * If the calling thread has a signal that a function handles, the kernel
+ * interrupts it here.
+ *
+ * @params
+ * @table
+ * @row{ending, int, [in] The number of the signal that ends or stops the
+ *   partition, or 0.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SIGNAL_LEAVE_SECTION_01}: If @p ending is not 0,
+ *   @p leave_section() shall end or stop the partition with this signal.
+ *   @traced_from{SRQ_LIBC_SIGNAL_015, SRQ_LIBC_SIGNAL_016}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_02,
+ *     LLRQ_LIBC_SIGNAL_LEAVE_SECTION_03}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_LEAVE_SECTION_02}: If @p ending is not 0,
+ *   @p leave_section() shall not let another signal interrupt the calling
+ *   thread before that.
+ *   @traced_from{SRQ_LIBC_SIGNAL_015, SRQ_LIBC_SIGNAL_016}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_LEAVE_SECTION_03}: If @p ending is 0,
+ *   @p leave_section() shall return.
+ *   @traced_from{SRQ_LIBC_SIGNAL_017, SRQ_LIBC_SIGNAL_024}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_02,
+ *     LLRQ_LIBC_SIGNAL_LEAVE_SECTION_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_01}: If @p ending is not 0,
+ *   @p leave_section() shall set @p signals_on of the calling thread in
+ *   @p{kshd.tshd} to 0 before it leaves the section.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_LEAVE_SECTION_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_02}: @p leave_section() shall call
+ *   @p msection_leave() once with @p{__libc_thread_section}.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_LEAVE_SECTION_01,
+ *     HLRQ_LIBC_SIGNAL_LEAVE_SECTION_03}
+ * - @llrid{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_03}: If @p ending is not 0,
+ *   @p leave_section() shall then call @p{__libc_signal_end()} once with it.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_LEAVE_SECTION_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_04}: If @p ending is 0,
+ *   @p leave_section() shall call only @p msection_leave().
+ *   @traced_from{HLRQ_LIBC_SIGNAL_LEAVE_SECTION_03}
+ *
+ * @design
+ * 1. If @p ending is not equal to @p 0:
+ *    @llrref{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_04}
+ *    1. Set @p{kshd.tshd[kshd.current_thread_id].signals_on} to @p{0U}.
+ *       @llrref{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_01}
+ * 2. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_02}
+ * 3. If @p ending is not equal to @p 0:
+ *    @llrref{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_03},
+ *    @llrref{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_04}
+ *    1. Call @p{__libc_signal_end()} with the argument @p ending.
+ *       @llrref{LLRQ_LIBC_SIGNAL_LEAVE_SECTION_03}
+ *
+ * @calls
+ * - msection_leave()
+ * - `__libc_signal_end()`
+ */
+static void leave_section(int ending)
+{
+    if (ending != 0) {
+        // No function that handles a signal can come in between.
+        kshd.tshd[kshd.current_thread_id].signals_on = 0U;
+    }
+    msection_leave(&__libc_thread_section);
+    if (ending != 0) {
+        __libc_signal_end(ending);
+    }
+}
+
+/**
  * @funcname __libc_signal_leave
  *
  * @description
  * Leaves the critical section of the threads after a change of the pending
- * signals or of those that a thread blocks. A pending signal that at least one
- * thread doesn't block does what it does by default. If it ends or stops the
- * partition, the function doesn't return.
+ * signals, of their actions, or of the signals that a thread blocks. The
+ * pending signals that at least one thread doesn't block take effect. If one of
+ * them ends or stops the partition, the function doesn't return.
  *
- * It ends the partition outside the critical section, so that an error handler
- * can stop the thread.
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}: If a pending signal that a
+ *   thread does not block ends or stops the partition,
+ *   @p{__libc_signal_leave()} shall end or stop the partition with it, with the
+ *   one with the lowest number if there are several.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_014, SRQ_LIBC_SIGNAL_015,
+ *     SRQ_LIBC_SIGNAL_016}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02}: If a pending signal that a
+ *   thread does not block has no effect, @p{__libc_signal_leave()} shall remove
+ *   it.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_017}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03}: If all threads block a
+ *   pending signal, @p{__libc_signal_leave()} shall leave it pending.
+ *   @traced_from{SRQ_LIBC_SIGNAL_013}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04}: If a function handles a
+ *   pending signal, and the calling thread does not block it,
+ *   @p{__libc_signal_leave()} shall return after the function has handled it.
+ *   @traced_from{SRQ_LIBC_SIGNAL_024, SRQ_LIBC_SIGNAL_028}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}: @p{__libc_signal_leave()}
+ *   shall call @p act_on_signals() once, and then @p leave_section() once with
+ *   the result.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01,
+ *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02,
+ *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03,
+ *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04}
+ *
+ * @design
+ * 1. Call @p leave_section() with the argument @p{act_on_signals()}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
+ *
+ * @calls
+ * - act_on_signals()
+ * - leave_section()
+ */
+void __libc_signal_leave(void)
+{
+    leave_section(act_on_signals());
+}
+
+/**
+ * @funcname __libc_signal_suspend
+ *
+ * @description
+ * Waits until a function has handled a signal in the calling thread: the common
+ * part of pause() and sigsuspend().
+ *
+ * A process that is not a thread of POSIX gets no signals: it would wait for
+ * ever, so it does not wait at all.
+ *
+ * @params
+ * @table
+ * @row{mask, const sigset_t *, [in] The signals that the thread blocks
+ *   meanwhile, or NULL for the same as before.}
+ * @endtable
+ *
+ * @return EINTR if a function has handled a signal; EDEADLK if the thread may
+ *         not wait, or gets no signals.
  *
  * @globals
  * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
+ *   thread}
+ * @row{suspended, unsigned int, How many threads wait here}
  * @row{__libc_thread_section, msection_t, The critical section of the threads
  *   and of what they wait for}
  * @endtable
  *
  * @locals
  * @table
- * @row{ending, int, The number of the signal that ends or stops the partition,
- *   or 0}
- * @row{info, siginfo_t, A signal}
+ * @row{before, const sigset_t, The signals that the thread blocks at first}
+ * @row{blocked, sigset_t, Those that it blocks meanwhile}
+ * @row{ending, int, The signal that ends or stops the partition, or 0}
+ * @row{error, int, The number to return}
+ * @row{handled, const uint32_t, How many signals the thread has handled at
+ *   first}
+ * @row{place, uint64_t, The place among the waiting threads}
+ * @row{self, __libc_thread_t *, What libc keeps for the calling thread}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}: If a pending signal that
- *   ends or stops the partition by default is not blocked by a thread,
- *   @p{__libc_signal_leave()} shall end or stop the partition with it, with the
- *   one with the lowest number if there are several.
- *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_014, SRQ_LIBC_SIGNAL_015,
- *     SRQ_LIBC_SIGNAL_016}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03}
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02}: If a pending signal that
- *   has no effect by default is not blocked by a thread,
- *   @p{__libc_signal_leave()} shall remove it.
- *   @traced_from{SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_017}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01,
- *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04}
- * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03}: If all threads block a
- *   pending signal, @p{__libc_signal_leave()} shall leave it pending.
- *   @traced_from{SRQ_LIBC_SIGNAL_013}
- *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}:
+ *   @p{__libc_signal_suspend()} shall wait until a function has handled a
+ *   signal in the calling thread, and then return @p{EINTR}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_031, SRQ_LIBC_SIGNAL_032}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01,
+ *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04,
+ *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}: If @p mask is not NULL,
+ *   the calling thread shall block the signals at @p mask other than SIGKILL
+ *   and SIGSTOP, and no others, while it waits.
+ *   @traced_from{SRQ_LIBC_SIGNAL_032}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03}: When
+ *   @p{__libc_signal_suspend()} returns, the calling thread shall block the
+ *   same signals as before the call.
+ *   @traced_from{SRQ_LIBC_SIGNAL_031, SRQ_LIBC_SIGNAL_032}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_06}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04}: If the calling process
+ *   is not a thread of POSIX, or may not wait, @p{__libc_signal_suspend()}
+ *   shall return @p{EDEADLK}.
+ *   @traced_from{SRQ_LIBC_SIGNAL_031, SRQ_LIBC_SIGNAL_032}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03,
+ *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}: If a pending signal ends
+ *   or stops the partition by default, and the thread does not block it
+ *   meanwhile, @p{__libc_signal_suspend()} shall end or stop the partition with
+ *   it.
+ *   @traced_from{SRQ_LIBC_SIGNAL_015, SRQ_LIBC_SIGNAL_016, SRQ_LIBC_SIGNAL_032}
+ *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}: @p{__libc_signal_leave()}
- *   shall call @p{__libc_signal_take()} with the set of @p unblocked_signals()
- *   until it returns false or a signal that is not in @p{SIGNALS_IGNORED}.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01,
- *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02,
- *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02}: After that,
- *   @p{__libc_signal_leave()} shall leave the critical section
- *   @p{__libc_thread_section}.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03}: If a signal that it has
- *   taken is not in @p{SIGNALS_IGNORED}, @p{__libc_signal_leave()} shall then
- *   call @p end_partition() once with its number.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04}: If all signals that it has
- *   taken are in @p{SIGNALS_IGNORED}, or it has taken none,
- *   @p{__libc_signal_leave()} shall return.
- *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}: As long as
+ *   @p{__libc_wait()} returns @p{EINTR} and @p handled of the calling thread
+ *   has not changed since the start, @p{__libc_signal_suspend()} shall do the
+ *   following again: enter the critical section @p{__libc_thread_section}, set
+ *   @p blocked of the thread, call @p act_on_signals() once, wait, and call
+ *   @p leave_section() once with the result of @p act_on_signals().
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}: If @p mask is not NULL,
+ *   @p{__libc_signal_suspend()} shall set @p blocked to the signals at @p mask
+ *   that are in @p{SIGNALS_BLOCKABLE}, and else to what it was at the start.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03}: If @p priority of the
+ *   calling thread in @p{posix_config_threads} is 0,
+ *   @p{__libc_signal_suspend()} shall return @p{EDEADLK} without waiting.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04}: If @p act_on_signals()
+ *   does not return 0, @p{__libc_signal_suspend()} shall not call
+ *   @p{__libc_wait()} before @p leave_section().
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01,
+ *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}: If @p act_on_signals()
+ *   returns 0, @p{__libc_signal_suspend()} shall call @p{__libc_wait()} once
+ *   with the address of @p{suspended}, @p{CLOCK_MONOTONIC}, NULL and the
+ *   address of a number that is 0 at first, and return its last result.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01,
+ *     HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04}
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_06}: At its end,
+ *   @p{__libc_signal_suspend()} shall call @p pthread_sigmask() once with
+ *   @p{SIG_SETMASK} and what @p blocked was at the start, ignoring its result.
+ *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03}
  *
  * @design
- * 1. Set @p ending to @p 0. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04}
- * 2. While @p ending is equal to @p 0 and
- *    @p{__libc_signal_take(unblocked_signals(), &info)} is true:
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01}
- *    1. If @p{SIGNAL_SET(info.si_signo) & SIGNALS_IGNORED} is equal to @p{0U}:
- *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01},
- *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03}
- *       1. Set @p ending to @p{info.si_signo}.
- * 3. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02}
- * 4. If @p ending is not equal to @p 0:
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03},
- *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04}
- *    1. Call @p end_partition() with the argument @p ending.
- *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03}
+ * 1. Set @p self to the address of
+ *    @p{posix_config_threads[kshd.current_thread_id]}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ * 2. Set @p before to @p{self->blocked}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_06}
+ * 3. Set @p handled to @p{self->handled}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ * 4. Set @p blocked to @p before.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}
+ * 5. Set @p place to @p{0U}. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ * 6. Set @p error to @p{EDEADLK}.
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03}
+ * 7. If @p mask is not NULL: @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}
+ *    1. Set @p blocked to @p{*mask & SIGNALS_BLOCKABLE}.
+ * 8. If @p{self->priority} is not equal to @p{0U}:
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01},
+ *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03}
+ *    1. Set @p error to @p{EINTR}.
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ * 9. While @p error is equal to @p{EINTR} and @p{self->handled} is equal to
+ *    @p handled: @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ *    1. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ *    2. Set @p{self->blocked} to @p blocked.
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01},
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02}
+ *    3. Call @p act_on_signals(), and store the result in @p ending.
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ *    4. If @p ending is equal to @p 0:
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04},
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ *       1. Call @p{__libc_wait()} with the arguments the address of
+ *          @p{suspended}, @p{CLOCK_MONOTONIC}, @p NULL and the address of
+ *          @p place, and store the result in @p error.
+ *          @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
+ *    5. Call @p leave_section() with the argument @p ending.
+ *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01}
+ * 10. Call @p pthread_sigmask() with the arguments @p{SIG_SETMASK}, the address
+ *     of @p before and @p NULL, and discard the result.
+ *     @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_06}
+ * 11. Return @p error. @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03},
+ *     @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05}
  *
  * @calls
- * - unblocked_signals()
- * - `__libc_signal_take()`
- * - msection_leave()
- * - end_partition()
+ * - msection_enter()
+ * - act_on_signals()
+ * - `__libc_wait()`
+ * - leave_section()
+ * - pthread_sigmask()
  */
-void __libc_signal_leave(void)
+int __libc_signal_suspend(const sigset_t *mask)
 {
-    siginfo_t info;
-    int ending = 0;
+    __libc_thread_t *self = &posix_config_threads[kshd.current_thread_id];
+    const sigset_t before = self->blocked;
+    const uint32_t handled = self->handled;
+    sigset_t blocked = before;
+    uint64_t place = 0U;
+    int error = EDEADLK;
 
-    while ((ending == 0) && __libc_signal_take(unblocked_signals(), &info)) {
-        if ((SIGNAL_SET(info.si_signo) & SIGNALS_IGNORED) == 0U) {
-            ending = info.si_signo;
+    if (mask != NULL) {
+        blocked = *mask & SIGNALS_BLOCKABLE;
+    }
+    // A signal can only interrupt a thread of POSIX.
+    if (self->priority != 0U) {
+        error = EINTR;
+    }
+    while ((error == EINTR) && (self->handled == handled)) {
+        int ending;
+
+        msection_enter(&__libc_thread_section);
+        self->blocked = blocked;
+        ending = act_on_signals();
+        if (ending == 0) {
+            error = __libc_wait(&suspended, CLOCK_MONOTONIC, NULL, &place);
         }
+        // The functions that handle signals run here.
+        leave_section(ending);
     }
-    msection_leave(&__libc_thread_section);
+    (void) pthread_sigmask(SIG_SETMASK, &before, NULL);
 
-    if (ending != 0) {
-        end_partition(ending);
-    }
+    return error;
 }

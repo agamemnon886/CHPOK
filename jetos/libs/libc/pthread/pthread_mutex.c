@@ -26,7 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the clock of a time limit is an
  * argument of __libc_wait(). pthread_mutex_getprioceiling() and
- * pthread_mutex_setprioceiling() are new.
+ * pthread_mutex_setprioceiling() are new. A signal can interrupt a thread that
+ * waits: try_mutex().
  */
 
 /*
@@ -479,11 +480,12 @@ int pthread_mutex_init(pthread_mutex_t *mutex,
 }
 
 /**
- * @funcname lock_mutex
+ * @funcname try_mutex
  *
  * @description
- * Makes the calling thread the owner of a mutex: the common part of
- * pthread_mutex_lock(), pthread_mutex_trylock() and pthread_mutex_timedlock().
+ * Makes the calling thread the owner of a mutex, or lets it wait for the mutex
+ * until it is the owner, a time has come or a signal interrupts it. A function
+ * has handled this signal when try_mutex() returns.
  *
  * @params
  * @table
@@ -492,13 +494,16 @@ int pthread_mutex_init(pthread_mutex_t *mutex,
  *   mutex.}
  * @row{limit, const struct timespec *, [in] The time of CLOCK_REALTIME at which
  *   the wait ends, or NULL for none.}
+ * @row{place, uint64_t *, [in,out] The place among the waiting threads, 0 at
+ *   first.}
  * @endtable
  *
  * @return 0; EINVAL if the mutex isn't initialized, if it has a priority
  *         ceiling that the calling thread may not get, or if the thread would
  *         have to wait and the time limit is none; EBUSY if a thread owns the
  *         mutex and the calling one doesn't wait; EDEADLK if the calling thread
- *         owns it, or may not wait; ETIMEDOUT if the time has come.
+ *         owns it, or may not wait; ETIMEDOUT if the time has come; EINTR if
+ *         a signal has come before.
  *
  * @globals
  * @table
@@ -519,154 +524,160 @@ int pthread_mutex_init(pthread_mutex_t *mutex,
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}: If the mutex at @p mutex can
- *   be locked by the calling thread and no thread owns it, @p lock_mutex()
- *   shall make the calling thread its owner and return 0.
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_01}: If the mutex at @p mutex can
+ *   be locked by the calling thread and no thread owns it, @p try_mutex() shall
+ *   make the calling thread its owner and return 0.
  *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_035,
  *     SRQ_LIBC_PTHREAD_036}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03,
- *     LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}: If another thread owns the
- *   mutex and @p may_wait is true, @p lock_mutex() shall wait until the mutex
- *   is given to the calling thread, and then return 0.
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03,
+ *     LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02}: If another thread owns the
+ *   mutex and @p may_wait is true, @p try_mutex() shall wait until the mutex is
+ *   given to the calling thread, and then return 0.
  *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_036}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07,
- *     LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03}: If the time of @p limit
- *   comes before that, @p lock_mutex() shall return @p{ETIMEDOUT}, and the
- *   calling thread doesn't own the mutex.
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07,
+ *     LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03}: If the time of @p limit comes
+ *   before that, @p try_mutex() shall return @p{ETIMEDOUT}, and the calling
+ *   thread doesn't own the mutex.
  *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04}: If the object at @p mutex is
- *   not an initialized mutex, @p lock_mutex() shall return @p{EINVAL}.
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_04}: If the object at @p mutex is
+ *   not an initialized mutex, @p try_mutex() shall return @p{EINVAL}.
  *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05}: If the mutex has the
- *   protocol @p{PTHREAD_PRIO_PROTECT} and a priority ceiling that is lower than
- *   the own priority of the calling thread, @p lock_mutex() shall return
- *   @p{EINVAL} without locking it.
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_01}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_05}: If the mutex has the protocol
+ *   @p{PTHREAD_PRIO_PROTECT} and a priority ceiling that is lower than the own
+ *   priority of the calling thread, @p try_mutex() shall return @p{EINVAL}
+ *   without locking it.
  *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06}: If a thread owns the mutex,
- *   also if it is the calling one, and @p may_wait is false, @p lock_mutex()
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_06}: If a thread owns the mutex,
+ *   also if it is the calling one, and @p may_wait is false, @p try_mutex()
  *   shall return @p{EBUSY}.
  *   @traced_from{SRQ_LIBC_PTHREAD_035, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}: If the calling thread owns
- *   the mutex already and @p may_wait is true, @p lock_mutex() shall return
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_04}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07}: If the calling thread owns
+ *   the mutex already and @p may_wait is true, @p try_mutex() shall return
  *   @p{EDEADLK}.
  *   @traced_from{SRQ_LIBC_PTHREAD_038, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}: If the calling thread would
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_05}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08}: If the calling thread would
  *   have to wait, and the nanoseconds of @p limit are less than 0 or not less
- *   than 1000000000, @p lock_mutex() shall return @p{EINVAL} without waiting.
+ *   than 1000000000, @p try_mutex() shall return @p{EINVAL} without waiting.
  *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}: If the calling thread would
- *   have to wait and may not, @p lock_mutex() shall return @p{EDEADLK}.
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_06}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09}: If the calling thread would
+ *   have to wait and may not, @p try_mutex() shall return @p{EDEADLK}.
  *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}
- * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_10}: If the mutex has the
- *   protocol @p{PTHREAD_PRIO_PROTECT} and the calling process is not a thread
- *   of POSIX (an ARINC 653 service has created it, or it is the error handler),
- *   @p lock_mutex() shall return @p{EINVAL} without locking it.
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_10}: If the mutex has the protocol
+ *   @p{PTHREAD_PRIO_PROTECT} and the calling process is not a thread of POSIX
+ *   (an ARINC 653 service has created it, or it is the error handler),
+ *   @p try_mutex() shall return @p{EINVAL} without locking it.
  *   @traced_from{SRQ_LIBC_PTHREAD_042, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_11}: If a signal comes for the
+ *   calling thread while it waits, @p try_mutex() shall return @p{EINTR}, and
+ *   the calling thread doesn't own the mutex.
+ *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_SIGNAL_030}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}: If @p{__state} of @p mutex
- *   is not @p{__PTHREAD_MUTEX_VALID}, @p lock_mutex() shall return @p{EINVAL}
- *   and leave the mutex as it is.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}: If @p mutex is initialized,
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_01}: If @p{__state} of @p mutex is
+ *   not @p{__PTHREAD_MUTEX_VALID}, @p try_mutex() shall return @p{EINVAL} and
+ *   leave the mutex as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_04}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02}: If @p mutex is initialized,
  *   its @p{__protocol} is @p{PTHREAD_PRIO_PROTECT}, and @p priority of the
  *   element of @p{posix_config_threads} for the calling thread is greater than
- *   its @p{__prioceiling}, @p lock_mutex() shall return @p{EINVAL} and leave
- *   the mutex as it is.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03}: If @p mutex passes these
- *   checks and its @p{__owner} is @p{PTHREAD_ID_NONE}, @p lock_mutex() shall
+ *   its @p{__prioceiling}, @p try_mutex() shall return @p{EINVAL} and leave the
+ *   mutex as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_05}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03}: If @p mutex passes these
+ *   checks and its @p{__owner} is @p{PTHREAD_ID_NONE}, @p try_mutex() shall
  *   call @p give_mutex() once with @p mutex and the calling thread, and return
  *   0.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04}: If @p mutex passes these
- *   checks, has an owner and @p may_wait is false, @p lock_mutex() shall return
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_04}: If @p mutex passes these
+ *   checks, has an owner and @p may_wait is false, @p try_mutex() shall return
  *   @p{EBUSY} and leave the mutex as it is.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05}: If @p mutex passes these
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_06}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_05}: If @p mutex passes these
  *   checks, @p may_wait is true and its @p{__owner} is the calling thread,
- *   @p lock_mutex() shall return @p{EDEADLK} and leave the mutex as it is.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06}: If @p mutex passes these
+ *   @p try_mutex() shall return @p{EDEADLK} and leave the mutex as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_06}: If @p mutex passes these
  *   checks, has another owner, @p may_wait is true and @p{__libc_is_limit()}
- *   returns false for @p limit, @p lock_mutex() shall return @p{EINVAL} without
+ *   returns false for @p limit, @p try_mutex() shall return @p{EINVAL} without
  *   waiting.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}: If @p mutex passes these
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07}: If @p mutex passes these
  *   checks, has another owner, @p may_wait is true and @p{__libc_is_limit()}
- *   returns true for @p limit, @p lock_mutex() shall call @p{__libc_wait()}
- *   once with the address of its @p{__waiting}, @p{CLOCK_REALTIME} and
- *   @p limit, and return the result.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02,
- *     HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03,
- *     HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}: @p lock_mutex() shall do all
+ *   returns true for @p limit, @p try_mutex() shall call @p{__libc_wait()} once
+ *   with the address of its @p{__waiting}, @p{CLOCK_REALTIME}, @p limit and
+ *   @p place, and return the result.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_11}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08}: @p try_mutex() shall do all
  *   this between one call of @p msection_enter() and one of @p msection_leave()
  *   with @p{__libc_thread_section}.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01,
- *     HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}: If @p mutex is initialized,
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_01,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09}: If @p mutex is initialized,
  *   its @p{__protocol} is @p{PTHREAD_PRIO_PROTECT}, and
- *   @p{__libc_is_priority()} returns false for this @p priority,
- *   @p lock_mutex() shall return @p{EINVAL} and leave the mutex as it is.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_10}
+ *   @p{__libc_is_priority()} returns false for this @p priority, @p try_mutex()
+ *   shall return @p{EINVAL} and leave the mutex as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_10}
  *
  * @design
  * 1. Set @p self to @p{kshd.current_thread_id}.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}
- * 2. Set @p result to @p 0. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03}
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_05},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09}
+ * 2. Set @p result to @p 0. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03}
  * 3. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08}
  * 4. Set @p own to @p{(int) posix_config_threads[self].priority}.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09}
  * 5. If @p{mutex->__state} is not equal to @p{__PTHREAD_MUTEX_VALID}:
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_01}
  *    1. Set @p result to @p{EINVAL}.
  * 6. Otherwise, if @p{mutex->__protocol} is equal to @p{PTHREAD_PRIO_PROTECT},
  *    and @p{__libc_is_priority(own)} is false or @p own is greater than
- *    @p{mutex->__prioceiling}: @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}
+ *    @p{mutex->__prioceiling}: @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09}
  *    1. Set @p result to @p{EINVAL}.
  * 7. Otherwise, if @p{mutex->__owner} is equal to @p{PTHREAD_ID_NONE}:
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03}
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03}
  *    1. Call @p give_mutex() with the arguments @p mutex and @p self.
  * 8. Otherwise, if @p may_wait is false:
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04}
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_04}
  *    1. Set @p result to @p{EBUSY}.
  * 9. Otherwise, if @p{mutex->__owner} is equal to @p self:
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05}
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_05}
  *    1. Set @p result to @p{EDEADLK}.
  * 10. Otherwise, if @p{__libc_is_limit(limit)} is false:
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06}
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_06}
  *     1. Set @p result to @p{EINVAL}.
- * 11. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}
+ * 11. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07}
  *     1. Call @p{__libc_wait()} with the arguments the address of
- *        @p{mutex->__waiting}, @p{CLOCK_REALTIME} and @p limit, and store the
- *        result in @p result.
+ *        @p{mutex->__waiting}, @p{CLOCK_REALTIME}, @p limit and @p place, and
+ *        store the result in @p result.
  * 12. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}
- * 13. Return @p result. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01},
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02},
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03},
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_04},
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_05},
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_06},
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07},
- *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08}
+ * 13. Return @p result. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_01},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_02},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_03},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_04},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_05},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_06},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07},
+ *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09}
  *
  * @calls
  * - msection_enter()
@@ -676,8 +687,8 @@ int pthread_mutex_init(pthread_mutex_t *mutex,
  * - `__libc_wait()`
  * - msection_leave()
  */
-static int lock_mutex(pthread_mutex_t *mutex, bool may_wait,
-                      const struct timespec *limit)
+static int try_mutex(pthread_mutex_t *mutex, bool may_wait,
+                     const struct timespec *limit, uint64_t *place)
 {
     const uint32_t self = kshd.current_thread_id;
     int own;
@@ -700,9 +711,91 @@ static int lock_mutex(pthread_mutex_t *mutex, bool may_wait,
         result = EINVAL;
     } else {
         // The thread that unlocks the mutex makes this one its owner.
-        result = __libc_wait(&mutex->__waiting, CLOCK_REALTIME, limit);
+        result = __libc_wait(&mutex->__waiting, CLOCK_REALTIME, limit, place);
     }
     msection_leave(&__libc_thread_section);
+
+    return result;
+}
+
+/**
+ * @funcname lock_mutex
+ *
+ * @description
+ * Makes the calling thread the owner of a mutex: the common part of
+ * pthread_mutex_lock(), pthread_mutex_trylock() and pthread_mutex_timedlock().
+ *
+ * If a signal interrupts the thread, it waits again after a function has
+ * handled the signal, with the place that it had among the waiting threads: the
+ * standard wants that for mutexes.
+ *
+ * @params
+ * @table
+ * @row{mutex, pthread_mutex_t *, [in,out] The mutex.}
+ * @row{may_wait, bool, [in] Whether the thread waits if another one owns the
+ *   mutex.}
+ * @row{limit, const struct timespec *, [in] The time of CLOCK_REALTIME at which
+ *   the wait ends, or NULL for none.}
+ * @endtable
+ *
+ * @return The result of try_mutex(), but never EINTR.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{place, uint64_t, The place among the waiting threads}
+ * @row{result, int, The number to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}: @p lock_mutex() shall make
+ *   the calling thread the owner of the mutex at @p mutex, or return an error,
+ *   as @p try_mutex() does.
+ *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_035,
+ *     SRQ_LIBC_PTHREAD_036}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}: If signals interrupt the
+ *   calling thread while it waits, @p lock_mutex() shall let it wait again
+ *   after they were handled, with the same place among the waiting threads.
+ *   @traced_from{SRQ_LIBC_SIGNAL_030}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01,
+ *     LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}: @p lock_mutex() shall call
+ *   @p try_mutex() with @p mutex, @p may_wait, @p limit and the address of a
+ *   number that is 0 at first, again as long as it returns @p{EINTR}, and
+ *   return its last result.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}: @p lock_mutex() shall not
+ *   change this number itself.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}
+ *
+ * @design
+ * 1. Set @p place to @p{0U}. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02}
+ * 2. Repeat the following while @p result is equal to @p{EINTR} (at least
+ *    once): @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}
+ *    1. Call @p try_mutex() with the arguments @p mutex, @p may_wait, @p limit
+ *       and the address of @p place, and store the result in @p result.
+ * 3. Return @p result. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01}
+ *
+ * @calls
+ * - try_mutex()
+ */
+static int lock_mutex(pthread_mutex_t *mutex, bool may_wait,
+                      const struct timespec *limit)
+{
+    uint64_t place = 0U;
+    int result;
+
+    // The function that handles a signal has run when try_mutex() returns.
+    do {
+        result = try_mutex(mutex, may_wait, limit, &place);
+    } while (result == EINTR);
 
     return result;
 }

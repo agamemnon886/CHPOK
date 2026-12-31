@@ -8,12 +8,12 @@
 <Partition>
     <Definition Identifier="7" Name="P1" Environment="POSIX" />
     <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), and
-         8 KiB for the error handler, for each of 5 threads and for a process
-         of ARINC 653. -->
-    <Memory Bytes="260K" MainStack="16K" Stacks="80K" />
-    <!-- 5 threads and a process. The thread that runs main() doesn't
+         8 KiB for the error handler, for a thread and for a process of
+         ARINC 653. The stacks of 5 threads are arrays of the test. -->
+    <Memory Bytes="420K" MainStack="16K" Stacks="48K" />
+    <!-- 6 threads and a process. The thread that runs main() doesn't
          count. -->
-    <Threads Count="6" />
+    <Threads Count="7" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />
@@ -23,6 +23,10 @@
         <Queueing_Port Name="END_IN" MaxMessageSize="4"
                        Direction="DESTINATION" MaxNbMessage="4" />
     </ARINC653_Ports>
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="ROM" UserAccess="READ_ONLY"/>
+    </Memory_Blocks>
 
     <!-- In NORMAL mode the errors go to the error handler. -->
     <HM_Table>

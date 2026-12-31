@@ -26,6 +26,7 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: what the functions for the
  * scheduling share, how threads wait, and the result of a function with errno.
+ * A signal can interrupt a thread, also one that waits.
  */
 
 /*
@@ -45,6 +46,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
+#include <core/syscall.h>
+#include <kernel_shared_data.h>
 #include <msection.h>
 #include "../time/time_internal.h"
 
@@ -227,6 +230,20 @@ static inline bool __libc_is_limit(const struct timespec *limit)
 }
 
 /*
+	Lets signals interrupt the calling thread from now on, if it isn't in a
+	critical section. One that has come before interrupts it here.
+*/
+static inline void __libc_signals_on(void)
+{
+    jet_thread_shared_data_t *self = &kshd.tshd[kshd.current_thread_id];
+
+    self->signals_on = 1U;
+    if (self->signal_request != 0U) {
+        (void) jet_resched();
+    }
+}
+
+/*
 	The critical section of what libc keeps for the threads (their policies,
 	their priorities, what they wait for) and of all objects for which
 	threads wait. One for all of them: each stay in it is short, and a
@@ -274,12 +291,22 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
 	Lets the calling thread wait until another one wakes it for the same
 	object, or until a time of the clock clk_id, CLOCK_REALTIME or
 	CLOCK_MONOTONIC (NULL: without a limit). waiting: the number of waiting
-	threads that the object has. Returns 0, ETIMEDOUT, EINVAL if it is
-	another clock, or EDEADLK if the thread may not wait. In
+	threads that the object has. place: the place of the thread among them,
+	0 for a new wait. Returns 0, ETIMEDOUT, EINTR if a signal has come,
+	EINVAL if it is another clock, or EDEADLK if the thread may not wait. In
 	__libc_thread_section, which the thread leaves while it waits.
+
+	After EINTR, the caller leaves the section, where the function that
+	handles the signal runs. Then it may wait again with the same place.
 */
 int __libc_wait(unsigned int *waiting, clockid_t clk_id,
-                const struct timespec *limit);
+                const struct timespec *limit, uint64_t *place);
+
+/*
+	Ends the wait of a thread, if it waits, since a signal has come for it.
+	In __libc_thread_section.
+*/
+void __libc_interrupt(uint32_t id);
 
 /*
 	Wakes a thread that waits for an object. Returns whether it was woken:

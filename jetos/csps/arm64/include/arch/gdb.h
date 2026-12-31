@@ -57,6 +57,8 @@
  * kernel/csps/arm64/include/arch/gdb.h; the comments name the files by their
  * new places; the package has documents of its own, so the definitions that
  * x86_64 has under the same names have a header in each package.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: signals need SPSR_NZCV, too.
  */
 
 #ifndef JET_ARM64_GDB_H
@@ -188,7 +190,8 @@
  * @macroname SPSR_NZCV
  *
  * @description
- * The flags GDB may change: N, Z, C and V.
+ * The flags that user code changes itself: N, Z, C and V. GDB and the end of a
+ * signal may change only them.
  */
 #define SPSR_NZCV    0xF0000000ULL
 

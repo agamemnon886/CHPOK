@@ -42,6 +42,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: abort() lets a function handle
+ * SIGABRT.
  */
 
 /**
@@ -49,11 +52,16 @@
  * abort() of libc.
  */
 
+#include <signal.h>
 #include <stdlib.h>
 #include <core/syscall.h>
+#include <kernel_shared_data.h>
 
 /*
  * MISRA C:2025 Rule 21.8 deviation (this file): it implements abort() of libc.
+ *
+ * MISRA C:2025 Rule 21.5 deviation (this file): abort() sends SIGABRT of
+ * <signal.h>.
  */
 
 /**
@@ -65,13 +73,21 @@
  * lets the calling process go on, sets the partition to IDLE mode. It never
  * returns.
  *
+ * Before that, it sends SIGABRT to the calling thread. If a function of the
+ * application handles this signal, it runs, also if the thread blocks the
+ * signal, and the partition goes on if the function leaves with longjmp().
+ *
  * @globals
- * None.
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @endtable
  *
  * @locals
  * @table
  * @row{abort_message, static const char[8], The message of the error, with its
  *   null byte}
+ * @row{self, jet_thread_shared_data_t *, The shared data of the calling thread}
  * @endtable
  *
  * @hlr
@@ -88,6 +104,11 @@
  *   caller.
  *   @traced_from{SRQ_LIBC_STDLIB_001}
  *   @traces_to{LLRQ_LIBC_ABORT_ABORT_02}
+ * - @hlrid{HLRQ_LIBC_ABORT_ABORT_04}: If a function handles the signal SIGABRT,
+ *   @p abort() shall let it run in the calling thread before it reports the
+ *   error.
+ *   @traced_from{SRQ_LIBC_SIGNAL_037}
+ *   @traces_to{LLRQ_LIBC_ABORT_ABORT_03}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_ABORT_ABORT_01}: @p abort() shall call
@@ -98,22 +119,41 @@
  *   @p pok_partition_set_mode_current() with @p{POK_PARTITION_MODE_IDLE}, again
  *   each time it returns, ignoring its result, and never return.
  *   @traced_from{HLRQ_LIBC_ABORT_ABORT_02, HLRQ_LIBC_ABORT_ABORT_03}
+ * - @llrid{LLRQ_LIBC_ABORT_ABORT_03}: Before that, @p abort() shall set
+ *   @p signal_raised of the calling thread to @p{SIGABRT} and its
+ *   @p signal_request to 1, and call @p jet_resched() once, ignoring its
+ *   result.
+ *   @traced_from{HLRQ_LIBC_ABORT_ABORT_04}
  *
  * @design
- * 1. Call @p pok_error_raise_application_error() with the arguments
+ * 1. Set @p self to the address of @p{kshd.tshd[kshd.current_thread_id]}.
+ *    @llrref{LLRQ_LIBC_ABORT_ABORT_03}
+ * 2. Set @p{self->signal_raised} to @p{(uint8_t) SIGABRT}.
+ *    @llrref{LLRQ_LIBC_ABORT_ABORT_03}
+ * 3. Set @p{self->signal_request} to @p{1U}. @llrref{LLRQ_LIBC_ABORT_ABORT_03}
+ * 4. Call @p jet_resched(), and discard the result.
+ *    @llrref{LLRQ_LIBC_ABORT_ABORT_03}
+ * 5. Call @p pok_error_raise_application_error() with the arguments
  *    @p abort_message and @p{sizeof(abort_message) - 1U}, and discard the
  *    result. @llrref{LLRQ_LIBC_ABORT_ABORT_01}
- * 2. Repeat forever: @llrref{LLRQ_LIBC_ABORT_ABORT_02}
+ * 6. Repeat forever: @llrref{LLRQ_LIBC_ABORT_ABORT_02}
  *    1. Call @p pok_partition_set_mode_current() with the argument
  *       @p{POK_PARTITION_MODE_IDLE}, and discard the result.
  *
  * @calls
+ * - jet_resched()
  * - pok_error_raise_application_error()
  * - pok_partition_set_mode_current()
  */
 void abort(void)
 {
     static const char abort_message[] = "Aborted";
+    jet_thread_shared_data_t *self = &kshd.tshd[kshd.current_thread_id];
+
+    // A function that handles SIGABRT runs here. It needn't return.
+    self->signal_raised = (uint8_t) SIGABRT;
+    self->signal_request = 1U;
+    (void) jet_resched();
 
     (void) pok_error_raise_application_error(abort_message,
                                              sizeof(abort_message) - 1U);

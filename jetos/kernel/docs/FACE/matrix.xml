@@ -897,12 +897,12 @@
             <entry>partly</entry>
             <entry>-</entry>
             <entry>
-              <para>The POSIX functions of the profile. Missing: functions that
-              catch a signal, timers and sleeping, setting the calendar time,
-              shared memory, and sockets.</para>
+              <para>The POSIX functions of the profile. Missing: timers and
+              sleeping, setting the calendar time, shared memory, and
+              sockets.</para>
               <para role="tests">tests/libc tests/libm tests/signals tests/sync
               tests/threads</para>
-              <para role="suite"><literal>POSIX/security</literal>: 132 of 171
+              <para role="suite"><literal>POSIX/security</literal>: 135 of 171
               tests pass</para>
             </entry>
           </row>
@@ -1041,7 +1041,7 @@
               directories.</para>
               <para role="tests">tests/libc tests/libm tests/signals tests/sync
               tests/threads</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 148 of 255
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 151 of 255
               tests pass</para>
             </entry>
           </row>

@@ -44,6 +44,9 @@
  * places.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the vectors of the exceptions that
+ * can be signals.
  */
 
 #ifndef POK_INTERRUPT_H
@@ -57,6 +60,14 @@
  * jetos/libs/libcore/x86_64/syscall.c.
  */
 #define EXCEPTION_SYSCALL 0x80U
+
+/**
+ * @macroname EXCEPTION_DIVISION
+ *
+ * @description
+ * The division exception: the divisor is 0, or the result has no room.
+ */
+#define EXCEPTION_DIVISION 0U
 
 /**
  * @macroname EXCEPTION_DEBUG
@@ -73,6 +84,31 @@
  * The breakpoint exception (int3).
  */
 #define EXCEPTION_BREAKPOINT 3U
+
+/**
+ * @macroname EXCEPTION_INVALID_OPCODE
+ *
+ * @description
+ * The invalid opcode exception.
+ */
+#define EXCEPTION_INVALID_OPCODE 6U
+
+/**
+ * @macroname EXCEPTION_PROTECTION
+ *
+ * @description
+ * The general protection exception: in a process, an address that isn't
+ * canonical, a privileged instruction or a port that it may not use.
+ */
+#define EXCEPTION_PROTECTION 13U
+
+/**
+ * @macroname EXCEPTION_PAGE_FAULT
+ *
+ * @description
+ * The page fault.
+ */
+#define EXCEPTION_PAGE_FAULT 14U
 
 /**
  * @macroname EXCEPTION_COUNT

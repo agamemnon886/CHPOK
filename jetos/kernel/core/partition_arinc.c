@@ -102,7 +102,8 @@
  * comes from the memory for the stacks of the partition (user_stack_addr).
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the event for the end of a time
- * slice is initialized at the start of a partition.
+ * slice is initialized at the start of a partition. Its library handles no
+ * mistake of a process then.
  */
 
 /**
@@ -387,6 +388,11 @@ static void thread_init(pok_thread_t* t)
  *   breakpoints into the image while it is being loaded.
  *   @traced_from{SRQ_JET_DBG_005}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_12}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}:
+ *   @p partition_arinc_start() shall start the partition as one whose library
+ *   handles no mistake of a process.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}
  *
  * @llr
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}: If and only if
@@ -459,6 +465,10 @@ static void thread_init(pok_thread_t* t)
  *   @p jet_gdb_space_loading() once with @p space_id before it calls
  *   @p jet_loader_elf_load().
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_07}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}:
+ *   @p partition_arinc_start() shall set @p signal_entry and @p signal_faults
+ *   in the shared data of the partition to 0.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -567,7 +577,11 @@ static void thread_init(pok_thread_t* t)
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
  * 35. Set @p{part->kshd->partition_mode} to @p{part->mode}.
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
- * 36. Call @p sched_arinc_start().
+ * 36. Set @p{part->kshd->signal_entry} to @p{0U}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}
+ * 37. Set @p{part->kshd->signal_faults} to @p{0U}.
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}
+ * 38. Call @p sched_arinc_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
@@ -681,6 +695,8 @@ static void partition_arinc_start(void)
 	part->kshd->current_thread_id = JET_THREAD_ID_NONE;
 	part->kshd->max_n_threads = part->nthreads;
 	part->kshd->partition_mode = part->mode;
+	part->kshd->signal_entry = 0U;
+	part->kshd->signal_faults = 0U;
 
 	sched_arinc_start();
 

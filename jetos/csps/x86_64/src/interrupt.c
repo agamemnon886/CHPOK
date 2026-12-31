@@ -75,6 +75,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: an exception in the kernel is
  * reported on the console directly, after the text in the output buffer.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: an exception can be a signal for
+ * the process (raise_signal()), and a process takes a signal on the way back to
+ * user mode.
  */
 
 /**
@@ -87,6 +91,7 @@
 #include <core/debug.h>
 #include <core/error.h>
 #include <core/sched.h>
+#include <core/signal.h>
 #include <bsp/bsp.h>
 #include <gdb.h>
 
@@ -673,12 +678,161 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
 }
 
 /**
+ * @funcname raise_signal
+ *
+ * @description
+ * Lets the library of the interrupted process handle an exception as a signal,
+ * if it wants that.
+ *
+ * A general protection exception has no address: the processor raises it for an
+ * address that is not canonical, but also for a privileged instruction.
+ *
+ * @params
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The registers of the process.}
+ * @endtable
+ *
+ * @return TRUE if the library handles it; FALSE if the health monitor has to do
+ *         it.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{address, uint64_t, The address of the mistake}
+ * @row{cause, jet_signal_cause_e, The mistake}
+ * @row{is_signal, pok_bool_t, Whether the exception can be a signal}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_INTERRUPT_RAISE_SIGNAL_01}: If the exception is a division
+ *   exception, an invalid opcode, a general protection exception or a page
+ *   fault, and the library handles the mistake that it stands for,
+ *   @p raise_signal() shall let the process go on in the library and return
+ *   @p{TRUE}.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_INTERRUPT_RAISE_SIGNAL_01, LLRQ_INTERRUPT_RAISE_SIGNAL_02,
+ *     LLRQ_INTERRUPT_RAISE_SIGNAL_03, LLRQ_INTERRUPT_RAISE_SIGNAL_04}
+ * - @hlrid{HLRQ_INTERRUPT_RAISE_SIGNAL_02}: If the library does not handle this
+ *   mistake, @p raise_signal() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_INTERRUPT_RAISE_SIGNAL_01, LLRQ_INTERRUPT_RAISE_SIGNAL_02,
+ *     LLRQ_INTERRUPT_RAISE_SIGNAL_03, LLRQ_INTERRUPT_RAISE_SIGNAL_04}
+ * - @hlrid{HLRQ_INTERRUPT_RAISE_SIGNAL_03}: If it is another exception,
+ *   @p raise_signal() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_INTERRUPT_RAISE_SIGNAL_05}
+ *
+ * @llr
+ * - @llrid{LLRQ_INTERRUPT_RAISE_SIGNAL_01}: If the vector of @p frame is
+ *   @p{EXCEPTION_DIVISION}, @p raise_signal() shall return the result of
+ *   @p jet_signal_fault() for @p frame, @p{JET_SIGNAL_CAUSE_DIVISION} and
+ *   @p rip of @p frame.
+ *   @traced_from{HLRQ_INTERRUPT_RAISE_SIGNAL_01,
+ *     HLRQ_INTERRUPT_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_INTERRUPT_RAISE_SIGNAL_02}: If the vector is
+ *   @p{EXCEPTION_INVALID_OPCODE}, @p raise_signal() shall return the result of
+ *   @p jet_signal_fault() for @p frame, @p{JET_SIGNAL_CAUSE_INSTRUCTION} and
+ *   @p rip of @p frame.
+ *   @traced_from{HLRQ_INTERRUPT_RAISE_SIGNAL_01,
+ *     HLRQ_INTERRUPT_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_INTERRUPT_RAISE_SIGNAL_03}: If the vector is
+ *   @p{EXCEPTION_PROTECTION}, @p raise_signal() shall return the result of
+ *   @p jet_signal_fault() for @p frame, @p{JET_SIGNAL_CAUSE_ADDRESS} and 0.
+ *   @traced_from{HLRQ_INTERRUPT_RAISE_SIGNAL_01,
+ *     HLRQ_INTERRUPT_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_INTERRUPT_RAISE_SIGNAL_04}: If the vector is
+ *   @p{EXCEPTION_PAGE_FAULT}, @p raise_signal() shall return the result of
+ *   @p jet_signal_fault() for @p frame, @p{JET_SIGNAL_CAUSE_ADDRESS} and the
+ *   address that @p cpu_read_cr2() returns.
+ *   @traced_from{HLRQ_INTERRUPT_RAISE_SIGNAL_01,
+ *     HLRQ_INTERRUPT_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_INTERRUPT_RAISE_SIGNAL_05}: If the vector is none of these,
+ *   @p raise_signal() shall return @p{FALSE} without calling
+ *   @p jet_signal_fault().
+ *   @traced_from{HLRQ_INTERRUPT_RAISE_SIGNAL_03}
+ *
+ * @design
+ * 1. Set @p cause to @p{JET_SIGNAL_CAUSE_ADDRESS}.
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_04}
+ * 2. Set @p address to @p{frame->rip}. @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_01},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_02}
+ * 3. Set @p is_signal to @p{TRUE}. @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_01},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_04}
+ * 4. Depending on @p{frame->vector}: @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_01},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_04},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_05}
+ *    1. Case @p{EXCEPTION_DIVISION}: @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_01}
+ *       1. Set @p cause to @p{JET_SIGNAL_CAUSE_DIVISION}.
+ *       2. Leave the switch.
+ *    2. Case @p{EXCEPTION_INVALID_OPCODE}:
+ *       @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_02}
+ *       1. Set @p cause to @p{JET_SIGNAL_CAUSE_INSTRUCTION}.
+ *       2. Leave the switch.
+ *    3. Case @p{EXCEPTION_PROTECTION}: @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_03}
+ *       1. Set @p address to @p{0U}.
+ *       2. Leave the switch.
+ *    4. Case @p{EXCEPTION_PAGE_FAULT}: @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_04}
+ *       1. Set @p address to @p{cpu_read_cr2()}.
+ *       2. Leave the switch.
+ *    5. Otherwise (default): @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_05}
+ *       1. Set @p is_signal to @p{FALSE}.
+ *       2. Leave the switch.
+ * 5. Return whether @p is_signal is true and
+ *    @p{jet_signal_fault(frame, cause, address)} is true.
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_01},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_04},
+ *    @llrref{LLRQ_INTERRUPT_RAISE_SIGNAL_05}
+ *
+ * @calls
+ * - cpu_read_cr2()
+ * - jet_signal_fault()
+ */
+static pok_bool_t raise_signal(interrupt_frame* frame)
+{
+   jet_signal_cause_e cause = JET_SIGNAL_CAUSE_ADDRESS;
+   uint64_t address = frame->rip;
+   pok_bool_t is_signal = TRUE;
+
+   switch (frame->vector)
+   {
+      case EXCEPTION_DIVISION:
+         cause = JET_SIGNAL_CAUSE_DIVISION;
+         break;
+      case EXCEPTION_INVALID_OPCODE:
+         cause = JET_SIGNAL_CAUSE_INSTRUCTION;
+         break;
+      case EXCEPTION_PROTECTION:
+         // The processor doesn't say which address it is.
+         address = 0U;
+         break;
+      case EXCEPTION_PAGE_FAULT:
+         address = cpu_read_cr2();
+         break;
+      default:
+         is_signal = FALSE;
+         break;
+   }
+
+   return is_signal && jet_signal_fault(frame, cause, address);
+}
+
+/**
  * @funcname ja_interrupt_handler
  *
  * @description
  * The common interrupt handler (from interrupt_entries.S): a syscall, the
- * timer, a spurious IRQ, a GDB trap or an exception; on the way back to user
- * space it sets the kernel stack of the thread that returns and restores its FP
+ * timer, a spurious IRQ, a GDB trap or an exception, which can be a signal for
+ * the process; on the way back to user space it lets the process take a signal,
+ * sets the kernel stack of the thread that returns and restores its FP
  * registers.
  *
  * @params
@@ -695,7 +849,8 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
  * @locals
  * @table
  * @row{from_user, pok_bool_t, Whether it came from user space}
- * @row{handled, pok_bool_t, Whether GDB handled the trap}
+ * @row{handled, pok_bool_t, Whether GDB or the library of the process handled
+ *   it}
  * @row{previous_frame, interrupt_frame *, The frame before}
  * @row{vector, uint64_t, The vector}
  * @endtable
@@ -713,13 +868,24 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
  *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05,
  *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06,
  *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07,
- *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08,
+ *     LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}
  * - @hlrid{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}: @p ja_interrupt_handler()
  *   shall, on the way back to user mode, set the kernel stack of the next
  *   interrupt and put the floating point state of the current process into the
  *   processor.
  *   @traced_from{SRQ_JET_SYS_007, SRQ_JET_THR_023, SRQ_JET_THR_024}
  *   @traces_to{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
+ * - @hlrid{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03}: @p ja_interrupt_handler()
+ *   shall, on the way back to user mode, let the current process take a signal
+ *   that its library has for it.
+ *   @traced_from{SRQ_JET_SIG_001}
+ *   @traces_to{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
+ * - @hlrid{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04}: @p ja_interrupt_handler()
+ *   shall not report an exception of a process as an error if its library
+ *   handles it as a signal.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}
  *
  * @llr
  * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}: @p ja_interrupt_handler()
@@ -748,27 +914,38 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
  * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06}: If the vector of @p frame
  *   is @p{EXCEPTION_DEBUG} or @p{EXCEPTION_BREAKPOINT} and @p ja_gdb_trap()
  *   returns true for @p frame, the vector and whether the frame is from user
- *   mode, @p ja_interrupt_handler() shall not call @p process_exception().
+ *   mode, @p ja_interrupt_handler() shall call neither @p raise_signal() nor
+ *   @p process_exception().
  *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
  * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07}: If the vector of @p frame
  *   is @p{EXCEPTION_DEBUG} or @p{EXCEPTION_BREAKPOINT} and @p ja_gdb_trap()
  *   returns false for @p frame, the vector and whether the frame is from user
- *   mode, @p ja_interrupt_handler() shall call @p process_exception() once with
- *   @p frame and whether the frame is from user mode.
+ *   mode, and the frame is not from user mode or @p raise_signal() returns
+ *   false, @p ja_interrupt_handler() shall call @p process_exception() once
+ *   with @p frame and whether the frame is from user mode.
  *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
  * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}: If the vector of @p frame
  *   is none of @p{EXCEPTION_SYSCALL}, @p{EXCEPTION_TIMER}, @p{EXCEPTION_DEBUG}
  *   and @p{EXCEPTION_BREAKPOINT}, and is not from @p{IRQ_VECTOR_FIRST} to
- *   @p{IRQ_VECTOR_LAST}, @p ja_interrupt_handler() shall call
+ *   @p{IRQ_VECTOR_LAST}, and the frame is not from user mode or
+ *   @p raise_signal() returns false, @p ja_interrupt_handler() shall call
  *   @p process_exception() once with @p frame and whether the frame is from
  *   user mode, without calling @p ja_gdb_trap().
  *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01}
  * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}: If and only if the low 2
  *   bits of @p cs of @p frame are 3 (the frame is from user mode),
  *   @p ja_interrupt_handler() shall, after it has handled the vector, call
- *   @p ja_tss_set_rsp0() with the address that follows the frame
- *   (@p{frame + 1}) and then @p pok_partition_return_user_fp().
- *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
+ *   @p jet_signal_check() with @p frame, @p ja_tss_set_rsp0() with the address
+ *   that follows the frame (@p{frame + 1}) and then
+ *   @p pok_partition_return_user_fp().
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02,
+ *     HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03}
+ * - @llrid{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}: If @p frame is from user
+ *   mode, its vector is that of an exception that @p ja_gdb_trap() has not
+ *   handled, and @p raise_signal() returns true for it,
+ *   @p ja_interrupt_handler() shall not call @p process_exception().
+ *   @traced_from{HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_01,
+ *     HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04}
  *
  * @design
  * 1. Set @p from_user to @p{(frame->cs & 3U) == 3U}.
@@ -776,7 +953,8 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
  *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
  *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
  *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08},
- *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}
  * 2. Set @p vector to @p{frame->vector}.
  *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03},
  *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04},
@@ -799,7 +977,8 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
  *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_05}
  * 8. Otherwise: @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
  *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
- *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08},
+ *    @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}
  *    1. Set @p handled to @p{FALSE}.
  *    2. If @p vector is equal to @p{EXCEPTION_DEBUG} or @p vector is equal to
  *       @p{EXCEPTION_BREAKPOINT}:
@@ -808,24 +987,37 @@ static void process_exception(interrupt_frame* frame, pok_bool_t from_user)
  *       1. Call @p ja_gdb_trap() with the arguments @p frame,
  *          @p{(uint32_t)vector} and @p from_user, and store the result in
  *          @p handled.
- *    3. If @p handled is false:
+ *    3. If @p handled is false and @p from_user is true:
  *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
  *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
- *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08},
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}
+ *       1. Set @p handled to @p{raise_signal(frame)}.
+ *          @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
+ *          @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08},
+ *          @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}
+ *    4. If @p handled is false:
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_06},
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08},
+ *       @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_10}
  *       1. Call @p process_exception() with the arguments @p frame and
  *          @p from_user. @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_07},
  *          @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_08}
  * 9. If @p from_user is false: @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_02}
  *    1. Set @p global_thread_stack to @p previous_frame.
  * 10. If @p from_user is true: @llrref{LLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_09}
- *     1. Call @p ja_tss_set_rsp0() with the argument @p{(uint64_t)(frame + 1)}.
- *     2. Call @p pok_partition_return_user_fp().
+ *     1. Call @p jet_signal_check() with the argument @p frame.
+ *     2. Call @p ja_tss_set_rsp0() with the argument @p{(uint64_t)(frame + 1)}.
+ *     3. Call @p pok_partition_return_user_fp().
  *
  * @calls
  * - process_syscall()
  * - ja_bsp_process_timer()
  * - ja_gdb_trap()
+ * - raise_signal()
  * - process_exception()
+ * - jet_signal_check()
  * - ja_tss_set_rsp0()
  * - pok_partition_return_user_fp()
  */
@@ -863,6 +1055,11 @@ void ja_interrupt_handler(interrupt_frame* frame)
       }
 #endif /* POK_NEEDS_GDB */
 
+      if (!handled && from_user)
+      {
+         handled = raise_signal(frame);
+      }
+
       if (!handled)
       {
          process_exception(frame, from_user);
@@ -879,6 +1076,9 @@ void ja_interrupt_handler(interrupt_frame* frame)
 
    if (from_user)
    {
+      // Perhaps in the function of the library that handles signals.
+      jet_signal_check(frame);
+
       /*
        * Returning to user space, possibly in another thread than the one
        * which was interrupted: the next interrupt from user space should

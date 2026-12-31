@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: sigaction(), sigsuspend(), and
+ * what a function that handles a signal gets.
  */
 
 /*
@@ -36,7 +39,12 @@
 	implementation, so that an application may use every other name.
 
 	MISRA C:2025 Rule 19.2 deviation (this header): the value of a signal is
-	a union in the standard.
+	a union in the standard, which lets the two functions of a struct
+	sigaction share their place, too. So SIG_DFL and SIG_IGN are found also
+	with the flag SA_SIGINFO.
+
+	MISRA C:2025 Rule 11.1 and Rule 11.6 deviation (this header): in the
+	standard, SIG_DFL and SIG_IGN have the type of a pointer to a function.
 
 	MISRA C:2025 Rule 21.10 deviation (this header): the standard requires
 	it to define the struct timespec of <time.h>.
@@ -92,10 +100,79 @@ typedef struct {
 } siginfo_t;
 
 /**
+ * @macroname __LIBC_REGISTERS
+ *
+ * @description
+ * How many general registers an mcontext_t has room for: arm64 has 31.
+ */
+#define __LIBC_REGISTERS 31U
+
+/**
+ * @typename mcontext_t
+ *
+ * @description
+ * The registers of a thread that a signal has interrupted.
+ */
+typedef struct {
+    unsigned long long __pc; /**< The address of the next instruction. */
+    unsigned long long __sp; /**< The stack pointer. */
+    unsigned long long __flags; /**< The flags: RFLAGS or PSTATE. */
+    /** The general registers. x86_64: rax, rbx, rcx, rdx, rsi, rdi, rbp, r8 to
+     * r15, then nothing. arm64: x0 to x30. */
+    unsigned long long __registers[__LIBC_REGISTERS];
+} mcontext_t;
+
+/**
+ * @typename stack_t
+ *
+ * @description
+ * A stack.
+ */
+typedef struct {
+    void *ss_sp; /**< Its lowest address, or NULL if it isn't known. */
+    size_t ss_size; /**< Its size in bytes, or 0. */
+    int ss_flags; /**< No flags: 0. */
+} stack_t;
+
+/**
+ * @typename ucontext_t
+ *
+ * @description
+ * What a signal has interrupted: a function that handles the signal can read
+ * it. A change has no effect.
+ */
+typedef struct __ucontext {
+    struct __ucontext *uc_link; /**< The context after this one: NULL. */
+    sigset_t uc_sigmask; /**< The signals that the thread has blocked. */
+    stack_t uc_stack; /**< The stack of the thread, which isn't known. */
+    mcontext_t uc_mcontext; /**< The registers of the thread. */
+} ucontext_t;
+
+/**
+ * @typename struct sigaction
+ *
+ * @description
+ * What the partition does when a signal comes.
+ */
+struct sigaction {
+    union {
+        void (*sa_handler)(int signo);
+        void (*sa_sigaction)(int signo, siginfo_t *info, void *context);
+    };
+    /**<
+     * The function that handles the signal: sa_sigaction with SA_SIGINFO, else
+     * sa_handler, which can also be SIG_DFL or SIG_IGN.
+     */
+    sigset_t sa_mask; /**< The signals that the thread blocks meanwhile, too. */
+    int sa_flags; /**< The flags: SA_RESTART, SA_SIGINFO, ... */
+};
+
+/**
  * @name Signals
  * The numbers of the signals of POSIX. The macro of a signal says what the
- * standard has it for; a partition only gets those that it sends to itself with
- * sigqueue().
+ * standard has it for. A partition gets those that it sends to itself with
+ * sigqueue(), SIGABRT from abort(), and those of its own mistakes if a function
+ * handles them: SIGBUS, SIGFPE, SIGILL and SIGSEGV.
  * @{
  */
 
@@ -341,8 +418,9 @@ typedef struct {
 
 /**
  * @name Origins of signals
- * The values of si_code that say how a signal was sent. All but SI_QUEUE belong
- * to functions that the profile doesn't have.
+ * The values of si_code that say how a signal was sent: SI_QUEUE by sigqueue(),
+ * SI_USER by abort(). The others belong to functions that the profile doesn't
+ * have.
  * @{
  */
 
@@ -350,7 +428,7 @@ typedef struct {
  * @macroname SI_USER
  *
  * @description
- * With kill().
+ * With abort(), or with kill(), which the profile doesn't have.
  */
 #define SI_USER 0
 
@@ -388,8 +466,282 @@ typedef struct {
 
 /** @} */
 
+/**
+ * @name Reasons of SIGILL
+ * The values of si_code for an instruction that isn't valid.
+ * @{
+ */
+
+/**
+ * @macroname ILL_ILLOPC
+ *
+ * @description
+ * The operation doesn't exist, or isn't allowed.
+ */
+#define ILL_ILLOPC 1
+
+/**
+ * @macroname ILL_ILLOPN
+ *
+ * @description
+ * An operand isn't valid.
+ */
+#define ILL_ILLOPN 2
+
+/**
+ * @macroname ILL_ILLADR
+ *
+ * @description
+ * The addressing mode isn't valid.
+ */
+#define ILL_ILLADR 3
+
+/**
+ * @macroname ILL_ILLTRP
+ *
+ * @description
+ * A trap that isn't valid.
+ */
+#define ILL_ILLTRP 4
+
+/**
+ * @macroname ILL_PRVOPC
+ *
+ * @description
+ * A privileged operation.
+ */
+#define ILL_PRVOPC 5
+
+/**
+ * @macroname ILL_PRVREG
+ *
+ * @description
+ * A privileged register.
+ */
+#define ILL_PRVREG 6
+
+/**
+ * @macroname ILL_COPROC
+ *
+ * @description
+ * An error of a coprocessor.
+ */
+#define ILL_COPROC 7
+
+/**
+ * @macroname ILL_BADSTK
+ *
+ * @description
+ * An error of the internal stack.
+ */
+#define ILL_BADSTK 8
+
+/** @} */
+
+/**
+ * @name Reasons of SIGFPE
+ * The values of si_code for an arithmetic error.
+ * @{
+ */
+
+/**
+ * @macroname FPE_INTDIV
+ *
+ * @description
+ * An integer is divided by zero, or the quotient has no room.
+ */
+#define FPE_INTDIV 1
+
+/**
+ * @macroname FPE_INTOVF
+ *
+ * @description
+ * An integer overflow.
+ */
+#define FPE_INTOVF 2
+
+/**
+ * @macroname FPE_FLTDIV
+ *
+ * @description
+ * A floating-point number is divided by zero.
+ */
+#define FPE_FLTDIV 3
+
+/**
+ * @macroname FPE_FLTOVF
+ *
+ * @description
+ * A floating-point overflow.
+ */
+#define FPE_FLTOVF 4
+
+/**
+ * @macroname FPE_FLTUND
+ *
+ * @description
+ * A floating-point underflow.
+ */
+#define FPE_FLTUND 5
+
+/**
+ * @macroname FPE_FLTRES
+ *
+ * @description
+ * A floating-point result that isn't exact.
+ */
+#define FPE_FLTRES 6
+
+/**
+ * @macroname FPE_FLTINV
+ *
+ * @description
+ * A floating-point operation that isn't valid.
+ */
+#define FPE_FLTINV 7
+
+/**
+ * @macroname FPE_FLTSUB
+ *
+ * @description
+ * A subscript that is out of range.
+ */
+#define FPE_FLTSUB 8
+
+/** @} */
+
+/**
+ * @name Reasons of SIGSEGV
+ * The values of si_code for a wrong access to memory.
+ * @{
+ */
+
+/**
+ * @macroname SEGV_MAPERR
+ *
+ * @description
+ * There is no memory at the address.
+ */
+#define SEGV_MAPERR 1
+
+/**
+ * @macroname SEGV_ACCERR
+ *
+ * @description
+ * The memory doesn't allow the access.
+ */
+#define SEGV_ACCERR 2
+
+/** @} */
+
+/**
+ * @name Reasons of SIGBUS
+ * The values of si_code for an access that isn't possible.
+ * @{
+ */
+
+/**
+ * @macroname BUS_ADRALN
+ *
+ * @description
+ * The address has a wrong alignment.
+ */
+#define BUS_ADRALN 1
+
+/**
+ * @macroname BUS_ADRERR
+ *
+ * @description
+ * There is no hardware at the address.
+ */
+#define BUS_ADRERR 2
+
+/**
+ * @macroname BUS_OBJERR
+ *
+ * @description
+ * The hardware has failed.
+ */
+#define BUS_OBJERR 3
+
+/** @} */
+
+/**
+ * @name Actions without a function
+ * The values of sa_handler that aren't a function.
+ * @{
+ */
+
+/**
+ * @macroname SIG_DFL
+ *
+ * @description
+ * The default action of the signal.
+ */
+#define SIG_DFL ((void (*)(int)) 0)
+
+/**
+ * @macroname SIG_IGN
+ *
+ * @description
+ * The signal is ignored.
+ */
+#define SIG_IGN ((void (*)(int)) 1)
+
+/** @} */
+
+/**
+ * @name Flags of an action
+ * What sa_flags of a struct sigaction can contain.
+ * @{
+ */
+
+/**
+ * @macroname SA_NOCLDSTOP
+ *
+ * @description
+ * For SIGCHLD. It has no effect: a partition has no child processes.
+ */
+#define SA_NOCLDSTOP 0x1
+
+/**
+ * @macroname SA_SIGINFO
+ *
+ * @description
+ * The function gets three arguments: sa_sigaction.
+ */
+#define SA_SIGINFO 0x2
+
+/**
+ * @macroname SA_RESTART
+ *
+ * @description
+ * A function that the signal interrupts goes on afterwards, instead of failing
+ * with EINTR.
+ */
+#define SA_RESTART 0x4
+
+/**
+ * @macroname SA_NODEFER
+ *
+ * @description
+ * The thread doesn't block the signal while the function handles it.
+ */
+#define SA_NODEFER 0x8
+
+/**
+ * @macroname SA_RESETHAND
+ *
+ * @description
+ * The signal gets its default action when the function is called.
+ */
+#define SA_RESETHAND 0x10
+
+/** @} */
+
 /** @prototypes */
 int pthread_sigmask(int how, const sigset_t *set, sigset_t *oset);
+int sigaction(int sig, const struct sigaction *act, struct sigaction *oact);
 int sigaddset(sigset_t *set, int signo);
 int sigdelset(sigset_t *set, int signo);
 int sigemptyset(sigset_t *set);
@@ -397,6 +749,7 @@ int sigfillset(sigset_t *set);
 int sigismember(const sigset_t *set, int signo);
 int sigpending(sigset_t *set);
 int sigqueue(pid_t pid, int signo, union sigval value);
+int sigsuspend(const sigset_t *sigmask);
 int sigtimedwait(const sigset_t *set, siginfo_t *info,
                  const struct timespec *timeout);
 int sigwait(const sigset_t *set, int *sig);

@@ -54,6 +54,7 @@
   <xi:include href="SRQs/sched.xml"/>
   <xi:include href="SRQs/thr.xml"/>
   <xi:include href="SRQs/sync.xml"/>
+  <xi:include href="SRQs/sig.xml"/>
   <xi:include href="SRQs/time.xml"/>
   <xi:include href="SRQs/ipc.xml"/>
   <xi:include href="SRQs/hm.xml"/>

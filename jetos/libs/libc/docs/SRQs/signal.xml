@@ -37,7 +37,9 @@
     <literal>sigdelset()</literal>, <literal>sigemptyset()</literal>,
     <literal>sigfillset()</literal>, <literal>sigismember()</literal>,
     <literal>sigpending()</literal>, <literal>sigqueue()</literal>,
-    <literal>sigtimedwait()</literal> and <literal>sigwait()</literal>.</para>
+    <literal>sigsuspend()</literal>, <literal>sigtimedwait()</literal> and
+    <literal>sigwait()</literal>, and <literal>pause()</literal> of
+    <literal>&lt;unistd.h&gt;</literal>.</para>
   <para>They apply to a POSIX partition, as those of the chapter
     <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
     functions, other than those for sets, can't be linked. A process of the
@@ -61,9 +63,10 @@
       which no two in the same group are the same.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications use signals with these names. The names of the other
-        interfaces of the standard for signals are not defined as long as the
-        profile doesn't provide them.</para>
+      <para>Applications use signals with these names; SRQ_LIBC_SIGNAL_039 has
+        those for actions. The names of the other interfaces of the standard for
+        signals are not defined as long as the profile doesn't provide
+        them.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -364,7 +367,15 @@
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03</para>
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_03
+        HLRQ_LIBC_SIGNAL_IS_TAKER_01
+        HLRQ_LIBC_SIGNAL_IS_TAKER_03
+        HLRQ_LIBC_SIGNAL_FIRST_TAKER_02
+        HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_03
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_04</para>
     </formalpara>
   </section>
 
@@ -386,15 +397,18 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_TAKE_01
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01</para>
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01
+        HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_03
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_SIGNAL_015" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_SIGNAL_015</phrase></title>
-    <para>A signal that takes effect shall end the partition, with an
-      application error whose message is <literal>Signal</literal>, a space and
-      the number of the signal with two digits, if it is
+    <para>A signal that takes effect with the action <literal>SIG_DFL</literal>
+      shall end the partition, with an application error whose message is
+      <literal>Signal</literal>, a space and the number of the signal with two
+      digits, if it is
       <literal>SIGHUP</literal>, <literal>SIGINT</literal>,
       <literal>SIGQUIT</literal>, <literal>SIGILL</literal>,
       <literal>SIGABRT</literal>, <literal>SIGBUS</literal>,
@@ -408,8 +422,8 @@
       <para>The standard ends the process, as <literal>abort()</literal> does.
         So the health monitor, or the error handler, says what happens. The
         thread that sends the signal, or that stops blocking it, reports the
-        error. The library doesn't have <literal>sigaction()</literal>, so this
-        effect can't be changed.</para>
+        error. Each signal has the action <literal>SIG_DFL</literal> until
+        <literal>sigaction()</literal> gives it another one.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -417,18 +431,23 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_SIGNAL_END_PARTITION_01
-        HLRQ_LIBC_SIGNAL_END_PARTITION_02
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01</para>
+      <para>HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01
+        HLRQ_LIBC_SIGACTION_SET_ACTION_04
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_01
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01
+        HLRQ_LIBC_SIGNAL_LEAVE_SECTION_01
+        HLRQ_LIBC_SIGNAL_LEAVE_SECTION_02
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_SIGNAL_016" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_SIGNAL_016</phrase></title>
-    <para>A signal that takes effect shall set the partition to the mode
-      <literal>IDLE</literal> if it is <literal>SIGSTOP</literal>,
-      <literal>SIGTSTP</literal>, <literal>SIGTTIN</literal> or
-      <literal>SIGTTOU</literal>.</para>
+    <para>A signal that takes effect with the action <literal>SIG_DFL</literal>
+      shall set the partition to the mode <literal>IDLE</literal> if it is
+      <literal>SIGSTOP</literal>, <literal>SIGTSTP</literal>,
+      <literal>SIGTTIN</literal> or <literal>SIGTTOU</literal>.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The standard stops the process until it gets
@@ -441,20 +460,27 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_SIGNAL_END_PARTITION_02
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01</para>
+      <para>HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_01
+        HLRQ_LIBC_SIGACTION_SET_ACTION_04
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_END_02
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_01
+        HLRQ_LIBC_SIGNAL_LEAVE_SECTION_01
+        HLRQ_LIBC_SIGNAL_LEAVE_SECTION_02
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_SIGNAL_017" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_SIGNAL_017</phrase></title>
-    <para>A signal that takes effect shall have no effect on the partition if it
-      is <literal>SIGCHLD</literal>, <literal>SIGCONT</literal>,
-      <literal>SIGURG</literal> or <literal>SIGWINCH</literal>.</para>
+    <para>A signal that takes effect shall have no effect on the partition if
+      its action is <literal>SIG_IGN</literal>, or if its action is
+      <literal>SIG_DFL</literal> and it is <literal>SIGCHLD</literal>,
+      <literal>SIGCONT</literal>, <literal>SIGURG</literal> or
+      <literal>SIGWINCH</literal>.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The standard ignores these signals, as long as an application
-        doesn't want them.</para>
+      <para>The standard ignores these signals by default, as long as an
+        application doesn't want them.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -462,7 +488,10 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02</para>
+      <para>HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_02
+        HLRQ_LIBC_SIGACTION_SET_ACTION_02
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_02
+        HLRQ_LIBC_SIGNAL_LEAVE_SECTION_03</para>
     </formalpara>
   </section>
 
@@ -483,9 +512,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_SIGNAL_DISCARD_SIGNALS_01
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05</para>
+      <para>HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_DISCARD_01</para>
     </formalpara>
   </section>
 
@@ -511,10 +540,11 @@
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_TAKE_01
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_TAKE_02
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_01
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_05
         HLRQ_LIBC_SIGWAIT_SIGWAIT_01
-        HLRQ_LIBC_SIGWAIT_SIGWAIT_02</para>
+        HLRQ_LIBC_SIGWAIT_SIGWAIT_02
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_01
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_02
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_05</para>
     </formalpara>
   </section>
 
@@ -569,13 +599,14 @@
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_LIMIT_AFTER_02
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02
         HLRQ_LIBC_SIGNAL_GIVE_SIGNAL_03
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03
-        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04
         HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_01
         HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_02
         HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_03
         HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_04
-        HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_05</para>
+        HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_05
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_03
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_04
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_02</para>
     </formalpara>
   </section>
 
@@ -595,6 +626,451 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04</para>
+    </formalpara>
+  </section>
+  <section xml:id="SRQ_LIBC_SIGNAL_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_023</phrase></title>
+    <para><literal>sigaction()</literal> shall store the action of the signal
+      with the number of its first argument <literal>sig</literal>, a 32-bit
+      signed integer, at its third argument <literal>oact</literal>, a pointer
+      to an action, and make the one at its second argument
+      <literal>act</literal>, a pointer to an action, the new action of the
+      signal, each if the pointer is not a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application decides what happens when a signal comes.
+        <literal>SIGKILL</literal> and <literal>SIGSTOP</literal> always do what
+        they do by default.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_SET_ACTION_01
+        HLRQ_LIBC_SIGACTION_SIGACTION_01
+        HLRQ_LIBC_SIGACTION_SIGACTION_02
+        HLRQ_LIBC_SIGACTION_SIGACTION_03
+        HLRQ_LIBC_SIGACTION_SIGACTION_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_024</phrase></title>
+    <para>A signal that takes effect and whose action is a function of the
+      application shall interrupt a thread, which executes this function and
+      then goes on where it was.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The function gets the number of the signal, and with
+        <literal>SA_SIGINFO</literal> also the signal with its value and what it
+        has interrupted. It can use the library: a signal doesn't interrupt a
+        thread in a critical section of the library, but right after it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05
+        HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_04
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_05
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_01
+        HLRQ_LIBC_ENTRY_ARM64___LIBC_SIGNAL_ENTRY_01
+        HLRQ_LIBC_ENTRY_X86_64___LIBC_SIGNAL_ENTRY_01
+        HLRQ_LIBC_SIGACTION_SET_ACTION_03
+        HLRQ_LIBC_SIGACTION_TAKE_OWN_SIGNAL_03
+        HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_01
+        HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_02
+        HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_03
+        HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01
+        HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02
+        HLRQ_LIBC_SIGNAL_ACT_ON_SIGNALS_03
+        HLRQ_LIBC_SIGNAL_LEAVE_SECTION_03
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_025</phrase></title>
+    <para>While a function handles a signal, its thread shall block the signals
+      that it has blocked before, those of <literal>sa_mask</literal> and,
+      without the flag <literal>SA_NODEFER</literal>, the signal itself.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Other signals can interrupt the function. Each of them needs some of
+        the stack of the thread, so an application that expects many signals
+        puts them in <literal>sa_mask</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_03
+        HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_04
+        HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_026</phrase></title>
+    <para>With the flag <literal>SA_RESETHAND</literal>, the library shall give
+      a signal other than <literal>SIGILL</literal> the action
+      <literal>SIG_DFL</literal> before the function handles it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The function handles the signal once. The standard excepts
+        <literal>SIGILL</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_027</phrase></title>
+    <para>When a signal gets an action with which it has no effect, the library
+      shall remove it from the pending signals.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants it, also for a signal that all threads
+        block.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_SET_ACTION_02
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_DISCARD_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_028" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_028</phrase></title>
+    <para>Of the threads that don't block a signal, the library shall let the
+      calling one handle it, if it is one of them, or else the one with the
+      highest priority, and of several the one that was created first.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the choice to the implementation. With this one,
+        a function has handled the signal when <literal>sigqueue()</literal>
+        returns, if the thread that sends it doesn't block it. A process that
+        <literal>pthread_create()</literal> hasn't created gets no
+        signal.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_05
+        HLRQ_LIBC_SIGNAL_IS_TAKER_01
+        HLRQ_LIBC_SIGNAL_IS_TAKER_02
+        HLRQ_LIBC_SIGNAL_FIRST_TAKER_01
+        HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_01
+        HLRQ_LIBC_SIGNAL_REQUEST_HANDLERS_02
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_LEAVE_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_029" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_029</phrase></title>
+    <para><literal>sem_wait()</literal>, <literal>sem_timedwait()</literal>,
+      <literal>sem_clockwait()</literal>, <literal>sigwaitinfo()</literal> and
+      <literal>sigtimedwait()</literal> shall fail with the error
+      <literal>EINTR</literal> if a function handles a signal in the calling
+      thread while it waits, unless the action of the signal has the flag
+      <literal>SA_RESTART</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The thread can do something else then. With
+        <literal>SA_RESTART</literal>, it goes on waiting, until the same time
+        as before. The standard wants it to be documented for the last two
+        functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEMAPHORE_TRY_SEMAPHORE_09
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03
+        HLRQ_LIBC_SEMAPHORE_SEM_WAIT_05
+        HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_07
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_08
+        HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_08
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_06
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04
+        HLRQ_LIBC_SIGWAIT_SIGWAITINFO_03
+        HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_030" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_030</phrase></title>
+    <para>If a function handles a signal in a thread that waits for a mutex, or
+      in <literal>sigwait()</literal>, the thread shall go on waiting after
+      that, with the place that it had among the waiting threads.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard has no error <literal>EINTR</literal> for these
+        functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_11
+        HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02
+        HLRQ_LIBC_SIGNAL_AWAIT_SIGNAL_06
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04
+        HLRQ_LIBC_SIGWAIT_SIGWAIT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_031" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_031</phrase></title>
+    <para><literal>pause()</literal> shall wait until a function has handled a
+      signal in the calling thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A signal that is ignored, or that another thread takes, doesn't end
+        the wait.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_09
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04
+        HLRQ_LIBC_PAUSE_PAUSE_01
+        HLRQ_LIBC_PAUSE_PAUSE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_032" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_032</phrase></title>
+    <para><literal>sigsuspend()</literal> shall do the same as
+      <literal>pause()</literal>, but let the calling thread block the signals
+      of its argument <literal>sigmask</literal>, a signal set, meanwhile,
+      instead of those that it blocks before and after.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread that blocks a signal can wait for it without missing
+        it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_09
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_01
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_02
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_03
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_04
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SUSPEND_05
+        HLRQ_LIBC_SIGSUSPEND_SIGSUSPEND_01
+        HLRQ_LIBC_SIGSUSPEND_SIGSUSPEND_02
+        HLRQ_LIBC_SIGSUSPEND_SIGSUSPEND_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_033" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_033</phrase></title>
+    <para>If a signal comes for a thread that waits in a service of ARINC 653 or
+      in <literal>pthread_once()</literal>, the library shall let the function
+      handle it when the thread leaves the service.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>These services have no result that says that a signal has come. An
+        application that uses them can block the signals in such a
+        thread.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_WAIT___LIBC_INTERRUPT_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_034" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_034</phrase></title>
+    <para>If a function handles <literal>SIGFPE</literal>,
+      <literal>SIGILL</literal>, <literal>SIGSEGV</literal> or
+      <literal>SIGBUS</literal>, the mistake of a thread for which the standard
+      has this signal shall be such a signal for this thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>On x86_64, a division of an integer by zero is
+        <literal>SIGFPE</literal>, and an address that isn't canonical
+        <literal>SIGSEGV</literal>; arm64 has no exception for a division. A
+        mistake in a critical section of the library, or without such a
+        function, goes to the health monitor, as in a partition of ARINC 653.
+        The function can leave with <literal>longjmp()</literal>: if it returns,
+        the instruction is executed again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_CAUGHT_FAULTS_01
+        HLRQ_LIBC_SIGACTION_SET_ACTION_05
+        HLRQ_LIBC_SIGACTION_TAKE_OWN_SIGNAL_01
+        HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_035" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_035</phrase></title>
+    <para>If a thread blocks the signal for its mistake, the library shall end
+      the partition as this signal does with the action
+      <literal>SIG_DFL</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves it open what happens then. The thread can't go
+        on: it would make the same mistake again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_036" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_036</phrase></title>
+    <para>When a thread goes on after a signal, its registers, its
+      floating-point environment and its <literal>errno</literal> shall be as
+      before.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The code that was interrupted doesn't notice it. The standard allows
+        <literal>errno</literal> to change; a function that forgets to save it
+        does no harm here.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_ENTRY_ARM64___LIBC_SIGNAL_ENTRY_02
+        HLRQ_LIBC_ENTRY_X86_64___LIBC_SIGNAL_ENTRY_02
+        HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_037" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_037</phrase></title>
+    <para><literal>abort()</literal> shall let the function that handles
+      <literal>SIGABRT</literal>, if there is one, run in the calling thread
+      before it ends the partition, also if the thread blocks this
+      signal.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants it. If the function leaves with
+        <literal>longjmp()</literal>, the partition goes on.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_TAKE_OWN_SIGNAL_02
+        HLRQ_LIBC_SIGACTION_TAKE_OWN_SIGNAL_03
+        HLRQ_LIBC_SIGACTION___LIBC_SIGNAL_DISPATCH_01
+        HLRQ_LIBC_ABORT_ABORT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_038" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_038</phrase></title>
+    <para>A function that handles a signal shall begin with the default
+      floating-point environment.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It works in the same way whatever the thread was computing. The
+        standard leaves this open.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SIGACTION_HANDLE_SIGNAL_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SIGNAL_039" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SIGNAL_039</phrase></title>
+    <para><literal>&lt;signal.h&gt;</literal> shall define the structure
+      <literal>sigaction</literal>, the types <literal>mcontext_t</literal>,
+      <literal>stack_t</literal> and <literal>ucontext_t</literal>, and the
+      macros <literal>SA_NOCLDSTOP</literal>, <literal>SA_NODEFER</literal>,
+      <literal>SA_RESETHAND</literal>, <literal>SA_RESTART</literal> and
+      <literal>SA_SIGINFO</literal>, different bits, <literal>SIG_DFL</literal>
+      and <literal>SIG_IGN</literal>, two functions that don't exist,
+      <literal>BUS_ADRALN</literal>, <literal>BUS_ADRERR</literal>,
+      <literal>BUS_OBJERR</literal>, <literal>FPE_FLTDIV</literal>,
+      <literal>FPE_FLTINV</literal>, <literal>FPE_FLTOVF</literal>,
+      <literal>FPE_FLTRES</literal>, <literal>FPE_FLTSUB</literal>,
+      <literal>FPE_FLTUND</literal>, <literal>FPE_INTDIV</literal>,
+      <literal>FPE_INTOVF</literal>, <literal>ILL_BADSTK</literal>,
+      <literal>ILL_COPROC</literal>, <literal>ILL_ILLADR</literal>,
+      <literal>ILL_ILLOPC</literal>, <literal>ILL_ILLOPN</literal>,
+      <literal>ILL_ILLTRP</literal>, <literal>ILL_PRVOPC</literal>,
+      <literal>ILL_PRVREG</literal>, <literal>SEGV_ACCERR</literal> and
+      <literal>SEGV_MAPERR</literal>, the reasons of a signal, of which no two
+      of the same signal are the same.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications use them with <literal>sigaction()</literal>. The
+        reasons that the library gives are <literal>FPE_INTDIV</literal>,
+        <literal>ILL_ILLOPC</literal>, <literal>SEGV_ACCERR</literal>,
+        <literal>SEGV_MAPERR</literal> and <literal>BUS_ADRALN</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;signal.h&gt;</literal>, not implemented by a
+        function.</para>
     </formalpara>
   </section>
 </chapter>

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  JetOS System Requirements, chapter "Signals".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="jet-sig">
+  <title>Signals</title>
+  <para>The signals of POSIX are a matter of the library <literal>libc</literal>
+    (see its system requirements): it knows which signals there are, which
+    process gets one, and which function of the application handles it. Only
+    what the library can't do itself is here: to interrupt a process, and to let
+    it go on later as if nothing had happened.</para>
+
+  <section xml:id="SRQ_JET_SIG_001" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_001</phrase></title>
+    <para>When the library asks for it, JetOS shall interrupt a process, store
+      on its stack what the process needs to go on later, and let it go on in a
+      function of the library.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A signal can come at any time, also while the process computes and
+        calls no function.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_EXCEPTIONS_RETURN_USER_02
+        HLRQ_SIGNAL_ARM64_JA_SIGNAL_STACK_01
+        HLRQ_SIGNAL_ARM64_JA_SIGNAL_SAVE_01
+        HLRQ_SIGNAL_ARM64_JA_SIGNAL_ENTER_01
+        HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_03
+        HLRQ_SIGNAL_X86_64_JA_SIGNAL_STACK_01
+        HLRQ_SIGNAL_X86_64_JA_SIGNAL_SAVE_01
+        HLRQ_SIGNAL_X86_64_JA_SIGNAL_ENTER_01
+        HLRQ_SIGNAL_MAY_INTERRUPT_01
+        HLRQ_SIGNAL_ENTER_LIBRARY_01
+        HLRQ_SIGNAL_JET_SIGNAL_CHECK_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SIG_002" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_002</phrase></title>
+    <para>JetOS shall not interrupt a process for a signal until its library
+      allows it, and not again after that until the library allows it again or
+      the process goes on where it was interrupted.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A process of ARINC 653 has no signals. In a process that has them,
+        the library decides whether a second signal may interrupt the function
+        that handles the first one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SIGNAL_CURRENT_SHARED_DATA_01
+        HLRQ_SIGNAL_MAY_INTERRUPT_02
+        HLRQ_SIGNAL_ENTER_LIBRARY_02
+        HLRQ_SIGNAL_JET_SIGNAL_CHECK_02
+        HLRQ_SIGNAL_JET_SIGNAL_CHECK_03
+        HLRQ_SIGNAL_JET_SIGNAL_FAULT_03
+        HLRQ_THREAD_INTERNAL_THREAD_CREATE_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SIG_003" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_003</phrase></title>
+    <para>JetOS shall not interrupt a process for a signal while it is in a
+      critical section of the libraries.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The function that handles the signal may call the library, which
+        would find its data half changed, or wait for ever for a section that
+        the same process has entered.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SIGNAL_MAY_INTERRUPT_03
+        HLRQ_SIGNAL_JET_SIGNAL_CHECK_03
+        HLRQ_SIGNAL_JET_SIGNAL_FAULT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SIG_004" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_004</phrase></title>
+    <para>JetOS shall not interrupt a process for a signal while another process
+      waits for the end of its critical section, or for its own end.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The process then only runs so that the other one, which may be more
+        urgent, can soon go on.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SIGNAL_MAY_INTERRUPT_04
+        HLRQ_SIGNAL_JET_SIGNAL_CHECK_03
+        HLRQ_SIGNAL_JET_SIGNAL_FAULT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SIG_005" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_005</phrase></title>
+    <para>JetOS shall not interrupt a process for a signal if the memory of the
+      partition has no room below its stack pointer, or if the function of the
+      library isn't at an address where the partition can have code.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The kernel never writes outside the memory of the partition,
+        whatever its registers are.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SIGNAL_ENTER_LIBRARY_03
+        HLRQ_SIGNAL_ENTER_LIBRARY_04
+        HLRQ_SIGNAL_JET_SIGNAL_FAULT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SIG_006" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_006</phrase></title>
+    <para>JetOS shall let a process that was interrupted for a signal go on
+      where it was, with the registers that it had, when the library asks for
+      it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The process doesn't notice that it was interrupted.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SIGNAL_ARM64_JA_SIGNAL_SAVE_01
+        HLRQ_SIGNAL_ARM64_JA_SIGNAL_RESTORE_01
+        HLRQ_SIGNAL_ARM64_JA_SIGNAL_RESTORE_02
+        HLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_03
+        HLRQ_SYSCALLS_ARM64_PROCESS_SYSCALL_04
+        HLRQ_SIGNAL_X86_64_JA_SIGNAL_SAVE_01
+        HLRQ_SIGNAL_X86_64_JA_SIGNAL_RESTORE_01
+        HLRQ_SIGNAL_X86_64_JA_SIGNAL_RESTORE_02
+        HLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_03
+        HLRQ_SYSCALLS_X86_64_PROCESS_SYSCALL_04
+        HLRQ_SIGNAL_JET_SIGNAL_RETURN_01
+        HLRQ_SIGNAL_JET_SIGNAL_RETURN_02
+        HLRQ_SIGNAL_JET_SIGNAL_RETURN_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SIG_007" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_007</phrase></title>
+    <para>When a process goes on after a signal, JetOS shall not give it any
+      right that it didn't have before.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>What the kernel has stored is in the memory of the partition, which
+        can change it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SIGNAL_ARM64_JA_SIGNAL_RESTORE_02
+        HLRQ_SIGNAL_X86_64_JA_SIGNAL_RESTORE_02
+        HLRQ_SIGNAL_JET_SIGNAL_RETURN_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SIG_008" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SIG_008</phrase></title>
+    <para>If a process divides by zero, executes an instruction that isn't
+      valid, or uses an address without memory, against the rights of the memory
+      or with a wrong alignment, and its library handles this mistake, JetOS
+      shall interrupt the process for a signal instead of reporting an
+      error.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The application can treat its mistake itself. Without that, the
+        health monitor gets the error, as for each other partition.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_EXCEPTIONS_RAISE_SIGNAL_01
+        HLRQ_EXCEPTIONS_RAISE_SIGNAL_02
+        HLRQ_EXCEPTIONS_RAISE_SIGNAL_03
+        HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04
+        HLRQ_INTERRUPT_RAISE_SIGNAL_01
+        HLRQ_INTERRUPT_RAISE_SIGNAL_02
+        HLRQ_INTERRUPT_RAISE_SIGNAL_03
+        HLRQ_INTERRUPT_JA_INTERRUPT_HANDLER_04
+        HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_08
+        HLRQ_SIGNAL_ENTER_LIBRARY_01
+        HLRQ_SIGNAL_IS_IN_PARTITION_01
+        HLRQ_SIGNAL_IS_IN_PARTITION_02
+        HLRQ_SIGNAL_IS_IN_PARTITION_03
+        HLRQ_SIGNAL_JET_SIGNAL_FAULT_01
+        HLRQ_SIGNAL_JET_SIGNAL_FAULT_02
+        HLRQ_SIGNAL_JET_SIGNAL_FAULT_04</para>
+    </formalpara>
+  </section>
+</chapter>

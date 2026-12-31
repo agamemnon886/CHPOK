@@ -13,6 +13,15 @@
         <xi:include href="P2/config.xml" parse="xml"/>
     </Partitions>
 
+    <!-- P1 may only read the first block, and has no access to the second
+         one. -->
+    <Memory_Blocks>
+        <Memory_Block Name="ROM" VirtualAddress="0xe0000000"
+                      PhysicalAddress="0" Size="0x1000" />
+        <Memory_Block Name="FOREIGN" VirtualAddress="0xe0002000"
+                      PhysicalAddress="0" Size="0x1000" />
+    </Memory_Blocks>
+
     <!-- P2 tells P1 before it stops: once, or it hasn't stopped. -->
     <Connection_Table>
         <Channel>

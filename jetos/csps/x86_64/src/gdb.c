@@ -79,6 +79,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/csps/x86_64/gdb.c; the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: RFLAGS_USER is the new name of
+ * RFLAGS_GDB_WRITABLE.
  */
 
 /**
@@ -626,7 +629,7 @@ static uint64_t frame_register_get(const interrupt_frame* frame,
  *   @p r14, @p r15 or @p rip of @p frame, in this order, to @p value.
  *   @traced_from{HLRQ_GDB_X86_64_FRAME_REGISTER_SET_01}
  * - @llrid{LLRQ_GDB_X86_64_FRAME_REGISTER_SET_02}: If @p regno is 17,
- *   @p frame_register_set() shall set the bits @p{RFLAGS_GDB_WRITABLE} of
+ *   @p frame_register_set() shall set the bits @p{RFLAGS_USER} of
  *   @p rflags of @p frame to those of @p value, and leave its other bits as
  *   they are.
  *   @traced_from{HLRQ_GDB_X86_64_FRAME_REGISTER_SET_01}
@@ -690,9 +693,8 @@ static uint64_t frame_register_get(const interrupt_frame* frame,
  *        1. Set @p{frame->rip} to @p value.
  *        2. Leave the switch.
  *    18. Case @p{17U}: @llrref{LLRQ_GDB_X86_64_FRAME_REGISTER_SET_02}
- *        1. Set @p{frame->rflags} to
- *           @p{(frame->rflags & ~(uint64_t)RFLAGS_GDB_WRITABLE) | (value &}
- *           @p{RFLAGS_GDB_WRITABLE)}.
+ *        1. Set @p{frame->rflags} to @p{(frame->rflags &
+ *           ~(uint64_t)RFLAGS_USER) | (value & RFLAGS_USER)}.
  *        2. Leave the switch.
  *    19. Otherwise (default): @llrref{LLRQ_GDB_X86_64_FRAME_REGISTER_SET_03}
  *        1. Leave the switch.
@@ -723,8 +725,8 @@ static void frame_register_set(interrupt_frame* frame, uint32_t regno,
     case 15U: frame->r15 = value; break;
     case 16U: frame->rip = value; break;
     case 17U:
-        frame->rflags = (frame->rflags & ~(uint64_t)RFLAGS_GDB_WRITABLE)
-            | (value & RFLAGS_GDB_WRITABLE);
+        frame->rflags = (frame->rflags & ~(uint64_t)RFLAGS_USER)
+            | (value & RFLAGS_USER);
         break;
     default:
         // Segment registers define the privilege level: never changed.

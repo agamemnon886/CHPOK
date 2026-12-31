@@ -89,7 +89,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: thread_insert_eligible() is a part
  * of thread_set_eligible(), which begins a new time slice. thread_move_first()
- * and thread_move_last(). A new thread has no time slices.
+ * and thread_move_last(). A new thread has no time slices, and no signal
+ * interrupts it.
  */
 
 /**
@@ -170,6 +171,11 @@
  *   create a process without time slices.
  *   @traced_from{SRQ_JET_THR_028}
  *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_06}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_CREATE_06}: @p thread_create() shall
+ *   create a process that cannot be interrupted for signals until its library
+ *   allows it.
+ *   @traced_from{SRQ_JET_SIG_002}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_CREATE_07}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_01}: If @p user_stack_addr of
@@ -208,6 +214,11 @@
  *   @p t is not NULL or the result of @p ja_ustack_alloc() is not 0,
  *   @p thread_create() shall set @p is_round_robin of @p t to @p{FALSE}.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_05}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_07}: If @p user_stack_addr of
+ *   @p t is not NULL or the result of @p ja_ustack_alloc() is not 0,
+ *   @p thread_create() shall set @p signals_on, @p signal_request and
+ *   @p signal_raised in the shared data of the thread to 0.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_06}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -233,42 +244,48 @@
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 7. Set @p{tshd_t->thread_kernel_flags} to @p 0.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 8. Set @p{tshd_t->priority} to @p{t->base_priority}.
- *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 9. Set @p{t->sp} to @p NULL. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 10. Set @p{t->entry_sp_user} to @p NULL.
+ * 8. Set @p{tshd_t->signals_on} to @p 0.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_07}
+ * 9. Set @p{tshd_t->signal_request} to @p 0.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_07}
+ * 10. Set @p{tshd_t->signal_raised} to @p 0.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_07}
+ * 11. Set @p{tshd_t->priority} to @p{t->base_priority}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 11. Set @p{t->cpu_time} to @p 0.
+ * 12. Set @p{t->sp} to @p NULL. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 13. Set @p{t->entry_sp_user} to @p NULL.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 14. Set @p{t->cpu_time} to @p 0.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_05}
- * 12. Set @p{t->is_round_robin} to @p{FALSE}.
+ * 15. Set @p{t->is_round_robin} to @p{FALSE}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_06}
- * 13. Set @p{t->priority} to @p{t->base_priority}.
+ * 16. Set @p{t->priority} to @p{t->base_priority}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 14. Set @p{t->state} to @p{POK_STATE_STOPPED}.
+ * 17. Set @p{t->state} to @p{POK_STATE_STOPPED}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 15. Set @p{t->suspended} to @p{FALSE}.
+ * 18. Set @p{t->suspended} to @p{FALSE}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 16. Set @p{t->relations_stop.donate_target} to @p NULL.
+ * 19. Set @p{t->relations_stop.donate_target} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 17. Set @p{t->relations_stop.first_donator} to @p NULL.
+ * 20. Set @p{t->relations_stop.first_donator} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 18. Set @p{t->relations_stop.next_donator} to @p NULL.
+ * 21. Set @p{t->relations_stop.next_donator} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 19. Set @p{t->msection_entering} to @p NULL.
+ * 22. Set @p{t->msection_entering} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 20. Call @p delayed_event_init() with the address of
+ * 23. Call @p delayed_event_init() with the address of
  *     @p{t->thread_deadline_event}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 21. Call @p delayed_event_init() with the address of
+ * 24. Call @p delayed_event_init() with the address of
  *     @p{t->thread_delayed_event}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 22. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
+ * 25. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 23. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
+ * 26. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 24. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
+ * 27. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 25. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 28. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  *
  * @calls
  * - ja_ustack_alloc()
@@ -305,6 +322,9 @@ pok_bool_t thread_create(pok_thread_t* t)
     tshd_t->msection_count = 0;
     tshd_t->msection_entering = NULL;
     tshd_t->thread_kernel_flags = 0;
+    tshd_t->signals_on = 0;
+    tshd_t->signal_request = 0;
+    tshd_t->signal_raised = 0;
     tshd_t->priority = t->base_priority;
 
     /*

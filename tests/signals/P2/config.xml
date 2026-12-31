@@ -6,7 +6,7 @@
 -->
 <Partition>
     <Definition Identifier="0" Name="P2" Environment="POSIX" />
-    <Memory Bytes="220K" MainStack="16K" Stacks="40K" />
+    <Memory Bytes="240K" MainStack="16K" Stacks="40K" />
     <Threads Count="1" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
@@ -17,6 +17,10 @@
         <Queueing_Port Name="END_OUT" MaxMessageSize="4"
                        Direction="SOURCE" MaxNbMessage="1" />
     </ARINC653_Ports>
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="FOREIGN" UserAccess="READ_WRITE"/>
+    </Memory_Blocks>
 
     <!-- P2 has no error handler. The application error of a signal starts it
          again. -->

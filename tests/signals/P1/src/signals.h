@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the functions that handle signals.
  */
 
 /*
@@ -39,6 +41,7 @@
 #define SIGNALS_H
 
 #include <pthread.h>
+#include <semaphore.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -86,6 +89,16 @@
 	  u  no longer blocks the signals of its set
 	  p  sigpending(): the result is the set
 	  n  only shows that the thread runs
+	  z  pause()
+	  y  sigsuspend() with its set
+	  l  sem_wait() for the semaphore of the test
+	  L  sem_timedwait() with its time-out from now on
+	  m  pthread_mutex_lock() for the mutex of the test
+	  M  pthread_mutex_timedlock() with its time-out from now on
+	  o  pthread_mutex_unlock()
+	  a  abort()
+	  f  a function of the test (worker_t); not in the log
+	  d  waits as a service of ARINC 653 for its time-out; not in the log
 	  s  suspends itself until main() resumes it; not in the log
 	  e  ends the thread: its function returns; not in the log
 */
@@ -99,6 +112,8 @@ typedef struct {
     int value;
     // The signals that it blocks when it starts.
     sigset_t inherited;
+    // What the step f does.
+    void (*function)(void);
     // How long the last step has taken (CLOCK_MONOTONIC).
     int64_t duration;
 } worker_t;
@@ -116,6 +131,9 @@ typedef struct {
 
 extern int32_t fails;
 extern seen_t seen;
+// What the threads wait for.
+extern sem_t shared_semaphore;
+extern pthread_mutex_t shared_mutex;
 
 // Checks a number, and prints the result.
 void check(const char *name, int64_t got, int64_t want);
@@ -155,6 +173,9 @@ struct timespec interval_of(int64_t length);
 // Creates the threads A to E and the process P. They wait.
 void create_workers(void);
 
+// Writes something into the log for the calling thread; main() is 'M'.
+void note_here(char step, const char *result);
+
 // Returns the thread with a letter, 'A' to 'E', or the process 'P'.
 worker_t *worker_of(char letter);
 
@@ -190,5 +211,17 @@ void test_waiting(void);
 
 // The checks of what a signal does by default.
 void test_actions(void);
+
+// The checks of sigaction(), and of functions that handle signals.
+void test_handlers(void);
+
+// The checks of functions that a signal interrupts.
+void test_interrupted(void);
+
+// The checks of the mistakes that become signals, and of the registers.
+void test_faults(void);
+
+// The checks of the kernel's part.
+void test_service(void);
 
 #endif // SIGNALS_H

@@ -30,16 +30,18 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_SEMAPHORES,
- * _POSIX_THREAD_PRIO_PROTECT, _POSIX_THREAD_PRIORITY_SCHEDULING and getpid().
+ * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_REALTIME_SIGNALS,
+ * _POSIX_SEMAPHORES, _POSIX_THREAD_PRIO_PROTECT,
+ * _POSIX_THREAD_PRIORITY_SCHEDULING, getpid() and pause().
  */
 
 /*
  * The <unistd.h> header of libc: the macros that tell which
  * version of POSIX.1 the library follows and that it provides a subprofile
- * of it, the types of the header, and getpid() (jetos/libs/libc/docs, chapter
- * "Profile"). The other functions of the standard's <unistd.h> need services of
- * an operating system (files, processes, ...) that the profile doesn't provide.
+ * of it, the types of the header, getpid() (jetos/libs/libc/docs, chapter
+ * "Profile") and pause() (chapter "Signals"). The other functions of the
+ * standard's <unistd.h> need services of an operating system (files, processes,
+ * ...) that the profile doesn't provide.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
  * the <unistd.h> header of JetOS's own C library (partitions are built
@@ -81,6 +83,14 @@
 #define _POSIX_MONOTONIC_CLOCK 202405L
 
 /**
+ * @macroname _POSIX_REALTIME_SIGNALS
+ *
+ * @description
+ * The realtime signals are provided: 202405L.
+ */
+#define _POSIX_REALTIME_SIGNALS 202405L
+
+/**
  * @macroname _POSIX_SEMAPHORES
  *
  * @description
@@ -106,6 +116,7 @@
 
 /** @prototypes */
 pid_t getpid(void);
+int pause(void);
 /** @endprototypes */
 
 #endif /* _LIBJET_UNISTD_H */

@@ -84,6 +84,8 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/unistd.h \
                          jetos/libs/include/x86_64/arch/setjmp.h \
                          jetos/libs/include/arm64/arch/setjmp.h \
+                         jetos/libs/include/x86_64/arch/signal_entry.h \
+                         jetos/libs/include/arm64/arch/signal_entry.h \
                          jetos/libs/include/posix \
                          misc/configs/docs/groups.dox
 

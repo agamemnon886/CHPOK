@@ -45,6 +45,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: how a thread takes a signal:
+ * signals_on, signal_request and signal_raised of a thread (they fill what was
+ * padding), signal_entry and signal_faults of the partition.
  */
 
 #ifndef JET_UAPI_KERNEL_SHARED_DATA_H
@@ -115,6 +119,25 @@ typedef struct {
      * User space may "signal" kernel by setting these flags.
      */
     volatile uint8_t thread_kernel_flags;
+
+    /**
+     * Whether the kernel may interrupt the thread for signals: not 0 if it
+     * may. The kernel sets it to 0 when it creates the thread and when it
+     * enters signal_entry, and to 1 when the thread comes back from there.
+     */
+    volatile uint8_t signals_on;
+
+    /**
+     * Not 0 if the thread is to be interrupted as soon as it may be. The
+     * library sets it, also for another thread, and clears it.
+     */
+    volatile uint8_t signal_request;
+
+    /**
+     * The number of the signal that the thread sends to itself with abort(),
+     * or 0. Used only by user space.
+     */
+    volatile uint8_t signal_raised;
 
     /**
      * Next and previous threads in the waitqueue protected by msection
@@ -244,6 +267,20 @@ typedef struct {
      * Read by the user for his allocator.
      */
     char* heap_end;
+
+    /**
+     * Where the kernel enters the library in a thread that it interrupts for a
+     * signal: the address of a function. The user sets it before the first
+     * signal.
+     */
+    uintptr_t signal_entry;
+
+    /**
+     * For which mistakes of a thread the kernel enters the library instead of
+     * calling the health monitor: a bit for each jet_signal_cause_e, whose
+     * number is its value. Set by the user.
+     */
+    volatile uint32_t signal_faults;
 
     /*
      * Open-bounds array of thread shared data.

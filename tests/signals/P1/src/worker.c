@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: more steps, which wait for
+ * something else than a signal, and larger stacks.
  */
 
 // The threads of the test of signals, its error handler, and its helpers.
@@ -36,6 +39,8 @@
 
 	MISRA C:2025 Rule 21.5 deviation (this file): it tests <signal.h>.
 
+	MISRA C:2025 Rule 21.8 deviation (this file): a thread can call abort().
+
 	MISRA C:2025 Rule 21.10 deviation (this file): the time-outs are those
 	of <time.h>.
 */
@@ -43,11 +48,13 @@
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
+#include <semaphore.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
@@ -61,16 +68,26 @@
 #define THREADS 5
 #define WORKERS (THREADS + 1)
 #define STACK_BYTES 8192
+/*
+	The stacks of the threads: a function that handles a signal uses the
+	stack of the thread that the signal interrupts.
+*/
+#define THREAD_STACK_BYTES 16384
+#define STACK_ALIGNMENT 16
 #define RESULT_BYTES 24
 
 int32_t fails;
 seen_t seen;
+sem_t shared_semaphore;
+pthread_mutex_t shared_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 static worker_t workers[WORKERS] = {
     { .letter = 'A' }, { .letter = 'B' }, { .letter = 'C' },
     { .letter = 'D' }, { .letter = 'E' }, { .letter = 'P' }
 };
 static PROCESS_ID_TYPE process_p;
+static uint8_t stacks[THREADS][THREAD_STACK_BYTES]
+    __attribute__((aligned(STACK_ALIGNMENT)));
 
 // Several threads write into the log.
 static msection_t log_section = {
@@ -225,14 +242,87 @@ static void note_error(const worker_t *me, char step, int error)
     case EAGAIN:
         name = ":EAGAIN";
         break;
+    case EDEADLK:
+        name = ":EDEADLK";
+        break;
+    case EINTR:
+        name = ":EINTR";
+        break;
     case EINVAL:
         name = ":EINVAL";
+        break;
+    case ETIMEDOUT:
+        name = ":ETIMEDOUT";
         break;
     default:
         // No function of the test returns another one.
         break;
     }
     note(me, step, name);
+}
+
+void note_here(char step, const char *result)
+{
+    static const worker_t me = { .letter = 'M' };
+    const worker_t *here = &me;
+
+    for (int32_t i = 0; i < THREADS; i++) {
+        if (pthread_equal(workers[i].id, pthread_self()) != 0) {
+            here = &workers[i];
+        }
+    }
+    note(here, step, result);
+}
+
+// Returns the error of a function: 0, or the number in errno.
+static int error_of(int result)
+{
+    int error = 0;
+
+    if (result != 0) {
+        error = errno;
+    }
+
+    return error;
+}
+
+// Returns the time of CLOCK_REALTIME in some nanoseconds.
+static struct timespec limit_after(const struct timespec *interval)
+{
+    struct timespec limit = { .tv_sec = 0, .tv_nsec = 0 };
+
+    (void) clock_gettime(CLOCK_REALTIME, &limit);
+    return interval_of(((int64_t) (limit.tv_sec + interval->tv_sec) * SECOND) +
+                       limit.tv_nsec + interval->tv_nsec);
+}
+
+// Waits for something else than a signal, and writes the result into the log.
+static void wait_otherwise(const worker_t *me, char step)
+{
+    const struct timespec limit = limit_after(&me->timeout);
+    int error;
+
+    switch (step) {
+    case 'z':
+        error = error_of(pause());
+        break;
+    case 'y':
+        error = error_of(sigsuspend(&me->set));
+        break;
+    case 'l':
+        error = error_of(sem_wait(&shared_semaphore));
+        break;
+    case 'L':
+        error = error_of(sem_timedwait(&shared_semaphore, &limit));
+        break;
+    case 'm':
+        error = pthread_mutex_lock(&shared_mutex);
+        break;
+    default:
+        error = pthread_mutex_timedlock(&shared_mutex, &limit);
+        break;
+    }
+    note_error(me, step, error);
 }
 
 // Waits for a signal, and writes it into the log.
@@ -310,6 +400,27 @@ static bool follow(worker_t *me)
             break;
         case 'n':
             note(me, step, "");
+            break;
+        case 'z':
+        case 'y':
+        case 'l':
+        case 'L':
+        case 'm':
+        case 'M':
+            wait_otherwise(me, step);
+            break;
+        case 'o':
+            note_error(me, step, pthread_mutex_unlock(&shared_mutex));
+            break;
+        case 'a':
+            abort();
+            break;
+        case 'f':
+            me->function();
+            break;
+        case 'd':
+            TIMED_WAIT((me->timeout.tv_sec * SECOND) + me->timeout.tv_nsec,
+                       &ret);
             break;
         case 's':
             SUSPEND_SELF(INFINITE_TIME_VALUE, &ret);
@@ -400,6 +511,7 @@ void create_workers(void)
     (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
     (void) pthread_attr_setschedparam(&attr, &param);
     for (int32_t i = 0; i < THREADS; i++) {
+        (void) pthread_attr_setstack(&attr, stacks[i], sizeof(stacks[i]));
         if (pthread_create(&workers[i].id, &attr, run_thread,
                            &workers[i]) == 0) {
             created++;

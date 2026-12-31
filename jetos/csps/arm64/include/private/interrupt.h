@@ -57,6 +57,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-25: jet_stack_t is defined in
  * <asp/stack.h>, the same for x86_64; process_syscall() is declared in
  * <asp/arch.h> and ja_gdb_trap() in <asp/gdb.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the kinds of an abort (ESR_FSC_*).
  */
 
 #ifndef POK_ARM64_INTERRUPT_H
@@ -238,6 +240,40 @@
  * A BRK instruction in AArch64 state (a breakpoint).
  */
 #define EC_BRK64            0x3c
+
+/** @} */
+
+/**
+ * @name The reason of an abort
+ * The kind of a data or instruction abort: a part of the status code in
+ * ESR_EL1.ISS, without the level of the page table.
+ * @{
+ */
+
+/**
+ * @macroname ESR_FSC_MASK
+ *
+ * @description
+ * The bits of ESR_EL1 with the kind of an abort.
+ */
+#define ESR_FSC_MASK 0x3cU
+
+/**
+ * @macroname ESR_FSC_PERMISSION
+ *
+ * @description
+ * A permission fault. The kinds with a lower number are faults of the address,
+ * too: nothing is mapped there.
+ */
+#define ESR_FSC_PERMISSION 0x0cU
+
+/**
+ * @macroname ESR_FSC_ALIGNMENT
+ *
+ * @description
+ * An alignment fault.
+ */
+#define ESR_FSC_ALIGNMENT 0x20U
 
 /** @} */
 

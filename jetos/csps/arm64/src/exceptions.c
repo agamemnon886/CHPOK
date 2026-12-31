@@ -89,6 +89,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: an exception in the kernel is
  * reported on the console directly, after the text in the output buffer.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: an exception can be a signal for
+ * the process (raise_signal()), and a process takes a signal on the way back to
+ * user mode.
  */
 
 /**
@@ -102,6 +106,7 @@
 #include <core/debug.h>
 #include <core/error.h>
 #include <core/sched.h>
+#include <core/signal.h>
 #include <bsp/bsp.h>
 #include <asp/gdb.h>
 
@@ -282,10 +287,15 @@ static pok_error_id_t error_id_for(uint32_t ec)
  * @funcname return_user
  *
  * @description
- * Called before returning to user space from any exception: the core switches
- * FP registers lazily, when returning to user space (the thread returned to may
- * differ from the interrupted one, e.g. after a partition switch on a timer
- * tick).
+ * Called before returning to user space from any exception: lets the process
+ * take a signal, and switches the FP registers. The core does the latter only
+ * here, when returning to user space (the thread returned to may differ from
+ * the interrupted one, e.g. after a partition switch on a timer tick).
+ *
+ * @params
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The registers of the process.}
+ * @endtable
  *
  * @globals
  * None.
@@ -299,22 +309,197 @@ static pok_error_id_t error_id_for(uint32_t ec)
  *   processor.
  *   @traced_from{SRQ_JET_SYS_007, SRQ_JET_THR_023, SRQ_JET_THR_024}
  *   @traces_to{LLRQ_EXCEPTIONS_RETURN_USER_01}
+ * - @hlrid{HLRQ_EXCEPTIONS_RETURN_USER_02}: @p return_user() shall let the
+ *   process that returns to user mode take a signal that its library has for
+ *   it.
+ *   @traced_from{SRQ_JET_SIG_001}
+ *   @traces_to{LLRQ_EXCEPTIONS_RETURN_USER_02}
  *
  * @llr
  * - @llrid{LLRQ_EXCEPTIONS_RETURN_USER_01}: @p return_user() shall call
  *   @p pok_partition_return_user_fp() once.
  *   @traced_from{HLRQ_EXCEPTIONS_RETURN_USER_01}
+ * - @llrid{LLRQ_EXCEPTIONS_RETURN_USER_02}: Before that, @p return_user() shall
+ *   call @p jet_signal_check() once with @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_RETURN_USER_02}
  *
  * @design
- * 1. Call @p pok_partition_return_user_fp().
+ * 1. Call @p jet_signal_check() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_RETURN_USER_02}
+ * 2. Call @p pok_partition_return_user_fp().
  *    @llrref{LLRQ_EXCEPTIONS_RETURN_USER_01}
  *
  * @calls
+ * - jet_signal_check()
  * - pok_partition_return_user_fp()
  */
-static void return_user(void)
+static void return_user(interrupt_frame* frame)
 {
+    // Perhaps in the function of the library that handles signals.
+    jet_signal_check(frame);
     pok_partition_return_user_fp();
+}
+
+/**
+ * @funcname raise_signal
+ *
+ * @description
+ * Lets the library of the interrupted process handle an exception as a signal,
+ * if it wants that.
+ *
+ * @params
+ * @table
+ * @row{frame, interrupt_frame *, [in,out] The registers of the process.}
+ * @row{esr, uint64_t, [in] ESR_EL1.}
+ * @row{ec, uint32_t, [in] The exception class in it.}
+ * @endtable
+ *
+ * @return TRUE if the library handles it; FALSE if the health monitor has to do
+ *         it.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{address, uint64_t, The address of the mistake}
+ * @row{cause, jet_signal_cause_e, The mistake}
+ * @row{is_signal, pok_bool_t, Whether the exception can be a signal}
+ * @row{kind, const uint32_t, The kind of an abort}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_EXCEPTIONS_RAISE_SIGNAL_01}: If the exception stands for an
+ *   instruction that is not valid, a wrong address of an instruction, or an
+ *   access to memory that is not possible for its address, its alignment or its
+ *   rights, and the library handles this mistake, @p raise_signal() shall let
+ *   the process go on in the library and return @p{TRUE}.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_EXCEPTIONS_RAISE_SIGNAL_01,
+ *     LLRQ_EXCEPTIONS_RAISE_SIGNAL_02, LLRQ_EXCEPTIONS_RAISE_SIGNAL_03,
+ *     LLRQ_EXCEPTIONS_RAISE_SIGNAL_04}
+ * - @hlrid{HLRQ_EXCEPTIONS_RAISE_SIGNAL_02}: If the library does not handle
+ *   this mistake, @p raise_signal() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_EXCEPTIONS_RAISE_SIGNAL_01,
+ *     LLRQ_EXCEPTIONS_RAISE_SIGNAL_02, LLRQ_EXCEPTIONS_RAISE_SIGNAL_03,
+ *     LLRQ_EXCEPTIONS_RAISE_SIGNAL_04}
+ * - @hlrid{HLRQ_EXCEPTIONS_RAISE_SIGNAL_03}: If it is another exception, or an
+ *   access to memory for which the memory itself has failed, @p raise_signal()
+ *   shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}
+ *
+ * @llr
+ * - @llrid{LLRQ_EXCEPTIONS_RAISE_SIGNAL_01}: If @p ec is @p{EC_UNKNOWN},
+ *   @p raise_signal() shall return the result of @p jet_signal_fault() for
+ *   @p frame, @p{JET_SIGNAL_CAUSE_INSTRUCTION} and @p elr of @p frame.
+ *   @traced_from{HLRQ_EXCEPTIONS_RAISE_SIGNAL_01,
+ *     HLRQ_EXCEPTIONS_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_EXCEPTIONS_RAISE_SIGNAL_02}: If @p ec is @p{EC_PC_ALIGN},
+ *   @p raise_signal() shall return the result of @p jet_signal_fault() for
+ *   @p frame, @p{JET_SIGNAL_CAUSE_ALIGNMENT} and FAR_EL1.
+ *   @traced_from{HLRQ_EXCEPTIONS_RAISE_SIGNAL_01,
+ *     HLRQ_EXCEPTIONS_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03}: If @p ec is @p{EC_DABORT_LOWER} or
+ *   @p{EC_IABORT_LOWER}, and the bits @p{ESR_FSC_MASK} of @p esr are not
+ *   greater than @p{ESR_FSC_PERMISSION}, @p raise_signal() shall return the
+ *   result of @p jet_signal_fault() for @p frame, @p{JET_SIGNAL_CAUSE_ADDRESS}
+ *   and FAR_EL1.
+ *   @traced_from{HLRQ_EXCEPTIONS_RAISE_SIGNAL_01,
+ *     HLRQ_EXCEPTIONS_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04}: If @p ec is one of these two, and
+ *   these bits are @p{ESR_FSC_ALIGNMENT}, @p raise_signal() shall return the
+ *   result of @p jet_signal_fault() for @p frame,
+ *   @p{JET_SIGNAL_CAUSE_ALIGNMENT} and FAR_EL1.
+ *   @traced_from{HLRQ_EXCEPTIONS_RAISE_SIGNAL_01,
+ *     HLRQ_EXCEPTIONS_RAISE_SIGNAL_02}
+ * - @llrid{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}: If @p ec is none of these four, or
+ *   it is an abort with other bits, @p raise_signal() shall return @p{FALSE}
+ *   without calling @p jet_signal_fault().
+ *   @traced_from{HLRQ_EXCEPTIONS_RAISE_SIGNAL_03}
+ *
+ * @design
+ * 1. Set @p kind to @p{(uint32_t) esr & ESR_FSC_MASK}.
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}
+ * 2. Set @p cause to @p{JET_SIGNAL_CAUSE_ALIGNMENT}.
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04}
+ * 3. Set @p address to @p{read_sysreg(far_el1)}.
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04}
+ * 4. Set @p is_signal to @p{TRUE}. @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_01},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03}
+ * 5. Depending on @p ec: @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_01},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}
+ *    1. Case @p{EC_UNKNOWN}: @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_01}
+ *       1. Set @p cause to @p{JET_SIGNAL_CAUSE_INSTRUCTION}.
+ *       2. Set @p address to @p{frame->elr}.
+ *       3. Leave the switch.
+ *    2. Case @p{EC_PC_ALIGN}: @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_02}
+ *       1. Leave the switch.
+ *    3. Cases @p{EC_DABORT_LOWER} and @p{EC_IABORT_LOWER}:
+ *       @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03},
+ *       @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04},
+ *       @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}
+ *       1. If @p kind is less than or equal to @p{ESR_FSC_PERMISSION}:
+ *          @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03}
+ *          1. Set @p cause to @p{JET_SIGNAL_CAUSE_ADDRESS}.
+ *       2. Otherwise: @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04},
+ *          @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}
+ *          1. Set @p is_signal to @p{kind == ESR_FSC_ALIGNMENT}.
+ *       3. Leave the switch.
+ *    4. Otherwise (default): @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}
+ *       1. Set @p is_signal to @p{FALSE}.
+ *       2. Leave the switch.
+ * 6. Return whether @p is_signal is true and
+ *    @p{jet_signal_fault(frame, cause, address)} is true.
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_01},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_02},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_03},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_04},
+ *    @llrref{LLRQ_EXCEPTIONS_RAISE_SIGNAL_05}
+ *
+ * @calls
+ * - jet_signal_fault()
+ */
+static pok_bool_t raise_signal(interrupt_frame* frame, uint64_t esr,
+    uint32_t ec)
+{
+    const uint32_t kind = (uint32_t) esr & ESR_FSC_MASK;
+    jet_signal_cause_e cause = JET_SIGNAL_CAUSE_ALIGNMENT;
+    uint64_t address = read_sysreg(far_el1);
+    pok_bool_t is_signal = TRUE;
+
+    switch (ec) {
+    case EC_UNKNOWN:
+        cause = JET_SIGNAL_CAUSE_INSTRUCTION;
+        address = frame->elr;
+        break;
+    case EC_PC_ALIGN:
+        break;
+    case EC_DABORT_LOWER:
+    case EC_IABORT_LOWER:
+        if (kind <= ESR_FSC_PERMISSION) {
+            cause = JET_SIGNAL_CAUSE_ADDRESS;
+        } else {
+            // Otherwise the memory itself has failed.
+            is_signal = (kind == ESR_FSC_ALIGNMENT);
+        }
+        break;
+    default:
+        is_signal = FALSE;
+        break;
+    }
+
+    return is_signal && jet_signal_fault(frame, cause, address);
 }
 
 /**
@@ -322,7 +507,7 @@ static void return_user(void)
  *
  * @description
  * Handles a synchronous exception from user space: a GDB trap, a syscall (svc)
- * or a fault, raised as a partition error.
+ * or a fault, which is a signal for the process or raised as a partition error.
  *
  * @params
  * @table
@@ -351,7 +536,8 @@ static void return_user(void)
  *     LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
  * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}:
  *   @p ja_exception_sync_user() shall handle another synchronous exception from
- *   user code that is not a trap of the debugger as an error of the partition.
+ *   user code that is neither a trap of the debugger nor a signal for the
+ *   process as an error of the partition.
  *   @traced_from{SRQ_JET_INT_003}
  *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
  * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}:
@@ -361,6 +547,11 @@ static void return_user(void)
  *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01,
  *     LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02,
  *     LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03}
+ * - @hlrid{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}:
+ *   @p ja_exception_sync_user() shall not report an exception of a process as
+ *   an error if its library handles it as a signal.
+ *   @traced_from{SRQ_JET_SIG_008}
+ *   @traces_to{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_07}
  *
  * @llr
  * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}:
@@ -384,26 +575,34 @@ static void return_user(void)
  *   @p frame.
  *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
  * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}: If @p ja_gdb_trap()
- *   returns false and the exception class is not @p{EC_SVC64},
- *   @p ja_exception_sync_user() shall call @p printf_debug() with
- *   @p{"[KERNEL] Exception in user space: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"},
- *   ESR_EL1, FAR_EL1 and @p elr of @p frame, and then @p pok_raise_error() once
- *   with the result of @p error_id_for() for the class, @p{TRUE} and @p elr of
- *   @p frame as the address.
+ *   returns false and the exception class is not @p{EC_SVC64}, and
+ *   @p raise_signal() returns false for @p frame, ESR_EL1 and the class,
+ *   @p ja_exception_sync_user() shall call @p printf_debug() with @p{"[KERNEL]
+ *   Exception in user space: ESR=0x%%lx FAR=0x%%lx ELR=0x%%lx\n"}, ESR_EL1,
+ *   FAR_EL1 and @p elr of @p frame, and then @p pok_raise_error() once with the
+ *   result of @p error_id_for() for the class, @p{TRUE} and @p elr of @p frame
+ *   as the address.
  *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02}
  * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}:
  *   @p ja_exception_sync_user() shall end with the calls, in this order, of
- *   @p return_user() and of @p ja_gdb_exception_leave() with @p frame.
+ *   @p return_user() and of @p ja_gdb_exception_leave(), both with @p frame.
  *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01}
+ * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_07}: If @p ja_gdb_trap()
+ *   returns false, the exception class is not @p{EC_SVC64}, and
+ *   @p raise_signal() returns true for @p frame, ESR_EL1 and the class,
+ *   @p ja_exception_sync_user() shall not call @p pok_raise_error().
+ *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}
  *
  * @design
  * 1. Set @p esr to @p{read_sysreg(esr_el1)}.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01},
- *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_07}
  * 2. Set @p ec to @p{(uint32_t) ((esr >> 26) & 0x3fU)}.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_01},
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04},
- *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05},
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_07}
  * 3. Set @p handled to @p{FALSE}.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_02},
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_03},
@@ -425,14 +624,18 @@ static void return_user(void)
  * 9. Otherwise, if @p ec is equal to @p{EC_SVC64}:
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_04}
  *    1. Call @p process_syscall() with the argument @p frame.
- * 10. Otherwise: @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
+ * 10. Otherwise, if @p{raise_signal(frame, esr, ec)} is true:
+ *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05},
+ *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_07}
+ * 11. Otherwise: @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_05}
  *     1. Evaluate @p{printf_debug("[KERNEL] Exception in user space: ESR=0x%%lx
  *        FAR=0x%%lx ELR=0x%%lx\n", (unsigned long)esr, (unsigned
  *        long)read_sysreg(far_el1), (unsigned long)frame->elr)}.
  *     2. Call @p pok_raise_error() with the arguments @p{error_id_for(ec)},
  *        @p{TRUE} and @p{(void*)frame->elr}.
- * 11. Call @p return_user(). @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
- * 12. Call @p ja_gdb_exception_leave() with the argument @p frame.
+ * 12. Call @p return_user() with the argument @p frame.
+ *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
+ * 13. Call @p ja_gdb_exception_leave() with the argument @p frame.
  *     @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_SYNC_USER_06}
  *
  * @calls
@@ -440,6 +643,7 @@ static void return_user(void)
  * - ja_gdb_trap()
  * - ja_gdb_exception_unmask()
  * - process_syscall()
+ * - raise_signal()
  * - printf()
  * - pok_raise_error()
  * - error_id_for()
@@ -470,6 +674,10 @@ void ja_exception_sync_user(interrupt_frame* frame)
     {
         process_syscall(frame);
     }
+    else if (raise_signal(frame, esr, ec))
+    {
+        // The library handles the mistake as a signal.
+    }
     else {
         printf_debug("[KERNEL] Exception in user space: ESR=0x%lx FAR=0x%lx ELR=0x%lx\n",
             (unsigned long)esr, (unsigned long)read_sysreg(far_el1),
@@ -480,7 +688,7 @@ void ja_exception_sync_user(interrupt_frame* frame)
         pok_raise_error(error_id_for(ec), TRUE, (void*)frame->elr);
     }
 
-    return_user();
+    return_user(frame);
 
 #ifdef POK_NEEDS_GDB
     ja_gdb_exception_leave(frame);
@@ -750,8 +958,8 @@ void ja_exception_irq_kernel(interrupt_frame* frame)
  * - @llrid{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}:
  *   @p ja_exception_irq_user() shall set @p global_thread_stack to @p frame and
  *   call, in this order, @p ja_gdb_exception_enter() with @p frame,
- *   @p ja_gdb_exception_unmask(), @p ja_bsp_process_irq() with @p frame,
- *   @p return_user() and @p ja_gdb_exception_leave() with @p frame.
+ *   @p ja_gdb_exception_unmask(), @p ja_bsp_process_irq() with @p frame, and
+ *   @p return_user() and @p ja_gdb_exception_leave(), both with @p frame.
  *   @traced_from{HLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
  *
  * @design
@@ -763,7 +971,8 @@ void ja_exception_irq_kernel(interrupt_frame* frame)
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
  * 4. Call @p ja_bsp_process_irq() with the argument @p frame.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
- * 5. Call @p return_user(). @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
+ * 5. Call @p return_user() with the argument @p frame.
+ *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
  * 6. Call @p ja_gdb_exception_leave() with the argument @p frame.
  *    @llrref{LLRQ_EXCEPTIONS_JA_EXCEPTION_IRQ_USER_01}
  *
@@ -784,7 +993,7 @@ void ja_exception_irq_user(interrupt_frame* frame)
 #endif /* POK_NEEDS_GDB */
 
     ja_bsp_process_irq(frame);
-    return_user();
+    return_user(frame);
 
 #ifdef POK_NEEDS_GDB
     ja_gdb_exception_leave(frame);

@@ -48,6 +48,9 @@
  * kernel/csps/x86_64/include/arch/gdb.h; the comments name the files by their
  * new places; the package has documents of its own, so the definitions that
  * arm64 has under the same names have a header in each package.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: RFLAGS_DF, and RFLAGS_USER, which
+ * was RFLAGS_GDB_WRITABLE: signals need it, too.
  */
 
 #ifndef JET_X86_64_GDB_H
@@ -151,12 +154,21 @@
 #define RFLAGS_RF           0x10000U
 
 /**
- * @macroname RFLAGS_GDB_WRITABLE
+ * @macroname RFLAGS_DF
  *
  * @description
- * RFLAGS bits GDB may change: CF, PF, AF, ZF, SF, DF and OF.
+ * The direction flag: the string instructions go to lower addresses.
  */
-#define RFLAGS_GDB_WRITABLE 0xCD5U
+#define RFLAGS_DF           0x400U
+
+/**
+ * @macroname RFLAGS_USER
+ *
+ * @description
+ * The flags that user code changes itself: CF, PF, AF, ZF, SF, DF and OF. GDB
+ * and the end of a signal may change only them.
+ */
+#define RFLAGS_USER         0xCD5U
 
 /** @} */
 

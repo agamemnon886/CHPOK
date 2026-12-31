@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: what sigaction(), sigsuspend() and
+ * pause() need.
  */
 
 // What the files of the signals of libc share.
@@ -38,6 +41,7 @@
 #include <signal.h>
 #include <stdbool.h>
 #include <time.h>
+#include <uapi/signal_types.h>
 
 /**
  * @macroname SIGNAL_SET
@@ -113,6 +117,17 @@
 
 /** @} */
 
+/**
+ * @typename __libc_fault_t
+ *
+ * @description
+ * The signal for a mistake of a thread that the processor has found.
+ */
+typedef struct {
+    int signo; /**< The number of the signal. */
+    int code; /**< Its si_code. */
+} __libc_fault_t;
+
 // Whether a number is that of a signal.
 static inline bool __libc_is_signal(int signo)
 {
@@ -121,6 +136,13 @@ static inline bool __libc_is_signal(int signo)
 }
 
 /** @prototypes */
+/*
+	The signals that functions of the application handle, and those that
+	have no effect. In __libc_thread_section.
+*/
+extern sigset_t __libc_signals_caught;
+extern sigset_t __libc_signals_ignored;
+
 // The pending signals of the partition. In __libc_thread_section.
 sigset_t __libc_signal_pending(void);
 
@@ -130,6 +152,9 @@ sigset_t __libc_signal_pending(void);
 	there is one. In __libc_thread_section.
 */
 bool __libc_signal_take(sigset_t set, siginfo_t *info);
+
+// Discards the pending signals of a set. In __libc_thread_section.
+void __libc_signal_discard(sigset_t set);
 
 /*
 	Sends a signal to the partition: gives it to a thread that waits for it,
@@ -142,18 +167,42 @@ int __libc_signal_send(const siginfo_t *info);
 /*
 	Takes a signal of a set, or waits for one, but not longer than timeout
 	(NULL: without a limit). Returns 0, ETIMEDOUT, EINVAL if the timeout
-	isn't one, or EDEADLK if the thread may not wait.
+	isn't one, EDEADLK if the thread may not wait, or, only if may_fail is
+	true, EINTR if a function has handled another signal meanwhile.
 */
 int __libc_signal_wait(sigset_t set, const struct timespec *timeout,
-                       siginfo_t *info);
+                       bool may_fail, siginfo_t *info);
 
 /*
-	Leaves __libc_thread_section after a change of the pending signals or of
-	those that a thread blocks: does what the signals that a thread doesn't
-	block any more want. It doesn't return if one of them ends the
-	partition.
+	Waits until a function has handled a signal in the calling thread, which
+	blocks the signals of mask meanwhile (NULL: the same as before). Returns
+	EINTR, or EDEADLK if the thread may not wait.
+*/
+int __libc_signal_suspend(const sigset_t *mask);
+
+/*
+	Leaves __libc_thread_section after a change of the pending signals, of
+	their actions or of the signals that a thread blocks: does what the
+	signals that a thread doesn't block any more want. It doesn't return if
+	one of them ends the partition.
 */
 void __libc_signal_leave(void);
+
+/*
+	Ends the partition for a signal: as abort(), or by stopping it. It
+	doesn't return.
+*/
+void __libc_signal_end(int signo);
+
+/*
+	Where the kernel enters the library in a thread that it interrupts, with
+	the address of the context, a jet_signal_context_t, as the argument and
+	as the stack pointer. In entry_x86_64.S and entry_arm64.S.
+*/
+void __libc_signal_entry(void);
+
+// Handles the signals of an interrupted thread. __libc_signal_entry() calls it.
+void __libc_signal_dispatch(const jet_signal_context_t *context);
 /** @endprototypes */
 
 #endif /* LIBC_SIGNAL_INTERNAL_H */

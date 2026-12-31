@@ -51,7 +51,7 @@
 #   2. read_addresses() finds the places that have the address of a function
 #   3. find_targets() finds the functions that each call leads to
 #   4. assume_rest() helps with the calls of the partitions' own code that are
-#      still unknown
+#      still unknown, and with those of libc that lead to this code
 #
 # problems_of() then says what is still not known.
 #
@@ -63,6 +63,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: thread_entry() of libc calls the
 # function of a thread.
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: handle_signal() of libc calls the
+# functions of the partition that handle signals: class FromPartition.
 
 import bisect
 import os
@@ -114,6 +117,13 @@ class Held:
         self.anywhere = anywhere
 
 
+# A partition gives the pointer to the library in an object of any kind. So the
+# call may lead to each function whose address is taken and that no other call
+# explains: see assume_rest().
+class FromPartition:
+    pass
+
+
 # The operations of a partition (pok_part_ops_t, pok_part_sched_ops_t): those of
 # the ARINC 653 partitions, the idle partition, the monitor and the GDB server.
 PARTITION_OPERATIONS = Held(
@@ -141,6 +151,10 @@ POINTERS = {
     'jetos/libs/libc/pthread/pthread_create.c': {
         # The function of a thread.
         'thread_entry': Given(['pthread_create']),
+    },
+    'jetos/libs/libc/signal/sigaction.c': {
+        # The function that handles a signal: a member of a struct sigaction.
+        'handle_signal': FromPartition(),
     },
     'jetos/libs/libc/stdlib/qsort.c': {
         'compare': Given(['qsort', 'qsort_r']),
@@ -192,6 +206,10 @@ START_CALLS = ['ja_context_init', 'ja_context_restart',
 
 # A function of C whose address is only looked at: GDB sets a breakpoint there.
 NOT_CALLED = ['pok_trap']
+
+# The routine at which the kernel enters a library for a signal. The library
+# gives its address to the kernel; no function calls it.
+SIGNAL_ENTRY = '__libc_signal_entry'
 
 # The directories whose calls through a pointer must be known. Those of the
 # other code of a partition may stay unknown.
@@ -353,6 +371,8 @@ class Program:
         self.calls = {}
         # The calls through a pointer whose functions can't be told.
         self.unknown = []
+        # Those with an entry FromPartition in POINTERS.
+        self.from_partition = []
         # held[address] is the function whose address the data has at a place.
         self.held = {}
         # named[function, n] is the function whose address an instruction has,
@@ -632,6 +652,8 @@ def find_targets(program):
             # isinstance() tells whether a value is of a class.
             if isinstance(entry, Given):
                 given.append((call, entry.functions))
+            elif isinstance(entry, FromPartition):
+                program.from_partition.append(call)
             elif len(call.targets) == 0:
                 program.unknown.append(call)
     find_given(program, given)
@@ -640,8 +662,9 @@ def find_targets(program):
 # Finds the functions that a call through a pointer may lead to, if objects or
 # the function itself have their addresses.
 #
-#   returns    an entry like those of POINTERS, or None. If it is a Given, the
-#              other calls have to be looked at to find the functions
+#   returns    an entry like those of POINTERS, or None. If it is a Given or a
+#              FromPartition, the other calls have to be looked at to find the
+#              functions
 def find_by_pointer(program, call):
     # get() returns its second argument, or None, if the table has no entry.
     entry = POINTERS.get(call.source, {}).get(call.function.name)
@@ -664,7 +687,7 @@ def find_by_pointer(program, call):
     if entry is None and words == {ARGUMENT}:
         # The callers of the function show where the call leads.
         entry = Given([call.function.name])
-    if isinstance(entry, Given):
+    if isinstance(entry, (Given, FromPartition)):
         return entry
     if words == {ADDRESS}:
         for word, function in origins:
@@ -769,11 +792,32 @@ def calls_with_pointer(program):
     return calls
 
 
+# Returns the functions whose address is taken and that no known call explains,
+# but the one that the kernel enters.
+def functions_left(program):
+    # For two sets, a - b has the elements of a that b doesn't have.
+    rest = program.taken - targets_of(calls_with_pointer(program))
+    left = set()
+    for function in rest:
+        if function.name != SIGNAL_ENTRY:
+            left.add(function)
+    return left
+
+
 # Helps with the calls of the partitions' own code that are still unknown: such
 # a call may lead to each function whose address is taken and that no known call
 # explains. If one of these functions leads to such a call again, this doesn't
 # help, and the calls stay unknown.
+#
+# The same functions are those to which a call with an entry FromPartition may
+# lead. If there is none, the partition has no such function, and the call is
+# never made.
 def assume_rest(program):
+    rest = functions_left(program)
+    for call in program.from_partition:
+        call.targets = rest
+        call.is_assumed = True
+
     calls = []
     others = []
     for call in program.unknown:
@@ -781,8 +825,6 @@ def assume_rest(program):
             others.append(call)
         else:
             calls.append(call)
-    # For two sets, a - b has the elements of a that b doesn't have.
-    rest = program.taken - targets_of(calls_with_pointer(program))
     if len(calls) == 0 or len(rest) == 0:
         return
 

@@ -10,12 +10,14 @@
 # partition.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: semaphore/, their semaphores,
-# signal/, their signals, and unistd/, the ID of the process.
+# signal/, their signals (with a file in assembly for each architecture), and
+# unistd/, the ID of the process and pause().
 
 LIBRARY := c
 CFLAGS := $(COMMON_CFLAGS) $(LIBS_CFLAGS)
 SOURCES = $(foreach d,stdio string stdlib ctype time errno locale assert \
 	pthread semaphore signal unistd,$(sort $(wildcard $(d)/*.c))) \
-	$(sort $(wildcard string/$(ARCH)/*.S)) setjmp/$(ARCH).S
+	$(sort $(wildcard string/$(ARCH)/*.S)) setjmp/$(ARCH).S \
+	signal/entry_$(ARCH).S
 
 include ../../../misc/make/RULES

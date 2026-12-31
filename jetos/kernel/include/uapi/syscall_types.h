@@ -46,13 +46,15 @@
  * binary operators.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: POK_SYSCALL_THREAD_SET_SCHEDPARAM,
- * POK_SYSCALL_THREAD_SET_SCHEDPRIO and POK_SYSCALL_MSECTION_WAIT_UNTIL.
+ * POK_SYSCALL_THREAD_SET_SCHEDPRIO, POK_SYSCALL_MSECTION_WAIT_UNTIL and
+ * POK_SYSCALL_SIGNAL_RETURN.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
 #define LIBJET_SYSCALL_TYPES_H
 
 #include <config.h>
+#include <uapi/signal_types.h>
 
 /**
  * @typename pok_syscall_id_e
@@ -183,6 +185,11 @@ typedef enum
       * jet_msection_wait_until().
       */
      POK_SYSCALL_MSECTION_WAIT_UNTIL = 86,
+     /**
+      * jet_signal_return(): it gets the address of a jet_signal_context_t
+      * instead of that of its arguments. process_syscall() calls it itself.
+      */
+     POK_SYSCALL_SIGNAL_RETURN = JET_SIGNAL_RETURN_ID,
 
 #ifdef POK_NEEDS_PORTS_SAMPLING
      /**
