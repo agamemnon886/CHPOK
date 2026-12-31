@@ -36,15 +36,13 @@
     <literal>&lt;semaphore.h&gt;</literal>, XBD
     <literal>&lt;fcntl.h&gt;</literal>, and XSH
     <literal>sem_clockwait()</literal>, <literal>sem_close()</literal>,
-    <literal>sem_getvalue()</literal>, <literal>sem_init()</literal>,
-    <literal>sem_open()</literal>, <literal>sem_post()</literal> and
-    <literal>sem_trywait()</literal>.</para>
+    <literal>sem_destroy()</literal>, <literal>sem_getvalue()</literal>,
+    <literal>sem_init()</literal>, <literal>sem_open()</literal>,
+    <literal>sem_post()</literal>, <literal>sem_trywait()</literal> and
+    <literal>sem_unlink()</literal>.</para>
   <para>They apply to a POSIX partition, as those of the chapter
     <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
-    functions can't be linked. The profile has no function that ends the use of
-    a semaphore without a name, or removes one with a name. When no thread waits
-    for a semaphore without a name, its memory can be used for something else,
-    or initialized again.</para>
+    functions can't be linked.</para>
 
   <section xml:id="SRQ_LIBC_SEM_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_SEM_001</phrase></title>
@@ -55,9 +53,8 @@
       pointer to a semaphore that none has.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications use semaphores with these names. The names of the other
-        interfaces of the standard for semaphores are not defined as long as the
-        profile doesn't provide them.</para>
+      <para>Applications use semaphores with these names. They are all that the
+        standard has for semaphores.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -230,7 +227,9 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01
         HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02
-        HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03</para>
+        HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03
+        HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01
+        HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02</para>
     </formalpara>
   </section>
 
@@ -240,8 +239,8 @@
       open.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>It exists until the partition restarts, as the profile can't remove
-        it.</para>
+      <para>It exists until <literal>sem_unlink()</literal> removes it or the
+        partition restarts.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -397,6 +396,108 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01
         HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02</para>
+    </formalpara>
+  </section>
+  <section xml:id="SRQ_LIBC_SEM_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_015</phrase></title>
+    <para><literal>sem_destroy()</literal> shall end the use of its argument
+      <literal>sem</literal>, a semaphore that <literal>sem_init()</literal> has
+      initialized.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library then finds out if the semaphore is used by mistake
+        after that.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01
+        HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02
+        HLRQ_LIBC_SEMAPHORE_SEM_DESTROY_01
+        HLRQ_LIBC_SEMAPHORE_SEM_DESTROY_02
+        HLRQ_LIBC_SEMAPHORE_SEM_DESTROY_03
+        HLRQ_LIBC_SEMAPHORE_SEM_DESTROY_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_016</phrase></title>
+    <para><literal>sem_unlink()</literal> shall remove the semaphore with the
+      name of its argument <literal>name</literal>, a string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can begin again with a new semaphore of the same
+        name.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01
+        HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_017</phrase></title>
+    <para><literal>sem_clockwait()</literal> shall lock its first argument
+      <literal>sem</literal>, a semaphore, as <literal>sem_wait()</literal>
+      does, but wait no longer than until the clock of its second argument
+      <literal>clock_id</literal>, <literal>CLOCK_REALTIME</literal> or
+      <literal>CLOCK_MONOTONIC</literal>, reaches the time of its third argument
+      <literal>abstime</literal>, a pointer to a time structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>With <literal>CLOCK_MONOTONIC</literal>, a change of the calendar
+        time neither ends the wait earlier nor makes it longer.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_08
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_01
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_02
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_03
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_04
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_05
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_06
+        HLRQ_LIBC_SEMAPHORE_SEM_CLOCKWAIT_07
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_018</phrase></title>
+    <para>As long as a semaphore that <literal>sem_unlink()</literal> has
+      removed is open, it shall stay as it is for those who use it, and no new
+      one with its name can be created.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The build reserves the memory for one semaphore of each name. The
+        error <literal>ENOMEM</literal> of <literal>sem_open()</literal> says
+        that it is still used.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN_SEM_OPEN_08
+        HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02</para>
     </formalpara>
   </section>
 </chapter>

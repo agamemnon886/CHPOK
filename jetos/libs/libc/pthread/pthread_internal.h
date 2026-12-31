@@ -274,9 +274,9 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
 	Lets the calling thread wait until another one wakes it for the same
 	object, or until a time of the clock clk_id, CLOCK_REALTIME or
 	CLOCK_MONOTONIC (NULL: without a limit). waiting: the number of waiting
-	threads that the object has. Returns 0, ETIMEDOUT, or EDEADLK if the
-	thread may not wait. In __libc_thread_section, which the thread leaves
-	while it waits.
+	threads that the object has. Returns 0, ETIMEDOUT, EINVAL if it is
+	another clock, or EDEADLK if the thread may not wait. In
+	__libc_thread_section, which the thread leaves while it waits.
 */
 int __libc_wait(unsigned int *waiting, clockid_t clk_id,
                 const struct timespec *limit);

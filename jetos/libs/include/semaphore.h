@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: sem_clockwait(), sem_destroy() and
+ * sem_unlink().
  */
 
 /*
@@ -66,13 +69,17 @@ typedef struct {
 #define SEM_FAILED ((sem_t *) NULL)
 
 /** @prototypes */
+int sem_clockwait(sem_t *sem, clockid_t clock_id,
+                  const struct timespec *abstime);
 int sem_close(sem_t *sem);
+int sem_destroy(sem_t *sem);
 int sem_getvalue(sem_t *sem, int *sval);
 int sem_init(sem_t *sem, int pshared, unsigned int value);
 sem_t *sem_open(const char *name, int oflag, ...);
 int sem_post(sem_t *sem);
 int sem_timedwait(sem_t *sem, const struct timespec *abstime);
 int sem_trywait(sem_t *sem);
+int sem_unlink(const char *name);
 int sem_wait(sem_t *sem);
 /** @endprototypes */
 

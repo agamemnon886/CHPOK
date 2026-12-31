@@ -25,20 +25,24 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the result of a function comes
- * from __libc_result().
+ * from __libc_result(). sem_unlink() is new.
  */
 
 /*
 	The named semaphores of libc. The configuration of the partition lists
 	their names (Named_Semaphores), and the build reserves the memory for
 	them: posix_config_semaphores. Each partition has its own ones. A
-	semaphore exists from the first sem_open() that creates it until the
-	partition restarts: the profile has no function that removes it.
+	semaphore exists from the first sem_open() that creates it until
+	sem_unlink() removes it or the partition restarts.
+
+	There is memory for one semaphore of each name. If it is still open
+	when sem_unlink() removes it, those who have it open go on using it, and
+	a new one with this name can only be created when it is closed.
 */
 
 /**
  * @file
- * sem_open() and sem_close() of libc.
+ * sem_open(), sem_close() and sem_unlink() of libc.
  */
 
 /*
@@ -141,6 +145,86 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
 }
 
 /**
+ * @funcname __libc_find_named
+ *
+ * @description
+ * Finds a named semaphore by its address, for the functions that only take a
+ * semaphore with a name, or only one without.
+ *
+ * @params
+ * @table
+ * @row{sem, const sem_t *, [in] The semaphore: only its address counts.}
+ * @endtable
+ *
+ * @return What libc keeps for the semaphore, or NULL if the object isn't a
+ *         named semaphore.
+ *
+ * @globals
+ * @table
+ * @row{posix_config_semaphores, __libc_named_semaphore_t[], The named
+ *   semaphores of the partition}
+ * @row{posix_config_semaphores_n, const uint32_t, How many there are}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{found, __libc_named_semaphore_t *, What libc keeps for the semaphore}
+ * @row{i, uint32_t, The index of a semaphore}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01}: If the object at @p sem is
+ *   the semaphore of a name of the configuration, @p{__libc_find_named()} shall
+ *   return what the library keeps for it.
+ *   @traced_from{SRQ_LIBC_SEM_008, SRQ_LIBC_SEM_015}
+ *   @traces_to{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01}
+ * - @hlrid{HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02}: If the object at @p sem is
+ *   not the semaphore of a name of the configuration, @p{__libc_find_named()}
+ *   shall return @p{NULL}.
+ *   @traced_from{SRQ_LIBC_SEM_008, SRQ_LIBC_SEM_015}
+ *   @traces_to{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01}: If @p sem is the address
+ *   of @p semaphore of one of the first @p{posix_config_semaphores_n} elements
+ *   of @p{posix_config_semaphores}, @p{__libc_find_named()} shall return the
+ *   address of this element.
+ *   @traced_from{HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01}
+ * - @llrid{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02}: If @p sem is no such
+ *   address, or if there are no such elements, @p{__libc_find_named()} shall
+ *   return NULL.
+ *   @traced_from{HLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02}
+ *
+ * @design
+ * 1. Set @p found to @p NULL. @llrref{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02}
+ * 2. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{posix_config_semaphores_n}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01},
+ *    @llrref{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02}
+ *    1. If @p sem is equal to the address of
+ *       @p{posix_config_semaphores[i].semaphore}:
+ *       @llrref{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01}
+ *       1. Set @p found to the address of @p{posix_config_semaphores[i]}.
+ * 3. Return @p found. @llrref{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_01},
+ *    @llrref{LLRQ_LIBC_SEM_OPEN___LIBC_FIND_NAMED_02}
+ *
+ * @calls
+ * None.
+ */
+__libc_named_semaphore_t *__libc_find_named(const sem_t *sem)
+{
+    __libc_named_semaphore_t *found = NULL;
+
+    for (uint32_t i = 0U; i < posix_config_semaphores_n; i++) {
+        if (sem == &posix_config_semaphores[i].semaphore) {
+            found = &posix_config_semaphores[i];
+        }
+    }
+
+    return found;
+}
+
+/**
  * @funcname sem_open
  *
  * @description
@@ -164,7 +248,8 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *         errno: EINVAL if the value is too large, EACCES if the semaphore
  *         can't be created because the configuration doesn't have its name,
  *         ENOENT if it doesn't exist and isn't to be created, EEXIST if it
- *         exists and must not.
+ *         exists and must not, ENOMEM if it is to be created and the one that
+ *         sem_unlink() has removed is still open.
  *
  * @globals
  * @table
@@ -187,8 +272,9 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  * @hlr
  * - @hlrid{HLRQ_LIBC_SEM_OPEN_SEM_OPEN_01}: If @p oflag contains @p{O_CREAT},
  *   the value is at most 2147483647, and the configuration of the partition
- *   lists the semaphore @p name, which does not exist, @p sem_open() shall
- *   create it with this value, open it and return its address.
+ *   lists the semaphore @p name, which does not exist and is not open any more,
+ *   @p sem_open() shall create it with this value, open it and return its
+ *   address.
  *   @traced_from{SRQ_LIBC_SEM_004, SRQ_LIBC_SEM_005}
  *   @traces_to{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_02,
  *     LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03,
@@ -226,6 +312,12 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *   @p{errno}.
  *   @traced_from{SRQ_LIBC_SEM_004, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07}
+ * - @hlrid{HLRQ_LIBC_SEM_OPEN_SEM_OPEN_08}: If @p oflag contains @p{O_CREAT},
+ *   the value is at most 2147483647, and the semaphore @p name has been removed
+ *   but is still open, @p sem_open() shall return @p{SEM_FAILED} and store
+ *   @p{ENOMEM} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_018, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_09}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_01}: If and only if @p oflag contains
@@ -234,15 +326,15 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_OPEN_06}
  * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_02}: If the value is not greater than
  *   @p{SEM_VALUE_MAX}, @p find_semaphore() returns an element for @p name, its
- *   @p is_created is false and @p oflag contains @p{O_CREAT}, @p sem_open()
- *   shall set, in this element, @p is_created to true, @p{__value} of
- *   @p semaphore to the value and its @p{__waiting} to 0.
+ *   @p is_created is false, its @p opened is 0 and @p oflag contains
+ *   @p{O_CREAT}, @p sem_open() shall set, in this element, @p is_created to
+ *   true, @p{__value} of @p semaphore to the value and its @p{__waiting} to 0.
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_OPEN_01}
  * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03}: If the value is not greater than
  *   @p{SEM_VALUE_MAX}, @p find_semaphore() returns an element for @p name, and
- *   either its @p is_created is false and @p oflag contains @p{O_CREAT}, or its
- *   @p is_created is true and @p oflag does not contain both flags,
- *   @p sem_open() shall set @p{__state} of its @p semaphore to
+ *   either its @p is_created is false, its @p opened is 0 and @p oflag contains
+ *   @p{O_CREAT}, or its @p is_created is true and @p oflag does not contain
+ *   both flags, @p sem_open() shall set @p{__state} of its @p semaphore to
  *   @p{SEMAPHORE_VALID}, increment its @p opened and return the address of its
  *   @p semaphore.
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_OPEN_01,
@@ -272,6 +364,12 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *   @p msection_leave() with @p{__libc_thread_section}.
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_OPEN_01,
  *     HLRQ_LIBC_SEM_OPEN_SEM_OPEN_02}
+ * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_09}: If @p oflag contains @p{O_CREAT},
+ *   the value is not greater than @p{SEM_VALUE_MAX}, and @p find_semaphore()
+ *   returns an element for @p name whose @p is_created is false and whose
+ *   @p opened is greater than 0, @p sem_open() shall store @p{ENOMEM} in
+ *   @p{errno} and return @p{SEM_FAILED}.
+ *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_OPEN_08}
  *
  * @design
  * 1. Set @p flags to @p{(unsigned int) oflag}.
@@ -283,11 +381,13 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03},
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_05},
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_06},
- *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07}
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07},
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_09}
  * 4. Set @p result to @p{SEM_FAILED}. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_04},
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_05},
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_06},
- *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07}
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07},
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_09}
  * 5. Set @p value to @p{0U}. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_06}
  * 6. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03}
  * 7. If @p may_create is true: @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_01}
@@ -311,7 +411,10 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *     @p{(flags & (unsigned int) O_EXCL)} is not equal to @p{0U}:
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07}
  *     1. Set @p error to @p{EEXIST}.
- * 13. Otherwise: @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_02},
+ * 13. Otherwise, if @p{named->is_created} is false and @p{named->opened} is
+ *     greater than @p{0U}: @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_09}
+ *     1. Set @p error to @p{ENOMEM}.
+ * 14. Otherwise: @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_02},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03}
  *     1. If @p{named->is_created} is false:
  *        @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_02}
@@ -323,19 +426,21 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *     3. Increment @p{named->opened}. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03}
  *     4. Set @p result to the address of @p{named->semaphore}.
  *        @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03}
- * 14. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ * 15. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_08}
- * 15. Call @p{__libc_result()} with the argument @p error, and
+ * 16. Call @p{__libc_result()} with the argument @p error, and
  *     discard the result. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_04},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_05},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_06},
- *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07}
- * 16. Return @p result. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03},
+ *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07},
+ *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_09}
+ * 17. Return @p result. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_04},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_05},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_06},
- *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07}
+ *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_07},
+ *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_09}
  *
  * @calls
  * - find_semaphore()
@@ -371,6 +476,9 @@ sem_t *sem_open(const char *name, int oflag, ...)
     } else if (named->is_created && may_create &&
                ((flags & (unsigned int) O_EXCL) != 0U)) {
         error = EEXIST;
+    } else if (!named->is_created && (named->opened > 0U)) {
+        // Its memory has the semaphore that sem_unlink() has removed.
+        error = ENOMEM;
     } else {
         if (!named->is_created) {
             named->is_created = true;
@@ -393,7 +501,7 @@ sem_t *sem_open(const char *name, int oflag, ...)
  * @description
  * Closes a named semaphore (POSIX.1-2024). If it has been closed as often as it
  * was opened, nobody can use it any more, until it is opened again. It keeps
- * its value.
+ * its value, unless sem_unlink() has removed it.
  *
  * @params
  * @table
@@ -405,9 +513,6 @@ sem_t *sem_open(const char *name, int oflag, ...)
  *
  * @globals
  * @table
- * @row{posix_config_semaphores, __libc_named_semaphore_t[], The named
- *   semaphores of the partition}
- * @row{posix_config_semaphores_n, const uint32_t, How many there are}
  * @row{__libc_thread_section, msection_t, The critical section of the threads
  *   and of what they wait for}
  * @endtable
@@ -415,8 +520,7 @@ sem_t *sem_open(const char *name, int oflag, ...)
  * @locals
  * @table
  * @row{error, int, The number of the error, or 0}
- * @row{i, uint32_t, The index of a semaphore}
- * @row{named, __libc_named_semaphore_t *, What libc keeps for it}
+ * @row{named, __libc_named_semaphore_t *, What libc keeps for the semaphore}
  * @endtable
  *
  * @hlr
@@ -439,65 +543,157 @@ sem_t *sem_open(const char *name, int oflag, ...)
  *   @traces_to{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}: If @p sem is the address of
- *   @p semaphore of one of the first @p{posix_config_semaphores_n} elements of
- *   @p{posix_config_semaphores}, and its @p opened is greater than 0,
- *   @p sem_close() shall decrement @p opened, in the critical section
+ * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}: If @p{__libc_find_named()} returns
+ *   an element for @p sem, and its @p opened is greater than 0, @p sem_close()
+ *   shall decrement @p opened, in the critical section
  *   @p{__libc_thread_section}, and return 0.
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
  * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02}: If and only if @p sem_close() has
  *   decremented @p opened to 0, it shall set @p{__state} of @p sem to 0.
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02}
- * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}: If @p sem is no such address, or
- *   @p opened of its element is 0, @p sem_close() shall return the result of
- *   @p{__libc_result()} for @p{EINVAL} and change nothing.
+ * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}: If @p{__libc_find_named()} returns
+ *   NULL for @p sem, or an element whose @p opened is 0, @p sem_close() shall
+ *   return the result of @p{__libc_result()} for @p{EINVAL} and change nothing.
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
  *
  * @design
- * 1. Set @p error to @p{EINVAL}. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
- * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
- * 3. Set @p i to @p{0U}; then while @p i is less than
- *    @p{posix_config_semaphores_n}, repeat (after each pass: increment @p i):
+ * 1. Set @p named to @p{__libc_find_named(sem)}.
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01},
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
- *    1. Set @p named to the address of @p{posix_config_semaphores[i]}.
- *    2. If @p sem is equal to the address of @p{named->semaphore} and
- *       @p{named->opened} is greater than @p{0U}:
- *       @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01},
- *       @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
- *       1. Decrement @p{named->opened}.
- *          @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
- *       2. If @p{named->opened} is equal to @p{0U}:
- *          @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02}
- *          1. Set @p{sem->__state} to @p{0U}.
- *       3. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
- * 4. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ * 2. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
+ * 3. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
- * 5. Return @p{__libc_result(error)}.
+ * 4. If @p named is NULL or @p{named->opened} is equal to @p{0U}:
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
+ *    1. Set @p error to @p{EINVAL}.
+ * 5. Otherwise: @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01},
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02}
+ *    1. Decrement @p{named->opened}. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
+ *    2. If @p{named->opened} is equal to @p{0U}:
+ *       @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02}
+ *       1. Set @p{sem->__state} to @p{0U}.
+ * 6. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
+ * 7. Return @p{__libc_result(error)}.
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01},
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
  *
  * @calls
+ * - `__libc_find_named()`
  * - msection_enter()
  * - msection_leave()
  * - `__libc_result()`
  */
 int sem_close(sem_t *sem)
 {
-    int error = EINVAL;
+    __libc_named_semaphore_t *named = __libc_find_named(sem);
+    int error = 0;
 
     msection_enter(&__libc_thread_section);
-    for (uint32_t i = 0U; i < posix_config_semaphores_n; i++) {
-        __libc_named_semaphore_t *named = &posix_config_semaphores[i];
-
-        if ((sem == &named->semaphore) && (named->opened > 0U)) {
-            named->opened--;
-            if (named->opened == 0U) {
-                sem->__state = 0U;
-            }
-            error = 0;
+    if ((named == NULL) || (named->opened == 0U)) {
+        error = EINVAL;
+    } else {
+        named->opened--;
+        if (named->opened == 0U) {
+            sem->__state = 0U;
         }
+    }
+    msection_leave(&__libc_thread_section);
+
+    return __libc_result(error);
+}
+
+/**
+ * @funcname sem_unlink
+ *
+ * @description
+ * Removes a named semaphore (POSIX.1-2024). Those who have it open can go on
+ * using it until they close it. sem_open() can create a new one with this name
+ * then: there is memory for one semaphore of each name.
+ *
+ * @params
+ * @table
+ * @row{name, const char *, [in] The name of the semaphore.}
+ * @endtable
+ *
+ * @return 0; -1 with ENOENT in errno if the semaphore doesn't exist, also if
+ *         the configuration doesn't have its name.
+ *
+ * @globals
+ * @table
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{error, int, The number of the error, or 0}
+ * @row{named, __libc_named_semaphore_t *, What libc keeps for the semaphore}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}: If the semaphore @p name exists,
+ *   @p sem_unlink() shall remove it, so that @p sem_open() does not find it any
+ *   more, and return 0.
+ *   @traced_from{SRQ_LIBC_SEM_016}
+ *   @traces_to{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}
+ * - @hlrid{HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02}: If the semaphore @p name is open,
+ *   @p sem_unlink() shall leave its value and the threads that wait for it as
+ *   they are.
+ *   @traced_from{SRQ_LIBC_SEM_018}
+ *   @traces_to{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}
+ * - @hlrid{HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_03}: If the semaphore @p name does not
+ *   exist, @p sem_unlink() shall return -1 and store @p{ENOENT} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_016, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}: If @p find_semaphore() returns an
+ *   element for @p name, and its @p is_created is true, @p sem_unlink() shall
+ *   set @p is_created to false and change nothing else, in the critical section
+ *   @p{__libc_thread_section}, and return 0.
+ *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01,
+ *     HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02}
+ * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02}: If @p find_semaphore() returns
+ *   NULL for @p name, or an element whose @p is_created is false,
+ *   @p sem_unlink() shall return the result of @p{__libc_result()} for
+ *   @p{ENOENT} and change nothing.
+ *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_UNLINK_03}
+ *
+ * @design
+ * 1. Set @p named to @p{find_semaphore(name)}.
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01},
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02}
+ * 2. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}
+ * 3. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}
+ * 4. If @p named is NULL or @p{named->is_created} is false:
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02}
+ *    1. Set @p error to @p{ENOENT}.
+ * 5. Otherwise: @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}
+ *    1. Set @p{named->is_created} to false.
+ * 6. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01}
+ * 7. Return @p{__libc_result(error)}.
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_01},
+ *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_UNLINK_02}
+ *
+ * @calls
+ * - find_semaphore()
+ * - msection_enter()
+ * - msection_leave()
+ * - `__libc_result()`
+ */
+int sem_unlink(const char *name)
+{
+    __libc_named_semaphore_t *named = find_semaphore(name);
+    int error = 0;
+
+    msection_enter(&__libc_thread_section);
+    if ((named == NULL) || !named->is_created) {
+        error = ENOENT;
+    } else {
+        named->is_created = false;
     }
     msection_leave(&__libc_thread_section);
 

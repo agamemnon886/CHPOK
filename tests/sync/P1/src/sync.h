@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the steps y and c of a
+ * thread.
  */
 
 /*
@@ -79,6 +82,7 @@
 #define CEILING_MAIN 4
 #define LOW_CEILING 130
 #define HIGH_CEILING 150
+#define NEW_CEILING 160
 // The semaphores without a name.
 #define SEMAPHORES 2
 
@@ -99,9 +103,11 @@
 	  t       pthread_mutex_trylock()
 	  m       pthread_mutex_timedlock(), with the time limit
 	  u       pthread_mutex_unlock()
+	  c       pthread_mutex_setprioceiling(), with NEW_CEILING
 	  w       sem_wait()
 	  v       sem_trywait()
 	  x       sem_timedwait(), with the time limit
+	  y       sem_clockwait() with CLOCK_MONOTONIC, with the time limit
 	  p       sem_post()
 	  n       only shows that the thread runs
 	  s       suspends itself until main() resumes it; not in the log
@@ -112,7 +118,10 @@ typedef struct {
     pthread_t id;
     char letter;
     char steps[STEPS_BYTES];
-    // The time limit, and when the last step was done (CLOCK_REALTIME).
+    /*
+	The time limit, of CLOCK_REALTIME but for the step y, and when the last
+	step was done (CLOCK_REALTIME).
+    */
     struct timespec limit;
     volatile int64_t done_at;
     // How often it has begun to run after another thread, and when first.

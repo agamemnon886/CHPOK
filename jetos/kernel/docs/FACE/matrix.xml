@@ -912,11 +912,12 @@
             <entry>-</entry>
             <entry>
               <para>Mutexes with a priority ceiling
-              (<literal>PTHREAD_PRIO_PROTECT</literal>). The macro of the option
-              isn't defined, see <xref linkend="face-questions"/>.</para>
+              (<literal>PTHREAD_PRIO_PROTECT</literal>), with all functions of
+              the option.</para>
               <para role="srqs">SRQ_LIBC_PTHREAD_030 SRQ_LIBC_PTHREAD_031
               SRQ_LIBC_PTHREAD_034 SRQ_LIBC_PTHREAD_037 SRQ_LIBC_PTHREAD_039
-              SRQ_LIBC_PTHREAD_040 SRQ_LIBC_PTHREAD_041</para>
+              SRQ_LIBC_PTHREAD_040 SRQ_LIBC_PTHREAD_041 SRQ_LIBC_PTHREAD_044
+              SRQ_LIBC_UNISTD_006</para>
               <para role="tests">tests/sync</para>
             </entry>
           </row>

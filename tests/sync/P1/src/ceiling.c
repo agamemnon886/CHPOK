@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the ceiling of a mutex can
+ * change.
  */
 
 /*
@@ -64,7 +67,7 @@
 #define SUSPENSION_STEP 700
 
 static worker_t handler_worker = { .letter = 'H', .steps = "0lmt2lt1lu" };
-static worker_t process_worker = { .letter = 'P', .steps = "2ltm0lu" };
+static worker_t process_worker = { .letter = 'P', .steps = "2ltmc0lu" };
 
 // Creates a mutex with a priority ceiling.
 static void create(int32_t number, int ceiling)
@@ -387,6 +390,98 @@ static void test_interrupted(void)
           raised, 0);
 }
 
+static void check_ceiling(const char *name, int32_t number, int want)
+{
+    int ceiling = 0;
+
+    check(name, pthread_mutex_getprioceiling(&mutexes[number], &ceiling), 0);
+    check("  the ceiling", ceiling, want);
+}
+
+// Checks that a mutex can't get a ceiling, and that nothing is stored.
+static void check_no_ceiling(const char *name, pthread_mutex_t *mutex,
+                             int ceiling, int error)
+{
+    int old_ceiling = 0;
+
+    check(name, pthread_mutex_setprioceiling(mutex, ceiling, &old_ceiling),
+          error);
+    check("  nothing is stored", old_ceiling, 0);
+}
+
+// pthread_mutex_getprioceiling() and pthread_mutex_setprioceiling().
+static void test_change(void)
+{
+    pthread_mutex_t *mutex = &mutexes[CEILING_LOW];
+    pthread_mutex_t none;
+    int ceiling = 0;
+
+    (void) memset(&none, FILL, sizeof(none));
+    check("SRQ_LIBC_PTHREAD_044: an object that isn't initialized",
+          pthread_mutex_getprioceiling(&none, &ceiling), EINVAL);
+    check("SRQ_LIBC_PTHREAD_044: a mutex without a ceiling",
+          pthread_mutex_getprioceiling(&mutexes[PLAIN], &ceiling), EINVAL);
+    check("  nothing is stored", ceiling, 0);
+    check_no_ceiling("SRQ_LIBC_PTHREAD_044: the same for a change", &none,
+                     HIGH, EINVAL);
+    check_no_ceiling("  a mutex without a ceiling", &mutexes[PLAIN], HIGH,
+                     EINVAL);
+    check_ceiling("SRQ_LIBC_PTHREAD_044: pthread_mutex_getprioceiling()",
+                  CEILING_LOW, LOW_CEILING);
+    check_no_ceiling("SRQ_LIBC_PTHREAD_044: a ceiling that is too low", mutex,
+                     LEAST_PRIORITY - 1, EINVAL);
+    check_no_ceiling("  one that is too high", mutex, MOST_PRIORITY + 1,
+                     EINVAL);
+    check_ceiling("  the ceiling is as before", CEILING_LOW, LOW_CEILING);
+
+    check("SRQ_LIBC_PTHREAD_044: pthread_mutex_setprioceiling()",
+          pthread_mutex_setprioceiling(mutex, HIGH_CEILING, &ceiling), 0);
+    check("  the old one", ceiling, LOW_CEILING);
+    check_ceiling("  the new one", CEILING_LOW, HIGH_CEILING);
+    check_priority("  main() has its own priority", MAIN_PRIORITY,
+                   MAIN_PRIORITY);
+    lock(CEILING_LOW);
+    check_priority("SRQ_LIBC_PTHREAD_039: the new ceiling counts",
+                   HIGH_CEILING, MAIN_PRIORITY);
+    check_no_ceiling("SRQ_LIBC_PTHREAD_044: main() owns the mutex", mutex,
+                     HIGH, EDEADLK);
+    check_ceiling("  the ceiling is as before", CEILING_LOW, HIGH_CEILING);
+    unlock(CEILING_LOW);
+    check("  the highest ceiling",
+          pthread_mutex_setprioceiling(mutex, MOST_PRIORITY, &ceiling), 0);
+    check("  back to the first one",
+          pthread_mutex_setprioceiling(mutex, LOW_CEILING, &ceiling), 0);
+    check("  the old one", ceiling, MOST_PRIORITY);
+
+    set_main(BETWEEN);
+    check_no_ceiling("SRQ_LIBC_PTHREAD_044: main() is above the ceiling",
+                     mutex, HIGH_CEILING, EINVAL);
+    set_main(MAIN_PRIORITY);
+    check_ceiling("  the ceiling is as before", CEILING_LOW, LOW_CEILING);
+
+    // B waits for the mutex, and C for the one that B gives back.
+    start('A', SCHED_FIFO, HIGH, "2lsu");
+    start('B', SCHED_FIFO, HIGH, "2c");
+    check_log("SRQ_LIBC_PTHREAD_044: it waits as long as A owns the mutex",
+              "Al");
+    check_ceiling("  the ceiling is as before", CEILING_LOW, LOW_CEILING);
+    start('C', SCHED_FIFO, HIGH, "2lsu");
+    go_on('A');
+    settle();
+    // Each one goes on with the ceiling as soon as it owns the mutex.
+    check_log("  A gives it to B, which changes it and gives it to C",
+              "Cl Bc Au");
+    check_ceiling("  the ceiling is the new one", CEILING_LOW, NEW_CEILING);
+    check("SRQ_LIBC_PTHREAD_039: C runs with it",
+          priority_of(worker_of('C')->id), NEW_CEILING);
+    check("  B has its own priority", priority_of(worker_of('B')->id), HIGH);
+    go_on('C');
+    settle();
+    check_log("  C unlocks it", "Cu");
+    check("  back to the first ceiling",
+          pthread_mutex_setprioceiling(mutex, LOW_CEILING, &ceiling), 0);
+}
+
 static void error_handler(void)
 {
     ERROR_STATUS_TYPE status;
@@ -439,7 +534,7 @@ static void test_processes(void)
     check("START()", (int64_t) ret, (int64_t) NO_ERROR);
     settle();
     check_log("SRQ_LIBC_PTHREAD_042: a process, a mutex with a ceiling",
-              "Pl:EINVAL Pt:EINVAL Pm:EINVAL");
+              "Pl:EINVAL Pt:EINVAL Pm:EINVAL Pc:EINVAL");
     unlock(PLAIN);
     settle();
     check_log("  one without a ceiling", "Pl Pu");
@@ -475,6 +570,7 @@ void test_ceilings(void)
     test_priority();
     test_place();
     test_changes();
+    test_change();
     test_slices();
     test_suspended();
     test_interrupted();

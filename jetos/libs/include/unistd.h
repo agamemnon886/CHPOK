@@ -30,8 +30,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_THREAD_PRIORITY_SCHEDULING
- * and getpid().
+ * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_SEMAPHORES,
+ * _POSIX_THREAD_PRIO_PROTECT, _POSIX_THREAD_PRIORITY_SCHEDULING and getpid().
  */
 
 /*
@@ -79,6 +79,22 @@
  * The monotonic clock (@p{CLOCK_MONOTONIC}) is provided: 202405L.
  */
 #define _POSIX_MONOTONIC_CLOCK 202405L
+
+/**
+ * @macroname _POSIX_SEMAPHORES
+ *
+ * @description
+ * Semaphores are provided: 202405L.
+ */
+#define _POSIX_SEMAPHORES 202405L
+
+/**
+ * @macroname _POSIX_THREAD_PRIO_PROTECT
+ *
+ * @description
+ * The option for mutexes with a priority ceiling is provided: 202405L.
+ */
+#define _POSIX_THREAD_PRIO_PROTECT 202405L
 
 /**
  * @macroname _POSIX_THREAD_PRIORITY_SCHEDULING

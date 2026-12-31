@@ -55,16 +55,14 @@
   </section>
 
   <section xml:id="face-question-macros">
-    <title>The macros of options (F-213, F-223)</title>
-    <para>These rows name an option of POSIX with its macro
-    <literal>_POSIX_THREAD_PRIO_PROTECT</literal>, and the implementation guide
-    (volume 2, table 66) lists such macros for each profile. POSIX lets a system
-    define the macro of an option only if it has all functions of the option.
-    But the profiles leave some of them out, here
-    <function>pthread_mutex_getprioceiling()</function> and
-    <function>pthread_mutex_setprioceiling()</function>. JetOS follows POSIX: it
-    defines only the macros of options that it has as a whole. Does an operating
-    system have to define the others, too?</para>
+    <title>The macros of options (F-212, F-229)</title>
+    <para>The implementation guide (volume 2, table 66) lists the macros of the
+    options of POSIX for each profile, for example
+    <literal>_POSIX_THREADS</literal>. POSIX lets a system define the macro of
+    an option only if it has all functions of the option. But the profiles leave
+    some of them out, here for example <function>pthread_join()</function>.
+    JetOS follows POSIX: it defines only the macros of options that it has as a
+    whole. Does an operating system have to define the others, too?</para>
   </section>
 
   <section xml:id="face-question-minimum">

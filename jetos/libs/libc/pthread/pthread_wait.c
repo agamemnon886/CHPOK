@@ -564,8 +564,9 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *   wait ends, or NULL for none.}
  * @endtable
  *
- * @return 0 if it was woken; ETIMEDOUT if the time has come before; EDEADLK if
- *         the thread may not wait (the error handler).
+ * @return 0 if it was woken; ETIMEDOUT if the time has come before; EINVAL if
+ *         it is another clock; EDEADLK if the thread may not wait (the error
+ *         handler).
  *
  * @globals
  * @table
@@ -606,6 +607,12 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *     SRQ_LIBC_SIGNAL_019}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}: If @p clk_id is neither
+ *   @p{CLOCK_REALTIME} nor @p{CLOCK_MONOTONIC}, @p{__libc_wait()} shall return
+ *   @p{EINVAL} without waiting.
+ *   @traced_from{SRQ_LIBC_SEM_017}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
+ *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01}: @p{__libc_wait()} shall set
@@ -619,7 +626,8 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *   for @p limit, and return its result.
  *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01,
  *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
- *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03}
+ *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03,
+ *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
  * - @llrid{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03}: If @p waits_for of the
  *   thread is NULL after the wait, @p{__libc_wait()} shall leave the number at
  *   @p waiting as it is.
@@ -628,7 +636,8 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
  *   thread is not NULL after the wait, @p{__libc_wait()} shall set it to NULL
  *   and decrement the number at @p waiting.
  *   @traced_from{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
- *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03}
+ *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03,
+ *     HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
  *
  * @design
  * 1. Set @p self to the address of

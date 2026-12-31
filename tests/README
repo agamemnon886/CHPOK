@@ -424,10 +424,12 @@ sync    One POSIX partition, with the mutexes and semaphores of POSIX. main()
         policy in the meantime, and that a thread with time slices that locks a
         mutex all the time lets the others run. main() suspends and interrupts
         such a thread some hundred times, also in the middle of
-        pthread_mutex_lock(). The error handler and a process of ARINC 653 use
-        mutexes, too. The named semaphores are those of config.xml: how they
-        are created, opened several times and closed, and that they keep their
-        values.
+        pthread_mutex_lock(). The ceiling of a mutex changes, also while another
+        thread owns the mutex. The error handler and a process of ARINC 653 use
+        mutexes, too. The time limits of sem_clockwait() are measured with both
+        clocks. The named semaphores are those of config.xml: how they are
+        created, opened several times and closed, that they keep their values,
+        and what sem_unlink() does with one that is still open.
 
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096

@@ -9,7 +9,7 @@
     <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), and
          8 KiB for the error handler, for each of 7 threads and for a process
          of ARINC 653. -->
-    <Memory Bytes="260K" MainStack="16K" Stacks="96K" />
+    <Memory Bytes="280K" MainStack="16K" Stacks="96K" />
     <!-- 7 threads and a process. The thread that runs main() doesn't
          count. -->
     <Threads Count="8" TimeSlice="5ms" />

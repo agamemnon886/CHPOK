@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: sem_clockwait(),
+ * sem_destroy() and sem_unlink().
  */
 
 // The checks of the semaphores: without a name, and those of config.xml.
@@ -84,6 +87,9 @@ static void check_no_semaphore(const char *name, sem_t *sem)
     check_error("SRQ_LIBC_SEM_011: sem_trywait()", sem_trywait(sem), EINVAL);
     check_error("SRQ_LIBC_SEM_012: sem_timedwait()",
                 sem_timedwait(sem, &limit), EINVAL);
+    check_error("SRQ_LIBC_SEM_017: sem_clockwait()",
+                sem_clockwait(sem, CLOCK_REALTIME, &limit), EINVAL);
+    check_error("SRQ_LIBC_SEM_015: sem_destroy()", sem_destroy(sem), EINVAL);
     check_error("SRQ_LIBC_SEM_013: sem_post()", sem_post(sem), EINVAL);
     check_error("SRQ_LIBC_SEM_014: sem_getvalue()",
                 sem_getvalue(sem, &found), EINVAL);
@@ -131,6 +137,104 @@ static void test_values(void)
                 sem_post(&sem), EOVERFLOW);
     check_value("  sem_getvalue()", &sem, INT_MAX);
     check("SRQ_LIBC_ERRNO_003: no error, errno is as before", errno, 0);
+
+    check("SRQ_LIBC_SEM_015: sem_destroy()", sem_destroy(&sem), 0);
+    check_no_semaphore("an object after sem_destroy()", &sem);
+    check("SRQ_LIBC_SEM_003: sem_init() again", sem_init(&sem, 0, 1U), 0);
+    check_value("  sem_getvalue()", &sem, 1);
+    check("SRQ_LIBC_SEM_003: without sem_destroy()", sem_init(&sem, 0, 2U), 0);
+    check_value("  sem_getvalue()", &sem, 2);
+}
+
+// Returns a time of CLOCK_MONOTONIC in some nanoseconds.
+static struct timespec in_monotonic(int64_t delay)
+{
+    struct timespec limit = { .tv_sec = 0, .tv_nsec = 0 };
+    int64_t value;
+
+    (void) clock_gettime(CLOCK_MONOTONIC, &limit);
+    value = ((int64_t) limit.tv_sec * SECOND) + limit.tv_nsec + delay;
+    limit.tv_sec = value / SECOND;
+    limit.tv_nsec = (long) (value % SECOND);
+
+    return limit;
+}
+
+/*
+	Checks that sem_clockwait() waits until the time in half a window, and
+	not much longer.
+*/
+static void check_clock(const char *name, sem_t *sem, clockid_t clock_id,
+                        const struct timespec *limit)
+{
+    const int64_t before = now();
+    int64_t waited;
+
+    check_error(name, sem_clockwait(sem, clock_id, limit), ETIMEDOUT);
+    waited = now() - before;
+    (void) printf("     it has waited %lld us\n",
+                  (long long) (waited / (MILLISECOND / 1000)));
+    check("  not too short", waited >= ((P1_WINDOW / 2) - MILLISECOND), true);
+    check("  not too long", waited < (P1_WINDOW + GAP), true);
+}
+
+static void test_clocks(void)
+{
+    const struct timespec over = { .tv_sec = 1, .tv_nsec = NANOSECONDS };
+    const struct timespec negative = { .tv_sec = 1, .tv_nsec = -1 };
+    struct timespec limit;
+    worker_t *a = worker_of('A');
+    clockid_t cpu_clock = CLOCK_PROCESS_CPUTIME_ID;
+    sem_t sem;
+
+    // Neither the clock nor the time matters if the thread needn't wait.
+    check("SRQ_LIBC_SEM_003: sem_init()", sem_init(&sem, 0, 3U), 0);
+    limit = in_monotonic(SECOND);
+    check("SRQ_LIBC_SEM_017: sem_clockwait()",
+          sem_clockwait(&sem, CLOCK_MONOTONIC, &limit), 0);
+    check("SRQ_LIBC_SEM_017: a clock without time limits",
+          sem_clockwait(&sem, cpu_clock, &limit), 0);
+    check("SRQ_LIBC_SEM_017: a wrong time",
+          sem_clockwait(&sem, CLOCK_MONOTONIC, &over), 0);
+    check_value("  sem_getvalue()", &sem, 0);
+    check_error("SRQ_LIBC_SEM_017: a clock without time limits, it would wait",
+                sem_clockwait(&sem, cpu_clock, &limit), EINVAL);
+    (void) pthread_getcpuclockid(pthread_self(), &cpu_clock);
+    check_error("SRQ_LIBC_SEM_017: the clock of a thread",
+                sem_clockwait(&sem, cpu_clock, &limit), EINVAL);
+    check_error("SRQ_LIBC_SEM_017: a wrong time, it would wait",
+                sem_clockwait(&sem, CLOCK_MONOTONIC, &over), EINVAL);
+    check_error("SRQ_LIBC_SEM_017: a negative one, it would wait",
+                sem_clockwait(&sem, CLOCK_REALTIME, &negative), EINVAL);
+
+    // The time limits. The two clocks begin at different times.
+    limit = in_monotonic(-MILLISECOND);
+    check_error("SRQ_LIBC_SEM_017: the time is over",
+                sem_clockwait(&sem, CLOCK_MONOTONIC, &limit), ETIMEDOUT);
+    settle();
+    limit = in_monotonic(P1_WINDOW / 2);
+    check_clock("SRQ_LIBC_SEM_017: a time of CLOCK_MONOTONIC", &sem,
+                CLOCK_MONOTONIC, &limit);
+    settle();
+    limit = in(P1_WINDOW / 2);
+    check_clock("SRQ_LIBC_SEM_017: a time of CLOCK_REALTIME", &sem,
+                CLOCK_REALTIME, &limit);
+    check_value("  the semaphore is as before", &sem, 0);
+
+    // A thread gets the semaphore before the time, or not.
+    a->limit = in_monotonic(SECOND);
+    start('A', SCHED_FIFO, HIGH, "0y");
+    check_error("SRQ_LIBC_SEM_015: sem_destroy(), A waits",
+                sem_destroy(&semaphores[0]), EBUSY);
+    check_log("  A still waits", "");
+    check("  sem_post()", sem_post(&semaphores[0]), 0);
+    check_log("SRQ_LIBC_SEM_017: A gets it before the time", "Ay");
+    a->limit = in_monotonic(P1_WINDOW / 2);
+    start('A', SCHED_FIFO, HIGH, "0y");
+    settle();
+    check_log("SRQ_LIBC_SEM_017: the time comes", "Ay:ETIMEDOUT");
+    check("SRQ_LIBC_SEM_015: sem_destroy(), nobody waits any more",
+          sem_destroy(&semaphores[0]), 0);
 }
 
 static void test_waiting(void)
@@ -259,9 +363,59 @@ static void test_names(void)
     check("  of the other one", sem_close(done), 0);
 }
 
+// sem_unlink(). Both semaphores exist from test_names(), and are closed.
+static void test_removed(void)
+{
+    sem_t *ready;
+    const sem_t *again;
+
+    check_error("SRQ_LIBC_SEM_016: a name that isn't in config.xml",
+                sem_unlink(UNKNOWN), ENOENT);
+    check("SRQ_LIBC_SEM_016: sem_unlink()", sem_unlink(READY), 0);
+    check_error("SRQ_LIBC_SEM_016: it doesn't exist any more",
+                sem_unlink(READY), ENOENT);
+    check_no_open("  sem_open() doesn't find it", sem_open(READY, 0), ENOENT);
+    check("  the other one still exists", sem_open(DONE, 0) != SEM_FAILED,
+          true);
+    ready = sem_open(READY, O_CREAT | O_EXCL, MODE, 3U);
+    check("SRQ_LIBC_SEM_016: a new one with the name", ready != SEM_FAILED,
+          true);
+    check_value("  it has its own value", ready, 3);
+    check_error("SRQ_LIBC_SEM_015: sem_destroy() of one with a name",
+                sem_destroy(ready), EINVAL);
+    check_value("  it is as before", ready, 3);
+
+    // It is removed while it is open, twice.
+    check("  another use", sem_open(READY, 0) == ready, true);
+    check("SRQ_LIBC_SEM_018: sem_unlink(), it is open", sem_unlink(READY), 0);
+    check_value("SRQ_LIBC_SEM_018: it keeps its value", ready, 3);
+    check("  sem_wait()", sem_wait(ready), 0);
+    check("  sem_post()", sem_post(ready), 0);
+    check_no_open("SRQ_LIBC_SEM_016: sem_open() doesn't find it",
+                  sem_open(READY, 0), ENOENT);
+    check_no_open("SRQ_LIBC_SEM_018: no new one while it is open",
+                  sem_open(READY, O_CREAT, MODE, 1U), ENOMEM);
+    check("  sem_close()", sem_close(ready), 0);
+    check_no_open("SRQ_LIBC_SEM_018: one use is still left",
+                  sem_open(READY, O_CREAT | O_EXCL, MODE, 1U), ENOMEM);
+    check_value("  it keeps its value", ready, 3);
+    check("  the last sem_close()", sem_close(ready), 0);
+    check_no_semaphore("a semaphore that is removed and closed", ready);
+    check_no_open("SRQ_LIBC_SEM_016: it isn't there any more",
+                  sem_open(READY, 0), ENOENT);
+    again = sem_open(READY, O_CREAT, MODE, 1U);
+    check("SRQ_LIBC_SEM_018: a new one now", again != SEM_FAILED, true);
+    check_value("  it has its own value", ready, 1);
+    check("  sem_close()", sem_close(ready), 0);
+    check("SRQ_LIBC_SEM_009: it exists while nobody has it open",
+          sem_unlink(READY), 0);
+}
+
 void test_semaphores(void)
 {
     test_values();
     test_waiting();
+    test_clocks();
     test_names();
+    test_removed();
 }

@@ -157,4 +157,45 @@
       <para>HLRQ_LIBC_GETPID_GETPID_01</para>
     </formalpara>
   </section>
+  <section xml:id="SRQ_LIBC_UNISTD_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_006</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_THREAD_PRIO_PROTECT</literal> as
+      <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides the option for mutexes with a priority
+        ceiling, with all its functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_007</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_SEMAPHORES</literal> as <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides semaphores, with all their functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
 </chapter>

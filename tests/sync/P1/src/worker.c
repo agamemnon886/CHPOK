@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: sem_clockwait() and
+ * pthread_mutex_setprioceiling().
  */
 
 // The threads of the test of mutexes and semaphores, and its helpers.
@@ -206,6 +209,8 @@ static void use_semaphore(const worker_t *me, char step, sem_t *sem)
         result = sem_trywait(sem);
     } else if (step == 'x') {
         result = sem_timedwait(sem, &me->limit);
+    } else if (step == 'y') {
+        result = sem_clockwait(sem, CLOCK_MONOTONIC, &me->limit);
     } else {
         result = sem_post(sem);
     }
@@ -215,6 +220,7 @@ static void use_semaphore(const worker_t *me, char step, sem_t *sem)
 void follow(worker_t *me)
 {
     int32_t number = 0;
+    int old_ceiling;
     pthread_mutex_t *mutex = &mutexes[0];
     RETURN_CODE_TYPE ret;
 
@@ -234,9 +240,14 @@ void follow(worker_t *me)
         case 'u':
             note(me, step, pthread_mutex_unlock(mutex));
             break;
+        case 'c':
+            note(me, step, pthread_mutex_setprioceiling(mutex, NEW_CEILING,
+                                                        &old_ceiling));
+            break;
         case 'w':
         case 'v':
         case 'x':
+        case 'y':
         case 'p':
             use_semaphore(me, step, &semaphores[number]);
             break;

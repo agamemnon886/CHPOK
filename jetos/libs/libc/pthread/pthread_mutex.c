@@ -25,7 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the clock of a time limit is an
- * argument of __libc_wait().
+ * argument of __libc_wait(). pthread_mutex_getprioceiling() and
+ * pthread_mutex_setprioceiling() are new.
  */
 
 /*
@@ -45,7 +46,8 @@
 
 /**
  * @file
- * pthread_mutex_init() and the functions of libc that lock and unlock a mutex.
+ * pthread_mutex_init() and the functions of libc that lock and unlock a mutex,
+ * or read and change its priority ceiling.
  */
 
 #include <errno.h>
@@ -1112,6 +1114,257 @@ int pthread_mutex_unlock(pthread_mutex_t *mutex)
         }
     }
     msection_leave(&__libc_thread_section);
+
+    return result;
+}
+
+/**
+ * @funcname pthread_mutex_getprioceiling
+ *
+ * @description
+ * Gives the priority ceiling of a mutex (POSIX.1-2024).
+ *
+ * @params
+ * @table
+ * @row{mutex, const pthread_mutex_t *, [in] The mutex.}
+ * @row{prioceiling, int *, [out] The priority ceiling.}
+ * @endtable
+ *
+ * @return 0; EINVAL if the mutex isn't initialized, or if it has no priority
+ *         ceiling.
+ *
+ * @globals
+ * @table
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{result, int, The number to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}: If the
+ *   mutex at @p mutex has the protocol @p{PTHREAD_PRIO_PROTECT},
+ *   @p pthread_mutex_getprioceiling() shall store its priority ceiling at
+ *   @p prioceiling and return 0.
+ *   @traced_from{SRQ_LIBC_PTHREAD_044}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02}: If the
+ *   object at @p mutex is not an initialized mutex, or a mutex with the
+ *   protocol @p{PTHREAD_PRIO_NONE}, @p pthread_mutex_getprioceiling() shall
+ *   return @p{EINVAL} and store nothing.
+ *   @traced_from{SRQ_LIBC_PTHREAD_044, SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}: If
+ *   @p{__state} of @p mutex is @p{__PTHREAD_MUTEX_VALID} and its
+ *   @p{__protocol} is @p{PTHREAD_PRIO_PROTECT},
+ *   @p pthread_mutex_getprioceiling() shall store its @p{__prioceiling} at
+ *   @p prioceiling, in the critical section @p{__libc_thread_section}, and
+ *   return 0.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02}: If
+ *   @p{__state} of @p mutex is not @p{__PTHREAD_MUTEX_VALID}, or its
+ *   @p{__protocol} is not @p{PTHREAD_PRIO_PROTECT},
+ *   @p pthread_mutex_getprioceiling() shall return @p{EINVAL} and store nothing
+ *   at @p prioceiling.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02}
+ *
+ * @design
+ * 1. Set @p result to @p{EINVAL}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02}
+ * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}
+ * 3. If @p{mutex->__state} is equal to @p{__PTHREAD_MUTEX_VALID} and
+ *    @p{mutex->__protocol} is equal to @p{PTHREAD_PRIO_PROTECT}:
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02}
+ *    1. Set @p{*prioceiling} to @p{mutex->__prioceiling}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}
+ *    2. Set @p result to @p 0.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}
+ * 4. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01}
+ * 5. Return @p result.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02}
+ *
+ * @calls
+ * - msection_enter()
+ * - msection_leave()
+ */
+int pthread_mutex_getprioceiling(const pthread_mutex_t *mutex,
+                                 int *prioceiling)
+{
+    int result = EINVAL;
+
+    msection_enter(&__libc_thread_section);
+    if ((mutex->__state == __PTHREAD_MUTEX_VALID) &&
+        (mutex->__protocol == PTHREAD_PRIO_PROTECT)) {
+        *prioceiling = mutex->__prioceiling;
+        result = 0;
+    }
+    msection_leave(&__libc_thread_section);
+
+    return result;
+}
+
+/**
+ * @funcname pthread_mutex_setprioceiling
+ *
+ * @description
+ * Changes the priority ceiling of a mutex (POSIX.1-2024). The calling thread
+ * locks the mutex for that, as with pthread_mutex_lock(), and unlocks it again:
+ * so nobody owns the mutex while its ceiling changes, and a thread whose own
+ * priority is higher than the present ceiling can't change it.
+ *
+ * @params
+ * @table
+ * @row{mutex, pthread_mutex_t *, [in,out] The mutex.}
+ * @row{prioceiling, int, [in] The new priority ceiling.}
+ * @row{old_ceiling, int *, [out] The one that the mutex had before.}
+ * @endtable
+ *
+ * @return 0; EINVAL if the mutex isn't initialized, if it has no priority
+ *         ceiling, if the new one isn't a priority of a thread, if the present
+ *         one is lower than the own priority of the thread, or if the calling
+ *         process isn't a thread of POSIX; EDEADLK if the thread owns the mutex
+ *         already, or may not wait.
+ *
+ * @globals
+ * @table
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{present, int, The priority ceiling before the mutex is locked}
+ * @row{result, int, The number to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01}: If the
+ *   mutex at @p mutex has the protocol @p{PTHREAD_PRIO_PROTECT},
+ *   @p prioceiling is from 1 to 238 and the calling thread can lock the mutex,
+ *   @p pthread_mutex_setprioceiling() shall wait as long as another thread owns
+ *   the mutex, then make @p prioceiling its priority ceiling, store the one
+ *   before at @p old_ceiling and return 0.
+ *   @traced_from{SRQ_LIBC_PTHREAD_044}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02,
+ *     LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02}: If the
+ *   object at @p mutex is not an initialized mutex, or a mutex with the
+ *   protocol @p{PTHREAD_PRIO_NONE}, or if @p prioceiling is not from 1 to 238,
+ *   @p pthread_mutex_setprioceiling() shall return @p{EINVAL} without changing
+ *   the mutex.
+ *   @traced_from{SRQ_LIBC_PTHREAD_044, SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}: If the
+ *   priority ceiling of the mutex is lower than the own priority of the calling
+ *   thread, or the calling process is not a thread of POSIX,
+ *   @p pthread_mutex_setprioceiling() shall return @p{EINVAL} without changing
+ *   the mutex.
+ *   @traced_from{SRQ_LIBC_PTHREAD_044, SRQ_LIBC_PTHREAD_042,
+ *     SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02,
+ *     LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}: If the
+ *   calling thread owns the mutex already, @p pthread_mutex_setprioceiling()
+ *   shall return @p{EDEADLK} without changing the mutex.
+ *   @traced_from{SRQ_LIBC_PTHREAD_044, SRQ_LIBC_PTHREAD_038,
+ *     SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02,
+ *     LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01}: If
+ *   @p pthread_mutex_getprioceiling() does not return 0 for @p mutex, or
+ *   @p{__libc_is_priority()} returns false for @p prioceiling,
+ *   @p pthread_mutex_setprioceiling() shall return @p{EINVAL} without locking
+ *   the mutex.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02}: If
+ *   @p pthread_mutex_getprioceiling() returns 0 for @p mutex and
+ *   @p{__libc_is_priority()} true for @p prioceiling,
+ *   @p pthread_mutex_setprioceiling() shall call @p lock_mutex() once with
+ *   @p mutex, true and NULL.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}: If
+ *   @p lock_mutex() returns 0, @p pthread_mutex_setprioceiling() shall store
+ *   @p{__prioceiling} of @p mutex at @p old_ceiling and set it to
+ *   @p prioceiling, both in the critical section @p{__libc_thread_section},
+ *   then call @p pthread_mutex_unlock() once with @p mutex and return its
+ *   result.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}: If
+ *   @p lock_mutex() does not return 0, @p pthread_mutex_setprioceiling() shall
+ *   return its result and leave @p mutex and @p old_ceiling as they are.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}
+ *
+ * @design
+ * 1. Set @p result to @p{EINVAL}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01}
+ * 2. If @p{pthread_mutex_getprioceiling(mutex, &present)} is equal to @p 0 and
+ *    @p{__libc_is_priority(prioceiling)} is true:
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02}
+ *    1. Call @p lock_mutex() with the arguments @p mutex, true and @p NULL, and
+ *       store the result in @p result.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02}
+ * 3. If @p result is equal to @p 0:
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}
+ *    1. Call @p msection_enter() with the address of
+ *       @p{__libc_thread_section}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}
+ *    2. Set @p{*old_ceiling} to @p{mutex->__prioceiling}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}
+ *    3. Set @p{mutex->__prioceiling} to @p prioceiling.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}
+ *    4. Call @p msection_leave() with the address of
+ *       @p{__libc_thread_section}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}
+ *    5. Call @p pthread_mutex_unlock() with the argument @p mutex, and store
+ *       the result in @p result.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03}
+ * 4. Return @p result.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04}
+ *
+ * @calls
+ * - pthread_mutex_getprioceiling()
+ * - `__libc_is_priority()`
+ * - lock_mutex()
+ * - msection_enter()
+ * - msection_leave()
+ * - pthread_mutex_unlock()
+ */
+int pthread_mutex_setprioceiling(pthread_mutex_t *mutex, int prioceiling,
+                                 int *old_ceiling)
+{
+    int present;
+    int result = EINVAL;
+
+    if ((pthread_mutex_getprioceiling(mutex, &present) == 0) &&
+        __libc_is_priority(prioceiling)) {
+        result = lock_mutex(mutex, true, NULL);
+    }
+    if (result == 0) {
+        // The thread has the old ceiling until it unlocks the mutex.
+        msection_enter(&__libc_thread_section);
+        *old_ceiling = mutex->__prioceiling;
+        mutex->__prioceiling = prioceiling;
+        msection_leave(&__libc_thread_section);
+        result = pthread_mutex_unlock(mutex);
+    }
 
     return result;
 }

@@ -184,9 +184,13 @@ int pthread_equal(pthread_t t1, pthread_t t2);
 int pthread_getcpuclockid(pthread_t thread_id, clockid_t *clock_id);
 int pthread_getschedparam(pthread_t thread, int *policy,
                           struct sched_param *param);
+int pthread_mutex_getprioceiling(const pthread_mutex_t *mutex,
+                                 int *prioceiling);
 int pthread_mutex_init(pthread_mutex_t *mutex,
                        const pthread_mutexattr_t *attr);
 int pthread_mutex_lock(pthread_mutex_t *mutex);
+int pthread_mutex_setprioceiling(pthread_mutex_t *mutex, int prioceiling,
+                                 int *old_ceiling);
 int pthread_mutex_timedlock(pthread_mutex_t *mutex,
                             const struct timespec *abstime);
 int pthread_mutex_trylock(pthread_mutex_t *mutex);

@@ -46,6 +46,7 @@
     <literal>pthread_getschedparam()</literal>,
     <literal>pthread_mutex_clocklock()</literal>,
     <literal>pthread_mutex_destroy()</literal>,
+    <literal>pthread_mutex_getprioceiling()</literal>,
     <literal>pthread_mutex_lock()</literal>,
     <literal>pthread_mutexattr_destroy()</literal>,
     <literal>pthread_mutexattr_getprioceiling()</literal>,
@@ -568,7 +569,11 @@
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_07
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05
-        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03</para>
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04</para>
     </formalpara>
   </section>
 
@@ -1075,7 +1080,8 @@
       <para>HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_04
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_06
-        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04</para>
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04</para>
     </formalpara>
   </section>
 
@@ -1171,7 +1177,8 @@
       <para>HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_10
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_05
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_04
-        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_07</para>
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_07
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03</para>
     </formalpara>
   </section>
 
@@ -1191,6 +1198,35 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10</para>
+    </formalpara>
+  </section>
+  <section xml:id="SRQ_LIBC_PTHREAD_044" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_044</phrase></title>
+    <para><literal>pthread_mutex_getprioceiling()</literal> and
+      <literal>pthread_mutex_setprioceiling()</literal> shall read and change
+      the priority ceiling of their first argument <literal>mutex</literal>, a
+      mutex with the protocol <literal>PTHREAD_PRIO_PROTECT</literal>, the
+      second one while the calling thread owns the mutex, as with
+      <literal>pthread_mutex_lock()</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The threads that lock a mutex can get other priorities while the
+        application runs. The standard leaves it to the implementation whether a
+        thread needs an own priority that isn't higher than the present ceiling
+        for that: it does here, as whenever it locks the mutex.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_GETPRIOCEILING_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_01
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03
+        HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04</para>
     </formalpara>
   </section>
 </chapter>

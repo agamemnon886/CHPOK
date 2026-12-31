@@ -104,7 +104,9 @@ typedef struct {
  */
 typedef struct {
     const char *name; /**< Its name, as in the configuration. */
-    bool is_created; /**< Whether sem_open() has created it. */
+    /** Whether the name exists: sem_open() creates it, sem_unlink() removes
+     * it. */
+    bool is_created;
     /** How many uses are open: sem_open() adds one, sem_close() removes one. */
     uint32_t opened;
     sem_t semaphore; /**< The semaphore. */

@@ -25,13 +25,16 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the result of a function is in
- * pthread_internal.h, for the signals, too.
+ * pthread_internal.h, for the signals, too, and __libc_find_named() is new.
  */
 
 // What the files of the semaphores of libc share.
 
 #ifndef LIBC_SEMAPHORE_INTERNAL_H
 #define LIBC_SEMAPHORE_INTERNAL_H
+
+#include <semaphore.h>
+#include <posix_config.h>
 
 /**
  * @macroname SEMAPHORE_VALID
@@ -41,5 +44,13 @@
  * as a number, which an object that nobody has initialized hardly ever has.
  */
 #define SEMAPHORE_VALID 0x73656d61U
+
+/** @prototypes */
+/*
+	Finds what libc keeps for a named semaphore by the address of the
+	semaphore. Returns NULL if the object isn't one.
+*/
+__libc_named_semaphore_t *__libc_find_named(const sem_t *sem);
+/** @endprototypes */
 
 #endif /* LIBC_SEMAPHORE_INTERNAL_H */

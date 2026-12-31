@@ -586,7 +586,7 @@ headers of the profile:
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
-| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_open()`, `sem_close()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT` and `O_EXCL` |
+| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_destroy()`, `sem_open()`, `sem_close()`, `sem_unlink()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_clockwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT` and `O_EXCL` |
 | `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
@@ -594,7 +594,7 @@ headers of the profile:
 | `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `NSIG_MAX`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
-| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling |
+| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`) |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<signal.h>` | the signals of a POSIX partition: `sigqueue()`, the functions that wait for one (`sigwait()`, `sigwaitinfo()`, `sigtimedwait()`), `pthread_sigmask()`, `sigpending()`, and sets of signals (`sigemptyset()`, `sigaddset()`, ...) |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
@@ -654,19 +654,25 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   its owner runs at least with this priority. `PTHREAD_PRIO_INHERIT` gives
   `ENOTSUP`, as the profiles of the FACE Technical Standard don't have it. Only
   a thread of POSIX can lock a mutex with a ceiling: a process that
-  `CREATE_PROCESS()` has created, and the error handler, get `EINVAL`.
+  `CREATE_PROCESS()` has created, and the error handler, get `EINVAL`. So does a
+  thread whose own priority is higher than the ceiling, also from
+  `pthread_mutex_setprioceiling()`.
 - `sem_init()` gives `ENOTSUP` for a semaphore that is shared between processes,
   that is partitions: the library of a partition knows only its own threads.
+- There is memory for one semaphore of each name in the configuration
+  (`<Named_Semaphores>`). `sem_unlink()` removes it, but as long as it is still
+  open, `sem_open()` can't create a new one with this name (`ENOMEM`).
 - A signal can only be sent to the own partition: for every other process,
   `sigqueue()` gives `ESRCH`. Of several threads that wait for a signal, the one
   with the highest priority gets it. The values of the signals are also kept if
   the application hasn't asked for it. `sigtimedwait()` without a time-out waits
   without a limit. A signal that stops a process sets the partition to the mode
   `IDLE` for good, as nobody could let it go on.
-- `<unistd.h>` defines the option `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
-  scheduling of threads, but no other one for threads and semaphores
-  (`_POSIX_THREADS`, `_POSIX_THREAD_PRIO_PROTECT`, `_POSIX_SEMAPHORES`, ...),
-  since the profile doesn't have all functions of these options.
+- `<unistd.h>` defines the options `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
+  scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
+  priority ceiling, and `_POSIX_SEMAPHORES`, but no other one for threads
+  (`_POSIX_THREADS`, `_POSIX_TIMEOUTS`, ...), since the profile doesn't have all
+  functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
