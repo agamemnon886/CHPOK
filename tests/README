@@ -367,9 +367,10 @@ threads Two partitions, one for each environment of config.xml. P1 is a POSIX
         default attributes, with other priorities and on a stack of the
         application, their IDs, names and floating-point environment;
         pthread_once(), also while other threads wait in it and one of them is
-        stopped; the clocks of the processor time of threads, while main()
-        runs, while it waits and a thread runs, and when this thread has
-        ended; that pthread_create() says when no stack and no place is left;
+        stopped; the clocks of the processor time of threads and clock(),
+        while main() runs, while it waits and a thread runs, and while no
+        thread runs; that pthread_create() says when no stack and no place is
+        left;
         and that the partition writes its buffered output and stops its
         threads when main() returns.
         P1 also creates processes, queuing and sampling ports and its error
@@ -381,7 +382,8 @@ threads Two partitions, one for each environment of config.xml. P1 is a POSIX
         stacks (MainStack and Stacks), and a process on a stack that the
         application gives. P2 is an ARINC 653 partition: the same
         services return INVALID_MODE in NORMAL mode. It restarts once: then
-        the processor time of its process has to begin at 0 again.
+        the processor time of its process and clock() have to begin at 0
+        again.
 
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096

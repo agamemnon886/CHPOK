@@ -46,6 +46,8 @@
  * of the libraries.
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: CLOCK_THREAD_CPUTIME_FIRST.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: CLOCK_PROCESS_CPUTIME_ID.
  */
 
 /*
@@ -82,6 +84,15 @@
  * module, which never decreases.
  */
 #define CLOCK_MONOTONIC 1
+
+/**
+ * @macroname CLOCK_PROCESS_CPUTIME_ID
+ *
+ * @description
+ * The clock of the processor time that the partition has used, in nanoseconds
+ * since it started: how long its processes have run together.
+ */
+#define CLOCK_PROCESS_CPUTIME_ID 2
 
 /**
  * @macroname CLOCK_THREAD_CPUTIME_FIRST

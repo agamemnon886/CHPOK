@@ -65,6 +65,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: the clocks of the processor time
  * of the processes.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the clock of the processor time of
+ * the partition.
  */
 
 /**
@@ -81,6 +84,7 @@
 #include <core/time.h>
 #include <core/uaccess.h>
 #include <core/sched.h>
+#include <core/sched_arinc.h>
 #include <core/thread.h>
 #include <cons.h>
 
@@ -163,7 +167,8 @@ void jet_on_tick(void)
  * Stores the current time of a clock at a partition address, in nanoseconds
  * (the clock_gettime syscall): for CLOCK_REALTIME the calendar time (the
  * calendar time at boot plus the system time), for CLOCK_MONOTONIC the
- * system time, for the clock of a process its processor time.
+ * system time, for CLOCK_PROCESS_CPUTIME_ID the processor time that the
+ * partition has used, for the clock of a process its processor time.
  *
  * @params
  * @table
@@ -211,6 +216,12 @@ void jet_on_tick(void)
  *   return @p{EOK}.
  *   @traced_from{SRQ_JET_TIME_011}
  *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_06}
+ * - @hlrid{HLRQ_TIME_POK_CLOCK_GETTIME_06}: For the clock
+ *   @p{CLOCK_PROCESS_CPUTIME_ID}, @p pok_clock_gettime() shall store at the
+ *   partition address @p val how long the processes of the current partition
+ *   have run together since it started, in nanoseconds, and return @p{EOK}.
+ *   @traced_from{SRQ_JET_TIME_013}
+ *   @traces_to{LLRQ_TIME_POK_CLOCK_GETTIME_07}
  *
  * @llr
  * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_01}: If @p jet_user_to_kernel_typed()
@@ -224,10 +235,11 @@ void jet_on_tick(void)
  *   @p jet_system_time(), and return @p{EOK}.
  *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_01}
  * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_03}: If @p jet_user_to_kernel_typed()
- *   returns an address for @p val and @p clk_id is neither @p{CLOCK_REALTIME}
- *   nor @p{CLOCK_MONOTONIC} and is less than @p{CLOCK_THREAD_CPUTIME_FIRST},
- *   @p pok_clock_gettime() shall write -1 at that address and return
- *   @p{EINVAL}, without calling @p jet_thread_cpu_time().
+ *   returns an address for @p val and @p clk_id is none of @p{CLOCK_REALTIME},
+ *   @p{CLOCK_MONOTONIC} and @p{CLOCK_PROCESS_CPUTIME_ID} and is less than
+ *   @p{CLOCK_THREAD_CPUTIME_FIRST}, @p pok_clock_gettime() shall write -1 at
+ *   that address and return @p{EINVAL}, without calling
+ *   @p jet_thread_cpu_time().
  *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_02}
  * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_04}: If @p jet_user_to_kernel_typed()
  *   returns an address for @p val and @p clk_id is @p{CLOCK_MONOTONIC},
@@ -248,6 +260,11 @@ void jet_on_tick(void)
  *   @p pok_clock_gettime() shall return @p{EOK} and leave the time that this
  *   function has stored as it is.
  *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_05}
+ * - @llrid{LLRQ_TIME_POK_CLOCK_GETTIME_07}: If @p jet_user_to_kernel_typed()
+ *   returns an address for @p val and @p clk_id is
+ *   @p{CLOCK_PROCESS_CPUTIME_ID}, @p pok_clock_gettime() shall write the result
+ *   of @p jet_partition_used_time() at that address and return @p{EOK}.
+ *   @traced_from{HLRQ_TIME_POK_CLOCK_GETTIME_06}
  *
  * @design
  * 1. Set @p k_val to @p{jet_user_to_kernel_typed(val)}.
@@ -260,7 +277,8 @@ void jet_on_tick(void)
  *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03},
  *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_04},
  *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_05},
- *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_06}
+ *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_06},
+ *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_07}
  *    1. Case @p{CLOCK_REALTIME}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02}
  *       1. Set @p{*k_val} to
  *          @p{((pok_time_t) jet_boot_calendar_time() * 1000000000) +}
@@ -269,7 +287,12 @@ void jet_on_tick(void)
  *    2. Case @p{CLOCK_MONOTONIC}: @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_04}
  *       1. Set @p{*k_val} to @p jet_system_time().
  *       2. Leave the switch.
- *    3. Otherwise (default): @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03},
+ *    3. Case @p{CLOCK_PROCESS_CPUTIME_ID}:
+ *       @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_07}
+ *       1. Call @p jet_partition_used_time(), and store the result in
+ *          @p{*k_val}.
+ *       2. Leave the switch.
+ *    4. Otherwise (default): @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_03},
  *       @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_05},
  *       @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_06}
  *       1. If @p clk_id is less than @p{CLOCK_THREAD_CPUTIME_FIRST}, or
@@ -286,12 +309,14 @@ void jet_on_tick(void)
  *       2. Leave the switch. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_06}
  * 4. Return @p{EOK}. @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_02},
  *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_04},
- *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_06}
+ *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_06},
+ *    @llrref{LLRQ_TIME_POK_CLOCK_GETTIME_07}
  *
  * @calls
  * - jet_user_to_kernel()
  * - ja_boot_calendar_time()
  * - ja_system_time()
+ * - jet_partition_used_time()
  * - jet_thread_cpu_time()
  */
 int32_t   pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val)
@@ -308,6 +333,9 @@ int32_t   pok_clock_gettime (clockid_t clk_id, pok_time_t* JET_USER val)
          break;
       case CLOCK_MONOTONIC:
          *k_val = jet_system_time();
+         break;
+      case CLOCK_PROCESS_CPUTIME_ID:
+         *k_val = jet_partition_used_time();
          break;
       default:
          // The clock of a process, or none.

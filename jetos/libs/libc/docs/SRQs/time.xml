@@ -36,8 +36,8 @@
     XSH.</para>
   <para>JetOS gives the partitions two clocks: the real-time clock, which
     gives the calendar time, and the monotonic clock, which counts the time
-    since JetOS started. Each thread has a clock of its own, too, which counts
-    its processor time.</para>
+    since JetOS started. Each partition and each thread has a clock of its own,
+    too, which counts its processor time.</para>
 
   <section xml:id="SRQ_LIBC_TIME_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_001</phrase></title>
@@ -83,12 +83,13 @@
   <section xml:id="SRQ_LIBC_TIME_003" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_003</phrase></title>
     <para>The processor time that <literal>clock()</literal> returns shall be
-      the time of <literal>CLOCK_MONOTONIC</literal> that has passed since the
-      partition started.</para>
+      the time in which threads and processes of the partition have run since it
+      started.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>JetOS doesn't tell a partition its processor time; the time since
-        the partition started is an upper bound of it.</para>
+      <para>The standard leaves it to the implementation where this time begins.
+        The time windows of other partitions don't belong to it, nor the time in
+        which all threads wait.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -96,8 +97,7 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_CLOCK_CLOCK_01
-        HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01</para>
+      <para>HLRQ_LIBC_CLOCK_CLOCK_01</para>
     </formalpara>
   </section>
 
@@ -494,6 +494,26 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_LIBC_TIME_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_024</phrase></title>
+    <para>The clock <literal>CLOCK_PROCESS_CPUTIME_ID</literal> shall give the
+      processor time that the partition has used, the time in which its threads
+      and processes have run since it started.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It gives the time of <literal>clock()</literal> in
+        nanoseconds.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01</para>
+    </formalpara>
+  </section>
+
   <section xml:id="SRQ_LIBC_TIME_020" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_020</phrase></title>
     <para><literal>&lt;time.h&gt;</literal> shall declare the functions of
@@ -511,7 +531,9 @@
       <literal>clock()</literal> in a second, one million,
       <literal>CLOCK_REALTIME</literal> and
       <literal>CLOCK_MONOTONIC</literal>, the identifiers of the two clocks
-      that all threads share, and <literal>TIME_UTC</literal>, the time base of
+      that all partitions share, <literal>CLOCK_PROCESS_CPUTIME_ID</literal>,
+      that of the clock of the processor time of the partition, and
+      <literal>TIME_UTC</literal>, the time base of
       <literal>timespec_get()</literal>, 1.</para>
     <formalpara>
       <title>Rationale</title>
@@ -532,8 +554,8 @@
   <section xml:id="SRQ_LIBC_TIME_021" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_TIME_021</phrase></title>
     <para>The resolution of <literal>CLOCK_REALTIME</literal>, of
-      <literal>CLOCK_MONOTONIC</literal> and of the clocks of the threads shall
-      be 1 nanosecond.</para>
+      <literal>CLOCK_MONOTONIC</literal> and of the clocks of the processor time
+      shall be 1 nanosecond.</para>
     <formalpara>
       <title>Rationale</title>
       <para>JetOS gives the times of all clocks in nanoseconds; the

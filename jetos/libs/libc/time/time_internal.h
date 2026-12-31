@@ -51,6 +51,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: __libc_time_start is removed.
  */
 
 #ifndef LIBJET_TIME_TIME_INTERNAL_H
@@ -63,7 +65,6 @@
 #include <time.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <core/time.h>
 
 /**
  * @name Units of time
@@ -612,13 +613,11 @@ typedef struct {
 } time_format_state_t;
 
 /*
- * The broken-down time of gmtime() and localtime(), the monotonic time at
- * the start of the partition (clock()), the name "UTC" of the time zone and
- * the names and formats of the C locale.
+ * The broken-down time of gmtime() and localtime(), the name "UTC" of the time
+ * zone and the names and formats of the C locale.
  */
 /** @prototypes */
 extern struct tm __libc_time_tm;
-extern pok_time_t __libc_time_start;
 extern const char __libc_time_utc[4];
 extern const locale_time_t __libc_time_locale_c;
 

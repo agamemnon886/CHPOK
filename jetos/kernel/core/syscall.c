@@ -99,6 +99,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: a requirement is traced from the
  * one of the clocks of the processes.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: a requirement is traced from the
+ * one of the clock of the partition.
  */
 
 #include <config.h>
@@ -237,7 +240,7 @@ static int32_t unprotected_syscall(
  *   @p pok_core_syscall_internal() shall handle the clock and time calls
  *   itself.
  *   @traced_from{SRQ_JET_TIME_002, SRQ_JET_TIME_007, SRQ_JET_TIME_003,
- *     SRQ_JET_TIME_009, SRQ_JET_TIME_011}
+ *     SRQ_JET_TIME_009, SRQ_JET_TIME_011, SRQ_JET_TIME_013}
  *   @traces_to{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_02,
  *     LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03}
  * - @hlrid{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_05}:

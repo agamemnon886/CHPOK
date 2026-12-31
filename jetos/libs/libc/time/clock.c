@@ -41,6 +41,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: clock() returns the processor time
+ * that the partition has used, which the kernel counts now, not the time since
+ * it started.
  */
 
 /**
@@ -63,40 +67,38 @@
  * @funcname clock
  *
  * @description
- * Gives the processor time that the partition has used: the time of the
- * monotonic clock since the partition started, in microseconds
- * (@p{CLOCKS_PER_SEC} a second).
+ * Gives the processor time that the partition has used since it started, in
+ * microseconds (@p{CLOCKS_PER_SEC} a second): how long its threads and
+ * processes have run together.
  *
  * @return The time, or -1 if it is not available.
  *
  * @globals
- * @table
- * @row{__libc_time_start, pok_time_t, The time of the monotonic clock at the
- *   start of the partition}
- * @endtable
+ * None.
  *
  * @locals
  * @table
- * @row{t, pok_time_t, The time of the monotonic clock}
+ * @row{t, pok_time_t, The processor time, in nanoseconds}
  * @row{ret, clock_t, The result}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_CLOCK_CLOCK_01}: If the monotonic clock is available,
- *   @p clock() shall return the time of that clock since the start of the
- *   partition, in microseconds.
+ * - @hlrid{HLRQ_LIBC_CLOCK_CLOCK_01}: If the clock of the processor time of the
+ *   partition is available, @p clock() shall return its time, the time in which
+ *   threads and processes of the partition have run since it started, in
+ *   microseconds.
  *   @traced_from{SRQ_LIBC_TIME_002, SRQ_LIBC_TIME_003}
  *   @traces_to{LLRQ_LIBC_CLOCK_CLOCK_01}
- * - @hlrid{HLRQ_LIBC_CLOCK_CLOCK_02}: If the monotonic clock is not available,
- *   @p clock() shall return -1.
+ * - @hlrid{HLRQ_LIBC_CLOCK_CLOCK_02}: If the clock of the processor time of the
+ *   partition is not available, @p clock() shall return -1.
  *   @traced_from{SRQ_LIBC_TIME_002}
  *   @traces_to{LLRQ_LIBC_CLOCK_CLOCK_02}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_CLOCK_CLOCK_01}: If @p pok_syscall2(), called once with
- *   @p{POK_SYSCALL_CLOCK_GETTIME}, @p{CLOCK_MONOTONIC} and the address of @p t,
- *   returns @p{EOK}, @p clock() shall return @p t minus @p{__libc_time_start},
- *   divided by @p{TIME_NSECS_PER_USEC}.
+ *   @p{POK_SYSCALL_CLOCK_GETTIME}, @p{CLOCK_PROCESS_CPUTIME_ID} and the address
+ *   of @p t, returns @p{EOK}, @p clock() shall return @p t divided by
+ *   @p{TIME_NSECS_PER_USEC}.
  *   @traced_from{HLRQ_LIBC_CLOCK_CLOCK_01}
  * - @llrid{LLRQ_LIBC_CLOCK_CLOCK_02}: If @p pok_syscall2() returns another
  *   value, @p clock() shall return -1.
@@ -104,10 +106,11 @@
  *
  * @design
  * 1. Set @p ret to @p{(clock_t) -1}. @llrref{LLRQ_LIBC_CLOCK_CLOCK_02}
- * 2. If @p{pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t) CLOCK_MONOTONIC,
- *    (uintptr_t) &t)} is equal to @p{EOK}: @llrref{LLRQ_LIBC_CLOCK_CLOCK_01}
- *    1. Set @p ret to
- *       @p{(clock_t) ((t - __libc_time_start) / TIME_NSECS_PER_USEC)}.
+ * 2. If the result of @p pok_syscall2(), called with the arguments
+ *    @p{POK_SYSCALL_CLOCK_GETTIME}, @p{(uintptr_t) CLOCK_PROCESS_CPUTIME_ID}
+ *    and @p{(uintptr_t) &t}, is equal to @p{EOK}:
+ *    @llrref{LLRQ_LIBC_CLOCK_CLOCK_01}
+ *    1. Set @p ret to @p{(clock_t) (t / TIME_NSECS_PER_USEC)}.
  * 3. Return @p ret. @llrref{LLRQ_LIBC_CLOCK_CLOCK_01},
  *    @llrref{LLRQ_LIBC_CLOCK_CLOCK_02}
  *
@@ -123,9 +126,10 @@ clock_t clock(void)
      * MISRA C:2025 Rule 11.4 deviation: system call arguments are passed as
      * integers; the kernel converts the address back to a pointer.
      */
-    if (pok_syscall2(POK_SYSCALL_CLOCK_GETTIME, (uintptr_t) CLOCK_MONOTONIC,
+    if (pok_syscall2(POK_SYSCALL_CLOCK_GETTIME,
+                     (uintptr_t) CLOCK_PROCESS_CPUTIME_ID,
                      (uintptr_t) &t) == EOK) {
-        ret = (clock_t) ((t - __libc_time_start) / TIME_NSECS_PER_USEC);
+        ret = (clock_t) (t / TIME_NSECS_PER_USEC);
     }
     return ret;
 }

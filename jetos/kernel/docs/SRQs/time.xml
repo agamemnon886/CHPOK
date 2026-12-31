@@ -153,6 +153,51 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_JET_TIME_012" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_012</phrase></title>
+    <para>JetOS shall count the processor time that a partition uses, in
+    nanoseconds since it started: the time in which one of its
+    processes, its main process or its error handler runs.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>While all processes of a partition wait, it uses no
+      processor time, also in its own time window.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01
+        HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02
+        HLRQ_SCHED_ARINC_SCHED_ARINC_START_03
+        HLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_TIME_013" role="requirement">
+    <title><phrase role="srq">SRQ_JET_TIME_013</phrase></title>
+    <para>JetOS shall give the processor time that a partition has used
+    to this partition when it asks for the time of the clock of its
+    processor time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para><literal>clock()</literal> of the C library returns this
+      time.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
+        HLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01
+        HLRQ_TIME_POK_CLOCK_GETTIME_06</para>
+    </formalpara>
+  </section>
+
   <section xml:id="SRQ_JET_TIME_007" role="requirement">
     <title><phrase role="srq">SRQ_JET_TIME_007</phrase></title>
     <para>JetOS shall refuse with an error a request of a partition for

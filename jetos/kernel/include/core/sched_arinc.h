@@ -37,6 +37,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: jet_partition_used_time().
  */
 
 #ifndef POK_SCHED_ARINC_H
@@ -95,6 +97,13 @@ void pok_preemption_local_enable(void);
 void sched_arinc_start(void);
 
 void pok_sched_arinc_on_event(void);
+
+/*
+ * The processor time that the processes of the current partition have used
+ * since it started, in nanoseconds. Has to be called by a process of the
+ * partition, with preemption disabled.
+ */
+pok_time_t jet_partition_used_time(void);
 
 /* Syscall: reschedule after leaving an msection (see <uapi/msection.h>). */
 int32_t jet_resched(void);

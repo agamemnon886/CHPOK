@@ -45,6 +45,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: the clocks of the processor time
  * of threads: clock_getres() asks the kernel whether it knows a clock.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the clock of the processor time of
+ * the partition.
  */
 
 /**
@@ -70,7 +73,8 @@
  * @description
  * Gives the time of a clock, in seconds and nanoseconds (the clock_gettime
  * system call): the calendar time for CLOCK_REALTIME, the time since JetOS
- * started for CLOCK_MONOTONIC, the processor time of a thread for its clock
+ * started for CLOCK_MONOTONIC, the processor time that the partition has used
+ * for CLOCK_PROCESS_CPUTIME_ID, the processor time of a thread for its clock
  * (pthread_getcpuclockid()).
  *
  * @params
@@ -93,11 +97,11 @@
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01}: If @p clock_id is
- *   @p{CLOCK_REALTIME}, @p{CLOCK_MONOTONIC} or the clock of a thread of the
- *   partition, @p clock_gettime() shall store at @p tp the time of that clock,
- *   in seconds and nanoseconds, and return 0.
+ *   @p{CLOCK_REALTIME}, @p{CLOCK_MONOTONIC}, @p{CLOCK_PROCESS_CPUTIME_ID} or
+ *   the clock of a thread of the partition, @p clock_gettime() shall store at
+ *   @p tp the time of that clock, in seconds and nanoseconds, and return 0.
  *   @traced_from{SRQ_LIBC_TIME_016, SRQ_LIBC_TIME_018, SRQ_LIBC_TIME_019,
- *     SRQ_LIBC_TIME_023}
+ *     SRQ_LIBC_TIME_023, SRQ_LIBC_TIME_024}
  *   @traces_to{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_01,
  *     LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}
  * - @hlrid{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02}: If @p clock_id names
@@ -191,9 +195,9 @@ int clock_gettime(clockid_t clock_id, struct timespec *tp)
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01}: If @p clock_id is
- *   @p{CLOCK_REALTIME}, @p{CLOCK_MONOTONIC} or the clock of a thread of the
- *   partition, @p clock_getres() shall store 0 seconds and 1 nanosecond at
- *   @p res unless @p res is NULL, and return 0.
+ *   @p{CLOCK_REALTIME}, @p{CLOCK_MONOTONIC}, @p{CLOCK_PROCESS_CPUTIME_ID} or
+ *   the clock of a thread of the partition, @p clock_getres() shall store 0
+ *   seconds and 1 nanosecond at @p res unless @p res is NULL, and return 0.
  *   @traced_from{SRQ_LIBC_TIME_015, SRQ_LIBC_TIME_021}
  *   @traces_to{LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_01,
  *     LLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02,

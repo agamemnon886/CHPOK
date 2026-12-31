@@ -85,6 +85,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: the processor time of the
  * processes: count_cpu_time().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the processor time that a
+ * partition has used: jet_partition_used_time().
  */
 
 /**
@@ -174,8 +177,10 @@ static void thread_start_func(void)
  *
  * @description
  * Adds the time since it was called last to the processor time of the current
- * process: only the time in which the partition has had the processor. Has to
- * be called with local preemption disabled, before the current process changes.
+ * process and to that which the partition has used: only the time in which the
+ * partition has had the processor. If no process runs, the time isn't used. Has
+ * to be called with local preemption disabled, before the current process
+ * changes.
  *
  * @globals
  * @table
@@ -186,19 +191,21 @@ static void thread_start_func(void)
  * @table
  * @row{now, pok_time_t, The processor time of the partition}
  * @row{part, pok_partition_arinc_t *, The current partition}
+ * @row{passed, pok_time_t, The time since the last count}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}: @p count_cpu_time() shall add
  *   the time in which the partition has had the processor since the last count
- *   to the processor time of the current process.
- *   @traced_from{SRQ_JET_TIME_010}
+ *   to the processor time of the current process and to the processor time that
+ *   the partition has used.
+ *   @traced_from{SRQ_JET_TIME_010, SRQ_JET_TIME_012}
  *   @traces_to{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
  *     LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02, LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}
  * - @hlrid{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}: If the partition runs no
- *   process, @p count_cpu_time() shall add the time since the last count to
- *   that of no process.
- *   @traced_from{SRQ_JET_TIME_010}
+ *   process, @p count_cpu_time() shall leave the processor time of each process
+ *   and that which the partition has used as they are.
+ *   @traced_from{SRQ_JET_TIME_010, SRQ_JET_TIME_012}
  *   @traces_to{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
  *     LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02, LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}
  *
@@ -212,7 +219,7 @@ static void thread_start_func(void)
  * - @llrid{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}: If and only if
  *   @p thread_current of the partition is not NULL, @p count_cpu_time() shall
  *   add this time minus @p cpu_time_counted of the partition to @p cpu_time of
- *   this thread.
+ *   this thread and to @p used_time of the partition.
  *   @traced_from{HLRQ_SCHED_ARINC_COUNT_CPU_TIME_01,
  *     HLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}
  * - @llrid{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}: @p count_cpu_time() shall then
@@ -230,11 +237,13 @@ static void thread_start_func(void)
  *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}
  * 4. Call @p{__pok_preemption_enable()}.
  *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_01}
- * 5. If @p{part->thread_current} is not NULL:
+ * 5. Set @p passed to @p{now - part->cpu_time_counted}.
  *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}
- *    1. Add @p{now - part->cpu_time_counted} to
- *       @p{part->thread_current->cpu_time}.
- * 6. Set @p{part->cpu_time_counted} to @p now.
+ * 6. If @p{part->thread_current} is not NULL:
+ *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_02}
+ *    1. Add @p passed to @p{part->thread_current->cpu_time}.
+ *    2. Add @p passed to @p{part->used_time}.
+ * 7. Set @p{part->cpu_time_counted} to @p now.
  *    @llrref{LLRQ_SCHED_ARINC_COUNT_CPU_TIME_03}
  *
  * @calls
@@ -246,15 +255,73 @@ static void count_cpu_time(void)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
     pok_time_t now;
+    pok_time_t passed;
 
     pok_preemption_disable();
     now = jet_partition_cpu_time();
     __pok_preemption_enable();
 
+    passed = now - part->cpu_time_counted;
     if(part->thread_current != NULL) {
-        part->thread_current->cpu_time += now - part->cpu_time_counted;
+        part->thread_current->cpu_time += passed;
+        part->used_time += passed;
     }
     part->cpu_time_counted = now;
+}
+
+/**
+ * @funcname jet_partition_used_time
+ *
+ * @description
+ * Gives the processor time that the current partition has used since it
+ * started: how long its processes, with the main process and the error handler,
+ * have run together. The time in which none of them runs isn't used. Has to be
+ * called by a process of the partition, with preemption disabled.
+ *
+ * @return The time, in nanoseconds.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{part, const pok_partition_arinc_t *, The current partition}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01}:
+ *   @p jet_partition_used_time() shall return how long the processes of the
+ *   current partition have run together since it started, up to now, in
+ *   nanoseconds.
+ *   @traced_from{SRQ_JET_TIME_012, SRQ_JET_TIME_013}
+ *   @traces_to{LLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01}:
+ *   @p jet_partition_used_time() shall return @p used_time of the partition
+ *   plus the result of @p jet_partition_cpu_time() minus @p cpu_time_counted of
+ *   the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01}
+ * 2. Return @p{part->used_time + (jet_partition_cpu_time() -
+ *    part->cpu_time_counted)}.
+ *    @llrref{LLRQ_SCHED_ARINC_JET_PARTITION_USED_TIME_01}
+ *
+ * @calls
+ * - jet_partition_cpu_time()
+ */
+pok_time_t jet_partition_used_time(void)
+{
+    const pok_partition_arinc_t* part = current_partition_arinc;
+
+    // A process asks: its time since the last switch isn't counted yet.
+    return part->used_time
+        + (jet_partition_cpu_time() - part->cpu_time_counted);
 }
 
 /**
@@ -287,6 +354,11 @@ static void count_cpu_time(void)
  *   shares with the partition.
  *   @traced_from{SRQ_JET_MEM_009}
  *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
+ * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_START_03}: @p sched_arinc_start() shall
+ *   let the processor time that the partition has used begin at 0 at the
+ *   present time.
+ *   @traced_from{SRQ_JET_TIME_012}
+ *   @traces_to{LLRQ_SCHED_ARINC_SCHED_ARINC_START_04}
  *
  * @llr
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}: @p sched_arinc_start() shall
@@ -294,6 +366,10 @@ static void count_cpu_time(void)
  *   lock level to 1 with the main thread as the locking thread, make the main
  *   thread runnable and current, and make its FP store the current one.
  *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_04}: @p sched_arinc_start() shall
+ *   set @p used_time of the partition to 0 and then call @p count_cpu_time()
+ *   once, before it makes the main thread current.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_START_03}
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}: @p sched_arinc_start() shall
  *   store @p{POK_PARTITION_ARINC_MAIN_THREAD_ID} as the current thread in the
  *   shared data.
@@ -319,19 +395,23 @@ static void count_cpu_time(void)
  *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
  * 7. Set @p{thread_main->state} to @p{POK_STATE_RUNNABLE}.
  *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 8. Set @p{part->thread_current} to @p thread_main.
- *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 9. Set @p{part->kshd->current_thread_id} to
- *    @p{POK_PARTITION_ARINC_MAIN_THREAD_ID}.
- *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
- * 10. Set @p{part->base_part.fp_store_current} to @p{thread_main->fp_store}.
+ * 8. Set @p{part->used_time} to @p 0.
+ *    @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_04}
+ * 9. Call @p count_cpu_time(). @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_04}
+ * 10. Set @p{part->thread_current} to @p thread_main.
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
- * 11. Call @p ja_context_restart_and_save() with the arguments
+ * 11. Set @p{part->kshd->current_thread_id} to
+ *     @p{POK_PARTITION_ARINC_MAIN_THREAD_ID}.
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_02}
+ * 12. Set @p{part->base_part.fp_store_current} to @p{thread_main->fp_store}.
+ *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_01}
+ * 13. Call @p ja_context_restart_and_save() with the arguments
  *     @p{thread_main->initial_sp}, the address of @p{thread_start_func} and the
  *     address of @p{thread_main->sp}.
  *     @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_START_03}
  *
  * @calls
+ * - count_cpu_time()
  * - ja_context_restart_and_save()
  */
 void sched_arinc_start(void)
@@ -349,6 +429,9 @@ void sched_arinc_start(void)
 	part->thread_locked = thread_main;
 
 	thread_main->state = POK_STATE_RUNNABLE;
+    // The partition has used no time yet: no process has run.
+    part->used_time = 0;
+    count_cpu_time();
     part->thread_current = thread_main;
     // Update kernel shared data.
     part->kshd->current_thread_id = POK_PARTITION_ARINC_MAIN_THREAD_ID;

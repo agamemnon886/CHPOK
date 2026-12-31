@@ -69,6 +69,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: cpu_time_counted: the processor
  * time of the processes.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: used_time: the processor time that
+ * the partition has used.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -150,6 +153,12 @@ struct pok_partition_arinc
      * which the processor time of its threads is counted.
      */
     pok_time_t             cpu_time_counted;
+
+    /**
+     * How long the threads of the partition have run together since it started,
+     * in nanoseconds: up to cpu_time_counted.
+     */
+    pok_time_t             used_time;
 
     /**
      * Thread, selected according to scheduling algorithm.

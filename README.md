@@ -573,7 +573,7 @@ headers of the profile:
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
 | `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `pthread_attr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
-| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clock of the processor time of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()` |
+| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()` |
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The

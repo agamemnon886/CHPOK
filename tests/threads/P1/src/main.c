@@ -842,6 +842,12 @@ static int64_t time_of(clockid_t clock_id)
     return result;
 }
 
+// Returns the time of clock() in nanoseconds.
+static int64_t used_time(void)
+{
+    return ((int64_t) clock() * SECOND) / CLOCKS_PER_SEC;
+}
+
 // Checks a time that was measured over CPU_FRAMES schedules.
 static void check_time(const char *name, int64_t got, int64_t want)
 {
@@ -865,6 +871,7 @@ static void test_cpu_time(void)
     clockid_t its_clock = CLOCK_REALTIME;
     RETURN_CODE_TYPE ret;
     int64_t main_time;
+    int64_t used;
     int64_t start;
 
     check("SRQ_LIBC_PTHREAD_020: pthread_getcpuclockid() of main()",
@@ -875,6 +882,7 @@ static void test_cpu_time(void)
           ((int64_t) res.tv_sec * SECOND) + res.tv_nsec, 1);
 
     // main() doesn't wait: it has the processor in each window of P1.
+    used = used_time();
     main_time = time_of(main_clock);
     start = time_of(CLOCK_MONOTONIC);
     while ((time_of(CLOCK_MONOTONIC) - start) < (CPU_FRAMES * MAJOR_FRAME)) {
@@ -882,6 +890,8 @@ static void test_cpu_time(void)
     }
     check_time("SRQ_LIBC_TIME_023: the time of main(), without P2",
                time_of(main_clock) - main_time, CPU_FRAMES * P1_WINDOW);
+    check_time("SRQ_LIBC_TIME_003: clock() without P2", used_time() - used,
+               CPU_FRAMES * P1_WINDOW);
 
     // The thread has a lower priority than main(): it runs when main() waits.
     (void) pthread_attr_init(&attr);
@@ -892,19 +902,26 @@ static void test_cpu_time(void)
     check("SRQ_LIBC_PTHREAD_020: pthread_getcpuclockid() of the thread",
           pthread_getcpuclockid(id, &its_clock), 0);
     check("SRQ_LIBC_TIME_023: it hasn't run yet", time_of(its_clock), 0);
+    used = used_time();
     main_time = time_of(main_clock);
     TIMED_WAIT(CPU_FRAMES * MAJOR_FRAME, &ret);
     check_time("SRQ_LIBC_TIME_023: the time of the thread, main() waits",
                time_of(its_clock), CPU_FRAMES * P1_WINDOW);
     check_time("SRQ_LIBC_TIME_023: the time of main(), which waits",
                time_of(main_clock) - main_time, 0);
+    check_time("SRQ_LIBC_TIME_003: clock() counts all threads",
+               used_time() - used, CPU_FRAMES * P1_WINDOW);
 
+    // Now no thread runs.
     spin_stop = true;
     wait_for(&spin_ended, 1);
     start = time_of(its_clock);
-    TIMED_WAIT(MAJOR_FRAME, &ret);
+    used = used_time();
+    TIMED_WAIT(CPU_FRAMES * MAJOR_FRAME, &ret);
     check("SRQ_LIBC_TIME_023: the clock of a thread that has ended",
           time_of(its_clock) - start, 0);
+    check_time("SRQ_LIBC_TIME_003: clock() while all threads wait",
+               used_time() - used, 0);
 
     // The next place has no thread yet.
     check("SRQ_LIBC_PTHREAD_020: PTHREAD_NULL has no clock",

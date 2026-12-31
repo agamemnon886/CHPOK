@@ -54,6 +54,7 @@
  * of POSIX.1-2024.
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ * Modified by Kirill Brazhnikov, 2026-12-31: __libc_time_init() is removed.
  */
 
 
@@ -78,9 +79,6 @@
 /** @prototypes */
 int32_t pok_time_compute_deadline (const pok_time_t relative,
     pok_time_t* absolute);
-
-/* Records the start of the partition for clock() (libc/time). */
-void __libc_time_init(void);
 /** @endprototypes */
 
 /*

@@ -92,6 +92,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: a check of
  * _POSIX_THREAD_THREADS_MAX.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: clock() is checked against the
+ * clock of the processor time.
  */
 
 /*
@@ -2717,40 +2720,16 @@ static void test_time_strings(void)
 #define NSECS_PER_SEC 1000000000
 #define NSECS_PER_USEC 1000
 
-/* The time of the monotonic clock in nanoseconds, or -1 after an error. */
-static int64_t monotonic_time(void)
+/* The time of a clock in nanoseconds, or -1 after an error. */
+static int64_t time_of_clock(clockid_t clock_id)
 {
     struct timespec ts;
     int64_t time_ns = -1;
 
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0) {
+    if (clock_gettime(clock_id, &ts) == 0) {
         time_ns = ((int64_t) ts.tv_sec * NSECS_PER_SEC) + ts.tv_nsec;
     }
     return time_ns;
-}
-
-/*
- * Calls clock() and works out from it when the partition has started, in
- * nanoseconds of the monotonic clock: later than *low and not later than
- * *high. The partition may be interrupted between the calls, by the end of its
- * time slot for example. So clock() is called between two readings of the
- * monotonic clock: clock() has read it at some moment between them, and has
- * cut the time since the start to whole microseconds. An interruption only
- * makes the distance between the limits larger. Returns what clock() has
- * returned, or -1 after an error of clock_gettime().
- */
-static clock_t clock_and_start(int64_t *low, int64_t *high)
-{
-    const int64_t before = monotonic_time();
-    clock_t c = clock();
-    const int64_t after = monotonic_time();
-
-    *low = before - (((int64_t) c + 1) * NSECS_PER_USEC);
-    *high = after - ((int64_t) c * NSECS_PER_USEC);
-    if ((before < 0) || (after < 0)) {
-        c = -1;
-    }
-    return c;
 }
 
 /* The clocks: time(), clock(), clock_gettime(), clock_getres(), tzset(). */
@@ -2763,10 +2742,8 @@ static void test_time_clocks(void)
     struct timespec mono1;
     clock_t c0;
     clock_t c1;
-    int64_t low0;
-    int64_t low1;
-    int64_t high0;
-    int64_t high1;
+    int64_t before;
+    int64_t after;
     int32_t i;
     volatile int32_t spin = 0;
     int ret;
@@ -2792,7 +2769,7 @@ static void test_time_clocks(void)
                        && (mono1.tv_nsec >= mono0.tv_nsec))));
     errno = 0;
     check_int("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02: another clock",
-              clock_gettime((clockid_t) 2, &ts), -1);
+              clock_gettime((clockid_t) 3, &ts), -1);
     check_int("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETTIME_02: EINVAL", errno,
               EINVAL);
 
@@ -2809,7 +2786,7 @@ static void test_time_clocks(void)
               clock_getres(CLOCK_MONOTONIC, NULL), 0);
     errno = 0;
     ts.tv_nsec = 5;
-    ret = clock_getres((clockid_t) 2, &ts);
+    ret = clock_getres((clockid_t) 3, &ts);
     check_true("HLRQ_LIBC_CLOCK_GETTIME_CLOCK_GETRES_02: another clock",
                (ret == -1) && (errno == EINVAL) && (ts.tv_nsec == 5));
 
@@ -2822,21 +2799,25 @@ static void test_time_clocks(void)
               timespec_get(&ts, 0), 0);
 
     /*
-     * clock() counts the microseconds from the start of the partition. Two
-     * calls at different moments give the limits of that start twice. It is
-     * the same start, so it lies between both pairs of limits: each lower
-     * limit is less than the upper limit of the other pair.
+     * clock() gives the time of the clock of the processor time, cut to whole
+     * microseconds. So it is called between two readings of this clock: how
+     * long the calls take doesn't matter. (tests/threads checks what the clock
+     * counts.)
      */
-    c0 = clock_and_start(&low0, &high0);
+    before = time_of_clock(CLOCK_PROCESS_CPUTIME_ID);
+    c0 = clock();
+    after = time_of_clock(CLOCK_PROCESS_CPUTIME_ID);
+    check_true("HLRQ_LIBC_CLOCK_CLOCK_01: clock() is the processor time in "
+               "microseconds", (CLOCKS_PER_SEC == 1000000) && (before >= 0)
+               && ((int64_t) c0 >= (before / NSECS_PER_USEC))
+               && ((int64_t) c0 <= (after / NSECS_PER_USEC)));
+    check_true("SRQ_LIBC_TIME_024: not more than the time since the start",
+               after <= time_of_clock(CLOCK_MONOTONIC));
     for (i = 0; i < 100000; i++) {
         spin = spin + 1;
     }
-    c1 = clock_and_start(&low1, &high1);
-    check_true("HLRQ_LIBC_CLOCK_CLOCK_01: clock() is the time since the "
-               "start", (CLOCKS_PER_SEC == 1000000) && (c0 >= 0)
-               && (c1 >= c0) && (high0 >= 0));
-    check_true("HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01: clock() counts "
-               "from a fixed start", (low0 < high1) && (low1 < high0));
+    c1 = clock();
+    check_true("HLRQ_LIBC_CLOCK_CLOCK_01: clock() goes on", c1 > c0);
 
     tzname[0] = NULL;
     tzname[1] = NULL;

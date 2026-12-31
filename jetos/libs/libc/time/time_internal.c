@@ -29,6 +29,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: __libc_time_init() and
+ * __libc_time_start are removed: the kernel counts the time of clock().
  */
 
 /**
@@ -38,7 +41,6 @@
 
 #include <stdint.h>
 #include <time.h>
-#include <core/time.h>
 #include "time_internal.h"
 
 /*
@@ -55,52 +57,8 @@
 /* The broken-down time of gmtime() and localtime(). */
 struct tm __libc_time_tm;
 
-/* The time of the monotonic clock at the start of the partition. */
-pok_time_t __libc_time_start;
-
 /* The name of the time zone. */
 const char __libc_time_utc[4] = "UTC";
-
-/**
- * @funcname __libc_time_init
- *
- * @description
- * Records the time of the monotonic clock when the partition starts or
- * restarts: clock() counts from it. Called by pok_partition_start().
- *
- * @globals
- * @table
- * @row{__libc_time_start, pok_time_t, The time of the monotonic clock at the
- *   start of the partition}
- * @endtable
- *
- * @locals
- * None.
- *
- * @hlr
- * - @hlrid{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01}: @p{__libc_time_init()}
- *   shall record the time of the monotonic clock at the call as the start of
- *   the partition.
- *   @traced_from{SRQ_LIBC_TIME_003}
- *   @traces_to{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01}
- *
- * @llr
- * - @llrid{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01}: @p{__libc_time_init()}
- *   shall set @p{__libc_time_start} to the result of @p pok_time_get(), called
- *   once.
- *   @traced_from{HLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01}
- *
- * @design
- * 1. Call @p pok_time_get(), and store the result in @p{__libc_time_start}.
- *    @llrref{LLRQ_LIBC_TIME_INTERNAL___LIBC_TIME_INIT_01}
- *
- * @calls
- * - pok_time_get()
- */
-void __libc_time_init(void)
-{
-    __libc_time_start = pok_time_get();
-}
 
 /**
  * @funcname __libc_time_days_from_civil

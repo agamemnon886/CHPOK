@@ -34,8 +34,8 @@
 	P1 may do it.
 
 	The partition starts twice. The first time, FIRST only uses processor time
-	and then restarts the partition: after that, the processor time of FIRST has
-	to begin at 0 again.
+	and then restarts the partition: after that, the processor time of FIRST
+	and that of the partition have to begin at 0 again.
 
 	Then FIRST waits for the message of P1 that its main() returns. A thread
 	of P1 that still runs after that writes a line with "FAIL": so FIRST waits
@@ -72,7 +72,7 @@
 #define PORT_REFRESH (10 * SECOND)
 
 // How much processor time FIRST uses before the partition restarts.
-#define USED_TIME (5 * MILLISECOND)
+#define USED_TIME (20 * MILLISECOND)
 
 // The port for the message of P1.
 static QUEUING_PORT_ID_TYPE end_port;
@@ -146,6 +146,10 @@ static void use_time(void)
     }
     // The kernel adds it up when the process stops running.
     TIMED_WAIT(MAJOR_FRAME, &ret);
+    // This time isn't added up yet when the partition restarts.
+    while (time_of(pid) < (2 * USED_TIME)) {
+        // Only the processor time counts.
+    }
     SET_PARTITION_MODE(WARM_START, &ret);
     check_ret("SET_PARTITION_MODE() doesn't return", ret, NO_ERROR);
 }
@@ -206,6 +210,8 @@ void main(void)
     check_ret("CREATE_PROCESS() before NORMAL mode", ret, NO_ERROR);
     check("SRQ_JET_TIME_010: the processor time begins at 0 after a restart",
           time_of(pid), 0);
+    check("SRQ_JET_TIME_012: that of the partition, too",
+          (((int64_t) clock() * SECOND) / CLOCKS_PER_SEC) < USED_TIME, 1);
     START(pid, &ret);
     check_ret("START() before NORMAL mode", ret, NO_ERROR);
     CREATE_ERROR_HANDLER((SYSTEM_ADDRESS_TYPE) error_handler, STACK_BYTES,
