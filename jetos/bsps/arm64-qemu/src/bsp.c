@@ -88,6 +88,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the virtual timer interrupts once,
  * at the time that ja_timer_set() is given, instead of at a fixed rate.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: timer_init() keeps user mode from
+ * the timers, whatever the firmware has left in CNTKCTL_EL1: write_cntkctl().
  */
 
 /**
@@ -292,6 +295,47 @@ static void write_cntv_cval(uint64_t val)
 static void write_cntv_ctl(uint64_t val)
 {
     __asm__ volatile("msr cntv_ctl_el0, %0" :: "r" (val));
+}
+
+/**
+ * @funcname write_cntkctl
+ *
+ * @description
+ * Sets CNTKCTL_EL1: which registers of the timers and of their counters user
+ * mode may use.
+ *
+ * @params
+ * @table
+ * @row{val, uint64_t, [in] The new value (0: none).}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_BSP_WRITE_CNTKCTL_01}: @p write_cntkctl() shall set which
+ *   registers of the timers user mode may use.
+ *   @traced_from{SRQ_JET_INT_008}
+ *   @traces_to{LLRQ_BSP_WRITE_CNTKCTL_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_BSP_WRITE_CNTKCTL_01}: @p write_cntkctl() shall write @p val to
+ *   CNTKCTL_EL1.
+ *   @traced_from{HLRQ_BSP_WRITE_CNTKCTL_01}
+ *
+ * @design
+ * 1. Execute the assembly code @p{msr cntkctl_el1, %0}.
+ *    @llrref{LLRQ_BSP_WRITE_CNTKCTL_01}
+ *
+ * @calls
+ * None.
+ */
+static void write_cntkctl(uint64_t val)
+{
+    __asm__ volatile("msr cntkctl_el1, %0" :: "r" (val));
 }
 
 /**
@@ -571,7 +615,8 @@ static void timer_clear(void)
  *
  * @description
  * Starts the virtual timer, without an interrupt so far (ja_timer_set() sets
- * its time), and takes the boot time from the virtual counter.
+ * its time), and takes the boot time from the virtual counter. Keeps user mode
+ * from the timers: the processor doesn't say what CNTKCTL_EL1 is after a reset.
  *
  * @globals
  * @table
@@ -587,6 +632,10 @@ static void timer_clear(void)
  *   at boot, and the virtual timer without an interrupt so far.
  *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_BSP_003}
  *   @traces_to{LLRQ_BSP_TIMER_INIT_01}
+ * - @hlrid{HLRQ_BSP_TIMER_INIT_02}: @p timer_init() shall make an access of
+ *   user mode to a register of the timers or of their counters an exception.
+ *   @traced_from{SRQ_JET_INT_008}
+ *   @traces_to{LLRQ_BSP_TIMER_INIT_02}
  *
  * @llr
  * - @llrid{LLRQ_BSP_TIMER_INIT_01}: @p timer_init() shall set @p timer_freq to
@@ -594,19 +643,25 @@ static void timer_clear(void)
  *   @p read_cntvct(), and then call @p timer_clear() and @p write_cntv_ctl()
  *   with @p{CNTV_CTL_ENABLE}.
  *   @traced_from{HLRQ_BSP_TIMER_INIT_01}
+ * - @llrid{LLRQ_BSP_TIMER_INIT_02}: @p timer_init() shall call
+ *   @p write_cntkctl() once with 0.
+ *   @traced_from{HLRQ_BSP_TIMER_INIT_02}
  *
  * @design
  * 1. Call @p read_cntfrq(), and store the result in @p timer_freq.
  *    @llrref{LLRQ_BSP_TIMER_INIT_01}
  * 2. Call @p read_cntvct(), and store the result in @p timer_start.
  *    @llrref{LLRQ_BSP_TIMER_INIT_01}
- * 3. Call @p timer_clear(). @llrref{LLRQ_BSP_TIMER_INIT_01}
- * 4. Call @p write_cntv_ctl() with the argument @p{CNTV_CTL_ENABLE}.
+ * 3. Call @p write_cntkctl() with the argument @p{0U}.
+ *    @llrref{LLRQ_BSP_TIMER_INIT_02}
+ * 4. Call @p timer_clear(). @llrref{LLRQ_BSP_TIMER_INIT_01}
+ * 5. Call @p write_cntv_ctl() with the argument @p{CNTV_CTL_ENABLE}.
  *    @llrref{LLRQ_BSP_TIMER_INIT_01}
  *
  * @calls
  * - read_cntfrq()
  * - read_cntvct()
+ * - write_cntkctl()
  * - timer_clear()
  * - write_cntv_ctl()
  */
@@ -615,6 +670,8 @@ static void timer_init(void)
     timer_freq = read_cntfrq();
     timer_start = read_cntvct();
 
+    // User mode can use neither the timers nor their counters.
+    write_cntkctl(0U);
     timer_clear();
     write_cntv_ctl(CNTV_CTL_ENABLE);
 }

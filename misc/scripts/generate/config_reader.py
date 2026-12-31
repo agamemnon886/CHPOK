@@ -55,7 +55,7 @@
 # also need room for the one on which it starts.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
-# <Threads>.
+# <Threads>; the element <IO_Ports>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -75,6 +75,7 @@
 #       <ARINC653_Ports>                              read_ports()
 #       <HM_Table>                                    read_partition_errors()
 #       <Memory_Blocks>
+#       <IO_Ports>                                    read_io_ports()
 #   <Schedule>                                        read_schedule()
 #     <Slot Type= Duration= ... />
 #   <Connection_Table>                                read_channels()
@@ -357,7 +358,23 @@ def read_partition(conf, element, identifier):
         for block in blocks.findall('Memory_Block'):
             partition.add_block_use(block.get('NameRef'),
                                     block.get('UserAccess', 'READ_ONLY'))
+
+    ports = element.find('IO_Ports')
+    if ports is not None:
+        read_io_ports(partition, ports)
     return partition
+
+
+# Reads <IO_Ports>: the ranges of I/O ports that a partition may use.
+def read_io_ports(partition, element):
+    for item in element.findall('Port_Range'):
+        first = address(item, 'First')
+        check_limits('partition %s: the First of <Port_Range>' % partition.name,
+                     first, 0, config_data.LAST_IO_PORT)
+        last = address(item, 'Last')
+        check_limits('partition %s: the Last of <Port_Range>' % partition.name,
+                     last, first, config_data.LAST_IO_PORT)
+        partition.io_ranges.append(config_data.IoRange(first, last))
 
 
 # Checks that a number of a port is from 1 to a largest one. The kernel relies

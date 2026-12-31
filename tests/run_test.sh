@@ -56,6 +56,9 @@
 # Makefile has PARTITIONS: tests/hypervisor has a Makefile, too. A test can have
 # a console of its own, console.py, and options for QEMU, qemu_options. The last
 # line of a partition has to be complete.
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: a test may have a partition that is
+# only built for one board (tests/isolation).
 
 set -u
 
@@ -84,8 +87,15 @@ if [ ! -f "$elf" ]; then
     exit 2
 fi
 
-# One "DONE:" line per partition (the directories with a config.xml).
-expected=$(ls "$dir"/*/config.xml 2> /dev/null | wc -l | tr -d ' ')
+# One "DONE:" line per partition: the directories with a config.xml that are
+# built for this board.
+expected=0
+for config in "$dir"/*/config.xml; do
+    partition=$(basename "$(dirname "$config")")
+    if [ -f "$out/tests/$name/$partition/part.elf" ]; then
+        expected=$((expected + 1))
+    fi
+done
 
 # With COVERAGE=1: whether the kernel has printed all counters.
 has_counters() {

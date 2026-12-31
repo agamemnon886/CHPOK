@@ -35,6 +35,9 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-31: the I/O ports of a
+ * partition: ja_io_range_t, ja_io_ports_t, ja_io_ports, JA_HAS_IO_PORTS and
+ * JA_IO_RANGES_ARE_APART().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -127,5 +130,60 @@
  * @endtable
  */
 #define ja_inl(port) x86_inl((uint16_t)(port))
+
+/**
+ * @macroname JA_HAS_IO_PORTS
+ *
+ * @description
+ * Whether the processor has I/O ports, which a partition can use: 1.
+ */
+#define JA_HAS_IO_PORTS 1
+
+/**
+ * @macroname JA_IO_RANGES_ARE_APART
+ *
+ * @description
+ * Whether two ranges of I/O ports have no port in common.
+ *
+ * @params_macro
+ * @row{first, @d{The first port of a range.}}
+ * @row{last, @d{Its last port.}}
+ * @row{base, @d{The first port of the other range.}}
+ * @row{n, @d{How many ports the other range has.}}
+ * @endtable
+ */
+#define JA_IO_RANGES_ARE_APART(first, last, base, n) \
+    (((last) < (base)) || ((first) > ((base) + ((n) - 1U))))
+
+/**
+ * @typename ja_io_range_t
+ *
+ * @description
+ * A range of I/O ports that a partition may use.
+ */
+typedef struct
+{
+    uint16_t first; /**< The first port. */
+    uint16_t last; /**< The last port, which the partition may use, too. */
+} ja_io_range_t;
+
+/**
+ * @typename ja_io_ports_t
+ *
+ * @description
+ * The I/O ports that a partition may use.
+ */
+typedef struct
+{
+    const ja_io_range_t* ranges; /**< The ranges, or NULL if there are none. */
+    uint32_t n; /**< How many ranges there are. */
+} ja_io_ports_t;
+
+/*
+ * The I/O ports of each user space, in the order of ja_spaces.
+ *
+ * Should be defined in deployment.c.
+ */
+extern const ja_io_ports_t ja_io_ports[];
 
 #endif /* POK_X86_64_IOPORTS_H */

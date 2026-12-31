@@ -586,4 +586,50 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_026" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_026</phrase></title>
+    <para>The configuration shall tell for each partition on x86_64 which
+    I/O ports it may use.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Which partition drives a device is a decision about the whole
+      module.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_027" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_027</phrase></title>
+    <para>JetOS shall be built only from a configuration in which every
+    I/O port of a partition is one of an x86_64 processor that neither the
+    kernel nor another partition uses, and no partition has more than 1024
+    of them.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>With a port of the kernel, a partition could stop the timer.
+      Two partitions that use the same device would disturb each other.
+      The kernel changes the permissions at each switch between
+      partitions, so their number limits how late a slot starts.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool and the compiler check when the module is built;
+      no function of the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

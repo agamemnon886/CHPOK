@@ -365,6 +365,7 @@ There are these limits:
 | `Identifier` of a partition | 255 |
 | `<Slot>` | 255, each of at least 1 ms, and 365 days together |
 | `<Channel>` | 255 between queuing ports and 255 between sampling ports |
+| `<Port_Range>` | I/O ports from 0 to 0xffff, at most 1024 of them for each partition; see "I/O ports" |
 | `Count` of `<Threads>` | 128 processes and threads, without the one that runs `main()` and the error handler |
 | `TimeSlice` of `<Threads>` | from 100 µs to 1 s, only in a POSIX partition |
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
@@ -668,6 +669,35 @@ access. The code in a block can't be executed. `Type` is one of ARINC 653:
 
 `jetos/examples/syspart-graphic` draws into the memory of a graphics card with
 two such blocks. It needs `-vga std` instead of `-vga none` (see its `README`).
+
+## I/O ports
+
+On x86_64, devices also have registers at I/O ports. A partition may use only
+the ports that its `config.xml` names:
+
+    <IO_Ports>
+        <!-- The configuration of the PCI devices. -->
+        <Port_Range First="0xcf8" Last="0xcff"/>
+    </IO_Ports>
+
+The use of another port is an `ILLEGAL_REQUEST` of the process. A port belongs
+to one partition only, and none that the kernel uses can be given away: the
+build stops for those of the interrupt controllers, the timer, the real-time
+clock, the keyboard controller, the system control port B and the two serial
+ports (`BOARD_IO_PORTS_ARE_FREE()` in the `<bsp/bsp.h>` of the board). arm64 has
+no I/O ports: there, `<IO_Ports>` stops the build.
+`jetos/examples/syspart-graphic` shows how a driver gets its ports
+(`tests/isolation`).
+
+A partition runs with the I/O privilege level 0, so it can't disable the
+interrupts. The I/O permission bitmap of the processor says which ports it may
+use; `ja_space_switch()` changes the bitmap at each switch between partitions.
+
+A device can do more than its partition: one with DMA reads and writes any
+memory, also that of the kernel and of other partitions. With the ports 0xcf8 to
+0xcff, a partition can configure every PCI device, and reset the computer. JetOS
+uses no IOMMU, so only a partition that is trusted may get the registers of such
+a device, as I/O ports or as a memory block.
 
 ## Debugging
 
@@ -1176,7 +1206,8 @@ The tests under `tests/` check the APEX services against ARINC 653, the
 ports between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
-memory blocks (`tests/memblocks`), the wait
+memory blocks (`tests/memblocks`), the isolation of the partitions
+(`tests/isolation`), the wait
 queues of critical sections (`tests/msections`), the C library (`tests/libc`)
 and the mathematical library (`tests/libm`). They are built like the examples
 and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`

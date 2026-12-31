@@ -59,7 +59,7 @@
 # in a thread, which has the main stack; the main process has one of its own.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the time slices of the threads of a
-# POSIX partition.
+# POSIX partition; the I/O ports of a partition.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -74,6 +74,7 @@
 #     TimeSlot          a slot of the schedule
 #     MemoryBlock       a memory block that partitions can share
 #     BlockUse          a memory block that a partition uses
+#     IoRange           I/O ports that a partition may use
 #     Space             the memory of a partition
 #     ErrorTable        what the health monitor does after an error
 #
@@ -139,6 +140,14 @@ MAX_PARTITIONS = 32
 # pok_channels_queuing_n and pok_channels_sampling_n).
 MAX_SLOTS = 255
 MAX_CHANNELS = 255
+
+# The last I/O port of a processor of x86_64: the first one is 0.
+LAST_IO_PORT = 0xffff
+
+# The most I/O ports that a partition may use. At each switch between two
+# partitions, the kernel takes the ports of the first one back and allows those
+# of the second one, 8 at a time. So this number limits how late a slot starts.
+MAX_IO_PORTS = 1024
 
 # The longest schedule: 365 days. The kernel adds the lengths of the slots to
 # the time since its start, in 64 bits. These have room for 292 years, so no sum
@@ -400,6 +409,21 @@ class BlockUse:
         self.access = access
 
 
+# A range of I/O ports that a partition may use: from first to last.
+class IoRange:
+    def __init__(self, first, last):
+        self.first = first
+        self.last = last
+
+    # Returns how many ports it has.
+    def get_count(self):
+        return self.last - self.first + 1
+
+    # Whether it has a port that another range has, too.
+    def overlaps(self, other):
+        return self.first <= other.last and other.first <= self.last
+
+
 # A partition.
 class Partition:
     def __init__(self, name, identifier, index):
@@ -444,6 +468,9 @@ class Partition:
 
         # The memory blocks that it uses, each as a BlockUse.
         self.block_uses = []
+
+        # The I/O ports that it may use, each range as an IoRange.
+        self.io_ranges = []
 
         # What it does after an error that config.xml doesn't name: it stops
         # (goes into the mode IDLE).
@@ -775,6 +802,13 @@ class Configuration:
                 count = count + len(tables)
         return count
 
+    # For the template: whether a partition may use I/O ports.
+    def has_io_ports(self):
+        for partition in self.partitions:
+            if len(partition.io_ranges) > 0:
+                return True
+        return False
+
     # Checks what can only be checked when the configuration is complete.
     def check(self):
         check_count('partitions', len(self.partitions), MAX_PARTITIONS)
@@ -829,6 +863,36 @@ class Configuration:
             for j in range(i + 1, len(self.memory_blocks)):
                 self.check_two_blocks(self.memory_blocks[i],
                                       self.memory_blocks[j])
+
+        self.check_io_ports()
+
+    # Checks the I/O ports of the partitions: that none has too many, and that
+    # each port is in one range only. A device has several ports that belong
+    # together, so two partitions that share it would disturb each other. That
+    # the kernel uses none of them is checked in the C code, which knows the
+    # board.
+    def check_io_ports(self):
+        # The ranges of all partitions; names[i] has the one with ranges[i].
+        ranges = []
+        names = []
+        for partition in self.partitions:
+            count = 0
+            for io_range in partition.io_ranges:
+                count = count + io_range.get_count()
+                ranges.append(io_range)
+                names.append(partition.name)
+            check_count('I/O ports in the partition ' + partition.name, count,
+                        MAX_IO_PORTS)
+
+        # Compare each range with all ranges after it.
+        for i in range(len(ranges)):
+            for j in range(i + 1, len(ranges)):
+                if ranges[i].overlaps(ranges[j]):
+                    raise ConfigError(
+                        'the I/O ports 0x%x to 0x%x of the partition %s and '
+                        '0x%x to 0x%x of the partition %s overlap'
+                        % (ranges[i].first, ranges[i].last, names[i],
+                           ranges[j].first, ranges[j].last, names[j]))
 
     # Checks that no partition sees two memory blocks at the same addresses. The
     # kernel maps one block after the other, page by page: the second one would

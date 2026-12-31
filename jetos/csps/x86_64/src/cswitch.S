@@ -28,6 +28,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: a comment names the new place of
  * the settings of Doxygen.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: user mode has the I/O privilege
+ * level 0: a partition can no longer disable the interrupts.
  */
 
 /*
@@ -441,9 +444,10 @@ ja_context_restart_and_save:
  * with the user stack @p stack_user: builds on the kernel stack
  * @p stack_kernel the frame that @p iretq takes (the user data and code
  * selectors, the stack pointer, the flags with interrupts enabled and I/O
- * privilege level 3, and the entry), sets ds and es to the user data
+ * privilege level 0, and the entry), sets ds and es to the user data
  * selector and clears the general registers, so that no kernel value
- * reaches user space. The caller has set the kernel stack in the TSS.
+ * reaches user space. With this privilege level, user mode can't disable
+ * the interrupts. The caller has set the kernel stack in the TSS.
  *
  * @params
  * @table
@@ -465,9 +469,10 @@ ja_context_restart_and_save:
  *   @p ja_x86_64_user_jump() shall go on at @p entry_user in user mode,
  *   with the user code and data selectors, the stack pointer 8 bytes below
  *   @p stack_user, the flags register with interrupts enabled and I/O
- *   privilege level 3, ds and es the user data selector, and every other
+ *   privilege level 0, ds and es the user data selector, and every other
  *   general register 0.
- *   @traced_from{SRQ_JET_MEM_012, SRQ_JET_THR_013}
+ *   @traced_from{SRQ_JET_MEM_012, SRQ_JET_MEM_026, SRQ_JET_INT_008,
+ *     SRQ_JET_THR_013}
  *   @traces_to{LLRQ_CSWITCH_JA_X86_64_USER_JUMP_01}
  *
  * @llr

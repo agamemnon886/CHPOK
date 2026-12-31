@@ -34,6 +34,7 @@
  * function declarations of a header are hidden by the prototypes commands.
  * Modified by Kirill Brazhnikov, 2026-12-13: the descriptors of ja_gdt and
  * its alignment are macros here (entry.S).
+ * Modified by Kirill Brazhnikov, 2026-12-31: ja_tss_set_io_ports().
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -129,6 +130,7 @@
 
 #include <types.h>
 #include <stdint.h>
+#include <arch/ioports.h>
 
 /* Load the GDT with its 64-bit address and the TSS. */
 /** @prototypes */
@@ -136,6 +138,9 @@ void ja_gdt_init(void);
 
 /* Set the kernel stack used for interrupts from user space. */
 void ja_tss_set_rsp0(uint64_t rsp0);
+
+/* Allow user mode the I/O ports of a partition, or forbid them again. */
+void ja_tss_set_io_ports(const ja_io_ports_t* ports, pok_bool_t is_allowed);
 
 /** @endprototypes */
 

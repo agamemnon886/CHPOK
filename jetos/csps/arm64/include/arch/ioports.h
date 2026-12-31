@@ -41,12 +41,23 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
  * keyword asm.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: JA_HAS_IO_PORTS.
  */
 
 #ifndef JET_ARM64_IOPORTS_H
 #define JET_ARM64_IOPORTS_H
 
 #include <stdint.h>
+
+/**
+ * @macroname JA_HAS_IO_PORTS
+ *
+ * @description
+ * Whether the processor has I/O ports, which a partition can use: 0, it has
+ * none.
+ */
+#define JA_HAS_IO_PORTS 0
 
 /*
  * Reads a 32-bit device register (a barrier orders later reads after it).

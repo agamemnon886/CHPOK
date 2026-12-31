@@ -301,6 +301,32 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_JET_MEM_026" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_026</phrase></title>
+    <para>JetOS shall let a partition on x86_64 use only those I/O ports
+    that the configuration gives it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The devices of a PC have registers at I/O ports. With them, a
+      partition could change a device of the kernel or of another
+      partition, or make a device write to the memory of others.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_GDT_JA_GDT_INIT_02
+        HLRQ_GDT_SET_IO_RANGE_01
+        HLRQ_GDT_SET_IO_RANGE_02
+        HLRQ_GDT_JA_TSS_SET_IO_PORTS_01
+        HLRQ_GDT_JA_TSS_SET_IO_PORTS_02
+        HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02
+        HLRQ_CSWITCH_JA_X86_64_USER_JUMP_01</para>
+    </formalpara>
+  </section>
+
   <section xml:id="SRQ_JET_MEM_005" role="requirement">
     <title><phrase role="srq">SRQ_JET_MEM_005</phrase></title>
     <para>JetOS shall give a partition, on request, the address, the size

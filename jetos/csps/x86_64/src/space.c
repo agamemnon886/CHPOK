@@ -109,6 +109,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/csps/x86_64/space.c; the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: ja_space_switch() also switches
+ * the I/O ports that user mode may use.
  */
 
 /**
@@ -1022,8 +1025,8 @@ void ja_space_init(void)
  * @funcname ja_space_switch
  *
  * @description
- * Switches to a space's page tables (0: the kernel's), if it isn't the current
- * one.
+ * Switches to a space, if it isn't the current one: to its page tables (0: the
+ * kernel's) and to its I/O ports, which user mode may use from then on.
  *
  * @params
  * @table
@@ -1033,6 +1036,7 @@ void ja_space_init(void)
  * @globals
  * @table
  * @row{current_space_id, jet_space_id, The current space}
+ * @row{ja_io_ports, const ja_io_ports_t[], The I/O ports of the partitions}
  * @row{ja_spaces, ja_space_t[], The memory spaces of the partitions}
  * @row{kernel_cr3, uint64_t, The top-level table of the kernel (space 0)}
  * @endtable
@@ -1050,12 +1054,20 @@ void ja_space_init(void)
  *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01,
  *     LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02,
  *     LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
+ * - @hlrid{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}: @p ja_space_switch() shall
+ *   allow user mode the I/O ports that the configuration gives to the partition
+ *   of a space, or none for space 0, and forbid it all others.
+ *   @traced_from{SRQ_JET_MEM_026}
+ *   @traces_to{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_04,
+ *     LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_05}
  *
  * @llr
  * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}: If @p space_id is
  *   @p current_space_id, @p ja_space_switch() shall return without calling
- *   @p cpu_write_cr3().
- *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
+ *   @p cpu_write_cr3() or @p ja_tss_set_io_ports().
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01,
+ *     HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
  * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}: If @p space_id is not
  *   @p current_space_id and is not 0, @p ja_space_switch() shall call
  *   @p cpu_write_cr3() once with @p table_base of @p{ja_spaces[space_id - 1]}
@@ -1066,24 +1078,44 @@ void ja_space_init(void)
  *   @p cpu_write_cr3() once with @p kernel_cr3 and set @p current_space_id
  *   to 0.
  *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_04}: If @p space_id is not
+ *   @p current_space_id and @p current_space_id is not 0,
+ *   @p ja_space_switch() shall first call @p ja_tss_set_io_ports() once with
+ *   the address of @p{ja_io_ports[current_space_id - 1]} and @p{FALSE}.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
+ * - @llrid{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_05}: If @p space_id is not
+ *   @p current_space_id and is not 0, @p ja_space_switch() shall then call
+ *   @p ja_tss_set_io_ports() once with the address of
+ *   @p{ja_io_ports[space_id - 1]} and @p{TRUE}.
+ *   @traced_from{HLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
  *
  * @design
  * 1. If @p space_id is equal to @p{current_space_id}:
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_01}
  *    1. Return.
- * 2. If @p space_id is not equal to @p{0U}:
- *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
+ * 2. If @p current_space_id is not equal to @p{0U}:
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_04}
+ *    1. Call @p ja_tss_set_io_ports() with the arguments the address of
+ *       @p{ja_io_ports[current_space_id - 1U]} and @p{FALSE}.
+ * 3. If @p space_id is not equal to @p{0U}:
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
+ *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_05}
  *    1. Set @p cr3 to @p{ja_spaces[space_id - 1U].table_base}.
- * 3. Otherwise: @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02}
+ *    2. Call @p ja_tss_set_io_ports() with the arguments the address of
+ *       @p{ja_io_ports[space_id - 1U]} and @p{TRUE}.
+ *       @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_05}
+ * 4. Otherwise: @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
  *    1. Set @p cr3 to @p kernel_cr3.
- * 4. Call @p cpu_write_cr3() with the argument @p cr3.
+ * 5. Call @p cpu_write_cr3() with the argument @p cr3.
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
- * 5. Set @p current_space_id to @p space_id.
+ * 6. Set @p current_space_id to @p space_id.
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_02},
  *    @llrref{LLRQ_SPACE_X86_64_JA_SPACE_SWITCH_03}
  *
  * @calls
+ * - ja_tss_set_io_ports()
  * - cpu_write_cr3()
  */
 void ja_space_switch (jet_space_id space_id)
@@ -1094,8 +1126,13 @@ void ja_space_switch (jet_space_id space_id)
 
     uint64_t cr3;
 
+    // Only the partition that runs can use its I/O ports.
+    if (current_space_id != 0U) {
+        ja_tss_set_io_ports(&ja_io_ports[current_space_id - 1U], FALSE);
+    }
     if (space_id != 0U) {
         cr3 = ja_spaces[space_id - 1U].table_base;
+        ja_tss_set_io_ports(&ja_io_ports[space_id - 1U], TRUE);
     } else {
         cr3 = kernel_cr3;
     }

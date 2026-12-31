@@ -44,6 +44,8 @@
  * kernel/csps/x86_64/thread.h; the comments name the files by their new places;
  * the package has documents of its own, so the definitions that arm64 has under
  * the same names have a header in each package.
+ * Modified by Kirill Brazhnikov, 2026-12-31: a partition has no I/O
+ * privilege: JA_RFLAGS_IOPL3 is removed.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -98,22 +100,15 @@
 #define JA_RFLAGS_IF X86_U(0x00000200)
 
 /**
- * @macroname JA_RFLAGS_IOPL3
- *
- * @description
- * The I/O privilege level 3 in RFLAGS: as on 32-bit x86, partitions may
- * use I/O ports.
- */
-#define JA_RFLAGS_IOPL3 X86_U(0x00003000)
-
-/**
  * @macroname JA_USER_RFLAGS
  *
  * @description
- * The flags register of a process when it enters user space: bit 1,
- * interrupts enabled and I/O privilege level 3.
+ * The flags register of a process when it enters user space: bit 1 and
+ * interrupts enabled. The I/O privilege level is 0: a process can't
+ * disable the interrupts, and it can use an I/O port only if the I/O
+ * permission bitmap of the TSS allows it.
  */
-#define JA_USER_RFLAGS (JA_RFLAGS_FIXED | JA_RFLAGS_IF | JA_RFLAGS_IOPL3)
+#define JA_USER_RFLAGS (JA_RFLAGS_FIXED | JA_RFLAGS_IF)
 
 /** @} */
 

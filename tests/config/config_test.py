@@ -58,7 +58,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-30: the attributes Environment,
 # MainStack and Stacks; the entry of a partition.
 #
-# Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice.
+# Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice; the
+# element IO_Ports.
 
 import contextlib
 import copy
@@ -125,6 +126,7 @@ SAMPLING_PORT = 'ARINC653_Ports/Sampling_Port'
 ERROR = 'HM_Table/Error'
 USE_OF_RAM = 'Memory_Blocks/Memory_Block[@NameRef="RAM"]'
 USE_OF_DEVICE = 'Memory_Blocks/Memory_Block[@NameRef="Device"]'
+PORT_RANGE = 'IO_Ports/Port_Range'
 
 # How lxml writes xi: and xs: in the name of an element.
 XI = '{http://www.w3.org/2001/XInclude}'
@@ -148,6 +150,17 @@ OPTIONAL = [
 # readers, and the name of a file.
 ANY_TEXT = ['Name', 'NameRef', 'PartitionName', 'PartitionNameRef', 'PortName',
             'Protocol', 'href']
+
+# Whether the processor of the board has I/O ports: only x86_64 has them. make
+# puts the name of the board into the environment.
+HAS_IO_PORTS = os.environ.get('BSP', '').startswith('x86_64')
+
+# The I/O ports of the devices that the kernel uses on x86_64-qemu, the first
+# and the last one of each (BOARD_IO_PORTS_ARE_FREE() in <bsp/bsp.h>).
+KERNEL_PORTS = [
+    (0x20, 0x21), (0x40, 0x43), (0x61, 0x61), (0x64, 0x64), (0x70, 0x71),
+    (0xa0, 0xa1), (0x2f8, 0x2ff), (0x3f8, 0x3ff),
+]
 
 # The RAM that the boards have behind the kernel, in bytes: 1008 MiB
 # (BOARD_PARTITION_PHYS_START and BOARD_RAM_SIZE in <bsp/bsp.h>).
@@ -344,6 +357,10 @@ TEXTS = [
     ('SRQ_JET_CFG_016', CONFIG, DEVICE, 'PhysicalAddress',
      [], ['0xfed00800'], 'PhysicalAddress of a device is a multiple of 4096'),
 
+    # The I/O ports. test_io_ports() checks more of them.
+    ('SRQ_JET_CFG_018', P1, PORT_RANGE, 'First',
+     ['960', '0x3C0'], ['', '-1', '0x', '3c0', '0x3c0-0x3c1'], NOT_A),
+
     # A file that isn't there.
     ('', CONFIG, 'Partitions/*[2]', 'href', [], ['P3.xml'], 'P3.xml'),
 ]
@@ -425,6 +442,8 @@ class Project:
         self.trees = {}
         for file in FILES:
             self.trees[file] = etree.parse(os.path.join(HERE, file))
+        if not HAS_IO_PORTS:
+            self.remove(P1, 'IO_Ports')
         # PARTITIONS in the Makefile.
         self.partitions = ['P1', 'P2']
 
@@ -486,6 +505,8 @@ class Project:
 def test_texts():
     for (requirement, file, place, attribute, right_texts, wrong_texts,
          message) in TEXTS:
+        if place == PORT_RANGE and not HAS_IO_PORTS:
+            continue
         for text in right_texts + wrong_texts:
             name = '%s %s="%s"' % (place, attribute, text)
             if requirement != '':
@@ -608,6 +629,8 @@ def test_missing_and_double():
             project.remove(CONFIG, 'Connection_Table' + inner)
             project.remove(CONFIG, 'Memory_Blocks' + inner)
             project.remove(P1, 'Memory_Blocks' + inner)
+            if HAS_IO_PORTS:
+                project.remove(P1, 'IO_Ports' + inner)
             project.remove(P1, 'HM_Table' + inner)
             project.remove(P1, 'ARINC653_Ports/*')
             project.remove(P2, 'ARINC653_Ports/*')
@@ -800,6 +823,95 @@ def test_time_slice():
                   'only a POSIX partition can have the TimeSlice of <Threads>')
 
 
+# Gives a partition other I/O ports: puts the element <IO_Ports> with a list of
+# ranges, each a first and a last port, into its file.
+def set_io_ports(project, file, ranges):
+    partition = project.trees[file].getroot()
+    for element in partition.findall('IO_Ports'):
+        partition.remove(element)
+    ports = etree.SubElement(partition, 'IO_Ports')
+    for first, last in ranges:
+        etree.SubElement(ports, 'Port_Range', First='0x%x' % first,
+                         Last='0x%x' % last)
+
+
+# Checks the I/O ports of the partitions.
+def test_io_ports():
+    if not HAS_IO_PORTS:
+        project = Project()
+        set_io_ports(project, P1, [(0x1000, 0x1000)])
+        project.check('SRQ_JET_CFG_027: I/O ports of a processor without them',
+                      'this processor has no I/O ports')
+        return
+
+    # The numbers, and how many there are. Each line has the ranges of P1, those
+    # of P2, and the message.
+    for ranges1, ranges2, message in (
+            ([(0x1000, 0x13ff)], [], ''),
+            ([(0x1000, 0x1400)], [],
+             'there can be 1024 I/O ports in the partition P1, not 1025'),
+            ([(0x1000, 0x11ff), (0x2000, 0x21ff)], [], ''),
+            ([(0x1000, 0x11ff), (0x2000, 0x2200)], [],
+             'there can be 1024 I/O ports in the partition P1, not 1025'),
+            ([(0x1000, 0x13ff)], [(0x2000, 0x23ff)], ''),
+            ([(0, 0), (0xffff, 0xffff)], [], ''),
+            ([(0xffff, 0x10000)], [],
+             'the Last of <Port_Range> is from 65535 to 65535, not 65536'),
+            ([(0x10000, 0x10000)], [],
+             'the First of <Port_Range> is from 0 to 65535, not 65536'),
+            ([(0x3c1, 0x3c0)], [],
+             'the Last of <Port_Range> is from 961 to 65535, not 960'),
+            # A port has one owner.
+            ([(0x1000, 0x100f), (0x1010, 0x1010)], [], ''),
+            ([(0x1000, 0x1010), (0x1010, 0x1010)], [],
+             'the I/O ports 0x1000 to 0x1010 of the partition P1 and 0x1010 to '
+             '0x1010 of the partition P1 overlap'),
+            ([(0x1000, 0x100f)], [(0x1010, 0x101f), (0xfff, 0xfff)], ''),
+            ([(0x1000, 0x100f)], [(0xf00, 0x1000)], 'overlap'),
+            ([(0x1000, 0x100f)], [(0x100f, 0x1100)], 'overlap'),
+            ([(0x1004, 0x1007)], [(0x1000, 0x100f)], 'overlap')):
+        project = Project()
+        set_io_ports(project, P1, ranges1)
+        set_io_ports(project, P2, ranges2)
+        text = ''
+        for first, last in ranges1 + ranges2:
+            text = text + ' 0x%x-0x%x' % (first, last)
+        project.check('SRQ_JET_CFG_027: the I/O ports' + text, message)
+
+    # No port of the kernel: the first and the last one of each device, and the
+    # ports next to them, which a partition can have.
+    for first, last in KERNEL_PORTS:
+        for ranges, is_free in (
+                ([(first - 1, first - 1), (last + 1, last + 1)], True),
+                ([(first, first)], False), ([(last, last)], False),
+                ([(first - 1, last + 1)], False)):
+            message = ''
+            if not is_free:
+                message = 'the kernel uses some of the I/O ports'
+            project = Project()
+            set_io_ports(project, P1, ranges)
+            project.check('SRQ_JET_CFG_027: the ports 0x%x to 0x%x next to '
+                          'those of the kernel, 0x%x to 0x%x'
+                          % (ranges[0][0], ranges[-1][1], first, last),
+                          message)
+
+    # What the kernel gets for them.
+    project = Project()
+    set_io_ports(project, P1, [])
+    set_io_ports(project, P2, [(0x378, 0x37a), (0xcf8, 0xcff)])
+    project.write()
+    result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+    with open('deployment.c', encoding='utf-8') as file:
+        text = file.read()
+    for line in ('{ .first = 0x378U, .last = 0x37aU }',
+                 '{ .first = 0xcf8U, .last = 0xcffU }',
+                 '{ .ranges = NULL, .n = 0U }',
+                 '{ .ranges = io_ranges_1,\n      .n = 2U }'):
+        if text.count(line) != 1:
+            result = result + 'deployment.c has not once: ' + line
+    check('SRQ_JET_CFG_026: the I/O ports in deployment.c', '', result)
+
+
 # Checks what a partition gets for its environment: the function at which it
 # starts, and in a POSIX partition the size of the stack of main() and a table
 # for its threads.
@@ -976,6 +1088,9 @@ def test_lists():
     for place, attribute in find_all():
         in_project.add(place.split('/')[-1])
         in_project.add(attribute)
+    if not HAS_IO_PORTS:
+        # Project() has removed them.
+        in_project.update(['IO_Ports', 'Port_Range', 'First', 'Last'])
     missing = []
     for item in schema.iter(XS + 'element', XS + 'attribute'):
         if item.get('name') not in in_project:
@@ -1084,6 +1199,7 @@ def main(directory):
     test_ram()
     test_environment_and_stacks()
     test_time_slice()
+    test_io_ports()
     test_entry()
     test_kernel_memory()
     test_images()

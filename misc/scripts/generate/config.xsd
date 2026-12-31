@@ -42,7 +42,7 @@
   partition, whose main() runs in a thread.
 
   Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
-  <Threads>.
+  <Threads>; the element <IO_Ports>.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -344,6 +344,24 @@
                       </xs:restriction>
                     </xs:simpleType>
                   </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- The I/O ports that the partition may use. Only x86_64 has them. A
+             port can belong to one partition only. -->
+        <xs:element name="IO_Ports" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <!-- The ports from First to Last, which are numbers from 0 to
+                   0xffff. -->
+              <xs:element name="Port_Range" minOccurs="0"
+                          maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="First" type="Address" use="required"/>
+                  <xs:attribute name="Last" type="Address" use="required"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>

@@ -29,6 +29,8 @@
  * code as @p, the tables as @table and @row (@params_macro and @d for
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks.
+ * Modified by Kirill Brazhnikov, 2026-12-31: tss_segment_t, the
+ * TSS with its I/O permission bitmap.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -56,5 +58,51 @@ typedef struct
    uint16_t reserved3; /**< Reserved. */
    uint16_t iomap_base; /**< The offset of the I/O permission bitmap. */
 } __attribute__((packed)) tss_t;
+
+/**
+ * @name I/O permission bitmap
+ * The bitmap behind the TSS has a bit for each I/O port. If the bit is 1, user
+ * mode may not use the port.
+ * @{
+ */
+
+/**
+ * @macroname TSS_IO_PORTS
+ *
+ * @description
+ * The number of the I/O ports of the processor.
+ */
+#define TSS_IO_PORTS 65536U
+
+/**
+ * @macroname TSS_PORTS_PER_BYTE
+ *
+ * @description
+ * How many ports a byte of the bitmap has bits for.
+ */
+#define TSS_PORTS_PER_BYTE 8U
+
+/**
+ * @macroname TSS_IO_BITMAP_SIZE
+ *
+ * @description
+ * The size of the bitmap in bytes, with one more byte at its end: for each port
+ * the processor reads two bytes.
+ */
+#define TSS_IO_BITMAP_SIZE ((TSS_IO_PORTS / TSS_PORTS_PER_BYTE) + 1U)
+
+/** @} */
+
+/**
+ * @typename tss_segment_t
+ *
+ * @description
+ * The TSS with its I/O permission bitmap.
+ */
+typedef struct
+{
+   tss_t tss; /**< The TSS. */
+   uint8_t io_bitmap[TSS_IO_BITMAP_SIZE]; /**< The bitmap. */
+} __attribute__((packed)) tss_segment_t;
 
 #endif /* !POK_X86_64_TSS_H */

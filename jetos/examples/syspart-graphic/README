@@ -11,6 +11,10 @@ gets the memory of a device and uses a driver of jetos/syspart/:
                            into the partition, doesn't cache it and doesn't
                            clear it (see "Memory blocks" in the top-level
                            README.md).
+  IO_Ports                 the I/O ports of P2/config.xml that the partition
+                           may use: those with which it gives the card its
+                           addresses, and those of the card itself (see "I/O
+                           ports" in the top-level README.md).
   pci_init()               gives the PCI devices of the partition the
                            addresses in P2/src/depl.c.
   vga_init()               finds the graphics card and sets its mode.

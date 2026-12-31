@@ -414,6 +414,26 @@ timing  Two partitions. P1 measures how late its slots start, while P2 does
         are about half of the slots, and about slots that are lost completely;
         the lines "timing: ..." have more.
 
+isolation
+        Partitions can't disturb each other. P1 attacks: it reads and writes the
+        memory of the kernel, that of the partitions at the place where the
+        kernel sees it, a device, the address 0 and what is behind its own
+        memory; runs the code of the kernel; reads a register that is only for
+        the kernel; replaces the functions for the interrupts; disables the
+        interrupts and keeps the processor; and stops the timer. On x86_64, it
+        also stops the processor, uses an I/O port of P3, and resets the
+        computer. Each attack has to be a MEMORY_VIOLATION or an ILLEGAL_REQUEST
+        of the process that carries it out, and nothing else may happen.
+        Meanwhile, P2 measures the longest time in which it doesn't have the
+        processor: it has to be the time of the slots of the others, to 1 ms
+        (the time follows the instructions of the system,
+        tests/isolation/qemu_options). P3 is only there on x86_64. It has 1024
+        I/O ports, as many as a partition may have. It writes to registers of
+        the printer port of the PC and reads them again after the slots of P1
+        and P2, and uses the ports at both ends of each of its ranges and those
+        next to them, also two ports at once: its own ones work, and each other
+        one is an ILLEGAL_REQUEST.
+
 memblocks
         Two partitions and four memory blocks: RAM that both share, RAM
         of P1 only, whose name has 30 characters, the most that a name

@@ -53,6 +53,8 @@
  * compared with that in <arch/space.h>.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: SCTLR_UMA.
  */
 
 #ifndef POK_ARM64_SPACE_H
@@ -310,6 +312,14 @@ _Static_assert(sizeof(struct jet_fp_store) == JA_FP_STORE_SIZE,
  * Alignment checks (cleared: unaligned accesses are allowed).
  */
 #define SCTLR_A (1ULL << 1)
+
+/**
+ * @macroname SCTLR_UMA
+ *
+ * @description
+ * The access of user mode to the interrupt mask, DAIF (cleared: an error).
+ */
+#define SCTLR_UMA (1ULL << 9)
 
 /** @} */
 

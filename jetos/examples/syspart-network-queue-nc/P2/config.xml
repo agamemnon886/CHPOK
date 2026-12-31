@@ -52,4 +52,12 @@
         <Memory_Block NameRef="PCI_IO" UserAccess="READ_WRITE"/>
     </Memory_Blocks>
 
+    <IO_Ports>
+        <!-- The configuration of the PCI devices. -->
+        <Port_Range First="0xcf8" Last="0xcff"/>
+        <!-- The two network cards, where src/depl.c puts them. -->
+        <Port_Range First="0x1000" Last="0x101f"/>
+        <Port_Range First="0x1100" Last="0x111f"/>
+    </IO_Ports>
+
 </Partition>

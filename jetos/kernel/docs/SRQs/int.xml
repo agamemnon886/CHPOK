@@ -226,4 +226,26 @@
         HLRQ_PIT_JA_BSP_PROCESS_TIMER_01</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_INT_008" role="requirement">
+    <title><phrase role="srq">SRQ_JET_INT_008</phrase></title>
+    <para>JetOS shall not let a partition disable the interrupts of the
+    processor or change the timer of the board.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The interrupt of the timer ends the slot of a partition.
+      Without it, the partition would keep the processor.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_CSWITCH_JA_X86_64_USER_JUMP_01
+        HLRQ_SPACE_MMU_ENABLE_02
+        HLRQ_BSP_WRITE_CNTKCTL_01
+        HLRQ_BSP_TIMER_INIT_02</para>
+    </formalpara>
+  </section>
 </chapter>

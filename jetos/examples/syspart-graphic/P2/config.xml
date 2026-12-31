@@ -45,4 +45,13 @@
         <Memory_Block NameRef="VGA_memory" UserAccess="READ_WRITE"/>
     </Memory_Blocks>
 
+    <IO_Ports>
+        <!-- The configuration of the PCI devices. -->
+        <Port_Range First="0xcf8" Last="0xcff"/>
+        <!-- The registers of the graphics card: its mode, which is written
+             with 16 bits at 0x1ce and at 0x1cf, and one of VGA. -->
+        <Port_Range First="0x1ce" Last="0x1d0"/>
+        <Port_Range First="0x3c0" Last="0x3c0"/>
+    </IO_Ports>
+
 </Partition>

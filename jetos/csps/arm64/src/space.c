@@ -109,6 +109,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/csps/arm64/space.c; the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: mmu_enable() keeps user mode from
+ * the interrupt mask, whatever the firmware has left in SCTLR_EL1.
  */
 
 /**
@@ -722,7 +725,8 @@ static void tlb_flush_all(void)
  * @description
  * Enables the MMU with the kernel's table: the memory attributes, the
  * translation control (39-bit addresses, the physical address size of the CPU)
- * and the caches; alignment checks are off.
+ * and the caches; alignment checks are off. Keeps user mode from the interrupt
+ * mask: the processor doesn't say what this bit is after a reset.
  *
  * @globals
  * @table
@@ -742,6 +746,10 @@ static void tlb_flush_all(void)
  *   without alignment checks.
  *   @traced_from{SRQ_JET_MEM_002}
  *   @traces_to{LLRQ_SPACE_MMU_ENABLE_01, LLRQ_SPACE_MMU_ENABLE_02}
+ * - @hlrid{HLRQ_SPACE_MMU_ENABLE_02}: @p mmu_enable() shall make an access of
+ *   user mode to the interrupt mask of the processor an exception.
+ *   @traced_from{SRQ_JET_INT_008}
+ *   @traces_to{LLRQ_SPACE_MMU_ENABLE_02}
  *
  * @llr
  * - @llrid{LLRQ_SPACE_MMU_ENABLE_01}: @p mmu_enable() shall write, in this
@@ -752,9 +760,9 @@ static void tlb_flush_all(void)
  *   @traced_from{HLRQ_SPACE_MMU_ENABLE_01}
  * - @llrid{LLRQ_SPACE_MMU_ENABLE_02}: @p mmu_enable() shall then call
  *   @p tlb_flush_all() and @p isb(), write the value of SCTLR_EL1 back with
- *   @p{SCTLR_M}, @p{SCTLR_C} and @p{SCTLR_I} set and @p{SCTLR_A} cleared, and
- *   call @p isb() again.
- *   @traced_from{HLRQ_SPACE_MMU_ENABLE_01}
+ *   @p{SCTLR_M}, @p{SCTLR_C} and @p{SCTLR_I} set and @p{SCTLR_A} and
+ *   @p{SCTLR_UMA} cleared, and call @p isb() again.
+ *   @traced_from{HLRQ_SPACE_MMU_ENABLE_01, HLRQ_SPACE_MMU_ENABLE_02}
  *
  * @design
  * 1. Set @p parange to @p{read_sysreg(id_aa64mmfr0_el1) & 0x7U}.
@@ -773,7 +781,7 @@ static void tlb_flush_all(void)
  *    @llrref{LLRQ_SPACE_MMU_ENABLE_02}
  * 8. Set the bits @p{SCTLR_M | SCTLR_C | SCTLR_I} in @p sctlr.
  *    @llrref{LLRQ_SPACE_MMU_ENABLE_02}
- * 9. Keep only the bits @p{~SCTLR_A} of @p sctlr.
+ * 9. Keep only the bits @p{~(SCTLR_A | SCTLR_UMA)} of @p sctlr.
  *    @llrref{LLRQ_SPACE_MMU_ENABLE_02}
  * 10. Use the macro @p write_sysreg() with the arguments @p sctlr_el1 and
  *     @p sctlr. @llrref{LLRQ_SPACE_MMU_ENABLE_02}
@@ -796,7 +804,7 @@ static void mmu_enable(void)
 
     uint64_t sctlr = read_sysreg(sctlr_el1);
     sctlr |= SCTLR_M | SCTLR_C | SCTLR_I;
-    sctlr &= ~SCTLR_A;
+    sctlr &= ~(SCTLR_A | SCTLR_UMA);
     write_sysreg(sctlr_el1, sctlr);
     isb();
 }

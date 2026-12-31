@@ -44,11 +44,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: PIT_ONE_SHOT, PIT_MAX_TICKS and
  * PIT_MAX_DELAY.
+ * Modified by Kirill Brazhnikov, 2026-12-31: PIT_BASE is moved to <bsp/bsp.h>.
  */
 
 #ifndef POK_X86_QEMU_PIT_H
 #define POK_X86_QEMU_PIT_H
 
+/* The I/O ports of the 8254 PIT. */
+#include <bsp/bsp.h>
 /* System control port B, which the hypervisor uses too. */
 #include <dev/i8254.h>
 /* The real-time clock of the PC, which the hypervisor emulates too. */
@@ -66,15 +69,6 @@ void pok_x86_qemu_timer_init (void);
  * in Hz.
  */
 #define OSCILLATOR_RATE 1193180U
-
-/**
- * @macroname PIT_BASE
- *
- * @description
- * The I/O port of the 8254 PIT's channel 0; channel 2 is at PIT_BASE + 2
- * and the mode/command register at PIT_BASE + 3.
- */
-#define PIT_BASE 0x40
 
 /**
  * @macroname PIT_ONE_SHOT

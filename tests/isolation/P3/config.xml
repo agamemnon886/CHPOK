@@ -1,0 +1,42 @@
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the isolation of the partitions, partition P3: the
+    processes TEST and USER (see src/main.c). Only on x86_64.
+-->
+<Partition>
+    <Definition Identifier="3" Name="P3" />
+    <Memory Bytes="300K" />
+    <Threads Count="2" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+
+    <!-- No ports; the configurator requires the element. -->
+    <ARINC653_Ports />
+
+    <!-- 1024 ports, as many as a partition may have. isolation.h says what they
+         are. The first range begins with the last bit of a byte of the bitmap
+         for the processor, and ends with the first bit of the next one. -->
+    <IO_Ports>
+        <Port_Range First="0x377" Last="0x378" />
+        <Port_Range First="0x37a" Last="0x37a" />
+        <Port_Range First="0x3d4" Last="0x3d5" />
+        <Port_Range First="0x1000" Last="0x13fa" />
+    </IO_Ports>
+
+    <!-- In NORMAL mode the errors go to the error handler. -->
+    <HM_Table>
+        <Error Code="POK_ERROR_KIND_DEADLINE_MISSED" Level="PROCESS" ErrorCode="DEADLINE_MISSED" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_APPLICATION_ERROR" Level="PROCESS" ErrorCode="APPLICATION_ERROR" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_NUMERIC_ERROR" Level="PROCESS" ErrorCode="NUMERIC_ERROR" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_ILLEGAL_REQUEST" Level="PROCESS" ErrorCode="ILLEGAL_REQUEST" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_STACK_OVERFLOW" Level="PROCESS" ErrorCode="STACK_OVERFLOW" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_MEMORY_VIOLATION" Level="PROCESS" ErrorCode="MEMORY_VIOLATION" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_HARDWARE_FAULT" Level="PROCESS" ErrorCode="HARDWARE_FAULT" Action="IDLE" />
+        <Error Code="POK_ERROR_KIND_POWER_FAIL" Level="PROCESS" ErrorCode="POWER_FAIL" Action="IDLE" />
+    </HM_Table>
+</Partition>

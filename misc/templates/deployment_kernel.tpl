@@ -56,7 +56,7 @@
  * the thread that runs main(), and its main process has another stack.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the time slices of a POSIX
- * partition.
+ * partition; the I/O ports that the partitions may use.
  */
 
 #include <config.h>
@@ -70,6 +70,7 @@
 #include <cons.h>
 #include <core/sched.h>
 #include <asp/deployment.h>
+#include <arch/ioports.h>
 #include <bsp/bsp.h>
 #include <uapi/kernel_shared_data.h>
 
@@ -396,6 +397,41 @@ ja_space_t ja_spaces[{{conf.spaces | length}}] =
 };
 
 uint32_t ja_spaces_n = {{conf.spaces | length}};
+
+/********************** The I/O ports *********************************/
+{# Only x86_64 has I/O ports, and the types for them. #}
+#if JA_HAS_IO_PORTS
+{%for space in conf.spaces%}
+{%if space.part.io_ranges%}
+static const ja_io_range_t io_ranges_{{loop.index0}}[] = {
+    {%for io_range in space.part.io_ranges%}
+    { .first = 0x{{'%x'%io_range.first}}U, .last = 0x{{'%x'%io_range.last}}U },
+    {%endfor%}
+};
+{%for io_range in space.part.io_ranges%}
+_Static_assert(BOARD_IO_PORTS_ARE_FREE(0x{{'%x'%io_range.first}}U,
+    0x{{'%x'%io_range.last}}U), "partition {{space.part.name}}: "
+    "the kernel uses some of the I/O ports "
+    "0x{{'%x'%io_range.first}} to 0x{{'%x'%io_range.last}}");
+{%endfor%}
+
+{%endif%}
+{%endfor%}
+const ja_io_ports_t ja_io_ports[{{conf.spaces | length}}] = {
+{%for space in conf.spaces%}
+    {%if space.part.io_ranges%}
+    { .ranges = io_ranges_{{loop.index0}},
+      .n = {{space.part.io_ranges | length}}U },
+    {%else%}
+    { .ranges = NULL, .n = 0U },
+    {%endif%}
+{%endfor%}
+};
+{%if conf.has_io_ports()%}
+#else /* JA_HAS_IO_PORTS */
+#error "IO_Ports in config.xml: this processor has no I/O ports"
+{%endif%}
+#endif /* JA_HAS_IO_PORTS */
 
 /********************* The memory of the kernel ***********************/
 {# The sums start with 0, because there may be no channels. #}

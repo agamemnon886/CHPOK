@@ -34,6 +34,8 @@
  * macros), the trace lists as @traced_from and @traces_to, the names in
  * @funcname, @typename, @macroname and @calls without backticks; the
  * function declarations of a header are hidden by the prototypes commands.
+ * Modified by Kirill Brazhnikov, 2026-12-31: PIC_MASTER_BASE and
+ * PIC_SLAVE_BASE are moved to <bsp/bsp.h>.
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -41,31 +43,8 @@
 #ifndef POK_X86_PIC_H
 #define POK_X86_PIC_H
 #include <stdint.h>
-
-/**
- * @name 8259 PIC ports
- * The I/O ports of the two 8259 interrupt controllers (command
- * port; the data port is the next one).
- * @{
- */
-
-/**
- * @macroname PIC_MASTER_BASE
- *
- * @description
- * The command port of the master PIC (IRQs 0 to 7).
- */
-#define PIC_MASTER_BASE 0x20
-
-/**
- * @macroname PIC_SLAVE_BASE
- *
- * @description
- * The command port of the slave PIC (IRQs 8 to 15).
- */
-#define PIC_SLAVE_BASE 0xa0
-
-/** @} */
+/* The I/O ports of the two 8259 interrupt controllers. */
+#include <bsp/bsp.h>
 
 /**
  * @name 8259 PIC initialization

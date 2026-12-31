@@ -81,6 +81,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: the C17 spelling __asm__ of the
  * keyword asm; ja_inf_loop() is defined without _Noreturn, a promise that
  * nothing would check.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the port of ja_cpu_reset() is
+ * BOARD_RESET_PORT.
  */
 
 /**
@@ -392,8 +395,8 @@ void ja_inf_loop(void)
  *
  * @llr
  * - @llrid{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}: @p ja_cpu_reset() shall read the
- *   port @p{0x64} with @p inb() until bit 1 (@p{0x02}) of the byte read is 0,
- *   then write @p{0xFE} to the port @p{0x64} with @p outb() and call
+ *   port @p{BOARD_RESET_PORT} with @p inb() until bit 1 (@p{0x02}) of the byte
+ *   read is 0, then write @p{0xFE} to this port with @p outb() and call
  *   @p ja_inf_loop().
  *   @traced_from{HLRQ_ARCH_X86_64_JA_CPU_RESET_01}
  *
@@ -401,8 +404,8 @@ void ja_inf_loop(void)
  * 1. Set @p good to @p{0x02}. @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
  * 2. While @p{(good & 0x02U)} is not equal to @p{0U}:
  *    @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
- *    1. Set @p good to @p{inb(0x64)}.
- * 3. Use the macro @p{outb(0x64, 0xFE)}.
+ *    1. Set @p good to @p{inb(BOARD_RESET_PORT)}.
+ * 3. Use the macro @p{outb(BOARD_RESET_PORT, 0xFE)}.
  *    @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
  * 4. Call @p ja_inf_loop(). @llrref{LLRQ_ARCH_X86_64_JA_CPU_RESET_01}
  *
@@ -415,8 +418,8 @@ void ja_cpu_reset(void)
 {
     uint8_t good = 0x02;
     while ((good & 0x02U) != 0U) {
-        good = inb(0x64);
+        good = inb(BOARD_RESET_PORT);
     }
-    outb(0x64, 0xFE);
+    outb(BOARD_RESET_PORT, 0xFE);
     ja_inf_loop();
 }

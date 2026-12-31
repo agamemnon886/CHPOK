@@ -28,4 +28,8 @@
         <Memory_Block NameRef="RAM" UserAccess="READ_WRITE"/>
         <Memory_Block NameRef="Device" UserAccess="READ_ONLY"/>
     </Memory_Blocks>
+    <!-- config_test.py removes them for a processor without I/O ports. -->
+    <IO_Ports>
+        <Port_Range First="0x3c0" Last="0x3cf"/>
+    </IO_Ports>
 </Partition>
