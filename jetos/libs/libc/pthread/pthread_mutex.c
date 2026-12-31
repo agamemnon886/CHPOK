@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the clock of a time limit is an
+ * argument of __libc_wait().
  */
 
 /*
@@ -600,8 +603,8 @@ int pthread_mutex_init(pthread_mutex_t *mutex,
  * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}: If @p mutex passes these
  *   checks, has another owner, @p may_wait is true and @p{__libc_is_limit()}
  *   returns true for @p limit, @p lock_mutex() shall call @p{__libc_wait()}
- *   once with the address of its @p{__waiting} and @p limit, and return the
- *   result.
+ *   once with the address of its @p{__waiting}, @p{CLOCK_REALTIME} and
+ *   @p limit, and return the result.
  *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_02,
  *     HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_03,
  *     HLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_09}
@@ -650,7 +653,8 @@ int pthread_mutex_init(pthread_mutex_t *mutex,
  *     1. Set @p result to @p{EINVAL}.
  * 11. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_07}
  *     1. Call @p{__libc_wait()} with the arguments the address of
- *        @p{mutex->__waiting} and @p limit, and store the result in @p result.
+ *        @p{mutex->__waiting}, @p{CLOCK_REALTIME} and @p limit, and store the
+ *        result in @p result.
  * 12. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *     @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_08}
  * 13. Return @p result. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_LOCK_MUTEX_01},
@@ -694,7 +698,7 @@ static int lock_mutex(pthread_mutex_t *mutex, bool may_wait,
         result = EINVAL;
     } else {
         // The thread that unlocks the mutex makes this one its owner.
-        result = __libc_wait(&mutex->__waiting, limit);
+        result = __libc_wait(&mutex->__waiting, CLOCK_REALTIME, limit);
     }
     msection_leave(&__libc_thread_section);
 

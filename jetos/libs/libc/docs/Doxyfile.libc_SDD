@@ -75,6 +75,7 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/sched.h \
                          jetos/libs/include/semaphore.h \
                          jetos/libs/include/setjmp.h \
+                         jetos/libs/include/signal.h \
                          jetos/libs/include/stdio.h \
                          jetos/libs/include/stdlib.h \
                          jetos/libs/include/string.h \

@@ -25,7 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the policy of a thread, the length
- * of a time slice, what a thread waits for and owns, and the named semaphores.
+ * of a time slice, what a thread waits for and owns, the named semaphores, and
+ * the signals that a thread blocks and waits for.
  */
 
 /*
@@ -38,6 +39,9 @@
 	MISRA C:2025 Rule 21.10 deviation (this header): the length of a time
 	slice is a struct timespec of <time.h>, as sched_rr_get_interval() gives
 	it.
+
+	MISRA C:2025 Rule 21.5 deviation (this header): the signals of a thread
+	have the types of <signal.h>.
 */
 
 #ifndef LIBJET_POSIX_CONFIG_H
@@ -45,6 +49,7 @@
 
 #include <fenv.h>
 #include <semaphore.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
@@ -85,6 +90,10 @@ typedef struct {
     /** The mutexes with a priority ceiling that the thread owns, the last one
      * first. NULL if it has none. */
     pthread_mutex_t *ceilings;
+    sigset_t blocked; /**< The signals that it blocks. All, if it has ended. */
+    sigset_t awaited; /**< The signals for one of which it waits. */
+    /** Where the thread that sends such a signal stores it. */
+    siginfo_t *received;
 } __libc_thread_t;
 
 /**

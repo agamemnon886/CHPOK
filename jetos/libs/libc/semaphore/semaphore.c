@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the clock of a time limit is an
+ * argument of __libc_wait(), and the result of a function comes from
+ * __libc_result().
  */
 
 /*
@@ -144,8 +148,8 @@
  * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}: If @p{__state} of @p sem is
  *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true and
  *   @p{__libc_is_limit()} returns true for @p limit, @p lock_semaphore() shall
- *   call @p{__libc_wait()} once with the address of its @p{__waiting} and
- *   @p limit, and return the result.
+ *   call @p{__libc_wait()} once with the address of its @p{__waiting},
+ *   @p{CLOCK_REALTIME} and @p limit, and return the result.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02,
  *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03,
  *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07}
@@ -173,7 +177,8 @@
  *    1. Set @p error to @p{EINVAL}.
  * 7. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
  *    1. Call @p{__libc_wait()} with the arguments the address of
- *       @p{sem->__waiting} and @p limit, and store the result in @p error.
+ *       @p{sem->__waiting}, @p{CLOCK_REALTIME} and @p limit, and store the
+ *       result in @p error.
  * 8. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
  * 9. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01},
@@ -204,7 +209,7 @@ static int lock_semaphore(sem_t *sem, bool may_wait,
         error = EINVAL;
     } else {
         // The thread that unlocks the semaphore gives it to this one.
-        error = __libc_wait(&sem->__waiting, limit);
+        error = __libc_wait(&sem->__waiting, CLOCK_REALTIME, limit);
     }
     msection_leave(&__libc_thread_section);
 
@@ -277,17 +282,17 @@ static int lock_semaphore(sem_t *sem, bool may_wait,
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_INIT_02}: If @p value is greater than
  *   @p{SEM_VALUE_MAX}, @p sem_init() shall return the result of
- *   @p{__libc_semaphore_result()} for @p{EINVAL} and leave @p sem as it is.
+ *   @p{__libc_result()} for @p{EINVAL} and leave @p sem as it is.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_02}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_INIT_03}: If @p value is not greater than
  *   @p{SEM_VALUE_MAX} and @p pshared is not 0, @p sem_init() shall return the
- *   result of @p{__libc_semaphore_result()} for @p{ENOTSUP} and leave @p sem as
+ *   result of @p{__libc_result()} for @p{ENOTSUP} and leave @p sem as
  *   it is.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_03}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_INIT_04}: If @p value is not greater than
  *   @p{SEM_VALUE_MAX}, @p pshared is 0 and @p{__libc_is_waited_for()} returns
  *   true for this address, @p sem_init() shall return the result of
- *   @p{__libc_semaphore_result()} for @p{EBUSY} and leave @p sem as it is.
+ *   @p{__libc_result()} for @p{EBUSY} and leave @p sem as it is.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_04}
  *
  * @design
@@ -309,7 +314,7 @@ static int lock_semaphore(sem_t *sem, bool may_wait,
  *    3. Set @p{sem->__waiting} to @p{0U}.
  * 7. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
- * 8. Return @p{__libc_semaphore_result(error)}.
+ * 8. Return @p{__libc_result(error)}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01},
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_02},
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_03},
@@ -319,7 +324,7 @@ static int lock_semaphore(sem_t *sem, bool may_wait,
  * - msection_enter()
  * - `__libc_is_waited_for()`
  * - msection_leave()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 int sem_init(sem_t *sem, int pshared, unsigned int value)
 {
@@ -339,7 +344,7 @@ int sem_init(sem_t *sem, int pshared, unsigned int value)
     }
     msection_leave(&__libc_thread_section);
 
-    return __libc_semaphore_result(error);
+    return __libc_result(error);
 }
 
 /**
@@ -387,22 +392,22 @@ int sem_init(sem_t *sem, int pshared, unsigned int value)
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}: @p sem_wait() shall call
  *   @p lock_semaphore() once with @p sem, true and NULL, and return the result
- *   of @p{__libc_semaphore_result()} for its result.
+ *   of @p{__libc_result()} for its result.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_01,
  *     HLRQ_LIBC_SEMAPHORE_SEM_WAIT_02, HLRQ_LIBC_SEMAPHORE_SEM_WAIT_03,
  *     HLRQ_LIBC_SEMAPHORE_SEM_WAIT_04}
  *
  * @design
- * 1. Return @p{__libc_semaphore_result(lock_semaphore(sem, true, NULL))}.
+ * 1. Return @p{__libc_result(lock_semaphore(sem, true, NULL))}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
  *
  * @calls
  * - lock_semaphore()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 int sem_wait(sem_t *sem)
 {
-    return __libc_semaphore_result(lock_semaphore(sem, true, NULL));
+    return __libc_result(lock_semaphore(sem, true, NULL));
 }
 
 /**
@@ -445,21 +450,21 @@ int sem_wait(sem_t *sem)
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}: @p sem_trywait() shall call
  *   @p lock_semaphore() once with @p sem, false and NULL, and return the result
- *   of @p{__libc_semaphore_result()} for its result.
+ *   of @p{__libc_result()} for its result.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01,
  *     HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_02, HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_03}
  *
  * @design
- * 1. Return @p{__libc_semaphore_result(lock_semaphore(sem, false, NULL))}.
+ * 1. Return @p{__libc_result(lock_semaphore(sem, false, NULL))}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}
  *
  * @calls
  * - lock_semaphore()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 int sem_trywait(sem_t *sem)
 {
-    return __libc_semaphore_result(lock_semaphore(sem, false, NULL));
+    return __libc_result(lock_semaphore(sem, false, NULL));
 }
 
 /**
@@ -525,7 +530,7 @@ int sem_trywait(sem_t *sem)
  * @llr
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}: @p sem_timedwait() shall call
  *   @p lock_semaphore() once with @p sem, true and @p abstime, and return the
- *   result of @p{__libc_semaphore_result()} for its result.
+ *   result of @p{__libc_result()} for its result.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01,
  *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_02,
  *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_03,
@@ -534,16 +539,16 @@ int sem_trywait(sem_t *sem)
  *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_06}
  *
  * @design
- * 1. Return @p{__libc_semaphore_result(lock_semaphore(sem, true, abstime))}.
+ * 1. Return @p{__libc_result(lock_semaphore(sem, true, abstime))}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
  *
  * @calls
  * - lock_semaphore()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 int sem_timedwait(sem_t *sem, const struct timespec *abstime)
 {
-    return __libc_semaphore_result(lock_semaphore(sem, true, abstime));
+    return __libc_result(lock_semaphore(sem, true, abstime));
 }
 
 /**
@@ -611,12 +616,12 @@ int sem_timedwait(sem_t *sem, const struct timespec *abstime)
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_03}: If the result is
  *   @p{PTHREAD_ID_NONE} and @p{__value} of @p sem is not less than
  *   @p{SEM_VALUE_MAX}, @p sem_post() shall return the result of
- *   @p{__libc_semaphore_result()} for @p{EOVERFLOW} and leave @p{__value} as it
+ *   @p{__libc_result()} for @p{EOVERFLOW} and leave @p{__value} as it
  *   is.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_POST_03}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_04}: If @p{__state} of @p sem is not
  *   @p{SEMAPHORE_VALID}, @p sem_post() shall return the result of
- *   @p{__libc_semaphore_result()} for @p{EINVAL} and leave the object as it is.
+ *   @p{__libc_result()} for @p{EINVAL} and leave the object as it is.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_POST_04}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_05}: @p sem_post() shall do all this
  *   between one call of @p msection_enter() and one of @p msection_leave() with
@@ -643,7 +648,7 @@ int sem_timedwait(sem_t *sem, const struct timespec *abstime)
  *       1. Set @p error to @p{EOVERFLOW}.
  * 5. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_05}
- * 6. Return @p{__libc_semaphore_result(error)}.
+ * 6. Return @p{__libc_result(error)}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_01},
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_02},
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_03},
@@ -653,7 +658,7 @@ int sem_timedwait(sem_t *sem, const struct timespec *abstime)
  * - msection_enter()
  * - `__libc_wake_first()`
  * - msection_leave()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 int sem_post(sem_t *sem)
 {
@@ -673,7 +678,7 @@ int sem_post(sem_t *sem)
     }
     msection_leave(&__libc_thread_section);
 
-    return __libc_semaphore_result(error);
+    return __libc_result(error);
 }
 
 /**
@@ -720,7 +725,7 @@ int sem_post(sem_t *sem)
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
  * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}: If @p{__state} of @p sem is
  *   not @p{SEMAPHORE_VALID}, @p sem_getvalue() shall return the result of
- *   @p{__libc_semaphore_result()} for @p{EINVAL} and store nothing at @p sval.
+ *   @p{__libc_result()} for @p{EINVAL} and store nothing at @p sval.
  *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}
  *
  * @design
@@ -735,14 +740,14 @@ int sem_post(sem_t *sem)
  *    2. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
  * 4. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
- * 5. Return @p{__libc_semaphore_result(error)}.
+ * 5. Return @p{__libc_result(error)}.
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01},
  *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}
  *
  * @calls
  * - msection_enter()
  * - msection_leave()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 /*
 	MISRA C:2025 Rule 8.13 deviation: the standard gives this function its
@@ -759,5 +764,5 @@ int sem_getvalue(sem_t *sem, int *sval)
     }
     msection_leave(&__libc_thread_section);
 
-    return __libc_semaphore_result(error);
+    return __libc_result(error);
 }

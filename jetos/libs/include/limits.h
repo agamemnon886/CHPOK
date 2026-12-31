@@ -44,7 +44,7 @@
  * _POSIX_THREAD_THREADS_MAX.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: SEM_VALUE_MAX,
- * _POSIX_SEM_NSEMS_MAX and _POSIX_SEM_VALUE_MAX.
+ * _POSIX_SEM_NSEMS_MAX and _POSIX_SEM_VALUE_MAX; the limits of the signals.
  */
 
 /*
@@ -245,6 +245,15 @@
 #define NL_ARGMAX 32
 
 /**
+ * @macroname NSIG_MAX
+ *
+ * @description
+ * The numbers of all signals are less than this one, 64: a @p{sigset_t} has as
+ * many bits.
+ */
+#define NSIG_MAX 64
+
+/**
  * @macroname PTHREAD_STACK_MIN
  *
  * @description
@@ -254,12 +263,29 @@
 #define PTHREAD_STACK_MIN 4096
 
 /**
+ * @macroname RTSIG_MAX
+ *
+ * @description
+ * The number of realtime signals: 32, from @p{SIGRTMIN} to @p{SIGRTMAX}.
+ */
+#define RTSIG_MAX 32
+
+/**
  * @macroname SEM_VALUE_MAX
  *
  * @description
  * The largest value of a semaphore: sem_getvalue() gives it as an @p{int}.
  */
 #define SEM_VALUE_MAX INT_MAX
+
+/**
+ * @macroname SIGQUEUE_MAX
+ *
+ * @description
+ * How many signals of sigqueue() can wait in a partition until a thread takes
+ * them: 32, the least value that the standard allows.
+ */
+#define SIGQUEUE_MAX _POSIX_SIGQUEUE_MAX
 
 /**
  * @macroname SSIZE_MAX
@@ -298,6 +324,14 @@
 #define _POSIX_CLOCKRES_MIN 20000000
 
 /**
+ * @macroname _POSIX_RTSIG_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{RTSIG_MAX}: 8.
+ */
+#define _POSIX_RTSIG_MAX 8
+
+/**
  * @macroname _POSIX_SEM_NSEMS_MAX
  *
  * @description
@@ -314,6 +348,14 @@
  * The least value that the standard allows for @p{SEM_VALUE_MAX}: 32,767.
  */
 #define _POSIX_SEM_VALUE_MAX 32767
+
+/**
+ * @macroname _POSIX_SIGQUEUE_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{SIGQUEUE_MAX}: 32.
+ */
+#define _POSIX_SIGQUEUE_MAX 32
 
 /**
  * @macroname _POSIX_SSIZE_MAX

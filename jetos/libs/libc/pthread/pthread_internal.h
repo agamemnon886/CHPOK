@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: what the functions for the
- * scheduling share.
+ * scheduling share, how threads wait, and the result of a function with errno.
  */
 
 /*
@@ -39,6 +39,7 @@
 #ifndef LIBJET_PTHREAD_INTERNAL_H
 #define LIBJET_PTHREAD_INTERNAL_H
 
+#include <errno.h>
 #include <sched.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -175,9 +176,34 @@
  * @macroname PTHREAD_DECIMAL_BASE
  *
  * @description
- * The base of the numbers in the names of threads.
+ * The base of the numbers in the names of threads, and in the message of a
+ * signal that ends the partition.
  */
 #define PTHREAD_DECIMAL_BASE 10U
+
+/**
+ * @macroname PTHREAD_FAILED
+ *
+ * @description
+ * What a function that reports its error in errno returns after one.
+ */
+#define PTHREAD_FAILED (-1)
+
+/*
+	Makes the result of a function of an error number, or of 0 if there is
+	no error: stores the number in errno, and returns PTHREAD_FAILED or 0.
+*/
+static inline int __libc_result(int error)
+{
+    int result = 0;
+
+    if (error != 0) {
+        errno = error;
+        result = PTHREAD_FAILED;
+    }
+
+    return result;
+}
 
 // Whether the library has a scheduling policy.
 static inline bool __libc_is_policy(int policy)
@@ -231,13 +257,36 @@ void __libc_thread_update_priority(uint32_t id);
 bool __libc_is_waited_for(const unsigned int *waiting);
 
 /*
-	Lets the calling thread wait until __libc_wake_first() wakes it for the
-	same object, or until a time of CLOCK_REALTIME (NULL: without a limit).
-	waiting: the number of waiting threads that the object has. Returns 0,
-	ETIMEDOUT, or EDEADLK if the thread may not wait. In
-	__libc_thread_section, which the thread leaves while it waits.
+	Whether the waiting thread a gets an object before the thread b: the one
+	with the higher priority, and then the one that has waited longer. In
+	__libc_thread_section.
 */
-int __libc_wait(unsigned int *waiting, const struct timespec *limit);
+bool __libc_is_before(uint32_t a, uint32_t b);
+
+/*
+	Makes a time limit of an interval: the time of CLOCK_MONOTONIC after it.
+	Returns limit, or NULL if interval is NULL or too long for a time.
+*/
+const struct timespec *__libc_limit_after(const struct timespec *interval,
+                                          struct timespec *limit);
+
+/*
+	Lets the calling thread wait until another one wakes it for the same
+	object, or until a time of the clock clk_id, CLOCK_REALTIME or
+	CLOCK_MONOTONIC (NULL: without a limit). waiting: the number of waiting
+	threads that the object has. Returns 0, ETIMEDOUT, or EDEADLK if the
+	thread may not wait. In __libc_thread_section, which the thread leaves
+	while it waits.
+*/
+int __libc_wait(unsigned int *waiting, clockid_t clk_id,
+                const struct timespec *limit);
+
+/*
+	Wakes a thread that waits for an object. Returns whether it was woken:
+	not if its time limit has already ended the wait. In
+	__libc_thread_section.
+*/
+bool __libc_wake(unsigned int *waiting, uint32_t id);
 
 /*
 	Wakes the thread that is the first one to get an object: the one with

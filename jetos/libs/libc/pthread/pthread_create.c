@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: a thread has a scheduling policy,
- * and time slices with SCHED_RR.
+ * time slices with SCHED_RR, and signals that it blocks.
  */
 
 /*
@@ -33,14 +33,14 @@
 
 	A thread is a process of the partition, which the kernel creates and
 	schedules. The entry point of such a process has no argument, so
-	pthread_create() leaves the function of the thread and its argument in the
-	element of posix_config_threads that belongs to the process, and
+	pthread_create() leaves the function of the thread and its argument in
+	the element of posix_config_threads that belongs to the process, and
 	thread_entry(), where each thread starts, takes them from there.
 
 	The kernel wants a name for each process, and no two processes may have
-	the same one. "pthread 3.2" is the second thread that the thread with the
-	ID 3 has created. So no two threads can make the same name, although they
-	don't know of each other.
+	the same one. "pthread 3.2" is the second thread that the thread with
+	the ID 3 has created. So no two threads can make the same name, although
+	they don't know of each other.
 */
 
 /**
@@ -56,13 +56,15 @@
 #include <string.h>
 #include <core/syscall.h>
 #include <kernel_shared_data.h>
+#include <msection.h>
 #include <posix_config.h>
+#include "../signal/signal_internal.h"
 #include "pthread_internal.h"
 
 /*
 	MISRA C:2025 Rule 21.12 deviation (this file): a thread starts with the
-	floating-point environment of the one that creates it, so the library has
-	to read and set it.
+	floating-point environment of the one that creates it, so the library
+	has to read and set it.
 */
 
 /**
@@ -153,17 +155,22 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  * floating-point environment of the creating thread, calls the function of the
  * thread, and ends the thread when this function returns. It never returns.
  *
+ * A thread that has ended keeps its element of posix_config_threads. It blocks
+ * all signals, so that none is given to it.
+ *
  * @globals
  * @table
  * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
  *   partition: the ID of the current process}
  * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
  *   thread}
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
  * @endtable
  *
  * @locals
  * @table
- * @row{self, const __libc_thread_t *, What libc keeps for this thread}
+ * @row{self, __libc_thread_t *, What libc keeps for this thread}
  * @endtable
  *
  * @hlr
@@ -180,6 +187,11 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *   thread returns, @p thread_entry() shall end the thread.
  *   @traced_from{SRQ_LIBC_PTHREAD_007}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}: When the function of the
+ *   thread has returned, the thread shall count as one that blocks every
+ *   signal.
+ *   @traced_from{SRQ_LIBC_SIGNAL_022}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_01}: @p thread_entry() shall
@@ -193,6 +205,11 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *   @p thread_entry() shall call @p pok_thread_stop(), again each time it
  *   returns, ignoring its result, and never return.
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
+ * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}: After the function of the
+ *   thread, and before the thread ends, @p thread_entry() shall set @p blocked
+ *   of the element to @p{SIGNALS_ALL}, once, in the critical section
+ *   @p{__libc_thread_section}.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
  *
  * @design
  * 1. Set @p self to the address of
@@ -203,20 +220,31 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *    the result. @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_01}
  * 3. Call the function @p{self->start} with the argument @p{self->arg}, and
  *    discard the result. @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_02}
- * 4. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
+ * 4. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
+ * 5. Set @p{self->blocked} to @p{SIGNALS_ALL}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
+ * 6. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
+ * 7. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
  *    1. Call @p pok_thread_stop(), and discard the result.
  *
  * @calls
  * - fesetenv()
  * - `self->start()` (indirect)
+ * - msection_enter()
+ * - msection_leave()
  * - pok_thread_stop()
  */
 static void thread_entry(void)
 {
-    const __libc_thread_t *self = &posix_config_threads[kshd.current_thread_id];
+    __libc_thread_t *self = &posix_config_threads[kshd.current_thread_id];
 
     (void) fesetenv(&self->environment);
     (void) self->start(self->arg);
+    msection_enter(&__libc_thread_section);
+    self->blocked = SIGNALS_ALL;
+    msection_leave(&__libc_thread_section);
     for (;;) {
         // This ends the thread, so it doesn't return.
         (void) pok_thread_stop();
@@ -252,6 +280,8 @@ static void thread_entry(void)
  *   partition: the ID of the current process}
  * @row{posix_config_threads, __libc_thread_t[], What libc keeps for each
  *   thread}
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
  * @endtable
  *
  * @locals
@@ -328,6 +358,11 @@ static void thread_entry(void)
  *   have time slices.
  *   @traced_from{SRQ_LIBC_PTHREAD_024}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}: The thread that
+ *   @p pthread_create() creates shall block the signals that the calling thread
+ *   blocks.
+ *   @traced_from{SRQ_LIBC_PTHREAD_043}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_11}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_01}: If @p attr is NULL,
@@ -382,6 +417,11 @@ static void thread_entry(void)
  *   @p jet_thread_set_schedparam() once with the ID of the new process, the
  *   priority and 1, before it starts it.
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_09}
+ * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_11}: If
+ *   @p pok_thread_create() returns @p{EOK}, @p pthread_create() shall set
+ *   @p blocked of the element for the new process to that of the calling
+ *   thread, before its @p priority and before it starts the process.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}
  *
  * @design
  * 1. Set @p self to the address of
@@ -442,20 +482,29 @@ static void thread_entry(void)
  *           1. Set @p created to the address of @p{posix_config_threads[id]}.
  *           2. Set @p{created->start} to @p start_routine.
  *           3. Set @p{created->arg} to @p arg.
- *           4. Set @p{created->priority} to @p kernel_attr.priority.
- *           5. Set @p{created->policy} to @p{(uint8_t) used.__policy}.
- *           6. Call @p fegetenv() with the address of @p{created->environment},
+ *           4. Set @p{created->policy} to @p{(uint8_t) used.__policy}.
+ *           5. Call @p fegetenv() with the address of @p{created->environment},
  *              and discard the result.
- *           7. Increment @p{self->created}.
- *           8. Set @p{thread->__id} to @p id.
- *           9. If @p{used.__policy} is equal to @p{SCHED_RR}:
- *              @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}
- *              1. Call @p jet_thread_set_schedparam() with the arguments @p id,
- *                 @p kernel_attr.priority and @p{1U}, and discard the result.
- *           10. Call @p pok_thread_delayed_start() with the arguments @p id and
+ *           6. Increment @p{self->created}.
+ *           7. Call @p msection_enter() with the address of
+ *              @p{__libc_thread_section}.
+ *              @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_11}
+ *           8. Set @p{created->blocked} to @p{self->blocked}.
+ *              @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_11}
+ *           9. Set @p{created->priority} to @p kernel_attr.priority.
+ *           10. Call @p msection_leave() with the address of
+ *               @p{__libc_thread_section}.
+ *               @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_11}
+ *           11. Set @p{thread->__id} to @p id.
+ *           12. If @p{used.__policy} is equal to @p{SCHED_RR}:
+ *               @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10}
+ *               1. Call @p jet_thread_set_schedparam() with the arguments
+ *                  @p id, @p kernel_attr.priority and @p{1U}, and discard the
+ *                  result.
+ *           13. Call @p pok_thread_delayed_start() with the arguments @p id and
  *               the address of @p no_delay, and discard the result.
- *           11. Set @p result to @p 0.
- *           12. Leave the switch.
+ *           14. Set @p result to @p 0.
+ *           15. Leave the switch.
  *        2. Case @p{EAGAIN}, case @p{ENOMEM}:
  *           @llrref{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_07}
  *           1. Set @p result to @p{EAGAIN}.
@@ -475,6 +524,8 @@ static void thread_entry(void)
  * - put_number()
  * - pok_thread_create()
  * - fegetenv()
+ * - msection_enter()
+ * - msection_leave()
  * - lja_do_syscall()
  * - pok_thread_delayed_start()
  */
@@ -525,10 +576,14 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
             created = &posix_config_threads[id];
             created->start = start_routine;
             created->arg = arg;
-            created->priority = kernel_attr.priority;
             created->policy = (uint8_t) used.__policy;
             (void) fegetenv(&created->environment);
             self->created++;
+            // With a priority, it is a thread to which a signal can go.
+            msection_enter(&__libc_thread_section);
+            created->blocked = self->blocked;
+            created->priority = kernel_attr.priority;
+            msection_leave(&__libc_thread_section);
             // The new thread may run at once, so its ID is stored before.
             thread->__id = id;
             if (used.__policy == SCHED_RR) {

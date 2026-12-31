@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the signals of POSIX: two POSIX partitions. P1 tests the functions,
+    P2 what a signal does by default: it ends or stops the partition. See
+    tests/README, P1/src/main.c and P2/src/main.c.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <!-- P2 tells P1 before it stops: once, or it hasn't stopped. -->
+    <Connection_Table>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="END_OUT" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="END_IN" />
+            </Destination>
+        </Channel>
+    </Connection_Table>
+
+    <!-- A time-out can also end while P1 doesn't run. -->
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="40ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
+              PeriodicProcessingStart="true" />
+    </Schedule>
+</chpok-configuration>

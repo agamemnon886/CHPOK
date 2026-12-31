@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the result of a function comes
+ * from __libc_result().
  */
 
 /*
@@ -322,7 +325,7 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  *        @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03}
  * 14. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_08}
- * 15. Call @p{__libc_semaphore_result()} with the argument @p error, and
+ * 15. Call @p{__libc_result()} with the argument @p error, and
  *     discard the result. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_03},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_04},
  *     @llrref{LLRQ_LIBC_SEM_OPEN_SEM_OPEN_05},
@@ -338,7 +341,7 @@ static __libc_named_semaphore_t *find_semaphore(const char *name)
  * - find_semaphore()
  * - msection_enter()
  * - msection_leave()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 sem_t *sem_open(const char *name, int oflag, ...)
 {
@@ -379,7 +382,7 @@ sem_t *sem_open(const char *name, int oflag, ...)
         result = &named->semaphore;
     }
     msection_leave(&__libc_thread_section);
-    (void) __libc_semaphore_result(error);
+    (void) __libc_result(error);
 
     return result;
 }
@@ -447,7 +450,7 @@ sem_t *sem_open(const char *name, int oflag, ...)
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02}
  * - @llrid{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}: If @p sem is no such address, or
  *   @p opened of its element is 0, @p sem_close() shall return the result of
- *   @p{__libc_semaphore_result()} for @p{EINVAL} and change nothing.
+ *   @p{__libc_result()} for @p{EINVAL} and change nothing.
  *   @traced_from{HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
  *
  * @design
@@ -471,14 +474,14 @@ sem_t *sem_open(const char *name, int oflag, ...)
  *       3. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
  * 4. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01}
- * 5. Return @p{__libc_semaphore_result(error)}.
+ * 5. Return @p{__libc_result(error)}.
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01},
  *    @llrref{LLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03}
  *
  * @calls
  * - msection_enter()
  * - msection_leave()
- * - `__libc_semaphore_result()`
+ * - `__libc_result()`
  */
 int sem_close(sem_t *sem)
 {
@@ -498,5 +501,5 @@ int sem_close(sem_t *sem)
     }
     msection_leave(&__libc_thread_section);
 
-    return __libc_semaphore_result(error);
+    return __libc_result(error);
 }

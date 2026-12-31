@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: a comment: the profile has
+ * <signal.h> now.
  */
 
 /*
@@ -680,8 +683,7 @@ typedef __UINTMAX_TYPE__ uintmax_t;
  *
  * @description
  * The least value of an integer that is accessed as a whole even when an
- * interrupt comes, an @p{int} (the type @p{sig_atomic_t} of <signal.h>, which
- * the profile doesn't have).
+ * interrupt comes, an @p{int} (the type @p{sig_atomic_t} of <signal.h>).
  */
 #define SIG_ATOMIC_MIN (-SIG_ATOMIC_MAX - 1)
 

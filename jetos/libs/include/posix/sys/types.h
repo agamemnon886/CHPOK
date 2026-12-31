@@ -37,8 +37,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-30: the types of threads: pthread_t,
  * pthread_attr_t and pthread_once_t.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: pid_t, mode_t, and the types of
- * mutexes: pthread_mutex_t and pthread_mutexattr_t.
+ * Modified by Kirill Brazhnikov, 2026-12-31: pid_t, uid_t, mode_t, and the
+ * types of mutexes: pthread_mutex_t and pthread_mutexattr_t.
  */
 
 /*
@@ -116,6 +116,14 @@ typedef signed long long ssize_t;
  * The ID of a POSIX process.
  */
 typedef int pid_t;
+
+/**
+ * @typename uid_t
+ *
+ * @description
+ * The ID of a user.
+ */
+typedef unsigned int uid_t;
 
 /**
  * @typename mode_t

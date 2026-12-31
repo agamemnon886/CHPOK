@@ -23,14 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the result of a function is in
+ * pthread_internal.h, for the signals, too.
  */
 
 // What the files of the semaphores of libc share.
 
 #ifndef LIBC_SEMAPHORE_INTERNAL_H
 #define LIBC_SEMAPHORE_INTERNAL_H
-
-#include <errno.h>
 
 /**
  * @macroname SEMAPHORE_VALID
@@ -40,29 +41,5 @@
  * as a number, which an object that nobody has initialized hardly ever has.
  */
 #define SEMAPHORE_VALID 0x73656d61U
-
-/**
- * @macroname SEMAPHORE_FAILED
- *
- * @description
- * What the functions of the semaphores return after an error.
- */
-#define SEMAPHORE_FAILED (-1)
-
-/*
-	Makes the result of a function of an error number, or of 0 if there is
-	no error: stores the number in errno, and returns SEMAPHORE_FAILED or 0.
-*/
-static inline int __libc_semaphore_result(int error)
-{
-    int result = 0;
-
-    if (error != 0) {
-        errno = error;
-        result = SEMAPHORE_FAILED;
-    }
-
-    return result;
-}
 
 #endif /* LIBC_SEMAPHORE_INTERNAL_H */

@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: sched_rr_get_interval() takes the
+ * result of getpid().
  */
 
 // The functions of <sched.h> in libc.
@@ -35,13 +38,14 @@
 #include <errno.h>
 #include <sched.h>
 #include <time.h>
+#include <unistd.h>
 #include <core/syscall.h>
 #include <posix_config.h>
 #include "pthread_internal.h"
 
 /*
-	MISRA C:2025 Rule 21.10 deviation (this file): it stores a struct timespec
-	of <time.h>.
+	MISRA C:2025 Rule 21.10 deviation (this file): it stores a struct
+	timespec of <time.h>.
 */
 
 /**
@@ -195,7 +199,8 @@ int sched_get_priority_min(int policy)
  *
  * @params
  * @table
- * @row{pid, pid_t, [in] The process: 0, the calling one.}
+ * @row{pid, pid_t, [in] The process: 0 or the result of getpid(), the calling
+ *   one.}
  * @row{interval, struct timespec *, [out] Where the length is stored.}
  * @endtable
  *
@@ -213,49 +218,52 @@ int sched_get_priority_min(int policy)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}: If @p pid is 0,
- *   @p sched_rr_get_interval() shall store the length of a time slice of the
- *   partition at @p interval, in seconds and nanoseconds, and return 0.
+ * - @hlrid{HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}: If @p pid is 0 or the ID
+ *   of the calling process, @p sched_rr_get_interval() shall store the length
+ *   of a time slice of the partition at @p interval, in seconds and
+ *   nanoseconds, and return 0.
  *   @traced_from{SRQ_LIBC_PTHREAD_027}
  *   @traces_to{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}
- * - @hlrid{HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}: If @p pid is not 0,
- *   @p sched_rr_get_interval() shall set @p errno to @p{ESRCH} and return -1.
+ * - @hlrid{HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}: If @p pid is neither 0
+ *   nor the ID of the calling process, @p sched_rr_get_interval() shall set
+ *   @p errno to @p{ESRCH} and return -1.
  *   @traced_from{SRQ_LIBC_PTHREAD_027, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}: If @p pid is 0,
- *   @p sched_rr_get_interval() shall copy @p{posix_config_time_slice} to
- *   @p interval and return 0.
+ * - @llrid{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}: If @p pid is 0 or the
+ *   result of @p getpid(), @p sched_rr_get_interval() shall copy
+ *   @p{posix_config_time_slice} to @p interval and return 0.
  *   @traced_from{HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}
- * - @llrid{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}: If @p pid is not 0,
- *   @p sched_rr_get_interval() shall set @p errno to @p{ESRCH}, store nothing
- *   at @p interval and return -1.
+ * - @llrid{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}: If @p pid is neither 0
+ *   nor the result of @p getpid(), @p sched_rr_get_interval() shall set
+ *   @p errno to @p{ESRCH}, store nothing at @p interval and return -1.
  *   @traced_from{HLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}
  *
  * @design
  * 1. Set @p result to @p -1. @llrref{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}
- * 2. If @p pid is not equal to @p{0}:
- *    @llrref{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}
- *    1. Set @p errno to @p{ESRCH}.
- * 3. Otherwise: @llrref{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}
+ * 2. If @p pid is equal to @p 0 or to @p{getpid()}:
+ *    @llrref{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01}
  *    1. Set @p{*interval} to @p{posix_config_time_slice}.
  *    2. Set @p result to @p 0.
+ * 3. Otherwise: @llrref{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}
+ *    1. Set @p errno to @p{ESRCH}.
  * 4. Return @p result. @llrref{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_01},
  *    @llrref{LLRQ_LIBC_SCHED_SCHED_RR_GET_INTERVAL_02}
  *
  * @calls
+ * - getpid()
  * - `__errno_location()`
  */
 int sched_rr_get_interval(pid_t pid, struct timespec *interval)
 {
     int result = -1;
 
-    if (pid != 0) {
-        errno = ESRCH;
-    } else {
+    if ((pid == 0) || (pid == getpid())) {
         *interval = posix_config_time_slice;
         result = 0;
+    } else {
+        errno = ESRCH;
     }
 
     return result;

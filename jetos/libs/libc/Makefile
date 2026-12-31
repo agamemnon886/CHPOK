@@ -9,12 +9,13 @@
 # Modified by Kirill Brazhnikov, 2026-12-30: pthread/, the threads of a POSIX
 # partition.
 #
-# Modified by Kirill Brazhnikov, 2026-12-31: semaphore/, their semaphores.
+# Modified by Kirill Brazhnikov, 2026-12-31: semaphore/, their semaphores,
+# signal/, their signals, and unistd/, the ID of the process.
 
 LIBRARY := c
 CFLAGS := $(COMMON_CFLAGS) $(LIBS_CFLAGS)
 SOURCES = $(foreach d,stdio string stdlib ctype time errno locale assert \
-	pthread semaphore,$(sort $(wildcard $(d)/*.c))) \
+	pthread semaphore signal unistd,$(sort $(wildcard $(d)/*.c))) \
 	$(sort $(wildcard string/$(ARCH)/*.S)) setjmp/$(ARCH).S
 
 include ../../../misc/make/RULES

@@ -34,8 +34,8 @@
     <literal>&lt;sys/types.h&gt;</literal></title>
   <para>The requirements of this chapter follow XBD
     <literal>&lt;unistd.h&gt;</literal>, XBD
-    <literal>&lt;sys/types.h&gt;</literal> and XBD 2.1.5.1 (Subprofiling
-    Considerations).</para>
+    <literal>&lt;sys/types.h&gt;</literal>, XBD 2.1.5.1 (Subprofiling
+    Considerations) and XSH <literal>getpid()</literal>.</para>
 
   <section xml:id="SRQ_LIBC_UNISTD_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_UNISTD_001</phrase></title>
@@ -87,6 +87,7 @@
       <literal>clock_t</literal>, <literal>clockid_t</literal>,
       <literal>mode_t</literal>, a 32-bit unsigned integer for permissions,
       <literal>pid_t</literal>, a 32-bit signed integer that names a process,
+      <literal>uid_t</literal>, a 32-bit unsigned integer that names a user,
       <literal>pthread_attr_t</literal>, <literal>pthread_mutex_t</literal>,
       <literal>pthread_mutexattr_t</literal>, <literal>pthread_once_t</literal>,
       <literal>pthread_t</literal>,
@@ -133,6 +134,27 @@
       <para>Not applicable: met by the declarations of
         <literal>&lt;unistd.h&gt;</literal>, not implemented by a
         function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_005</phrase></title>
+    <para><literal>getpid()</literal> shall return the ID of the calling
+      process, which is the <literal>Identifier</literal> that the configuration
+      gives to the partition, plus 1.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para><literal>sigqueue()</literal> takes this ID. The configuration may
+        give the identifier 0 to a partition, which isn't the ID of a
+        process.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_GETPID_GETPID_01</para>
     </formalpara>
   </section>
 </chapter>

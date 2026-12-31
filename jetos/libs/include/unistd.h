@@ -30,16 +30,16 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_THREAD_PRIORITY_SCHEDULING.
+ * Modified by Kirill Brazhnikov, 2026-12-31: _POSIX_THREAD_PRIORITY_SCHEDULING
+ * and getpid().
  */
 
 /*
  * The <unistd.h> header of libc: the macros that tell which
  * version of POSIX.1 the library follows and that it provides a subprofile
- * of it, and the types of the header (jetos/libs/libc/docs, chapter "Profile").
- * It declares no function: those of the standard's <unistd.h> need services
- * of an operating system (files, processes, ...) that the profile doesn't
- * provide.
+ * of it, the types of the header, and getpid() (jetos/libs/libc/docs, chapter
+ * "Profile"). The other functions of the standard's <unistd.h> need services of
+ * an operating system (files, processes, ...) that the profile doesn't provide.
  *
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
  * the <unistd.h> header of JetOS's own C library (partitions are built
@@ -87,5 +87,9 @@
  * The option for the scheduling of threads is provided: 202405L.
  */
 #define _POSIX_THREAD_PRIORITY_SCHEDULING 202405L
+
+/** @prototypes */
+pid_t getpid(void);
+/** @endprototypes */
 
 #endif /* _LIBJET_UNISTD_H */

@@ -1017,7 +1017,8 @@
         HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02
         HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02
-        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02</para>
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_02</para>
     </formalpara>
   </section>
 
@@ -1042,13 +1043,15 @@
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05
-        HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_01
-        HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_02
         HLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_01
         HLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_02
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_01
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02
-        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_03</para>
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_03
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_BEFORE_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_BEFORE_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_02</para>
     </formalpara>
   </section>
 
@@ -1169,6 +1172,25 @@
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_LOCK_05
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TRYLOCK_04
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_043" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_043</phrase></title>
+    <para>A thread that <literal>pthread_create()</literal> creates shall block
+      the signals that the calling thread blocks.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>When the first thread of an application blocks a signal, all others
+        do it, too, without a time in which a new one doesn't.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_10</para>
     </formalpara>
   </section>
 </chapter>
