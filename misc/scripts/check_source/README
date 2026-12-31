@@ -7,6 +7,7 @@ check_source: checks of the C files
     trace.py        checks the requirements (SRQ, HLR, LLR) and the headers
                     of the functions; these files belong to it:
       doxyfiles.py          which files are in which document
+      face_matrix.py        checks the matrix of the FACE conformance
       function_headers.py   reads the HLRs, the LLRs and the design steps
       header_form.py        checks the fields and the tables of the headers
       srq_books.py          reads the SRQs

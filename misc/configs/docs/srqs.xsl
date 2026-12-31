@@ -58,6 +58,9 @@
 
   Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
   of the libraries.
+
+  Modified by Kirill Brazhnikov, 2026-12-31: the tables of the FACE matrix
+  (jetos/kernel/docs/FACE/matrix.xml).
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 version="1.0">
@@ -79,6 +82,21 @@
     <xsl:text>\usepackage{xcolor}&#10;</xsl:text>
     <xsl:text>\definecolor{jetossrq}{RGB}{139,0,0}&#10;</xsl:text>
     <xsl:text>\definecolor{jetoshlr}{RGB}{0,100,0}&#10;</xsl:text>
+    <!-- Brown, for a row of the FACE matrix that is partly met, and blue, for
+         a link to a page on the web. -->
+    <xsl:text>\definecolor{jetospartly}{RGB}{150,75,0}&#10;</xsl:text>
+    <xsl:text>\definecolor{jetoslink}{RGB}{0,0,180}&#10;</xsl:text>
+    <!-- Room between the lines of a table and its text. -->
+    <xsl:text>\usepackage{array}&#10;</xsl:text>
+    <xsl:text>\setlength{\extrarowheight}{3pt}&#10;</xsl:text>
+    <xsl:text>\usepackage{needspace}&#10;</xsl:text>
+    <!-- \jetosurl{address}{text}: a link that a browser opens. \href is the
+         same, but not for an address with file: a browser doesn't follow the
+         kind of link that it makes for a file. -->
+    <xsl:text>\makeatletter&#10;</xsl:text>
+    <xsl:text>\newcommand{\jetosurl}{\hyper@normalise\jetosurl@}&#10;</xsl:text>
+    <xsl:text>\newcommand{\jetosurl@}[2]{\hyper@linkurl{#2}{#1}}&#10;</xsl:text>
+    <xsl:text>\makeatother&#10;</xsl:text>
     <xsl:text>\begin{document}&#10;</xsl:text>
   </xsl:param>
   <!-- The Traces To field of a requirement: ragged right, its
@@ -137,6 +155,161 @@
       <xsl:text>}}}</xsl:text>
       <xsl:call-template name="jetos.hlrs">
         <xsl:with-param name="ids" select="substring-after($ids, ' ')"/>
+      </xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- The FACE matrix (jetos/kernel/docs/FACE/matrix.xml): the title of a
+       section is on the same page as the first rows of its table. \Needspace
+       begins a new page only if there is less room. \needspace isn't exact: it
+       can also do so when the table has begun, and then the header of the table
+       is there twice. -->
+  <xsl:template match="section[informaltable[@role='matrix']]">
+    <xsl:text>&#10;\Needspace{17\baselineskip}&#10;</xsl:text>
+    <xsl:apply-imports/>
+  </xsl:template>
+  <!-- The address of the FACE Technical Standard: FACE_STANDARD in
+       misc/make/docs.mk. -->
+  <xsl:param name="jetos.facestandard"/>
+  <!-- How many pages its PDF has in front of the page 1. -->
+  <xsl:variable name="jetos.facefront" select="22"/>
+  <!-- The list of its approved corrections, at the one with the number that
+       follows. -->
+  <xsl:variable name="jetos.facecorrections">
+    <xsl:text>https://ticketing.facesoftware.org/</xsl:text>
+    <xsl:text>face_published_approved_corrections.php</xsl:text>
+    <xsl:text>\#:~:text=PR/CR\%20</xsl:text>
+  </xsl:variable>
+  <!-- The title of the first column: a link to what the numbers mean. -->
+  <xsl:template match="informaltable[@role='matrix']//thead//link">
+    <xsl:value-of select="concat('\hyperlink{', @linkend,
+                                 '}{\textcolor{jetoslink}{', ., '}}')"/>
+  </xsl:template>
+  <!-- The numbers of a row, and behind them the page of the standard. -->
+  <xsl:template match="informaltable[@role='matrix']//tbody/row/
+                       entry[1]/text()">
+    <xsl:call-template name="jetos.rows">
+      <xsl:with-param name="words" select="concat(normalize-space(.), ' ')"/>
+      <xsl:with-param name="page"
+                      select="following-sibling::phrase[@role='page'][1]"/>
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="informaltable[@role='matrix']//phrase[@role='page']">
+    <xsl:text>{\footnotesize p.~</xsl:text>
+    <xsl:value-of select="."/>
+    <xsl:text>}</xsl:text>
+  </xsl:template>
+  <!-- $words (each followed by a space), of which each number of a row is a
+       link: to $page of the standard, or without a page to the approved
+       correction that the number names (AC748A: 748). -->
+  <xsl:template name="jetos.rows">
+    <xsl:param name="words"/>
+    <xsl:param name="page"/>
+    <xsl:variable name="word" select="substring-before($words, ' ')"/>
+    <xsl:variable name="rest" select="substring-after($words, ' ')"/>
+    <xsl:variable name="number" select="translate($word, ',', '')"/>
+    <xsl:if test="$number != ''">
+      <xsl:text>\jetosurl{</xsl:text>
+      <xsl:choose>
+        <xsl:when test="starts-with($number, 'AC')">
+          <xsl:value-of select="$jetos.facecorrections"/>
+          <xsl:value-of select="translate($number,
+                                'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '')"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="concat($jetos.facestandard, '\#page=',
+                                       $page + $jetos.facefront)"/>
+        </xsl:otherwise>
+      </xsl:choose>
+      <xsl:value-of select="concat('}{\textcolor{jetoslink}{', $number, '}}')"/>
+    </xsl:if>
+    <xsl:if test="contains($word, ',')">
+      <xsl:text>,</xsl:text>
+    </xsl:if>
+    <xsl:text> </xsl:text>
+    <xsl:if test="$rest != ''">
+      <xsl:call-template name="jetos.rows">
+        <xsl:with-param name="words" select="$rest"/>
+        <xsl:with-param name="page" select="$page"/>
+      </xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- The paragraphs that show that a row is met, each with its name in
+       front. -->
+  <xsl:template match="informaltable[@role='matrix']//para[@role='srqs']">
+    <xsl:text>&#10;&#10;\textbf{Requirements:} </xsl:text>
+    <xsl:call-template name="jetos.srqs">
+      <xsl:with-param name="ids" select="concat(normalize-space(.), ' ')"/>
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="informaltable[@role='matrix']//para[@role='config']">
+    <xsl:text>&#10;&#10;\textbf{Configuration:} </xsl:text>
+    <xsl:apply-templates/>
+  </xsl:template>
+  <xsl:template match="informaltable[@role='matrix']//para[@role='tests']">
+    <xsl:text>&#10;&#10;\textbf{Tests:} </xsl:text>
+    <xsl:call-template name="jetos.names">
+      <xsl:with-param name="names" select="concat(normalize-space(.), ' ')"/>
+    </xsl:call-template>
+  </xsl:template>
+  <xsl:template match="informaltable[@role='matrix']//para[@role='suite']">
+    <xsl:text>&#10;&#10;\textbf{FACE suite:} </xsl:text>
+    <xsl:apply-templates/>
+  </xsl:template>
+  <xsl:template match="informaltable[@role='matrix']//para[@role='documents']">
+    <xsl:text>&#10;&#10;\textbf{Documents:} </xsl:text>
+    <xsl:apply-templates/>
+  </xsl:template>
+  <!-- The state of a row: green, brown or red. -->
+  <xsl:template match="informaltable[@role='matrix']//entry/text()[
+                       normalize-space(.) = 'met']">
+    <xsl:text>\textcolor{jetoshlr}{met}</xsl:text>
+  </xsl:template>
+  <xsl:template match="informaltable[@role='matrix']//entry/text()[
+                       normalize-space(.) = 'partly']">
+    <xsl:text>\textcolor{jetospartly}{partly}</xsl:text>
+  </xsl:template>
+  <xsl:template match="informaltable[@role='matrix']//entry/text()[
+                       normalize-space(.) = 'open']">
+    <xsl:text>\textcolor{jetossrq}{\textbf{open}}</xsl:text>
+  </xsl:template>
+  <!-- The SRQs of $ids (each followed by a space): dark red, separated by
+       commas, each a link to the requirement in its book, next to this
+       document in build/docs/. -->
+  <xsl:template name="jetos.srqs">
+    <xsl:param name="ids"/>
+    <xsl:variable name="id" select="substring-before($ids, ' ')"/>
+    <xsl:variable name="rest" select="substring-after($ids, ' ')"/>
+    <xsl:variable name="book">
+      <xsl:choose>
+        <xsl:when test="starts-with($id, 'SRQ_LIBC_')">Libc_SRQs</xsl:when>
+        <xsl:when test="starts-with($id, 'SRQ_LIBM_')">Libm_SRQs</xsl:when>
+        <xsl:otherwise>JetOS_SRQs</xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:value-of select="concat('\href{', $book, '.pdf\#', $id, '}')"/>
+    <xsl:text>{\textcolor{jetossrq}{</xsl:text>
+    <xsl:call-template name="jetos.underscores">
+      <xsl:with-param name="s" select="$id"/>
+    </xsl:call-template>
+    <xsl:text>}}</xsl:text>
+    <xsl:if test="$rest != ''">
+      <xsl:text>, </xsl:text>
+      <xsl:call-template name="jetos.srqs">
+        <xsl:with-param name="ids" select="$rest"/>
+      </xsl:call-template>
+    </xsl:if>
+  </xsl:template>
+  <!-- The names of $names (each followed by a space), separated by commas. -->
+  <xsl:template name="jetos.names">
+    <xsl:param name="names"/>
+    <xsl:variable name="rest" select="substring-after($names, ' ')"/>
+    <xsl:text>\texttt{</xsl:text>
+    <xsl:value-of select="substring-before($names, ' ')"/>
+    <xsl:text>}</xsl:text>
+    <xsl:if test="$rest != ''">
+      <xsl:text>, </xsl:text>
+      <xsl:call-template name="jetos.names">
+        <xsl:with-param name="names" select="$rest"/>
       </xsl:call-template>
     </xsl:if>
   </xsl:template>

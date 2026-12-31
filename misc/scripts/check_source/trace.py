@@ -42,7 +42,8 @@
 #   4. check_traces() compares the SRQs with the HLRs
 #   5. header_form.py checks the form of the headers, and doxyfiles.py that no
 #      file is missing in the documents
-#   6. write_result() writes build/docs/trace/trace.txt
+#   6. face_matrix.py checks the FACE matrix
+#   7. write_result() writes build/docs/trace/trace.txt
 #
 # With the option --hlrdocs, it only makes a list of the HLRs for the links of a
 # book: write_hlr_list().
@@ -57,6 +58,8 @@
 # Doxyfiles say which files are in which document, and a file of the code that
 # is in none or in two is an error; written anew in simple steps with comments,
 # for readers who know C better than Python, in five files.
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: the FACE matrix.
 
 import os
 import sys
@@ -69,6 +72,7 @@ sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = sys.pycache_prefix is None
 
 from check_source import doxyfiles
+from check_source import face_matrix
 from check_source import function_headers
 from check_source import header_form
 from check_source import srq_books
@@ -84,6 +88,7 @@ Usage: python3 misc/scripts/check_source/trace.py --check [--no-strict]
 Checks the traceability SRQ - HLR - LLR of the requirements in the books (in the
 directories docs) and in the headers of the functions, see "Requirements
 traceability" in README.md, and that the Doxyfiles name every file of the code.
+Checks the FACE matrix, too ("FACE conformance" in README.md).
 The exit status is 1 if it finds an error.
 
 Options:
@@ -246,7 +251,8 @@ def write_lines(path, lines):
 #
 #   output    the directory of trace.txt
 #   shown     the name of this directory for the user
-def write_result(output, shown, srqs, headers, coverage, errors):
+#   face      the lines about the FACE matrix
+def write_result(output, shown, srqs, headers, coverage, face, errors):
     hlrs = 0
     llrs = 0
     for header in headers:
@@ -264,8 +270,9 @@ def write_result(output, shown, srqs, headers, coverage, errors):
         % len(coverage.not_compiled),
         'Design steps: %d, linked to LLRs: %d'
         % (coverage.steps, coverage.linked_steps),
-        'Errors: %d' % len(errors),
     ]
+    lines.extend(face)
+    lines.append('Errors: %d' % len(errors))
     lines.extend(errors)
     print('==== Traceability (%s)' % os.path.join(shown, 'trace.txt'))
     print('\n'.join(lines))
@@ -373,8 +380,10 @@ def main(words):
     errors.extend(header_form.check_rows(documents))
     errors.extend(header_form.check_fields(documents))
     errors.extend(doxyfiles.check_documents(documents))
+    rows = face_matrix.check(srqs, errors)
     coverage = read_coverage(srqs, headers)
-    write_result(output, shown, srqs, headers, coverage, errors)
+    write_result(output, shown, srqs, headers, coverage,
+                 face_matrix.summary(rows), errors)
 
     if len(errors) > 0:
         return 1

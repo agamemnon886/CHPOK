@@ -1412,7 +1412,8 @@ partitions (`jetos/syspart`) are not covered by these documents.
 
     make docs                    # these documents, then the function
                                  # documentation
-    make docs-srqs               # the requirements documents only
+    make docs-srqs               # only the requirements documents and the FACE
+                                 # conformance
     make docs-JetOS_SRQs         # one of them
     make docs-trace              # the traceability check only
 
@@ -1626,6 +1627,42 @@ functions outside the requirements (`None.`, not compiled) and the SRQs
 without HLRs to `build/docs/trace/trace.txt`.
 `make docs-trace TRACE_STRICT=0` (the option `--no-strict` of `trace.py`) only
 reports the last two (for work in progress).
+
+## FACE conformance
+
+The FACE Technical Standard 3.2 says what an operating system has to give to
+portable software of an aircraft. JetOS is to meet it for two profiles, the
+Security Profile and the Safety Base Sub-profile. It has no FACE certificate.
+
+The book `jetos/kernel/docs/FACE_Conformance.xml`, with its chapters in `FACE/`,
+shows how far JetOS is. The official Conformance Verification Matrix (3.2c) has
+166 rows for an operating system. For each one, the book gives the state (met,
+partly, open) for both profiles, and what shows it: requirements, tests,
+elements of `config.xml`.
+
+    make docs-FACE_Conformance   # build/docs/FACE_Conformance.pdf
+    make docs-trace              # check the matrix, and count its rows
+
+The numbers of the rows, such as F-22, come from the official matrix: it cuts
+chapter 4 of the standard (F) and its approved corrections (AC) into rows, and
+numbers them in the order of the text. In the PDF, a number with F is a link to
+its page of the standard, and one with AC a link to the list of the corrections.
+The PDF of the standard needs a login, so the link opens the web page from which
+it can be downloaded. With the address of a copy, a browser opens the copy at
+the page:
+
+    make docs-FACE_Conformance \
+        FACE_STANDARD=file://$HOME/FACE_Technical_Standard_Edition_3.2.pdf
+
+A change that meets another row, or that changes what shows a row, also changes
+`FACE/matrix.xml`. `make docs-trace` reports an error if a row is missing or is
+there twice, if it has no page of the standard, if nothing shows that a row is
+met, and if a requirement or a test that a row names doesn't exist
+(`misc/scripts/check_source/face_matrix.py`).
+
+The standard, the official matrix and the FACE Conformance Test Suite belong to
+The Open Group: no text and no file of them goes into the repository. The book
+has the numbers of the rows, and says in our own words what they are about.
 
 ## Function documentation
 

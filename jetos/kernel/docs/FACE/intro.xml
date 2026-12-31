@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  FACE Conformance of JetOS, chapter "Introduction": the purpose of the
+  document, the product, the editions, the evidence, the numbers of the rows,
+  and how to read the matrix.
+-->
+<chapter xmlns="http://docbook.org/ns/docbook"
+         xmlns:xlink="http://www.w3.org/1999/xlink" version="5.0"
+         xml:id="face-intro">
+  <title>Introduction</title>
+
+  <section xml:id="face-purpose">
+    <title>Purpose</title>
+    <para>The FACE Technical Standard says, among other things, what an
+    operating system has to give to the software of an aircraft. This document
+    shows how far JetOS meets it. It prepares a certification: JetOS has no
+    FACE certificate, and this document doesn't claim one.</para>
+    <para>The FACE Consortium has put the requirements of the standard into a
+    table, the Conformance Verification Matrix. The supplier of a product says
+    for each row of it where the documents of the product show that the
+    requirement is met. <xref linkend="face-matrix"/> does this for
+    JetOS.</para>
+    <para>FACE is a registered trademark of The Open Group.</para>
+  </section>
+
+  <section xml:id="face-product">
+    <title>The product</title>
+    <para>JetOS is one Unit of Conformance, all of it in the Operating System
+    Segment. It consists of:</para>
+    <itemizedlist>
+      <listitem>
+        <para>the kernel (<filename>jetos/kernel</filename>) with its CPU
+        support packages (<filename>jetos/csps</filename>) and its board support
+        packages (<filename>jetos/bsps</filename>);</para>
+      </listitem>
+      <listitem>
+        <para>the libraries of the partitions
+        (<filename>jetos/libs</filename>): the services of ARINC 653, the C
+        library, the mathematical library, and the entry of a
+        partition;</para>
+      </listitem>
+      <listitem>
+        <para>the scripts and the schema with which the build turns the
+        configuration of a module, its files
+        <filename>config.xml</filename>, into code
+        (<filename>misc/scripts/generate</filename>).</para>
+      </listitem>
+    </itemizedlist>
+    <para>The system partitions (<filename>jetos/syspart</filename>), the
+    examples, the tests, the benchmarks and the hypervisor are not part of
+    it.</para>
+    <para>It has two variants, the boards <literal>x86_64-qemu</literal> and
+    <literal>arm64-qemu</literal>. The matrix says where they differ.</para>
+    <para>The product is meant for two profiles: the Security Profile and the
+    Safety Base Sub-profile. It doesn't claim the Safety Extended Sub-profile
+    and the General Purpose Profile.</para>
+  </section>
+
+  <section xml:id="face-editions">
+    <title>Editions</title>
+    <itemizedlist>
+      <listitem>
+        <para>FACE Technical Standard, Edition 3.2 (C232):
+        <link xlink:href="https://publications.opengroup.org/c232"/>;</para>
+      </listitem>
+      <listitem>
+        <para>Conformance Verification Matrix 3.2c, June 2026 (X266):
+        <link xlink:href="https://publications.opengroup.org/x266"/>;</para>
+      </listitem>
+      <listitem>
+        <para>FACE Conformance Test Suite 3.2.3:
+        <link xlink:href="https://www.opengroup.org/face/conformance-testsuites"
+        />;</para>
+      </listitem>
+      <listitem>
+        <para>FACE Conformance Certification Guide 2.0 (G223):
+        <link xlink:href="https://publications.opengroup.org/g223"/>.</para>
+      </listitem>
+    </itemizedlist>
+    <para>They are free, but The Open Group gives them only to a reader with an
+    account.</para>
+  </section>
+
+  <section xml:id="face-evidence">
+    <title>Evidence</title>
+    <para>What the matrix refers to is in the repository, or is built from it.
+    The documents are in <filename>build/docs</filename> after
+    <literal>make docs</literal>:</para>
+    <itemizedlist>
+      <listitem>
+        <para>the system requirements:
+        <filename>JetOS_SRQs.pdf</filename>,
+        <filename>Libc_SRQs.pdf</filename> and
+        <filename>Libm_SRQs.pdf</filename>. Each one lists the high level
+        requirements that are traced from it;</para>
+      </listitem>
+      <listitem>
+        <para>the high level requirements of each function: the Software
+        Requirements Documents, such as
+        <filename>kernel_SRD.pdf</filename>;</para>
+      </listitem>
+      <listitem>
+        <para>the low level requirements and the design of each function: the
+        Software Design Documents, such as
+        <filename>kernel_SDD.pdf</filename>.</para>
+      </listitem>
+    </itemizedlist>
+    <para>The tests are in <filename>tests</filename>.
+    <filename>tests/README</filename> says what each one checks.
+    <literal>make run</literal> runs them and prints the result of each check,
+    for the other board with <literal>BSP=arm64-qemu</literal>;
+    <literal>make config-test</literal> runs <filename>tests/config</filename>.
+    <literal>make coverage</literal> measures which code they run.</para>
+    <para>The FACE Conformance Test Suite compiles and links its tests with the
+    headers and the libraries of JetOS; it doesn't run them. It isn't part of
+    the repository. Its numbers here are the same for both boards. They come
+    from a run without its user interface: they are no test for the
+    record.</para>
+  </section>
+
+  <section xml:id="face-rows">
+    <title>The numbers of the rows</title>
+    <para>The column <quote>Row</quote> of the tables has numbers such as F-22
+    and F-33. They come from the official matrix, and everybody who takes part
+    in a certification uses them.</para>
+    <para>The official matrix has the text of chapter 4 of the standard, which
+    has the requirements, cut into pieces: each heading, each paragraph and each
+    item of a list is a row. The rows are numbered in the order of the text. So
+    F-22 is one sentence of the standard, on its page 24: which interfaces an
+    operating system has for the Security Profile. F-33 is another one on the
+    same page: time partitioning for that profile. Only the rows that are
+    requirements for an operating system are in this document, so there are gaps
+    between the numbers.</para>
+    <para>The letters say where the text comes from:</para>
+    <variablelist>
+      <varlistentry>
+        <term>F</term>
+        <listitem>
+          <para>the FACE Technical Standard, Edition 3.2;</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>AC</term>
+        <listitem>
+          <para>an approved correction, with which The Open Group has changed
+          the standard after its publication. AC748A is the first row of the
+          correction 748, which has added logging (29 April 2024);</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>U</term>
+        <listitem>
+          <para>the Open UDDL Standard, a language for data models. None of its
+          rows is about an operating system.</para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+    <para>A new version of the matrix for the same edition of the standard adds
+    rows, but it keeps the numbers of those that are there.</para>
+    <para>Behind the numbers is the page of the standard where the text begins,
+    as it is printed there. Each number is a link to this page. The PDF of the
+    standard needs a login, so the link opens the web page from which it can be
+    downloaded. For links that open a copy of the PDF at the page, build this
+    document with the address of the copy. A browser opens them at the page;
+    another program may begin with the first one:</para>
+    <programlisting>make docs-FACE_Conformance \
+    FACE_STANDARD=file:///&lt;directory&gt;/&lt;file&gt;.pdf</programlisting>
+    <para>The text of the corrections isn't in that PDF. A number with AC is a
+    link to the list of all approved corrections, which needs no login. A
+    browser may show the beginning of the list instead of the
+    correction.</para>
+  </section>
+
+  <section xml:id="face-reading">
+    <title>How to read the matrix</title>
+    <para>The matrix has all 166 rows for the Operating System Segment, in the
+    order of the official one, by the sections of the standard. A row has its
+    number (see <xref linkend="face-rows"/>), and says in our words what it is
+    about: the text of the official matrix isn't repeated here. The state for
+    each of the two profiles is one of these:</para>
+    <variablelist>
+      <varlistentry>
+        <term>met</term>
+        <listitem>
+          <para>JetOS meets the requirement, and the row says what shows
+          it;</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>partly</term>
+        <listitem>
+          <para>JetOS meets a part of it, and the row says what is
+          missing;</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>open</term>
+        <listitem>
+          <para>JetOS doesn't meet it yet;</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>-</term>
+        <listitem>
+          <para>the row is for another profile, or for something that the
+          standard leaves to the product and that JetOS doesn't provide.</para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+    <para><literal>make docs-trace</literal> checks that each row is there once,
+    that it has its page, and that the requirements and the tests in it exist.
+    It also counts the rows by their states.</para>
+  </section>
+</chapter>

@@ -1,0 +1,1352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  FACE Conformance of JetOS, chapter "Matrix": the rows of the Conformance
+  Verification Matrix for the Operating System Segment, with what shows that
+  JetOS meets them. None of the text of the matrix is here: a row has its
+  number and our own words.
+
+  Each row of a table has the numbers of its rows of the matrix, the state for
+  the Security Profile and for the Safety Base Sub-profile (met, partly, open,
+  or - if it doesn't apply), and paragraphs.
+
+  Behind the numbers is the page of the standard where their text begins, as it
+  is printed there: <phrase role="page">24</phrase>. It is for all numbers since
+  the page before it. The style sheet makes a link to this page from each
+  number. A number with AC has no page: it comes from an approved correction.
+
+  The attribute role of a paragraph says what it has:
+
+    srqs        requirements, separated by spaces: links to them
+    config      elements and attributes of config.xml
+    tests       directories of tests, separated by spaces
+    suite       groups of tests of the FACE Conformance Test Suite
+    documents   places in other documents
+
+  make docs-trace checks the tables (misc/scripts/check_source/face_matrix.py).
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="face-matrix">
+  <title>Matrix</title>
+  <para>The column <quote>Row</quote> has the numbers of the rows in the
+  official matrix, and the page of the standard with their text. A click on a
+  number opens the standard: <xref linkend="face-rows"/> explains both.</para>
+
+  <section xml:id="face-4-1-1">
+    <title>Operating system segment (4.1.1)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-22 <phrase role="page">24</phrase></entry>
+            <entry>partly</entry>
+            <entry>-</entry>
+            <entry>
+              <para>The two environments of the profile: each partition is an
+              ARINC 653 partition or a POSIX partition. The first one is
+              complete, the second one isn't: see
+              <xref linkend="face-4-2-1-3"/>.</para>
+              <para role="srqs">SRQ_JET_PART_020</para>
+              <para role="config"><literal>Environment</literal> of
+              <literal>&lt;Definition&gt;</literal></para>
+              <para role="tests">tests/apex tests/threads</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-23 <phrase role="page">24</phrase></entry>
+            <entry>-</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>As F-22: see <xref linkend="face-4-2-1-4"/>.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-24, F-26 <phrase role="page">24</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the General Purpose Profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-28 <phrase role="page">24</phrase></entry>
+            <entry>-</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Space partitioning. Each partition has a memory space of its
+              own, which the memory management unit enforces, and runs in the
+              unprivileged mode of the processor. An access to other memory is
+              an error of the partition, and the kernel checks each address that
+              a partition gives it. On x86_64, a partition may use only the I/O
+              ports that the configuration gives it. A device with DMA can reach
+              all of the memory, so the configuration decides which partition is
+              trusted with one.</para>
+              <para role="srqs">SRQ_JET_MEM_001 SRQ_JET_MEM_002 SRQ_JET_MEM_003
+              SRQ_JET_MEM_004 SRQ_JET_MEM_006 SRQ_JET_MEM_012 SRQ_JET_MEM_013
+              SRQ_JET_MEM_015 SRQ_JET_MEM_016 SRQ_JET_MEM_017
+              SRQ_JET_MEM_026</para>
+              <para role="tests">tests/isolation tests/memblocks tests/msections
+              tests/ports</para>
+              <para role="documents"><filename>space.c</filename> in
+              <filename>csp_x86_64_SDD.pdf</filename> and in
+              <filename>csp_arm64_SDD.pdf</filename></para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-30 <phrase role="page">24</phrase></entry>
+            <entry>-</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Time partitioning. The configuration fixes the schedule. A
+              slot ends in time whatever its partition does, also in the middle
+              of a call of the kernel. A partition can't disable the interrupts
+              of the processor or change the timer.</para>
+              <para role="srqs">SRQ_JET_INT_008 SRQ_JET_SCHED_001
+              SRQ_JET_SCHED_002 SRQ_JET_SCHED_003 SRQ_JET_SCHED_004
+              SRQ_JET_SYS_006 SRQ_JET_TIME_004</para>
+              <para role="tests">tests/isolation tests/timing</para>
+              <para role="documents"><filename>sched.c</filename> in
+              <filename>kernel_SDD.pdf</filename></para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-32 <phrase role="page">24</phrase></entry>
+            <entry>met</entry>
+            <entry>-</entry>
+            <entry>
+              <para>As F-28.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-33 <phrase role="page">24</phrase></entry>
+            <entry>met</entry>
+            <entry>-</entry>
+            <entry>
+              <para>As F-30.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-34 <phrase role="page">25</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Preemptive scheduling by priority in a time window. A window
+              belongs to one partition, whose processes or threads share it: the
+              one with the highest priority runs, and among those of one
+              priority the one that is ready longest. See
+              <xref linkend="face-questions"/>.</para>
+              <para role="srqs">SRQ_JET_SCHED_002 SRQ_JET_THR_004
+              SRQ_JET_THR_005 SRQ_JET_THR_026</para>
+              <para role="tests">tests/mutex tests/threads</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-38 <phrase role="page">25</phrase></entry>
+            <entry>partly</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>See <xref linkend="face-4-1-3-2"/>.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-39 <phrase role="page">25</phrase></entry>
+            <entry>met</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>The run-times of programming languages: JetOS has that of C,
+              see <xref linkend="face-4-2-3"/>.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-40 <phrase role="page">25</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no component framework.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-41 <phrase role="page">25</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no Configuration Services Interface.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>AC748A</entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no logging services.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-1-1-1">
+    <title>Configuration (4.1.1.1)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-45, F-50 <phrase role="page">25</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the General Purpose Profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-47 <phrase role="page">25</phrase></entry>
+            <entry>-</entry>
+            <entry>open</entry>
+            <entry>
+              <para>The data types that ARINC 653 defines for a configuration,
+              as an XML schema. The <filename>config.xml</filename> of JetOS has
+              the same contents (partitions, memory, schedule, ports, channels,
+              health monitoring), but a schema of its own,
+              <filename>misc/scripts/generate/config.xsd</filename>. See
+              <xref linkend="face-questions"/>.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-48 <phrase role="page">25</phrase></entry>
+            <entry>open</entry>
+            <entry>-</entry>
+            <entry>
+              <para>As F-47.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-52 <phrase role="page">25</phrase></entry>
+            <entry>-</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The configuration of the health monitor: one table says
+              whether the module or the partition handles an error, a second one
+              what the module does then, and a table of each partition what the
+              partition does.</para>
+              <para role="srqs">SRQ_JET_CFG_006 SRQ_JET_CFG_012 SRQ_JET_HM_002
+              SRQ_JET_HM_003 SRQ_JET_HM_004</para>
+              <para role="config"><literal>&lt;System_HM_Table&gt;</literal>,
+              <literal>&lt;Module_HM_Table&gt;</literal>,
+              <literal>&lt;HM_Table&gt;</literal></para>
+              <para role="tests">tests/apex tests/config</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-53 <phrase role="page">25</phrase></entry>
+            <entry>met</entry>
+            <entry>-</entry>
+            <entry>
+              <para>As F-52.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-54 <phrase role="page">25</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The configuration of memory and of the access to it: the
+              memory of each partition, and memory blocks with a name, a size
+              and an address, which a partition may read, or read and write, or
+              not access at all.</para>
+              <para role="srqs">SRQ_JET_CFG_003 SRQ_JET_CFG_005 SRQ_JET_CFG_015
+              SRQ_JET_CFG_016 SRQ_JET_CFG_019 SRQ_JET_MEM_004 SRQ_JET_MEM_005
+              SRQ_JET_MEM_014</para>
+              <para role="config"><literal>&lt;Memory&gt;</literal>,
+              <literal>&lt;Memory_Blocks&gt;</literal>,
+              <literal>UserAccess</literal> of
+              <literal>&lt;Memory_Block&gt;</literal></para>
+              <para role="tests">tests/config tests/memblocks</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-55 <phrase role="page">26</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The configuration of the access to devices. The registers of
+              a device are a memory block or, on x86_64, I/O ports. Only the
+              partitions have them that name them, and no partition gets an I/O
+              port of the kernel.</para>
+              <para role="srqs">SRQ_JET_CFG_026 SRQ_JET_CFG_027 SRQ_JET_MEM_004
+              SRQ_JET_MEM_021 SRQ_JET_MEM_022 SRQ_JET_MEM_023 SRQ_JET_MEM_024
+              SRQ_JET_MEM_026</para>
+              <para role="config"><literal>Type="INPUT_OUTPUT"</literal> of
+              <literal>&lt;Memory_Block&gt;</literal>,
+              <literal>&lt;IO_Ports&gt;</literal></para>
+              <para role="tests">tests/config tests/isolation
+              tests/memblocks</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-56 <phrase role="page">26</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para>The configuration of the access to named semaphores: JetOS
+              has no POSIX semaphores yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-57 <phrase role="page">26</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The configuration of the partitions: name, identifier,
+              environment, memory, stacks, number of processes or threads, time
+              slice.</para>
+              <para role="srqs">SRQ_JET_CFG_001 SRQ_JET_CFG_005 SRQ_JET_CFG_011
+              SRQ_JET_CFG_013 SRQ_JET_CFG_018 SRQ_JET_CFG_020 SRQ_JET_CFG_021
+              SRQ_JET_CFG_023 SRQ_JET_CFG_024 SRQ_JET_PART_020</para>
+              <para role="config"><literal>&lt;Partitions&gt;</literal>,
+              <literal>&lt;Definition&gt;</literal>,
+              <literal>&lt;Memory&gt;</literal>,
+              <literal>&lt;Threads&gt;</literal></para>
+              <para role="tests">tests/config tests/threads</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-59 <phrase role="page">26</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The configuration of the time windows: a list of slots, each
+              with its duration and its partition.</para>
+              <para role="srqs">SRQ_JET_CFG_002 SRQ_JET_CFG_003 SRQ_JET_CFG_008
+              SRQ_JET_CFG_009 SRQ_JET_CFG_010 SRQ_JET_SCHED_001</para>
+              <para role="config"><literal>&lt;Schedule&gt;</literal>,
+              <literal>&lt;Slot&gt;</literal></para>
+              <para role="tests">tests/config tests/timing</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-60 <phrase role="page">26</phrase></entry>
+            <entry>partly</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>The configuration of the communication between partitions:
+              the queuing and sampling ports of each partition, and the channels
+              between them. Missing: the endpoints of sockets.</para>
+              <para role="srqs">SRQ_JET_CFG_003 SRQ_JET_CFG_013 SRQ_JET_CFG_019
+              SRQ_JET_IPC_001 SRQ_JET_IPC_002 SRQ_JET_IPC_017</para>
+              <para role="config"><literal>&lt;ARINC653_Ports&gt;</literal>,
+              <literal>&lt;Connection_Table&gt;</literal></para>
+              <para role="tests">tests/config tests/ports</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-61 <phrase role="page">26</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para>The permission to set the calendar time for all partitions:
+              no partition can set it yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-64, F-65, F-66 <phrase role="page">26</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para>Which partitions may connect to a network endpoint, receive
+              from it and send to it: JetOS has no sockets yet.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-1-1-2">
+    <title>File system (4.1.1.2)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-70, F-71, F-72, F-77, F-78, F-79
+              <phrase role="page">26</phrase>, F-85, F-86, F-93, F-96
+              <phrase role="page">27</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the General Purpose Profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-73, F-74, F-75, F-80 <phrase role="page">26</phrase>, F-81,
+              F-82, F-87, F-88, F-97 <phrase role="page">27</phrase></entry>
+            <entry>-</entry>
+            <entry>open</entry>
+            <entry>
+              <para>JetOS has no file system yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-90 <phrase role="page">27</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the Safety Extended Sub-profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-94 <phrase role="page">27</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't use portable media.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-1-1-3">
+    <title>Clocks (4.1.1.3)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-101 <phrase role="page">28</phrase></entry>
+            <entry>partly</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>The clock <literal>CLOCK_MONOTONIC</literal>: a partition
+              can read it. Missing: timers.</para>
+              <para role="srqs">SRQ_JET_TIME_001 SRQ_JET_TIME_009
+              SRQ_LIBC_TIME_016 SRQ_LIBC_TIME_019</para>
+              <para role="tests">tests/libc</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-102 <phrase role="page">28</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The clock <literal>CLOCK_REALTIME</literal>: a partition can
+              read the calendar time, which comes from the real-time clock of
+              the board.</para>
+              <para role="srqs">SRQ_JET_TIME_002 SRQ_JET_TIME_006
+              SRQ_LIBC_TIME_016 SRQ_LIBC_TIME_018</para>
+              <para role="tests">tests/apex tests/libc</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-103, F-106 <phrase role="page">28</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para>Relative timers on <literal>CLOCK_REALTIME</literal>, and
+              the error for an absolute one: JetOS has no timers yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-104 <phrase role="page">28</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para><function>clock_settime()</function> for the partitions that
+              the configuration allows to set the calendar time: JetOS doesn't
+              have it yet.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-1-1-4">
+    <title>Network stack (4.1.1.4)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-111 <phrase role="page">28</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the General Purpose Profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-112 <phrase role="page">28</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the Safety Extended Sub-profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-113, F-114, F-116, F-117
+              <phrase role="page">28</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no IP network stack. See
+              <xref linkend="face-questions"/>.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-1-3-2">
+    <title>Health monitoring (4.1.3.2)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-144 <phrase role="page">30</phrase></entry>
+            <entry>partly</entry>
+            <entry>-</entry>
+            <entry>
+              <para>Health monitoring for the profile: ARINC 653 partitions have
+              it (F-155), POSIX partitions don't have its functions yet
+              (F-156).</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-145 <phrase role="page">30</phrase></entry>
+            <entry>-</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>As F-144.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-146 <phrase role="page">30</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the General Purpose Profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-148 <phrase role="page">30</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Idling the module: the kernel writes a message and stops the
+              processor, so that no partition runs any more. No test runs this
+              action.</para>
+              <para role="srqs">SRQ_JET_CFG_012 SRQ_JET_HM_003</para>
+              <para role="config"><literal>Action="SHUTDOWN"</literal> in
+              <literal>&lt;Module_HM_Table&gt;</literal></para>
+              <para
+              role="documents"><function>perform_module_action()</function> in
+              <filename>kernel_SDD.pdf</filename></para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-149 <phrase role="page">30</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Restarting the module: every partition is loaded
+              again.</para>
+              <para role="srqs">SRQ_JET_HM_003 SRQ_JET_SCHED_008</para>
+              <para role="config"><literal>Action="RESET"</literal> in
+              <literal>&lt;Module_HM_Table&gt;</literal></para>
+              <para role="tests">tests/apex</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-150 <phrase role="page">30</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Idling a partition: it keeps its slots, but none of its
+              processes runs. No test runs this action of the table.</para>
+              <para role="srqs">SRQ_JET_HM_004 SRQ_JET_PART_007</para>
+              <para role="config"><literal>Action="IDLE"</literal> in
+              <literal>&lt;HM_Table&gt;</literal></para>
+              <para role="documents"><function>take_fixed_action()</function> in
+              <filename>kernel_SDD.pdf</filename></para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-151 <phrase role="page">30</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Restarting a partition: it is loaded again, and its stacks
+              and ports are free. Of the two actions of the table, the test
+              runs only <literal>COLD_START</literal>.</para>
+              <para role="srqs">SRQ_JET_HM_004 SRQ_JET_HM_011 SRQ_JET_IPC_004
+              SRQ_JET_MEM_018 SRQ_JET_PART_004</para>
+              <para role="config"><literal>Action="COLD_START"</literal> and
+              <literal>Action="WARM_START"</literal> in
+              <literal>&lt;HM_Table&gt;</literal></para>
+              <para role="tests">tests/apex</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-155 <phrase role="page">31</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The types and services of ARINC 653 for health
+              monitoring.</para>
+              <para role="srqs">SRQ_JET_HM_005 SRQ_JET_HM_006 SRQ_JET_HM_007
+              SRQ_JET_HM_008 SRQ_JET_HM_009</para>
+              <para role="tests">tests/apex tests/threads</para>
+              <para role="suite">the tests <literal>ERROR</literal> of
+              <literal>ARINC-653/security_2015</literal> and
+              <literal>ARINC-653/safetyBase_2015</literal> pass</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-156 <phrase role="page">31</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para>The FACE functions with which a POSIX partition uses the
+              health monitor: JetOS doesn't have them yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-157 <phrase role="page">31</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The health monitor works from the start: its tables are a
+              part of the image of the kernel, and the consoles are started
+              first, so that an error of the start-up is reported.</para>
+              <para role="srqs">SRQ_JET_BOOT_003 SRQ_JET_BOOT_005
+              SRQ_JET_BOOT_008 SRQ_JET_CFG_001</para>
+              <para role="documents"><function>pok_boot()</function> in
+              <filename>kernel_SDD.pdf</filename></para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-158 <phrase role="page">31</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>Detecting errors: memory violations, arithmetic errors,
+              illegal instructions and requests, missed deadlines, partitions
+              that can't be loaded, unexpected interrupts, and errors that an
+              application reports. The tests provoke memory violations, illegal
+              requests and errors of an application only.</para>
+              <para role="srqs">SRQ_JET_HM_001 SRQ_JET_HM_008 SRQ_JET_MEM_013
+              SRQ_JET_PART_003 SRQ_JET_SYS_004 SRQ_JET_THR_012</para>
+              <para role="tests">tests/apex tests/isolation tests/memblocks
+              tests/msections</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-159 <phrase role="page">31</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The response to an error, as the configuration says. The
+              tests run the error handler of a partition, the restart of a
+              partition and that of the module.</para>
+              <para role="srqs">SRQ_JET_HM_002 SRQ_JET_HM_003 SRQ_JET_HM_004
+              SRQ_JET_HM_005 SRQ_JET_HM_009 SRQ_JET_HM_012</para>
+              <para role="config"><literal>&lt;System_HM_Table&gt;</literal>,
+              <literal>&lt;Module_HM_Table&gt;</literal>,
+              <literal>&lt;HM_Table&gt;</literal></para>
+              <para role="tests">tests/apex tests/memblocks</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-2-1-2">
+    <title>Interfaces of the operating system (4.2.1.2)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-183, F-184 <phrase role="page">34</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the General Purpose Profile and the
+              Safety Extended Sub-profile.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-186 <phrase role="page">34</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The messages of a queuing port arrive in the order in which
+              they were sent.</para>
+              <para role="srqs">SRQ_JET_IPC_009</para>
+              <para role="tests">tests/ports</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-187 <phrase role="page">34</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>A message that is there is delivered at once. A process can
+              also wait for one.</para>
+              <para role="srqs">SRQ_JET_IPC_007 SRQ_JET_IPC_011 SRQ_JET_IPC_013
+              SRQ_JET_IPC_021</para>
+              <para role="tests">tests/ports</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-188 <phrase role="page">34</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>A message arrives whole and unchanged.</para>
+              <para role="srqs">SRQ_JET_IPC_016</para>
+              <para role="tests">tests/ports</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-190 <phrase role="page">34</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>What one partition sends on a port, another one receives on
+              the port at the other end of the channel.</para>
+              <para role="srqs">SRQ_JET_IPC_001 SRQ_JET_IPC_016</para>
+              <para
+              role="config"><literal>&lt;Connection_Table&gt;</literal></para>
+              <para role="tests">tests/ports</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-192, F-193, F-194, F-196, F-197, F-198, F-199
+              <phrase role="page">34</phrase>, F-202, F-203, F-205, F-206
+              <phrase role="page">35</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para>Messages between partitions through sockets, the options of
+              sockets, and <literal>FIONBIO</literal> and
+              <literal>SOCKCLOSE</literal>: JetOS has no sockets yet.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-2-1-3">
+    <title>Security Profile (4.2.1.3)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-208 <phrase role="page">35</phrase></entry>
+            <entry>partly</entry>
+            <entry>-</entry>
+            <entry>
+              <para>Both environments: see F-22, F-209 and F-212.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-209 <phrase role="page">35</phrase></entry>
+            <entry>met</entry>
+            <entry>-</entry>
+            <entry>
+              <para>The required services of ARINC 653 Part 1, Supplement 4, and
+              the memory blocks of Part 2.</para>
+              <para role="tests">tests/apex tests/memblocks tests/mutex
+              tests/objects tests/ports tests/processes</para>
+              <para role="suite"><literal>ARINC-653/security_2015</literal>: 68
+              of 68 tests pass</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-212 <phrase role="page">36</phrase></entry>
+            <entry>partly</entry>
+            <entry>-</entry>
+            <entry>
+              <para>The POSIX functions of the profile. Missing: mutexes,
+              semaphores, signals, timers and sleeping, setting the calendar
+              time, shared memory, and sockets.</para>
+              <para role="tests">tests/libc tests/libm tests/threads</para>
+              <para role="suite"><literal>POSIX/security</literal>: 102 of 171
+              tests pass</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-213 <phrase role="page">36</phrase></entry>
+            <entry>open</entry>
+            <entry>-</entry>
+            <entry>
+              <para>Mutexes with a priority ceiling: JetOS has no POSIX mutexes
+              yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-214 <phrase role="page">36</phrase></entry>
+            <entry>open</entry>
+            <entry>-</entry>
+            <entry>
+              <para><function>mmap()</function> with shared memory objects:
+              JetOS doesn't have it yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-215 <phrase role="page">36</phrase></entry>
+            <entry>met</entry>
+            <entry>-</entry>
+            <entry>
+              <para>A POSIX partition uses the queuing and sampling ports of
+              ARINC 653 with the same services as an ARINC 653 partition.</para>
+              <para role="srqs">SRQ_JET_IPC_002 SRQ_JET_PART_020</para>
+              <para
+              role="config"><literal>&lt;ARINC653_Ports&gt;</literal></para>
+              <para role="tests">tests/threads</para>
+              <para role="suite">
+              <literal>ARINC-653/posix_allowed_security_2015</literal>: 11 of 11
+              tests pass</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-217 <phrase role="page">36</phrase></entry>
+            <entry>open</entry>
+            <entry>-</entry>
+            <entry>
+              <para>The health monitoring functions for a POSIX partition: see
+              F-156.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-2-1-4">
+    <title>Safety Profiles (4.2.1.4)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-219 <phrase role="page">36</phrase></entry>
+            <entry>-</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>Both environments: see F-23, F-220 and F-229.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-220 <phrase role="page">36</phrase></entry>
+            <entry>-</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>As F-209. Missing of ARINC 653 Part 2: the file system, the
+              extensions of the sampling ports and the module schedules.</para>
+              <para role="tests">tests/apex tests/memblocks tests/mutex
+              tests/objects tests/ports tests/processes</para>
+              <para role="suite"><literal>ARINC-653/safetyBase_2015</literal>:
+              68 of 94 tests pass</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-223 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>open</entry>
+            <entry>
+              <para>As F-213.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-224 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>open</entry>
+            <entry>
+              <para>As F-214.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-225 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>met</entry>
+            <entry>
+              <para>As F-215.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-227 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>open</entry>
+            <entry>
+              <para>As F-217.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-229 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>The POSIX functions of the sub-profile. Missing: those of
+              F-212, and condition variables, the values of a thread, message
+              queues, <function>select()</function>, files and
+              directories.</para>
+              <para role="tests">tests/libc tests/libm tests/threads</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 118 of 255
+              tests pass</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-230 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>open</entry>
+            <entry>
+              <para><function>select()</function> for sockets: JetOS doesn't
+              have it yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-231 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>open</entry>
+            <entry>
+              <para>Message queues in a partition: JetOS doesn't have them
+              yet.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-233, F-235, F-236 <phrase role="page">37</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the Safety Extended Sub-profile.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-2-1-5">
+    <title>General Purpose Profile (4.2.1.5)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-238, F-239 <phrase role="page">37</phrase>, F-240, F-241,
+              F-243, F-245 <phrase role="page">38</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS doesn't claim the General Purpose Profile.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-2-2">
+    <title>Functions for health monitoring (4.2.2)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-252, F-253, F-255, F-257, F-259, F-260, F-261, F-262,
+              F-265, F-266, F-267, F-268, F-270 <phrase role="page">39</phrase>,
+              F-271, F-272, F-273 <phrase role="page">40</phrase></entry>
+            <entry>open</entry>
+            <entry>open</entry>
+            <entry>
+              <para>The FACE functions with which a POSIX partition starts the
+              health monitoring, reports a message, has a fault handler, asks
+              for a fault and raises one: JetOS doesn't have them yet.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-2-3">
+    <title>Programming languages (4.2.3)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-302 <phrase role="page">42</phrase></entry>
+            <entry>met</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>The C library of POSIX partitions. Missing for Safety Base:
+              ten functions of <literal>&lt;stdio.h&gt;</literal> for files,
+              <function>asctime_r()</function> and
+              <function>ctime_r()</function>.</para>
+              <para role="tests">tests/libc tests/libm tests/threads</para>
+              <para role="suite"><literal>libc/security</literal>: 77 of 77
+              tests pass; <literal>libc/safetyBase</literal>: 91 of 103</para>
+              <para role="documents"><filename>Libc_SRQs.pdf</filename>,
+              <filename>Libm_SRQs.pdf</filename></para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-303 <phrase role="page">42</phrase></entry>
+            <entry>met</entry>
+            <entry>partly</entry>
+            <entry>
+              <para>The C library of ARINC 653 partitions. Missing for Safety
+              Base: <function>asctime_r()</function> and
+              <function>ctime_r()</function>.</para>
+              <para role="tests">tests/libc tests/libm</para>
+              <para role="suite"><literal>libc_ARINC653/security</literal>: 77
+              of 77 tests pass; <literal>libc_ARINC653/safetyBase</literal>: 83
+              of 85</para>
+              <para role="documents"><filename>Libc_SRQs.pdf</filename>,
+              <filename>Libm_SRQs.pdf</filename></para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-424, F-425, F-426 <phrase role="page">49</phrase>, F-433,
+              F-441 <phrase role="page">50</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no run-time of C++.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-652, F-659 <phrase role="page">60</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no run-time of Ada.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-684 <phrase role="page">62</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no run-time of Java.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-2-4">
+    <title>Frameworks, configuration and logging (4.2.4 to 4.2.6)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-697, F-698 <phrase role="page">62</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no OSGi framework.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-707, F-709 <phrase role="page">63</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no Configuration Services Interface.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>AC748H, AC748I, AC748J, AC748L</entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no logging services and uses none.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-11-4">
+    <title>Unit of Conformance (4.11.4)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-1431 <phrase role="page">116</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>JetOS is in the Operating System Segment, with all its
+              parts.</para>
+              <para role="documents"><xref linkend="face-product"/></para>
+            </entry>
+          </row>
+          <row>
+            <entry>AC748M</entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS uses no logging services.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-1435 <phrase role="page">117</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para>JetOS provides none of the interfaces that the standard
+              declares in IDL.</para>
+              <para role="documents">this row</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+
+  <section xml:id="face-4-12-7">
+    <title>Graphics and life cycle (4.12.7 and 4.13.2)</title>
+    <informaltable role="matrix">
+      <tgroup cols="4" align="left">
+        <colspec colwidth="17*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="15*"/>
+        <colspec colwidth="103*"/>
+        <thead valign="top">
+          <row>
+            <entry><link linkend="face-rows">Row</link></entry>
+            <entry>Security</entry>
+            <entry>Safety Base</entry>
+            <entry>What it is about, and what shows it</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>F-1527, F-1528 <phrase role="page">128</phrase>, F-1529
+              <phrase role="page">129</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no driver for OpenGL and EGL.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-1531, F-1532, F-1533, F-1535, F-1536, F-1537, F-1538,
+              F-1539, F-1540 <phrase role="page">129</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no driver for Vulkan.</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-1676 <phrase role="page">136</phrase></entry>
+            <entry>-</entry>
+            <entry>-</entry>
+            <entry>
+              <para>JetOS provides no life cycle management services.</para>
+            </entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+</chapter>

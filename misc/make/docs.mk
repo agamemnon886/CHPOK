@@ -31,7 +31,8 @@
 #   (Doxyfile.<name> in a directory docs), shows its progress and fails on
 #   any warning (warnings.log), and the Makefile of the LaTeX output that it
 #   writes makes the PDF;
-# - for a book of SRQS (<name>.xml in a directory docs), xmllint checks it
+# - for a book of SRQS (<name>.xml in a directory docs: those of the system
+#   requirements, and the FACE conformance), xmllint checks it
 #   against the DocBook 5 schema SRQS_RNG and resolves its XIncludes,
 #   misc/scripts/check_source/trace.py lists the HLRs and their documents for
 #   its links, and dblatex (settings in misc/configs/docs/srqs.xsl) makes the
@@ -56,11 +57,14 @@
 # Modified by Kirill Brazhnikov, 2026-12-27: make docs-trace runs in the build
 # image too, not with the Python of the host. LIBPOK_FEATURES is renamed
 # LIBS_FEATURES.
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: the book FACE_Conformance.
 
 DOCS_DIRS := $(wildcard jetos/*/docs jetos/*/*/docs hypervisor/docs \
 	hypervisor/*/*/docs)
 DOXYFILES := $(wildcard $(DOCS_DIRS:%=%/Doxyfile.*))
-BOOKS := $(wildcard $(DOCS_DIRS:%=%/*_SRQs.xml))
+BOOKS := $(wildcard $(DOCS_DIRS:%=%/*_SRQs.xml) \
+	$(DOCS_DIRS:%=%/*_Conformance.xml))
 DOCS := $(sort $(patsubst Doxyfile.%,%,$(notdir $(DOXYFILES))))
 DOC_COMPONENTS := $(patsubst %_SRD,%,$(filter %_SRD,$(DOCS)))
 SRQS := $(basename $(notdir $(BOOKS)))
@@ -70,6 +74,12 @@ SRQS_TARGETS := $(addprefix docs-,$(SRQS))
 DOCS_OUT := build/docs
 SRQS_RNG := /usr/share/xml/docbook/schema/rng/5.0/docbook.rng
 TRACE_STRICT ?= 1
+# The address of the FACE Technical Standard, 3.2, for the links from the
+# numbers of the rows in FACE_Conformance.pdf. A browser opens a PDF at the page
+# that a link names, but The Open Group gives its PDF only after a login: this
+# is the web page about it. A copy opens at the page:
+# make docs-FACE_Conformance FACE_STANDARD=file:///<directory>/<file>.pdf
+FACE_STANDARD ?= https://publications.opengroup.org/c232
 
 .PHONY: docs docs-srqs docs-trace clean-docs $(DOCS_TARGETS) \
 	$(SRQS_TARGETS) $(COMPONENT_TARGETS)
@@ -100,7 +110,8 @@ $(SRQS_TARGETS): docs-%: $(PREPARE)
 	python3 misc/scripts/check_source/trace.py \
 		--hlrdocs $$o/hlrdocs.xml $$b; \
 	dblatex -d --tmpdir=$$o/tex -p misc/configs/docs/srqs.xsl \
-		-P jetos.hlrdocs=$$PWD/$$o/hlrdocs.xml -o $$o.pdf \
+		-P jetos.hlrdocs=$$PWD/$$o/hlrdocs.xml \
+		-P jetos.facestandard="$(FACE_STANDARD)" -o $$o.pdf \
 		$$o/$*.xml > $$o/dblatex.log 2>&1 || \
 		{ tail -20 $$o/dblatex.log; exit 1; }; \
 	echo "  $$(grep -c ^Overfull $$o/tex/$*.log) overfull lines"'

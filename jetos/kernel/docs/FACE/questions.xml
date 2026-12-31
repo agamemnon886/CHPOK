@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  FACE Conformance of JetOS, chapter "Open questions": where the standard leaves
+  room, and the Verification Authority or the owner of JetOS has to decide.
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="face-questions">
+  <title>Open questions</title>
+  <para>For these rows, it isn't clear yet what is enough. The first one is a
+  decision about JetOS, the others are questions for the Verification
+  Authority.</para>
+
+  <section xml:id="face-question-schema">
+    <title>The data types of the configuration (F-47, F-48)</title>
+    <para>ARINC 653 defines data types for the configuration of a module, as an
+    XML schema. The <filename>config.xml</filename> of JetOS describes the same
+    things with elements of its own. JetOS could read a second kind of file, one
+    that follows the schema of ARINC 653, or <filename>config.xml</filename>
+    itself could follow it.</para>
+  </section>
+
+  <section xml:id="face-question-window">
+    <title>Partitions that share a time window (F-34)</title>
+    <para>The row is about the processes and threads of all partitions that have
+    the same time window. In JetOS, a window belongs to one partition only, so
+    there is never a choice between the processes of two partitions. The matrix
+    therefore says <quote>met</quote>. Is that enough, or does an operating
+    system have to let partitions share a window?</para>
+  </section>
+
+  <section xml:id="face-question-minimum">
+    <title>The network stack and the file system</title>
+    <para>The certification guide (G223, section 6.2.5.1) names a network stack
+    and a file system among the things that every operating system provides. In
+    the standard and in the matrix, both depend on a condition. JetOS provides
+    no IP network stack (F-113, F-114, F-116, F-117). Can an operating system
+    without it be certified for the two profiles?</para>
+  </section>
+
+  <section xml:id="face-question-storage">
+    <title>Storage that keeps its data (F-97)</title>
+    <para>The row asks for blocks of data that are saved completely or not at
+    all in non-volatile storage. Can a file system that has its volumes only in
+    RAM meet the requirements for the Safety Base Sub-profile?</para>
+  </section>
+</chapter>
