@@ -2,7 +2,7 @@
     Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
-    Test of the mutexes of POSIX: a POSIX partition.
+    Test of the mutexes and semaphores of POSIX: a POSIX partition.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
@@ -19,6 +19,12 @@
     <ARINC653_Events Count="0" />
     <ARINC653_Semaphores Count="0" />
     <ARINC653_Ports />
+
+    <!-- The semaphores that sem_open() may create. -->
+    <Named_Semaphores>
+        <Semaphore Name="/ready" />
+        <Semaphore Name="/done" />
+    </Named_Semaphores>
 
     <!-- In NORMAL mode the errors go to the error handler. -->
     <HM_Table>

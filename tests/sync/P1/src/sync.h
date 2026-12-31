@@ -26,7 +26,7 @@
  */
 
 /*
-	What the files of the test of mutexes share.
+	What the files of the test of mutexes and semaphores share.
 
 	MISRA C:2025 Rule 21.10 deviation (this header): the time limits are
 	those of <time.h>.
@@ -36,6 +36,7 @@
 #define SYNC_H
 
 #include <pthread.h>
+#include <semaphore.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -78,6 +79,8 @@
 #define CEILING_MAIN 4
 #define LOW_CEILING 130
 #define HIGH_CEILING 150
+// The semaphores without a name.
+#define SEMAPHORES 2
 
 // What a wrong object is filled with.
 #define FILL 0xa5
@@ -96,6 +99,10 @@
 	  t       pthread_mutex_trylock()
 	  m       pthread_mutex_timedlock(), with the time limit
 	  u       pthread_mutex_unlock()
+	  w       sem_wait()
+	  v       sem_trywait()
+	  x       sem_timedwait(), with the time limit
+	  p       sem_post()
 	  n       only shows that the thread runs
 	  s       suspends itself until main() resumes it; not in the log
 	  r       runs until main() sets run_stop; not in the log
@@ -114,6 +121,7 @@ typedef struct {
 } worker_t;
 
 extern pthread_mutex_t mutexes[MUTEXES];
+extern sem_t semaphores[SEMAPHORES];
 extern volatile bool run_stop;
 extern int32_t fails;
 
@@ -164,5 +172,8 @@ void test_mutexes(void);
 
 // The checks of the mutexes with a priority ceiling.
 void test_ceilings(void);
+
+// The checks of the semaphores, without and with a name.
+void test_semaphores(void);
 
 #endif // SYNC_H

@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the policy of a thread, the length
- * of a time slice, and what a thread waits for and owns.
+ * of a time slice, what a thread waits for and owns, and the named semaphores.
  */
 
 /*
@@ -44,6 +44,8 @@
 #define LIBJET_POSIX_CONFIG_H
 
 #include <fenv.h>
+#include <semaphore.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
 
@@ -74,8 +76,8 @@ typedef struct {
     uint8_t policy; /**< Its scheduling policy, which they can inherit, too. */
     /** How many threads the thread has created: for their names. */
     uint32_t created;
-    /** What the thread waits for: the number of waiting threads that a mutex
-     * has. NULL if it doesn't wait. */
+    /** What the thread waits for: the number of waiting threads that a mutex or
+     * a semaphore has. NULL if it doesn't wait. */
     const unsigned int *waits_for;
     /** Which wait it is: a thread that began to wait later has a greater
      * number. */
@@ -84,6 +86,20 @@ typedef struct {
      * first. NULL if it has none. */
     pthread_mutex_t *ceilings;
 } __libc_thread_t;
+
+/**
+ * @typename __libc_named_semaphore_t
+ *
+ * @description
+ * What libc keeps for a named semaphore.
+ */
+typedef struct {
+    const char *name; /**< Its name, as in the configuration. */
+    bool is_created; /**< Whether sem_open() has created it. */
+    /** How many uses are open: sem_open() adds one, sem_close() removes one. */
+    uint32_t opened;
+    sem_t semaphore; /**< The semaphore. */
+} __libc_named_semaphore_t;
 
 /*
 	One for each process of the partition: the kernel gives the processes
@@ -99,5 +115,15 @@ extern const uint32_t posix_config_main_stack;
 
 // How long a time slice of a thread with the policy SCHED_RR is (TimeSlice).
 extern const struct timespec posix_config_time_slice;
+
+/*
+	The semaphores that the partition may open (Named_Semaphores), and how
+	many there are. Without any, the array has one element all the same.
+
+	MISRA C:2025 Rule 8.11 deviation: how many there are depends on the
+	configuration of the partition.
+*/
+extern __libc_named_semaphore_t posix_config_semaphores[];
+extern const uint32_t posix_config_semaphores_n;
 
 #endif /* LIBJET_POSIX_CONFIG_H */

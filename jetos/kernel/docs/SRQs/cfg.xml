@@ -632,4 +632,28 @@
       no function of the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_028" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_028</phrase></title>
+    <para>JetOS shall be built only from a configuration in which a POSIX
+      partition lists at most 256 named semaphores, each of them once and with a
+      name of a slash and 1 to 254 letters, digits, points, hyphens and
+      underscores, and an ARINC 653 partition none.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library can create only the semaphores that the configuration
+        lists. The names are those that POSIX allows in the names of files on
+        each system. An ARINC 653 partition can't use them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+        configuration tool checks when the module is built; no function of the
+        kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

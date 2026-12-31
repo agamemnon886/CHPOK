@@ -85,6 +85,7 @@
     <title><phrase role="srq">SRQ_LIBC_UNISTD_003</phrase></title>
     <para><literal>&lt;sys/types.h&gt;</literal> shall define the types
       <literal>clock_t</literal>, <literal>clockid_t</literal>,
+      <literal>mode_t</literal>, a 32-bit unsigned integer for permissions,
       <literal>pid_t</literal>, a 32-bit signed integer that names a process,
       <literal>pthread_attr_t</literal>, <literal>pthread_mutex_t</literal>,
       <literal>pthread_mutexattr_t</literal>, <literal>pthread_once_t</literal>,

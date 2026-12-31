@@ -8,11 +8,13 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: pthread/, the threads of a POSIX
 # partition.
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: semaphore/, their semaphores.
 
 LIBRARY := c
 CFLAGS := $(COMMON_CFLAGS) $(LIBS_CFLAGS)
 SOURCES = $(foreach d,stdio string stdlib ctype time errno locale assert \
-	pthread,$(sort $(wildcard $(d)/*.c))) \
+	pthread semaphore,$(sort $(wildcard $(d)/*.c))) \
 	$(sort $(wildcard string/$(ARCH)/*.S)) setjmp/$(ARCH).S
 
 include ../../../misc/make/RULES

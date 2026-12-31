@@ -59,7 +59,7 @@
 # MainStack and Stacks; the entry of a partition.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice; the
-# element IO_Ports.
+# elements IO_Ports and Named_Semaphores.
 
 import contextlib
 import copy
@@ -127,6 +127,7 @@ ERROR = 'HM_Table/Error'
 USE_OF_RAM = 'Memory_Blocks/Memory_Block[@NameRef="RAM"]'
 USE_OF_DEVICE = 'Memory_Blocks/Memory_Block[@NameRef="Device"]'
 PORT_RANGE = 'IO_Ports/Port_Range'
+SEMAPHORE = 'Named_Semaphores/Semaphore'
 
 # How lxml writes xi: and xs: in the name of an element.
 XI = '{http://www.w3.org/2001/XInclude}'
@@ -315,6 +316,13 @@ TEXTS = [
     ('SRQ_JET_CFG_018', P1, 'Threads', 'TimeSlice',
      ['1ms'], ['', '-1ms', '200us', '1 ms', '0.5s'], NOT_A),
 
+    # The named semaphores of P1. test_named_semaphores() checks how many there
+    # can be. The second one has another name than all these.
+    ('SRQ_JET_CFG_028', P1, SEMAPHORE + '[1]', 'Name',
+     ['/a', '/_', '/A.b_c-9', '/done-2.x', '/' + 'n' * 254],
+     ['', '/', 'ready', '//ready', '/a/b', '/a b', '/a"', '/' + 'n' * 255],
+     NOT_A),
+
     # The memory of a partition: up to 1 GiB, also with its heap and stacks.
     ('SRQ_JET_CFG_015', P1, 'Memory', 'Bytes',
      ['1'], ['0', '1073741825'], 'is from 1 to 1073741824, not %s'),
@@ -464,6 +472,12 @@ class Project:
     def remove(self, file, place):
         for element in self.find(file, place):
             element.getparent().remove(element)
+
+    # Makes P1 an ARINC 653 partition, without what only a POSIX partition can
+    # have. The attribute Environment is up to the caller.
+    def remove_posix(self):
+        del self.find(P1, 'Threads')[0].attrib['TimeSlice']
+        self.remove(P1, 'Named_Semaphores')
 
     # Puts a copy of the first element at a place behind it, and returns it.
     def double(self, file, place):
@@ -631,14 +645,16 @@ def test_missing_and_double():
             project.remove(P1, 'Memory_Blocks' + inner)
             if HAS_IO_PORTS:
                 project.remove(P1, 'IO_Ports' + inner)
+            project.remove(P1, 'Named_Semaphores' + inner)
             project.remove(P1, 'HM_Table' + inner)
             project.remove(P1, 'ARINC653_Ports/*')
             project.remove(P2, 'ARINC653_Ports/*')
         project.check('SRQ_JET_CFG_018: ' + name, '')
 
-    # A table has one entry for each state and each error.
+    # A table has one entry for each state, each error and each name.
     for file, place in (
-            (P1, ERROR), (CONFIG, ERROR_LEVEL), (CONFIG, ERROR_ACTION),
+            (P1, ERROR), (P1, SEMAPHORE), (CONFIG, ERROR_LEVEL),
+            (CONFIG, ERROR_ACTION),
             (CONFIG, 'System_HM_Table/*'), (CONFIG, 'Module_HM_Table/*')):
         project = Project()
         project.double(file, place)
@@ -779,7 +795,7 @@ def test_environment_and_stacks():
             else:
                 project.set(P1, place, attribute, text)
         if environment != 'POSIX':
-            del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+            project.remove_posix()
         project.write()
         result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
         with open('deployment.c', encoding='utf-8') as file:
@@ -803,7 +819,9 @@ def test_time_slice():
             ('POSIX', '20ms', '20000000'), ('ARINC653', None, '0')):
         project = Project()
         project.set(P1, 'Definition', 'Environment', environment)
-        if time_slice is None:
+        if environment != 'POSIX':
+            project.remove_posix()
+        elif time_slice is None:
             del project.find(P1, 'Threads')[0].attrib['TimeSlice']
         else:
             project.set(P1, 'Threads', 'TimeSlice', time_slice)
@@ -821,6 +839,58 @@ def test_time_slice():
     project.set(P1, 'Definition', 'Environment', 'ARINC653')
     project.check('SRQ_JET_CFG_025: a TimeSlice in an ARINC 653 partition',
                   'only a POSIX partition can have the TimeSlice of <Threads>')
+
+
+# Gives P1 other named semaphores.
+def set_semaphores(project, names):
+    element = project.find(P1, 'Named_Semaphores')[0]
+    for item in element.findall('Semaphore'):
+        element.remove(item)
+    for name in names:
+        etree.SubElement(element, 'Semaphore', {'Name': name})
+
+
+# Checks how many named semaphores a partition can have, and what it gets for
+# them.
+def test_named_semaphores():
+    names = []
+    for i in range(257):
+        names.append('/s%d' % i)
+    for count, message in (
+            (256, ''),
+            (257, 'partition P1: the number of <Semaphore> in '
+                  '<Named_Semaphores> is from 0 to 256, not 257')):
+        project = Project()
+        set_semaphores(project, names[:count])
+        project.check('SRQ_JET_CFG_028: %d named semaphores' % count, message)
+
+    project = Project()
+    project.set(P1, 'Definition', 'Environment', 'ARINC653')
+    del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+    project.check('SRQ_JET_CFG_028: named semaphores in an ARINC 653 partition',
+                  'only a POSIX partition can have <Named_Semaphores>')
+
+    # The array in the deployment.c of the partition. Capital and small letters
+    # are different.
+    for names, expected in (
+            (['/a', '/A'], ['.name = "/a"', '.name = "/A"', '_n = 2U;']),
+            (['/a'], ['.name = "/a"', '_n = 1U;']),
+            ([], ['.name = NULL', '_n = 0U;'])):
+        project = Project()
+        set_semaphores(project, names)
+        project.write()
+        result = run_deployment(['partition', P1, 'partition.c'])
+        if result == '':
+            result = compile_file('partition.c', 'PARTITION_CFLAGS')
+        with open('partition.c', encoding='utf-8') as file:
+            text = file.read()
+        if text.count('.name = ') != max(len(names), 1):
+            result = result + 'the number of the names is wrong '
+        for line in expected:
+            if text.count(line) != 1:
+                result = result + 'partition.c has not once: ' + line
+        check('SRQ_LIBC_SEM_005: the semaphores ' + ' '.join(names), '',
+              result)
 
 
 # Gives a partition other I/O ports: puts the element <IO_Ports> with a list of
@@ -923,7 +993,7 @@ def test_entry():
         project.set(P1, 'Definition', 'Environment', environment)
         project.set(P1, 'Memory', 'MainStack', '16K')
         if environment != 'POSIX':
-            del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+            project.remove_posix()
         project.write()
         result = run_deployment(['partition', P1, 'partition.c'])
         if result == '':
@@ -1199,6 +1269,7 @@ def main(directory):
     test_ram()
     test_environment_and_stacks()
     test_time_slice()
+    test_named_semaphores()
     test_io_ports()
     test_entry()
     test_kernel_memory()

@@ -22,7 +22,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-30: what libc needs for the threads of
  * a POSIX partition (<posix_config.h>).
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: the length of a time slice.
+ * Modified by Kirill Brazhnikov, 2026-12-31: the length of a time slice, and the
+ * named semaphores.
  */
 
 /* The stack of the main process has {{part.get_start_stack()}} bytes. */
@@ -73,6 +74,17 @@ const struct timespec posix_config_time_slice = {
 
 // What libc keeps for each thread. The ID of a thread is its place here.
 __libc_thread_t posix_config_threads[{{part.get_needed_threads()}}];
+
+// The semaphores that sem_open() may create. An array can't be empty: without
+// semaphores, it has an element that nobody uses.
+__libc_named_semaphore_t posix_config_semaphores[] = {
+{%for name in part.named_semaphores%}
+    { .name = "{{name}}" },
+{%else%}
+    { .name = NULL }
+{%endfor%}
+};
+const uint32_t posix_config_semaphores_n = {{part.named_semaphores | length}}U;
 {%endif%}
 
 {%if part.is_system%}

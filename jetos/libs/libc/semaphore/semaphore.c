@@ -1,0 +1,763 @@
+/*
+ * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/*
+	The semaphores of libc, whether they have a name or not. The value of a
+	semaphore says how many threads can still lock it. If threads wait for
+	it, the thread that unlocks it gives it to the first one of them: the
+	value stays 0, and nobody else can lock it in between.
+*/
+
+/*
+	MISRA C:2025 Rule 21.10 deviation (this file): a time limit is a struct
+	timespec of <time.h>.
+*/
+
+/**
+ * @file
+ * sem_init() and the functions of libc that lock and unlock a semaphore.
+ */
+
+#include <errno.h>
+#include <limits.h>
+#include <semaphore.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <time.h>
+#include <msection.h>
+#include "../pthread/pthread_internal.h"
+#include "semaphore_internal.h"
+
+/**
+ * @funcname lock_semaphore
+ *
+ * @description
+ * Locks a semaphore: the common part of sem_wait(), sem_trywait() and
+ * sem_timedwait().
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [in,out] The semaphore.}
+ * @row{may_wait, bool, [in] Whether the thread waits if the value is 0.}
+ * @row{limit, const struct timespec *, [in] The time of CLOCK_REALTIME at which
+ *   the wait ends, or NULL for none.}
+ * @endtable
+ *
+ * @return 0; EINVAL if the object isn't a semaphore, or if the thread would
+ *         have to wait and the time limit is none; EAGAIN if the value is 0 and
+ *         the thread doesn't wait; EDEADLK if it may not wait; ETIMEDOUT if the
+ *         time has come.
+ *
+ * @globals
+ * @table
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{error, int, The number of the error, or 0}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}: If the value of the
+ *   semaphore at @p sem is greater than 0, @p lock_semaphore() shall decrement
+ *   it and return 0.
+ *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_SEM_011, SRQ_LIBC_SEM_012}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01,
+ *     LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}: If the value of the
+ *   semaphore is 0 and @p may_wait is true, @p lock_semaphore() shall wait
+ *   until another thread unlocks the semaphore for the calling one, and then
+ *   return 0.
+ *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_SEM_012}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05,
+ *     LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}: If the time of @p limit
+ *   comes before that, @p lock_semaphore() shall return @p{ETIMEDOUT}, and the
+ *   semaphore is as before.
+ *   @traced_from{SRQ_LIBC_SEM_012}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}: If the object at @p sem is
+ *   not a semaphore, @p lock_semaphore() shall return @p{EINVAL}.
+ *   @traced_from{SRQ_LIBC_SEM_010}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}: If the value of the
+ *   semaphore is 0 and @p may_wait is false, @p lock_semaphore() shall return
+ *   @p{EAGAIN}.
+ *   @traced_from{SRQ_LIBC_SEM_011}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}: If the calling thread would
+ *   have to wait, and the nanoseconds of @p limit are less than 0 or not less
+ *   than 1000000000, @p lock_semaphore() shall return @p{EINVAL} without
+ *   waiting.
+ *   @traced_from{SRQ_LIBC_SEM_012}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07}: If the calling thread would
+ *   have to wait and may not, @p lock_semaphore() shall return @p{EDEADLK}.
+ *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_SEM_012}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}: If @p{__state} of @p sem is
+ *   @p{SEMAPHORE_VALID} and its @p{__value} is greater than 0,
+ *   @p lock_semaphore() shall decrement @p{__value} and return 0.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}: If @p{__state} of @p sem is
+ *   not @p{SEMAPHORE_VALID}, @p lock_semaphore() shall return @p{EINVAL} and
+ *   leave the object as it is.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}: If @p{__state} of @p sem is
+ *   @p{SEMAPHORE_VALID}, its @p{__value} is 0 and @p may_wait is false,
+ *   @p lock_semaphore() shall return @p{EAGAIN} and leave the semaphore as it
+ *   is.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}: If @p{__state} of @p sem is
+ *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true and
+ *   @p{__libc_is_limit()} returns false for @p limit, @p lock_semaphore() shall
+ *   return @p{EINVAL} without waiting.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}: If @p{__state} of @p sem is
+ *   @p{SEMAPHORE_VALID}, its @p{__value} is 0, @p may_wait is true and
+ *   @p{__libc_is_limit()} returns true for @p limit, @p lock_semaphore() shall
+ *   call @p{__libc_wait()} once with the address of its @p{__waiting} and
+ *   @p limit, and return the result.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02,
+ *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03,
+ *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}: @p lock_semaphore() shall do
+ *   all this between one call of @p msection_enter() and one of
+ *   @p msection_leave() with @p{__libc_thread_section}.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01,
+ *     HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
+ *
+ * @design
+ * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
+ * 3. If @p{sem->__state} is not equal to @p{SEMAPHORE_VALID}:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02}
+ *    1. Set @p error to @p{EINVAL}.
+ * 4. Otherwise, if @p{sem->__value} is greater than @p{0U}:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01}
+ *    1. Decrement @p{sem->__value}.
+ * 5. Otherwise, if @p may_wait is false:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03}
+ *    1. Set @p error to @p{EAGAIN}.
+ * 6. Otherwise, if @p{__libc_is_limit(limit)} is false:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04}
+ *    1. Set @p error to @p{EINVAL}.
+ * 7. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ *    1. Call @p{__libc_wait()} with the arguments the address of
+ *       @p{sem->__waiting} and @p limit, and store the result in @p error.
+ * 8. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06}
+ * 9. Return @p error. @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05}
+ *
+ * @calls
+ * - msection_enter()
+ * - `__libc_is_limit()`
+ * - `__libc_wait()`
+ * - msection_leave()
+ */
+static int lock_semaphore(sem_t *sem, bool may_wait,
+                          const struct timespec *limit)
+{
+    int error = 0;
+
+    msection_enter(&__libc_thread_section);
+    if (sem->__state != SEMAPHORE_VALID) {
+        error = EINVAL;
+    } else if (sem->__value > 0U) {
+        sem->__value--;
+    } else if (!may_wait) {
+        error = EAGAIN;
+    } else if (!__libc_is_limit(limit)) {
+        error = EINVAL;
+    } else {
+        // The thread that unlocks the semaphore gives it to this one.
+        error = __libc_wait(&sem->__waiting, limit);
+    }
+    msection_leave(&__libc_thread_section);
+
+    return error;
+}
+
+/**
+ * @funcname sem_init
+ *
+ * @description
+ * Initializes a semaphore without a name (POSIX.1-2024). What the object
+ * contained before doesn't matter: the profile has no function that ends the
+ * use of such a semaphore, so its memory may be used again. Only one for which
+ * threads wait is refused.
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [out] The semaphore.}
+ * @row{pshared, int, [in] 0: the semaphore is for the threads of the partition.
+ *   No other value is supported, since a partition is a process of its own.}
+ * @row{value, unsigned int, [in] Its first value, at most @p{SEM_VALUE_MAX}.}
+ * @endtable
+ *
+ * @return 0; -1 if there is an error, with its number in errno: EINVAL if the
+ *         value is too large, ENOTSUP for a semaphore that is shared between
+ *         processes, EBUSY if threads wait for the semaphore.
+ *
+ * @globals
+ * @table
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{error, int, The number of the error, or 0}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_INIT_01}: If @p pshared is 0, @p value is at
+ *   most 2147483647 and no thread waits for a semaphore at @p sem,
+ *   @p sem_init() shall make the object at @p sem a semaphore with the value
+ *   @p value and return 0.
+ *   @traced_from{SRQ_LIBC_SEM_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_INIT_02}: If @p value is greater than
+ *   2147483647, @p sem_init() shall return -1 and store @p{EINVAL} in
+ *   @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_INIT_02}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_INIT_03}: If @p value is at most 2147483647
+ *   and @p pshared is not 0, @p sem_init() shall return -1 and store
+ *   @p{ENOTSUP} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_INIT_03}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_INIT_04}: If @p value is at most 2147483647,
+ *   @p pshared is 0 and threads wait for the semaphore at @p sem, @p sem_init()
+ *   shall return -1, store @p{EBUSY} in @p{errno} and leave the semaphore as it
+ *   is.
+ *   @traced_from{SRQ_LIBC_SEM_003, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_INIT_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01}: If @p value is not greater than
+ *   @p{SEM_VALUE_MAX}, @p pshared is 0 and @p{__libc_is_waited_for()} returns
+ *   false for the address of @p{__waiting} of @p sem, @p sem_init() shall set,
+ *   in @p sem, @p{__state} to @p{SEMAPHORE_VALID}, @p{__value} to @p value and
+ *   @p{__waiting} to 0, in the critical section @p{__libc_thread_section}, and
+ *   return 0.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_INIT_02}: If @p value is greater than
+ *   @p{SEM_VALUE_MAX}, @p sem_init() shall return the result of
+ *   @p{__libc_semaphore_result()} for @p{EINVAL} and leave @p sem as it is.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_02}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_INIT_03}: If @p value is not greater than
+ *   @p{SEM_VALUE_MAX} and @p pshared is not 0, @p sem_init() shall return the
+ *   result of @p{__libc_semaphore_result()} for @p{ENOTSUP} and leave @p sem as
+ *   it is.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_03}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_INIT_04}: If @p value is not greater than
+ *   @p{SEM_VALUE_MAX}, @p pshared is 0 and @p{__libc_is_waited_for()} returns
+ *   true for this address, @p sem_init() shall return the result of
+ *   @p{__libc_semaphore_result()} for @p{EBUSY} and leave @p sem as it is.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_INIT_04}
+ *
+ * @design
+ * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
+ * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
+ * 3. If @p value is greater than @p{(unsigned int) SEM_VALUE_MAX}:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_02}
+ *    1. Set @p error to @p{EINVAL}.
+ * 4. Otherwise, if @p pshared is not equal to @p 0:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_03}
+ *    1. Set @p error to @p{ENOTSUP}.
+ * 5. Otherwise, if @p{__libc_is_waited_for(&sem->__waiting)} is true:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_04}
+ *    1. Set @p error to @p{EBUSY}.
+ * 6. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
+ *    1. Set @p{sem->__state} to @p{SEMAPHORE_VALID}.
+ *    2. Set @p{sem->__value} to @p value.
+ *    3. Set @p{sem->__waiting} to @p{0U}.
+ * 7. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01}
+ * 8. Return @p{__libc_semaphore_result(error)}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_03},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_INIT_04}
+ *
+ * @calls
+ * - msection_enter()
+ * - `__libc_is_waited_for()`
+ * - msection_leave()
+ * - `__libc_semaphore_result()`
+ */
+int sem_init(sem_t *sem, int pshared, unsigned int value)
+{
+    int error = 0;
+
+    msection_enter(&__libc_thread_section);
+    if (value > (unsigned int) SEM_VALUE_MAX) {
+        error = EINVAL;
+    } else if (pshared != 0) {
+        error = ENOTSUP;
+    } else if (__libc_is_waited_for(&sem->__waiting)) {
+        error = EBUSY;
+    } else {
+        sem->__state = SEMAPHORE_VALID;
+        sem->__value = value;
+        sem->__waiting = 0U;
+    }
+    msection_leave(&__libc_thread_section);
+
+    return __libc_semaphore_result(error);
+}
+
+/**
+ * @funcname sem_wait
+ *
+ * @description
+ * Locks a semaphore (POSIX.1-2024): decrements its value. If it is 0, the
+ * thread waits until another one unlocks the semaphore.
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [in,out] The semaphore.}
+ * @endtable
+ *
+ * @return 0; -1 if there is an error, with its number in errno: EINVAL if the
+ *         object isn't a semaphore, EDEADLK if the thread may not wait.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}: If the value of the semaphore at
+ *   @p sem is greater than 0, @p sem_wait() shall decrement it and return 0.
+ *   @traced_from{SRQ_LIBC_SEM_010}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_02}: If the value of the semaphore is
+ *   0, @p sem_wait() shall wait until another thread unlocks the semaphore for
+ *   the calling one, and then return 0.
+ *   @traced_from{SRQ_LIBC_SEM_010}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_03}: If the object at @p sem is not a
+ *   semaphore, or a named one that is not open, @p sem_wait() shall return -1
+ *   and store @p{EINVAL} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_04}: If the calling thread would have
+ *   to wait and may not, @p sem_wait() shall return -1 and store @p{EDEADLK} in
+ *   @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_010, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}: @p sem_wait() shall call
+ *   @p lock_semaphore() once with @p sem, true and NULL, and return the result
+ *   of @p{__libc_semaphore_result()} for its result.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_WAIT_01,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_WAIT_02, HLRQ_LIBC_SEMAPHORE_SEM_WAIT_03,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_WAIT_04}
+ *
+ * @design
+ * 1. Return @p{__libc_semaphore_result(lock_semaphore(sem, true, NULL))}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_WAIT_01}
+ *
+ * @calls
+ * - lock_semaphore()
+ * - `__libc_semaphore_result()`
+ */
+int sem_wait(sem_t *sem)
+{
+    return __libc_semaphore_result(lock_semaphore(sem, true, NULL));
+}
+
+/**
+ * @funcname sem_trywait
+ *
+ * @description
+ * Locks a semaphore if its value isn't 0 (POSIX.1-2024). It never waits.
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [in,out] The semaphore.}
+ * @endtable
+ *
+ * @return 0; -1 if there is an error, with its number in errno: EAGAIN if the
+ *         value is 0, EINVAL if the object isn't a semaphore.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}: If the value of the semaphore
+ *   at @p sem is greater than 0, @p sem_trywait() shall decrement it and return
+ *   0.
+ *   @traced_from{SRQ_LIBC_SEM_011}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_02}: If the value of the semaphore
+ *   is 0, @p sem_trywait() shall return -1 without waiting and store @p{EAGAIN}
+ *   in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_011, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_03}: If the object at @p sem is not
+ *   a semaphore, or a named one that is not open, @p sem_trywait() shall return
+ *   -1 and store @p{EINVAL} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_011, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}: @p sem_trywait() shall call
+ *   @p lock_semaphore() once with @p sem, false and NULL, and return the result
+ *   of @p{__libc_semaphore_result()} for its result.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_02, HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_03}
+ *
+ * @design
+ * 1. Return @p{__libc_semaphore_result(lock_semaphore(sem, false, NULL))}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01}
+ *
+ * @calls
+ * - lock_semaphore()
+ * - `__libc_semaphore_result()`
+ */
+int sem_trywait(sem_t *sem)
+{
+    return __libc_semaphore_result(lock_semaphore(sem, false, NULL));
+}
+
+/**
+ * @funcname sem_timedwait
+ *
+ * @description
+ * Locks a semaphore as sem_wait(), but waits only until a time (POSIX.1-2024).
+ * The time counts only if the thread has to wait: if the value isn't 0, the
+ * semaphore is locked, also if the time is over or wrong.
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [in,out] The semaphore.}
+ * @row{abstime, const struct timespec *, [in] The time of CLOCK_REALTIME at
+ *   which the wait ends.}
+ * @endtable
+ *
+ * @return 0; -1 if there is an error, with its number in errno: ETIMEDOUT if
+ *         the time has come before the thread got the semaphore, EINVAL if the
+ *         object isn't a semaphore, or if the thread would have to wait and the
+ *         nanoseconds of the time are wrong, EDEADLK if it may not wait.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}: If the value of the semaphore
+ *   at @p sem is greater than 0, @p sem_timedwait() shall decrement it and
+ *   return 0, whatever @p abstime is.
+ *   @traced_from{SRQ_LIBC_SEM_012}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_02}: If the value of the semaphore
+ *   is 0, @p sem_timedwait() shall wait until another thread unlocks the
+ *   semaphore for the calling one, and then return 0.
+ *   @traced_from{SRQ_LIBC_SEM_012}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_03}: If the clock
+ *   @p{CLOCK_REALTIME} reaches the time @p abstime before that, or has reached
+ *   it before the call, @p sem_timedwait() shall return -1 and store
+ *   @p{ETIMEDOUT} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_012, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_04}: If the object at @p sem is
+ *   not a semaphore, or a named one that is not open, @p sem_timedwait() shall
+ *   return -1 and store @p{EINVAL} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_012, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_05}: If the calling thread would
+ *   have to wait, and the nanoseconds of @p abstime are less than 0 or not less
+ *   than 1000000000, @p sem_timedwait() shall return -1 without waiting and
+ *   store @p{EINVAL} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_012, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_06}: If the calling thread would
+ *   have to wait and may not, @p sem_timedwait() shall return -1 and store
+ *   @p{EDEADLK} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_012, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}: @p sem_timedwait() shall call
+ *   @p lock_semaphore() once with @p sem, true and @p abstime, and return the
+ *   result of @p{__libc_semaphore_result()} for its result.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_02,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_03,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_04,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_05,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_06}
+ *
+ * @design
+ * 1. Return @p{__libc_semaphore_result(lock_semaphore(sem, true, abstime))}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01}
+ *
+ * @calls
+ * - lock_semaphore()
+ * - `__libc_semaphore_result()`
+ */
+int sem_timedwait(sem_t *sem, const struct timespec *abstime)
+{
+    return __libc_semaphore_result(lock_semaphore(sem, true, abstime));
+}
+
+/**
+ * @funcname sem_post
+ *
+ * @description
+ * Unlocks a semaphore (POSIX.1-2024). If threads wait for it, the one with the
+ * highest priority has locked it now, and of several that which has waited the
+ * longest. If none waits, the value is incremented.
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [in,out] The semaphore.}
+ * @endtable
+ *
+ * @return 0; -1 if there is an error, with its number in errno: EINVAL if the
+ *         object isn't a semaphore, EOVERFLOW if its value would be too large.
+ *
+ * @globals
+ * @table
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{error, int, The number of the error, or 0}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_POST_01}: If no thread waits for the
+ *   semaphore at @p sem and its value is less than 2147483647, @p sem_post()
+ *   shall increment the value and return 0.
+ *   @traced_from{SRQ_LIBC_SEM_013}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_POST_02,
+ *     LLRQ_LIBC_SEMAPHORE_SEM_POST_05}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_POST_02}: If threads wait for the semaphore,
+ *   @p sem_post() shall lock it for the one with the highest priority, and of
+ *   several for that which has waited the longest, let it go on, leave the
+ *   value 0 and return 0.
+ *   @traced_from{SRQ_LIBC_SEM_013}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_POST_01,
+ *     LLRQ_LIBC_SEMAPHORE_SEM_POST_05}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_POST_03}: If the value of the semaphore is
+ *   2147483647, @p sem_post() shall return -1, store @p{EOVERFLOW} in @p{errno}
+ *   and leave the semaphore as it is.
+ *   @traced_from{SRQ_LIBC_SEM_013, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_POST_03}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_POST_04}: If the object at @p sem is not a
+ *   semaphore, or a named one that is not open, @p sem_post() shall return -1
+ *   and store @p{EINVAL} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_013, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_POST_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_01}: If @p{__state} of @p sem is
+ *   @p{SEMAPHORE_VALID}, @p sem_post() shall call @p{__libc_wake_first()} once
+ *   with the address of its @p{__waiting}, and return 0 without changing
+ *   @p{__value} if the result is not @p{PTHREAD_ID_NONE}.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_POST_02}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_02}: If the result is
+ *   @p{PTHREAD_ID_NONE} and @p{__value} of @p sem is less than
+ *   @p{SEM_VALUE_MAX}, @p sem_post() shall increment @p{__value} and return 0.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_POST_01}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_03}: If the result is
+ *   @p{PTHREAD_ID_NONE} and @p{__value} of @p sem is not less than
+ *   @p{SEM_VALUE_MAX}, @p sem_post() shall return the result of
+ *   @p{__libc_semaphore_result()} for @p{EOVERFLOW} and leave @p{__value} as it
+ *   is.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_POST_03}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_04}: If @p{__state} of @p sem is not
+ *   @p{SEMAPHORE_VALID}, @p sem_post() shall return the result of
+ *   @p{__libc_semaphore_result()} for @p{EINVAL} and leave the object as it is.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_POST_04}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_POST_05}: @p sem_post() shall do all this
+ *   between one call of @p msection_enter() and one of @p msection_leave() with
+ *   @p{__libc_thread_section}.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_POST_01,
+ *     HLRQ_LIBC_SEMAPHORE_SEM_POST_02}
+ *
+ * @design
+ * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_02}
+ * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_05}
+ * 3. If @p{sem->__state} is not equal to @p{SEMAPHORE_VALID}:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_04}
+ *    1. Set @p error to @p{EINVAL}.
+ * 4. Otherwise, if @p{__libc_wake_first(&sem->__waiting)} is equal to
+ *    @p{PTHREAD_ID_NONE}: @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_03}
+ *    1. If @p{sem->__value} is less than @p{(unsigned int) SEM_VALUE_MAX}:
+ *       @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_02}
+ *       1. Increment @p{sem->__value}.
+ *    2. Otherwise: @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_03}
+ *       1. Set @p error to @p{EOVERFLOW}.
+ * 5. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_05}
+ * 6. Return @p{__libc_semaphore_result(error)}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_02},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_03},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_POST_04}
+ *
+ * @calls
+ * - msection_enter()
+ * - `__libc_wake_first()`
+ * - msection_leave()
+ * - `__libc_semaphore_result()`
+ */
+int sem_post(sem_t *sem)
+{
+    int error = 0;
+
+    msection_enter(&__libc_thread_section);
+    if (sem->__state != SEMAPHORE_VALID) {
+        error = EINVAL;
+    } else if (__libc_wake_first(&sem->__waiting) == PTHREAD_ID_NONE) {
+        if (sem->__value < (unsigned int) SEM_VALUE_MAX) {
+            sem->__value++;
+        } else {
+            error = EOVERFLOW;
+        }
+    } else {
+        // The woken thread has the semaphore: its value stays 0.
+    }
+    msection_leave(&__libc_thread_section);
+
+    return __libc_semaphore_result(error);
+}
+
+/**
+ * @funcname sem_getvalue
+ *
+ * @description
+ * Gives the value of a semaphore (POSIX.1-2024). If threads wait for it, this
+ * is 0.
+ *
+ * @params
+ * @table
+ * @row{sem, sem_t *, [in] The semaphore.}
+ * @row{sval, int *, [out] Its value.}
+ * @endtable
+ *
+ * @return 0; -1 with EINVAL in errno if the object isn't a semaphore.
+ *
+ * @globals
+ * @table
+ * @row{__libc_thread_section, msection_t, The critical section of the threads
+ *   and of what they wait for}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{error, int, The number of the error, or 0}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}: If the object at @p sem is a
+ *   semaphore, @p sem_getvalue() shall store its value at @p sval and return 0.
+ *   @traced_from{SRQ_LIBC_SEM_014}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
+ * - @hlrid{HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}: If the object at @p sem is not
+ *   a semaphore, or a named one that is not open, @p sem_getvalue() shall
+ *   return -1 and store @p{EINVAL} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_SEM_014, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}: If @p{__state} of @p sem is
+ *   @p{SEMAPHORE_VALID}, @p sem_getvalue() shall store @p{__value} of @p sem at
+ *   @p sval, in the critical section @p{__libc_thread_section}, and return 0.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
+ * - @llrid{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}: If @p{__state} of @p sem is
+ *   not @p{SEMAPHORE_VALID}, @p sem_getvalue() shall return the result of
+ *   @p{__libc_semaphore_result()} for @p{EINVAL} and store nothing at @p sval.
+ *   @traced_from{HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}
+ *
+ * @design
+ * 1. Set @p error to @p{EINVAL}. @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}
+ * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
+ * 3. If @p{sem->__state} is equal to @p{SEMAPHORE_VALID}:
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}
+ *    1. Set @p{*sval} to @p{(int) sem->__value}.
+ *       @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
+ *    2. Set @p error to @p 0. @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
+ * 4. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01}
+ * 5. Return @p{__libc_semaphore_result(error)}.
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01},
+ *    @llrref{LLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02}
+ *
+ * @calls
+ * - msection_enter()
+ * - msection_leave()
+ * - `__libc_semaphore_result()`
+ */
+/*
+	MISRA C:2025 Rule 8.13 deviation: the standard gives this function its
+	prototype, in which sem isn't a pointer to a const object.
+*/
+int sem_getvalue(sem_t *sem, int *sval)
+{
+    int error = EINVAL;
+
+    msection_enter(&__libc_thread_section);
+    if (sem->__state == SEMAPHORE_VALID) {
+        *sval = (int) sem->__value;
+        error = 0;
+    }
+    msection_leave(&__libc_thread_section);
+
+    return __libc_semaphore_result(error);
+}

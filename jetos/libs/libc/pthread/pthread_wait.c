@@ -26,8 +26,8 @@
  */
 
 /*
-	How a thread waits for another one, for example until it unlocks a
-	mutex.
+	How a thread waits for another one: what the mutexes and the semaphores
+	of libc have in common.
 
 	A thread that waits notes in its element of posix_config_threads for
 	what it waits, and the number of its wait. There is no list of the
@@ -102,13 +102,13 @@ msection_t __libc_thread_section = {
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_01}: If the thread @p a has a
  *   higher priority than the thread @p b, or the same one and has begun to wait
  *   earlier, @p is_before() shall return true.
- *   @traced_from{SRQ_LIBC_PTHREAD_037}
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_SEM_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_01,
  *     LLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_02}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_02}: If the thread @p a has a lower
  *   priority than the thread @p b, or the same one and has begun to wait later,
  *   @p is_before() shall return false.
- *   @traced_from{SRQ_LIBC_PTHREAD_037}
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_SEM_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_01,
  *     LLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_02}
  *
@@ -193,11 +193,11 @@ static bool is_before(uint32_t a, uint32_t b)
  *   object with the number @p waiting, @p first_waiting() shall return the ID
  *   of the one with the highest priority, and of several that which has waited
  *   the longest.
- *   @traced_from{SRQ_LIBC_PTHREAD_037}
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_SEM_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_02}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_02}: If no thread waits for the
  *   object with the number @p waiting, @p first_waiting() shall return 0.
- *   @traced_from{SRQ_LIBC_PTHREAD_037}
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_SEM_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_01,
  *     LLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_03}
  *
@@ -289,12 +289,12 @@ static uint32_t first_waiting(const unsigned int *waiting)
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_01}: If a thread waits
  *   for the object with the number @p waiting, @p{__libc_is_waited_for()} shall
  *   return true.
- *   @traced_from{SRQ_LIBC_PTHREAD_032}
+ *   @traced_from{SRQ_LIBC_PTHREAD_032, SRQ_LIBC_SEM_003}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_02}: If no thread waits
  *   for the object with the number @p waiting, @p{__libc_is_waited_for()} shall
  *   return false.
- *   @traced_from{SRQ_LIBC_PTHREAD_032}
+ *   @traced_from{SRQ_LIBC_PTHREAD_032, SRQ_LIBC_SEM_003}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_02}
  *
  * @llr
@@ -363,16 +363,17 @@ bool __libc_is_waited_for(const unsigned int *waiting)
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01}: If @p limit is not NULL and its
  *   time is not before the Epoch and less than 9223372036 seconds after it,
  *   @p time_of() shall return this time in nanoseconds since the Epoch.
- *   @traced_from{SRQ_LIBC_PTHREAD_036}
+ *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_SEM_012}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02}: If @p limit is NULL, or its time
  *   is 9223372036 seconds after the Epoch or later, @p time_of() shall return
  *   an infinite time.
- *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_036}
+ *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_PTHREAD_036, SRQ_LIBC_SEM_010,
+ *     SRQ_LIBC_SEM_012}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}: If @p limit is not NULL and its
  *   time is before the Epoch, @p time_of() shall return 0, a time that is over.
- *   @traced_from{SRQ_LIBC_PTHREAD_036}
+ *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_SEM_012}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03}
  *
  * @llr
@@ -470,7 +471,7 @@ static pok_time_t time_of(const struct timespec *limit)
  *   wait, @p{__libc_wait()} shall let it wait, outside the critical section of
  *   the threads, until another one wakes it for the object with the number
  *   @p waiting, and then return 0.
- *   @traced_from{SRQ_LIBC_PTHREAD_034}
+ *   @traced_from{SRQ_LIBC_PTHREAD_034, SRQ_LIBC_SEM_010}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03}
@@ -478,12 +479,12 @@ static pok_time_t time_of(const struct timespec *limit)
  *   the clock @p{CLOCK_REALTIME} reaches its time before another thread has
  *   woken the calling one, @p{__libc_wait()} shall end the wait and return
  *   @p{ETIMEDOUT}.
- *   @traced_from{SRQ_LIBC_PTHREAD_036}
+ *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_SEM_012}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03}: If the calling thread may
  *   not wait, @p{__libc_wait()} shall return @p{EDEADLK} without waiting.
- *   @traced_from{SRQ_LIBC_PTHREAD_018, SRQ_LIBC_PTHREAD_034}
+ *   @traced_from{SRQ_LIBC_PTHREAD_018, SRQ_LIBC_PTHREAD_034, SRQ_LIBC_SEM_010}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_04}
  *
@@ -596,18 +597,19 @@ int __libc_wait(unsigned int *waiting, const struct timespec *limit)
  *   the object with the number @p waiting, @p{__libc_wake_first()} shall wake
  *   the one with the highest priority, and of several that which has waited the
  *   longest, and return its ID.
- *   @traced_from{SRQ_LIBC_PTHREAD_037}
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_SEM_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_01,
  *     LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02}: If the wait of a
  *   thread has ended by its time limit, but the thread has not run yet,
  *   @p{__libc_wake_first()} shall pass over it as if it did not wait.
- *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_PTHREAD_037}
+ *   @traced_from{SRQ_LIBC_PTHREAD_036, SRQ_LIBC_PTHREAD_037, SRQ_LIBC_SEM_012,
+ *     SRQ_LIBC_SEM_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_03}
  * - @hlrid{HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_03}: If no thread waits for
  *   the object with the number @p waiting, @p{__libc_wake_first()} shall return
  *   0.
- *   @traced_from{SRQ_LIBC_PTHREAD_037}
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_SEM_013}
  *   @traces_to{LLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_04}
  *
  * @llr

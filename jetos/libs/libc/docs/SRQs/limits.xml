@@ -41,9 +41,11 @@
       <literal>INT_MAX</literal>, <literal>LONG_MAX</literal>, ...) and of the
       limits that the interfaces of the profile use, among them
       <literal>NL_ARGMAX</literal>, <literal>PTHREAD_STACK_MIN</literal>,
-      <literal>SSIZE_MAX</literal> and
+      <literal>SEM_VALUE_MAX</literal>, <literal>SSIZE_MAX</literal> and
       <literal>TZNAME_MAX</literal>, and the least values that the standard
       allows for these limits (<literal>_POSIX_CLOCKRES_MIN</literal>,
+      <literal>_POSIX_SEM_NSEMS_MAX</literal>,
+      <literal>_POSIX_SEM_VALUE_MAX</literal>,
       <literal>_POSIX_SSIZE_MAX</literal>,
       <literal>_POSIX_THREAD_THREADS_MAX</literal> and
       <literal>_POSIX_TZNAME_MAX</literal>), as integer constant
@@ -51,10 +53,11 @@
     <formalpara>
       <title>Rationale</title>
       <para>Applications size their objects by these limits.
-        <literal>PTHREAD_THREADS_MAX</literal> is not defined, because the
-        configuration of a partition decides how many threads it can create: the
-        standard has a limit left out that is not known when an application is
-        compiled.</para>
+        <literal>PTHREAD_THREADS_MAX</literal> and
+        <literal>SEM_NSEMS_MAX</literal> are not defined, because the
+        configuration of a partition decides how many threads it can create, and
+        its memory how many semaphores it can have: the standard has a limit
+        left out that is not known when an application is compiled.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -142,6 +145,27 @@
       <title>Rationale</title>
       <para>The standard leaves it to the implementation. A thread that calls
         <literal>printf()</literal> needs nearly as much.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_006</phrase></title>
+    <para><literal>SEM_VALUE_MAX</literal>, the largest value of a semaphore,
+      shall be 2147483647.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It is the largest number that <literal>sem_getvalue()</literal> can
+        give, a 32-bit signed integer.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

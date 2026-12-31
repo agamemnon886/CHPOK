@@ -42,6 +42,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: PTHREAD_STACK_MIN and
  * _POSIX_THREAD_THREADS_MAX.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: SEM_VALUE_MAX,
+ * _POSIX_SEM_NSEMS_MAX and _POSIX_SEM_VALUE_MAX.
  */
 
 /*
@@ -251,6 +254,14 @@
 #define PTHREAD_STACK_MIN 4096
 
 /**
+ * @macroname SEM_VALUE_MAX
+ *
+ * @description
+ * The largest value of a semaphore: sem_getvalue() gives it as an @p{int}.
+ */
+#define SEM_VALUE_MAX INT_MAX
+
+/**
  * @macroname SSIZE_MAX
  *
  * @description
@@ -285,6 +296,24 @@
  * 1).
  */
 #define _POSIX_CLOCKRES_MIN 20000000
+
+/**
+ * @macroname _POSIX_SEM_NSEMS_MAX
+ *
+ * @description
+ * How many semaphores an application of the standard can rely on: 256. A POSIX
+ * partition can have as many as its memory holds, so SEM_NSEMS_MAX, the number
+ * of the implementation, is not defined.
+ */
+#define _POSIX_SEM_NSEMS_MAX 256
+
+/**
+ * @macroname _POSIX_SEM_VALUE_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{SEM_VALUE_MAX}: 32,767.
+ */
+#define _POSIX_SEM_VALUE_MAX 32767
 
 /**
  * @macroname _POSIX_SSIZE_MAX

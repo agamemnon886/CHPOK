@@ -56,6 +56,7 @@
   <xi:include href="SRQs/stdio.xml"/>
   <xi:include href="SRQs/time.xml"/>
   <xi:include href="SRQs/pthread.xml"/>
+  <xi:include href="SRQs/semaphore.xml"/>
   <xi:include href="SRQs/locale.xml"/>
   <xi:include href="SRQs/setjmp.xml"/>
   <xi:include href="SRQs/assert.xml"/>

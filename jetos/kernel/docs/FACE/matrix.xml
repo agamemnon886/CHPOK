@@ -334,11 +334,17 @@
           </row>
           <row>
             <entry>F-56 <phrase role="page">26</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
-              <para>The configuration of the access to named semaphores: JetOS
-              has no POSIX semaphores yet.</para>
+              <para>The configuration of the access to named semaphores. A
+              partition can only use those that its configuration lists, and
+              has them for itself.</para>
+              <para role="srqs">SRQ_JET_CFG_028 SRQ_LIBC_SEM_004
+              SRQ_LIBC_SEM_005 SRQ_LIBC_SEM_006</para>
+              <para role="config"><literal>&lt;Named_Semaphores&gt;</literal>
+              </para>
+              <para role="tests">tests/config tests/sync</para>
             </entry>
           </row>
           <row>
@@ -891,12 +897,12 @@
             <entry>partly</entry>
             <entry>-</entry>
             <entry>
-              <para>The POSIX functions of the profile. Missing: semaphores,
-              signals, timers and sleeping, setting the calendar time, shared
-              memory, and sockets.</para>
+              <para>The POSIX functions of the profile. Missing: signals,
+              timers and sleeping, setting the calendar time, shared memory, and
+              sockets.</para>
               <para role="tests">tests/libc tests/libm tests/sync
               tests/threads</para>
-              <para role="suite"><literal>POSIX/security</literal>: 113 of 171
+              <para role="suite"><literal>POSIX/security</literal>: 121 of 171
               tests pass</para>
             </entry>
           </row>
@@ -1034,7 +1040,7 @@
               directories.</para>
               <para role="tests">tests/libc tests/libm tests/sync
               tests/threads</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 129 of 255
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 137 of 255
               tests pass</para>
             </entry>
           </row>

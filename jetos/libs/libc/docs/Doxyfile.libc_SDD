@@ -51,6 +51,8 @@
 # LIBS_FEATURES.
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: the headers of the threads.
+#
+# Modified by Kirill Brazhnikov, 2026-12-31: the headers of the semaphores.
 
 @INCLUDE               = misc/configs/docs/Doxyfile.sdd
 
@@ -64,12 +66,14 @@ WARN_LOGFILE           = build/docs/libc_SDD/warnings.log
 INPUT                  = jetos/libs/libc \
                          jetos/libs/include/assert.h \
                          jetos/libs/include/ctype.h \
+                         jetos/libs/include/fcntl.h \
                          jetos/libs/include/inttypes.h \
                          jetos/libs/include/limits.h \
                          jetos/libs/include/locale.h \
                          jetos/libs/include/posix_config.h \
                          jetos/libs/include/pthread.h \
                          jetos/libs/include/sched.h \
+                         jetos/libs/include/semaphore.h \
                          jetos/libs/include/setjmp.h \
                          jetos/libs/include/stdio.h \
                          jetos/libs/include/stdlib.h \

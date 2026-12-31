@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-// The threads of the test of mutexes, and its helpers.
+// The threads of the test of mutexes and semaphores, and its helpers.
 
 /*
 	MISRA C:2025 Rule 21.10 deviation (this file): the time limits are those
@@ -35,6 +35,7 @@
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
+#include <semaphore.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -49,6 +50,7 @@
 #define WORKERS 6
 
 pthread_mutex_t mutexes[MUTEXES];
+sem_t semaphores[SEMAPHORES];
 volatile bool run_stop;
 int32_t fails;
 
@@ -180,8 +182,39 @@ static void run(worker_t *me, pthread_mutex_t *mutex)
     }
 }
 
+// Returns the error of a function of a semaphore: 0, or the number in errno.
+static int error_of(int result)
+{
+    int error = 0;
+
+    if (result != 0) {
+        error = errno;
+    }
+
+    return error;
+}
+
+// Does a step with a semaphore, and writes it into the log.
+static void use_semaphore(const worker_t *me, char step, sem_t *sem)
+{
+    int result;
+
+    errno = 0;
+    if (step == 'w') {
+        result = sem_wait(sem);
+    } else if (step == 'v') {
+        result = sem_trywait(sem);
+    } else if (step == 'x') {
+        result = sem_timedwait(sem, &me->limit);
+    } else {
+        result = sem_post(sem);
+    }
+    note(me, step, error_of(result));
+}
+
 void follow(worker_t *me)
 {
+    int32_t number = 0;
     pthread_mutex_t *mutex = &mutexes[0];
     RETURN_CODE_TYPE ret;
 
@@ -201,6 +234,12 @@ void follow(worker_t *me)
         case 'u':
             note(me, step, pthread_mutex_unlock(mutex));
             break;
+        case 'w':
+        case 'v':
+        case 'x':
+        case 'p':
+            use_semaphore(me, step, &semaphores[number]);
+            break;
         case 'n':
             note(me, step, 0);
             break;
@@ -214,7 +253,8 @@ void follow(worker_t *me)
             run(me, mutex);
             break;
         default:
-            mutex = &mutexes[step - '0'];
+            number = step - '0';
+            mutex = &mutexes[number];
             break;
         }
         me->done_at = now();

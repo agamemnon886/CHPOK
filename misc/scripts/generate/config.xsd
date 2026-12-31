@@ -42,7 +42,7 @@
   partition, whose main() runs in a thread.
 
   Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
-  <Threads>; the element <IO_Ports>.
+  <Threads>; the elements <IO_Ports> and <Named_Semaphores>.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -60,6 +60,15 @@
       <xs:minLength value="1"/>
       <xs:maxLength value="30"/>
       <xs:pattern value='[ -~-["\\]]*'/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- The name of an object of POSIX, such as a semaphore: a slash, and 1 to
+       254 characters that the standard allows in the names of files on each
+       system. Capital and small letters are different. -->
+  <xs:simpleType name="PosixName">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="/[A-Za-z0-9._\-]{1,254}"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -248,6 +257,26 @@
         <xs:element name="ARINC653_Events" type="Objects"/>
         <xs:element name="ARINC653_Semaphores" type="Objects"/>
         <xs:element name="ARINC653_Mutexes" type="Objects" minOccurs="0"/>
+
+        <!-- Only in a POSIX partition: the names of the semaphores that it may
+             create with sem_open(). Another partition can use the same names
+             for semaphores of its own. -->
+        <xs:element name="Named_Semaphores" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Semaphore" minOccurs="0"
+                          maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Name" type="PosixName" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="Semaphore_only_once">
+            <xs:selector xpath="Semaphore"/>
+            <xs:field xpath="@Name"/>
+          </xs:unique>
+        </xs:element>
 
         <xs:element name="ARINC653_Ports">
           <xs:complexType>

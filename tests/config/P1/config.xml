@@ -14,6 +14,10 @@
     <ARINC653_Events Count="2"/>
     <ARINC653_Semaphores Count="2"/>
     <ARINC653_Mutexes Count="2"/>
+    <Named_Semaphores>
+        <Semaphore Name="/ready"/>
+        <Semaphore Name="/Done-2.x"/>
+    </Named_Semaphores>
     <ARINC653_Ports>
         <Queueing_Port Name="Q_OUT" Direction="SOURCE" MaxMessageSize="64"
             MaxNbMessage="4" Protocol="UDP"/>

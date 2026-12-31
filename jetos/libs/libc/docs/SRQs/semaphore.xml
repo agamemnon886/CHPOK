@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Semaphores: <semaphore.h>, <fcntl.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-semaphore">
+  <title>Semaphores: <literal>&lt;semaphore.h&gt;</literal>,
+    <literal>&lt;fcntl.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;semaphore.h&gt;</literal>, XBD
+    <literal>&lt;fcntl.h&gt;</literal>, and XSH
+    <literal>sem_clockwait()</literal>, <literal>sem_close()</literal>,
+    <literal>sem_getvalue()</literal>, <literal>sem_init()</literal>,
+    <literal>sem_open()</literal>, <literal>sem_post()</literal> and
+    <literal>sem_trywait()</literal>.</para>
+  <para>They apply to a POSIX partition, as those of the chapter
+    <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
+    functions can't be linked. The profile has no function that ends the use of
+    a semaphore without a name, or removes one with a name. When no thread waits
+    for a semaphore without a name, its memory can be used for something else,
+    or initialized again.</para>
+
+  <section xml:id="SRQ_LIBC_SEM_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_001</phrase></title>
+    <para><literal>&lt;semaphore.h&gt;</literal> shall declare the functions of
+      this chapter, make the names of <literal>&lt;fcntl.h&gt;</literal> and
+      <literal>&lt;time.h&gt;</literal> visible, and define the type
+      <literal>sem_t</literal> and the macro <literal>SEM_FAILED</literal>, a
+      pointer to a semaphore that none has.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications use semaphores with these names. The names of the other
+        interfaces of the standard for semaphores are not defined as long as the
+        profile doesn't provide them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;semaphore.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_002</phrase></title>
+    <para><literal>&lt;fcntl.h&gt;</literal> shall define the type
+      <literal>mode_t</literal>, for permissions, and the macros
+      <literal>O_CREAT</literal> and <literal>O_EXCL</literal>, two flags that
+      are different bits.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The second and the third argument of <literal>sem_open()</literal>
+        take them. The profile doesn't provide the functions for files, for
+        which the standard has the other names of this header.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;fcntl.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_003</phrase></title>
+    <para><literal>sem_init()</literal> shall make its first argument
+      <literal>sem</literal>, a semaphore, one with the value of its third
+      argument <literal>value</literal>, a 32-bit unsigned integer, for the
+      threads of the partition, which its second argument
+      <literal>pshared</literal>, a 32-bit signed integer, says with the value
+      0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Each partition is a process of its own, and its library knows only
+        its own threads. So a semaphore that is shared between processes isn't
+        supported.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_WAITED_FOR_02
+        HLRQ_LIBC_SEMAPHORE_SEM_INIT_01
+        HLRQ_LIBC_SEMAPHORE_SEM_INIT_02
+        HLRQ_LIBC_SEMAPHORE_SEM_INIT_03
+        HLRQ_LIBC_SEMAPHORE_SEM_INIT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_004</phrase></title>
+    <para><literal>sem_open()</literal> shall open the semaphore with the name
+      of its first argument <literal>name</literal>, a string, and create it
+      before that if it doesn't exist and its second argument
+      <literal>oflag</literal>, a 32-bit signed integer, contains the flag
+      <literal>O_CREAT</literal>, with the value of its fourth argument
+      <literal>value</literal>, a 32-bit unsigned integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Parts of an application that know only a name can use the same
+        semaphore. The third argument <literal>mode</literal>, the permissions,
+        has no effect, since a partition has no users.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN_SEM_OPEN_01
+        HLRQ_LIBC_SEM_OPEN_SEM_OPEN_02
+        HLRQ_LIBC_SEM_OPEN_SEM_OPEN_04
+        HLRQ_LIBC_SEM_OPEN_SEM_OPEN_06
+        HLRQ_LIBC_SEM_OPEN_SEM_OPEN_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_005</phrase></title>
+    <para>The library shall create only named semaphores that the configuration
+      of the partition lists (<literal>Named_Semaphores</literal>).</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The integrator of a module sees which names its software uses, and
+        the memory for them is there from the start.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN_FIND_SEMAPHORE_01
+        HLRQ_LIBC_SEM_OPEN_FIND_SEMAPHORE_02
+        HLRQ_LIBC_SEM_OPEN_SEM_OPEN_01
+        HLRQ_LIBC_SEM_OPEN_SEM_OPEN_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_006</phrase></title>
+    <para>A named semaphore shall belong to one partition: two partitions that
+      open the same name have two semaphores.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The partitions are separated from each other. They communicate
+        through the channels of the configuration.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Analysis.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: each partition has its own library with its own
+        data; no function implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_007</phrase></title>
+    <para><literal>sem_open()</literal> shall return the same address for each
+      use of a semaphore that is open already.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves this to the implementation.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN_SEM_OPEN_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_008</phrase></title>
+    <para><literal>sem_close()</literal> shall end one use of its argument
+      <literal>sem</literal>, a semaphore that <literal>sem_open()</literal> has
+      opened.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library then finds out if the semaphore is used by mistake after
+        its last use.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_01
+        HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02
+        HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_009</phrase></title>
+    <para>A named semaphore shall keep its value while nobody has it
+      open.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It exists until the partition restarts, as the profile can't remove
+        it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEM_OPEN_SEM_OPEN_02
+        HLRQ_LIBC_SEM_OPEN_SEM_CLOSE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_010</phrase></title>
+    <para><literal>sem_wait()</literal> shall lock its argument
+      <literal>sem</literal>, a semaphore, which decrements its value, and wait
+      before that as long as the value is 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread waits for something that another one has or does.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_03
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_04
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07
+        HLRQ_LIBC_SEMAPHORE_SEM_WAIT_01
+        HLRQ_LIBC_SEMAPHORE_SEM_WAIT_02
+        HLRQ_LIBC_SEMAPHORE_SEM_WAIT_03
+        HLRQ_LIBC_SEMAPHORE_SEM_WAIT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_011</phrase></title>
+    <para><literal>sem_trywait()</literal> shall lock its argument
+      <literal>sem</literal>, a semaphore, if its value isn't 0, without waiting
+      if it is.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread can do something else as long as it can't have the
+        semaphore.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_05
+        HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_01
+        HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_02
+        HLRQ_LIBC_SEMAPHORE_SEM_TRYWAIT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_012</phrase></title>
+    <para><literal>sem_timedwait()</literal> shall lock its first argument
+      <literal>sem</literal>, a semaphore, as <literal>sem_wait()</literal>
+      does, but wait no longer than until the clock
+      <literal>CLOCK_REALTIME</literal> reaches the time of its second argument
+      <literal>abstime</literal>, a pointer to a time structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread with a deadline can't wait for others for ever.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_01
+        HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_02
+        HLRQ_LIBC_PTHREAD_WAIT_TIME_OF_03
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_01
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_02
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_03
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_06
+        HLRQ_LIBC_SEMAPHORE_LOCK_SEMAPHORE_07
+        HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_01
+        HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_02
+        HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_03
+        HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_04
+        HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_05
+        HLRQ_LIBC_SEMAPHORE_SEM_TIMEDWAIT_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_013</phrase></title>
+    <para><literal>sem_post()</literal> shall unlock its argument
+      <literal>sem</literal>, a semaphore: the thread with the highest priority
+      of those that wait for it, and of several the one that has waited the
+      longest, has locked it then, and if none waits, its value is
+      incremented.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The most urgent thread goes on first. A thread that isn't waiting
+        can't lock the semaphore before it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_01
+        HLRQ_LIBC_PTHREAD_WAIT_IS_BEFORE_02
+        HLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_01
+        HLRQ_LIBC_PTHREAD_WAIT_FIRST_WAITING_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_FIRST_03
+        HLRQ_LIBC_SEMAPHORE_SEM_POST_01
+        HLRQ_LIBC_SEMAPHORE_SEM_POST_02
+        HLRQ_LIBC_SEMAPHORE_SEM_POST_03
+        HLRQ_LIBC_SEMAPHORE_SEM_POST_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SEM_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SEM_014</phrase></title>
+    <para><literal>sem_getvalue()</literal> shall store the value of its first
+      argument <literal>sem</literal>, a semaphore, at its second argument
+      <literal>sval</literal>, a pointer to a 32-bit signed integer, and 0 if
+      threads wait for it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard allows a negative number instead, which counts the
+        waiting threads.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_01
+        HLRQ_LIBC_SEMAPHORE_SEM_GETVALUE_02</para>
+    </formalpara>
+  </section>
+</chapter>

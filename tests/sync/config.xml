@@ -3,7 +3,8 @@
     Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
-    Test of the mutexes of POSIX. See tests/README and P1/src/main.c.
+    Test of the mutexes and semaphores of POSIX. See tests/README and
+    P1/src/main.c.
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>

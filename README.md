@@ -368,6 +368,7 @@ There are these limits:
 | `<Port_Range>` | I/O ports from 0 to 0xffff, at most 1024 of them for each partition; see "I/O ports" |
 | `Count` of `<Threads>` | 128 processes and threads, without the one that runs `main()` and the error handler |
 | `TimeSlice` of `<Threads>` | from 100 µs to 1 s, only in a POSIX partition |
+| `<Semaphore>` of `<Named_Semaphores>` | 256, only in a POSIX partition; a name is a slash and up to 254 letters, digits, points, hyphens and underscores |
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
 | `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` (in a POSIX partition, 8 KiB less) |
@@ -401,7 +402,11 @@ partition interrupts it, it gets the rest of its time slice afterwards. So a
 time slice may be longer than the window of the partition (`Duration` of
 `<Slot>`): then the threads take turns only after several windows.
 
-The threads share data with mutexes (`pthread_mutex_...()`).
+The threads share data with mutexes (`pthread_mutex_...()`) and semaphores
+(`<semaphore.h>`). `<Named_Semaphores>` lists the names of the semaphores that
+`sem_open()` may create; it refuses every other one with `EACCES`. The
+semaphores of a partition are its own: if two partitions open the same name,
+they have two semaphores.
 
 The stack on which `main()` runs has 8 KiB, or what `MainStack` of `<Memory>`
 says. `Stacks` is the memory for all stacks of a partition: that of `main()`,
@@ -414,6 +419,9 @@ handler and for each place of `<Threads>`.
     <Definition Name="P1" Environment="POSIX"/>
     <Memory Bytes="300K" MainStack="16K" Stacks="256K"/>
     <Threads Count="20" TimeSlice="2ms"/>
+    <Named_Semaphores>
+        <Semaphore Name="/ready"/>
+    </Named_Semaphores>
 
 For a new example, test, benchmark or configuration, a directory with such a
 Makefile is enough: `make` finds it. A new library also has to be in the lists
@@ -570,11 +578,12 @@ headers of the profile:
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
+| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_open()`, `sem_close()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT` and `O_EXCL` |
 | `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `PTHREAD_STACK_MIN`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`NL_ARGMAX`, `PTHREAD_STACK_MIN`, `SEM_VALUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling |
@@ -583,7 +592,7 @@ headers of the profile:
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `mode_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t` (`jetos/libs/include/posix`, shared with the kernel) and the macros of the profile |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), the calendar time in UTC, `strftime()` |
 
@@ -624,20 +633,24 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
 - The standard guarantees an application 64 threads
   (`_POSIX_THREAD_THREADS_MAX`). A POSIX partition can create as many as its
   configuration says (`<Threads>`), so an application that relies on the 64
-  needs them there, and `PTHREAD_THREADS_MAX` isn't defined.
+  needs them there, and `PTHREAD_THREADS_MAX` isn't defined. The memory of the
+  partition decides how many semaphores without a name it has, so
+  `SEM_NSEMS_MAX` isn't defined either.
 - A mutex reports the mistakes of its users, as the type
   `PTHREAD_MUTEX_ERRORCHECK` of the standard does: `EDEADLK` if its owner locks
   it again, `EPERM` if another thread unlocks it. The thread that unlocks a
-  mutex gives it to the waiting thread with the highest priority, so that no
-  other one can take it in between.
+  mutex or a semaphore gives it to the waiting thread with the highest priority,
+  so that no other one can take it in between.
 - A mutex with the protocol `PTHREAD_PRIO_PROTECT` has a priority ceiling, and
   its owner runs at least with this priority. `PTHREAD_PRIO_INHERIT` gives
   `ENOTSUP`, as the profiles of the FACE Technical Standard don't have it. Only
   a thread of POSIX can lock a mutex with a ceiling: a process that
   `CREATE_PROCESS()` has created, and the error handler, get `EINVAL`.
+- `sem_init()` gives `ENOTSUP` for a semaphore that is shared between processes,
+  that is partitions: the library of a partition knows only its own threads.
 - `<unistd.h>` defines the option `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
-  scheduling of threads, but no other one for threads (`_POSIX_THREADS`,
-  `_POSIX_THREAD_PRIO_PROTECT`, ...),
+  scheduling of threads, but no other one for threads and semaphores
+  (`_POSIX_THREADS`, `_POSIX_THREAD_PRIO_PROTECT`, `_POSIX_SEMAPHORES`, ...),
   since the profile doesn't have all functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
@@ -1219,12 +1232,12 @@ The tests under `tests/` check the APEX services against ARINC 653, the
 ports between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
-mutexes of POSIX (`tests/sync`), the memory blocks (`tests/memblocks`), the
-isolation of the partitions (`tests/isolation`), the start of the slots
-(`tests/timing`), the output of the console in short slots (`tests/console`),
-the wait queues of critical sections (`tests/msections`), the C library
-(`tests/libc`) and the mathematical library (`tests/libm`). They are built like
-the examples and run in QEMU on the host, so `qemu-system-x86_64` /
+mutexes and semaphores of POSIX (`tests/sync`), the memory blocks
+(`tests/memblocks`), the isolation of the partitions (`tests/isolation`), the
+start of the slots (`tests/timing`), the output of the console in short slots
+(`tests/console`), the wait queues of critical sections (`tests/msections`), the
+C library (`tests/libc`) and the mathematical library (`tests/libm`). They are
+built like the examples and run in QEMU on the host, so `qemu-system-x86_64` /
 `qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64

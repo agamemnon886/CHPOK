@@ -59,7 +59,7 @@
 # in a thread, which has the main stack; the main process has one of its own.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the time slices of the threads of a
-# POSIX partition; the I/O ports of a partition.
+# POSIX partition; the I/O ports and the named semaphores of a partition.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -458,6 +458,9 @@ class Partition:
         self.num_arinc653_semaphores = 0
         self.num_arinc653_events = 0
         self.num_arinc653_mutexes = 0
+        # The names of the semaphores that it may create with sem_open(), if it
+        # is a POSIX partition.
+        self.named_semaphores = []
         # How many bytes the messages in all its buffers need, and those in all
         # its blackboards.
         self.buffer_data_size = 0

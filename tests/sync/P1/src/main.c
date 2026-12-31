@@ -26,12 +26,12 @@
  */
 
 /*
-	Test of the mutexes of POSIX, in a POSIX partition.
+	Test of the mutexes and semaphores of POSIX, in a POSIX partition.
 
 	main() has the priority 119. The threads A to F do what it tells them
 	(sync.h), and write what they have done into a log. Those with a lower
 	priority run when main() waits, those with a higher one at once. So the
-	log shows which thread gets a mutex, and when.
+	log shows which thread gets an object, and when.
 
 	A check is named after the requirement that it verifies. The last line
 	is "P1 DONE: <n> failure(s)" (see tests/README).
@@ -46,6 +46,7 @@ int main(void)
     create_workers();
     test_mutexes();
     test_ceilings();
+    test_semaphores();
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     return 0;
 }

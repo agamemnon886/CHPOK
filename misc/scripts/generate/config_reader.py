@@ -55,7 +55,7 @@
 # also need room for the one on which it starts.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
-# <Threads>; the element <IO_Ports>.
+# <Threads>; the elements <IO_Ports> and <Named_Semaphores>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -72,6 +72,7 @@
 #       <Memory Bytes= Heap= MainStack= Stacks= />
 #       <Threads Count= TimeSlice= />
 #       <ARINC653_Buffers Count= Data_Size= />, ...
+#       <Named_Semaphores>                            read_named_semaphores()
 #       <ARINC653_Ports>                              read_ports()
 #       <HM_Table>                                    read_partition_errors()
 #       <Memory_Blocks>
@@ -345,6 +346,10 @@ def read_partition(conf, element, identifier):
         partition.num_arinc653_mutexes = read_count(name, mutexes,
                                                     config_data.MAX_OBJECTS)
 
+    semaphores = element.find('Named_Semaphores')
+    if semaphores is not None:
+        read_named_semaphores(partition, semaphores)
+
     read_ports(partition, element.find('ARINC653_Ports'))
 
     errors = element.find('HM_Table')
@@ -363,6 +368,20 @@ def read_partition(conf, element, identifier):
     if ports is not None:
         read_io_ports(partition, ports)
     return partition
+
+
+# Reads <Named_Semaphores>: the semaphores that a partition may create with
+# sem_open(). The schema has checked that no name is there twice.
+def read_named_semaphores(partition, element):
+    # An ARINC 653 partition can't use sem_open().
+    if not partition.is_posix:
+        raise ConfigError('partition %s: only a POSIX partition can have '
+                          '<Named_Semaphores>' % partition.name)
+    for item in element.findall('Semaphore'):
+        partition.named_semaphores.append(item.get('Name'))
+    check_limits('partition %s: the number of <Semaphore> in '
+                 '<Named_Semaphores>' % partition.name,
+                 len(partition.named_semaphores), 0, config_data.MAX_OBJECTS)
 
 
 # Reads <IO_Ports>: the ranges of I/O ports that a partition may use.
