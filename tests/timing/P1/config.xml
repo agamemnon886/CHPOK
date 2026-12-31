@@ -19,6 +19,8 @@
     <ARINC653_Ports>
         <Sampling_Port Name="WORK" MaxMessageSize="4"
                        Direction="SOURCE" Refresh="1s" />
+        <Sampling_Port Name="DOING" MaxMessageSize="4"
+                       Direction="DESTINATION" Refresh="1s" />
         <Sampling_Port Name="LOAD" MaxMessageSize="8192"
                        Direction="DESTINATION" Refresh="1s" />
     </ARINC653_Ports>

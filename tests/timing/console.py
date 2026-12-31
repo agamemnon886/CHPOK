@@ -25,6 +25,9 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
+# Modified by Kirill Brazhnikov, 2026-12-31: the script no longer copies the
+# whole text for each piece that it reads.
+#
 # The console of the test tests/timing: a serial line that is as slow as a real
 # one. The serial ports of QEMU take every character at once, so a kernel that
 # waits for its serial port waits for nothing there, and no test would see it.
@@ -195,7 +198,10 @@ def wait_for_qemu(name):
 #   partitions    the number of the partitions
 #   is_slow       whether the console is slow
 def copy_console(connection, log, partitions, is_slow):
-    text = b''              # everything on the console, without returns (\r)
+    # Everything on the console, without returns (\r). A bytearray grows at its
+    # end, like a buffer with realloc(). "text + data" would copy the whole text
+    # for each piece, and on arm64, P2 writes 800 KB in all.
+    text = bytearray()
     line = b''              # the line that isn't complete yet
     lines_done = 0          # how many partitions have written their last line
     # The time at which the serial line is ready for the next piece.
@@ -209,7 +215,7 @@ def copy_console(connection, log, partitions, is_slow):
             return
 
         if lines_done < partitions:
-            text = text + data.replace(b'\r', b'')
+            text.extend(data.replace(b'\r', b''))
         line = line + data
         if b'\n' in line:
             # Everything up to the last line feed goes into the file.

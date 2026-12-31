@@ -35,6 +35,15 @@
                 <Standard_Partition PartitionName="P2" PortName="WORK" />
             </Destination>
         </Channel>
+        <!-- What P2 does. -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="DOING" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="DOING" />
+            </Destination>
+        </Channel>
         <!-- Large messages of P2, which nobody reads. -->
         <Channel>
             <Source>

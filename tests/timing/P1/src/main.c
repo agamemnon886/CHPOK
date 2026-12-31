@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: P1 measures with a load only when
+ * P2 has begun to make it.
  */
 
 /*
@@ -38,6 +41,11 @@
 	reads in a new frame is the real start of the slot, and its distance to
 	the start of the frame is how late the slot is. A frame in which it
 	never runs is a slot that P1 has lost.
+
+	DRIVER measures with a load only when P2 has begun to make it. That can
+	take more than a hundred slots: P2 may still wait for the console, which
+	is slow by the clock of the computer, and the time of the system can run
+	faster than that clock.
 
 	The time follows the instructions of the system (qemu_options), so the
 	host has no influence. The checks are about the time that half of the
@@ -85,9 +93,14 @@
 	half of the slots were up to 52000 ns late on x86_64. (On arm64, all
 	were late by the same time, which depends on when the schedule has
 	started.)
+
+	The kernel writes its own messages with the interrupts disabled. With
+	SANITIZE=1, half of the slots were up to 51000 ns late because of that.
+	If the kernel waited for the console meanwhile, most slots would be lost.
 */
 #define LIMIT 30000LL
 #define LIMIT_CONSOLE 50000LL
+#define LIMIT_KERNEL 100000LL
 
 /*
 	The period and the time capacity of SYNC: whole frames, and so many that
@@ -107,6 +120,7 @@ typedef struct {
 } measurement_t;
 
 static SAMPLING_PORT_ID_TYPE work_port;
+static SAMPLING_PORT_ID_TYPE doing_port;
 static PROCESS_ID_TYPE driver_pid;
 
 // The start of a slot of P1: all others are whole frames later.
@@ -140,15 +154,6 @@ static SYSTEM_TIME_TYPE now(void)
     return time;
 }
 
-static void set_work(work_e work)
-{
-    int32_t content = (int32_t) work;
-    RETURN_CODE_TYPE ret;
-
-    WRITE_SAMPLING_MESSAGE(work_port, (MESSAGE_ADDR_TYPE) &content, WORK_SIZE,
-                           &ret);
-}
-
 /*
 	Waits for the next slot of P1, and returns its first time. frame: the
 	number of the frame of the last slot, which becomes that of the new one.
@@ -169,7 +174,10 @@ static void measure(measurement_t *m)
     int64_t frame = (now() - base) / FRAME;
     int32_t n = 0;
 
-    set_work(m->work);
+    write_work(work_port, m->work);
+    while (read_work(doing_port) != m->work) {
+        (void) wait_for_slot(&frame);
+    }
     for (int32_t i = 0; i < SLOTS_BEFORE; i++) {
         (void) wait_for_slot(&frame);
     }
@@ -189,7 +197,7 @@ static void measure(measurement_t *m)
             n++;
         }
     }
-    set_work(WORK_QUIET);
+    write_work(work_port, WORK_QUIET);
 }
 
 // Sorts the times, the shortest first.
@@ -234,7 +242,7 @@ static void driver(void)
         { .work = WORK_REPORTS, .name = "reports",
           .limit = LIMIT_CONSOLE },
         { .work = WORK_KERNEL, .name = "messages of the kernel",
-          .limit = LIMIT_CONSOLE }
+          .limit = LIMIT_KERNEL }
     };
     const size_t n = sizeof(measurements) / sizeof(measurements[0]);
 
@@ -245,7 +253,7 @@ static void driver(void)
     for (size_t i = 0U; i < n; i++) {
         report(&measurements[i]);
     }
-    set_work(WORK_END);
+    write_work(work_port, WORK_END);
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
 }
@@ -288,12 +296,16 @@ static PROCESS_ID_TYPE create_process(const char *name, void (*entry)(void),
 void main(void)
 {
     static const SAMPLING_PORT_NAME_TYPE work_name = "WORK";
+    static const SAMPLING_PORT_NAME_TYPE doing_name = "DOING";
     PROCESS_ID_TYPE sync_pid;
     RETURN_CODE_TYPE ret;
 
     CREATE_SAMPLING_PORT(work_name, WORK_SIZE, SOURCE, REFRESH, &work_port,
                          &ret);
     check_service("CREATE_SAMPLING_PORT(WORK)", ret);
+    CREATE_SAMPLING_PORT(doing_name, WORK_SIZE, DESTINATION, REFRESH,
+                         &doing_port, &ret);
+    check_service("CREATE_SAMPLING_PORT(DOING)", ret);
     driver_pid = create_process("DRIVER", driver, DRIVER_PRIORITY,
                                 INFINITE_TIME_VALUE);
     sync_pid = create_process("SYNC", sync, SYNC_PRIORITY, SYNC_PERIOD);

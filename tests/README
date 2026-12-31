@@ -396,21 +396,23 @@ timing  Two partitions. P1 measures how late its slots start, while P2 does
         bytes to the console, reports application messages, and makes wrong
         system calls, for which the kernel writes messages (timing.h). A
         partition that is in a call of the kernel at the end of its slot must
-        not keep the next one from its time. Between the slots of P1 and P2 is a
-        spare one of 60 ms, in which nothing runs: the timer of x86_64 can count
-        only 54.9 ms at once. The console is as slow as a serial line of 38400
-        baud: QEMU's serial ports take every character at once, so
-        tests/timing/console.py reads them slowly. (Not on arm64: there
-        QEMU stops the whole virtual processor until its serial port has got
-        rid of a character, whatever the kernel does.) P2 also makes the kernel
-        write more messages than have room. console.py checks that no line of P2
-        is lost or mixed with another text, and that the kernel says how many of
-        its own characters are lost. The time follows the instructions of the
-        system (tests/timing/qemu_options): 4 ns each. So the computer has no
-        influence, and the test sees slots that start 30 us late. The times
-        are not those of a board, but close to them. The checks are about half
-        of the slots, and about slots that are lost completely; the lines
-        "timing: ..." have more.
+        not keep the next one from its time. P1 begins to measure when P2 says
+        at the port DOING that it makes the load: before that, P2 may still wait
+        for the console. Between the slots of P1 and P2 is a spare one of 60 ms,
+        in which nothing runs: the timer of x86_64 can count only 54.9 ms at
+        once. The console is as slow as a serial line of 38400 baud: QEMU's
+        serial ports take every character at once, so tests/timing/console.py
+        reads them slowly. (Not on arm64: there QEMU stops the whole virtual
+        processor until its serial port has got rid of a character, whatever the
+        kernel does.) P2 also makes the kernel write more messages than have
+        room. console.py checks that no line of P2 is lost or mixed with another
+        text, and that the kernel says how many of its own characters are lost.
+        The time follows the instructions of the system
+        (tests/timing/qemu_options): 4 ns each. So the computer has no influence
+        on the times that P1 measures, and the test sees slots that start 30 us
+        late. The times are not those of a board, but close to them. The checks
+        are about half of the slots, and about slots that are lost completely;
+        the lines "timing: ..." have more.
 
 memblocks
         Two partitions and four memory blocks: RAM that both share, RAM

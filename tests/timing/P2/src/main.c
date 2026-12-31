@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: P2 says at the port DOING what it
+ * does.
  */
 
 /*
@@ -64,6 +67,7 @@
 #define NO_SYSCALL ((pok_syscall_id_e) 1000)
 
 static SAMPLING_PORT_ID_TYPE work_port;
+static SAMPLING_PORT_ID_TYPE doing_port;
 static SAMPLING_PORT_ID_TYPE load_port;
 
 static uint32_t kernel_lines;
@@ -77,22 +81,6 @@ static void check_service(const char *name, RETURN_CODE_TYPE ret)
         (void) printf("TEST P2: %s: FAIL (%d)\n", name, (int) ret);
         fails++;
     }
-}
-
-// What P1 wants now. Before its first message, there is nothing to do.
-static work_e get_work(void)
-{
-    int32_t work = (int32_t) WORK_QUIET;
-    MESSAGE_SIZE_TYPE length = 0;
-    VALIDITY_TYPE validity = INVALID;
-    RETURN_CODE_TYPE ret;
-
-    READ_SAMPLING_MESSAGE(work_port, (MESSAGE_ADDR_TYPE) &work, &length,
-                          &validity, &ret);
-    if ((ret != NO_ERROR) || (length != WORK_SIZE)) {
-        work = (int32_t) WORK_QUIET;
-    }
-    return (work_e) work;
 }
 
 // Numbered lines: "load 000001 ......", so that the console shows a loss.
@@ -167,9 +155,13 @@ static void worker(void)
     while (work != WORK_END) {
         work_e before = work;
 
-        work = get_work();
+        work = read_work(work_port);
         if ((before == WORK_KERNEL) && (work != WORK_KERNEL)) {
             end_kernel_lines();
+        }
+        if (work != before) {
+            // P1 waits for it.
+            write_work(doing_port, work);
         }
         switch (work) {
             case WORK_MESSAGES:
@@ -201,6 +193,7 @@ static void worker(void)
 void main(void)
 {
     static const SAMPLING_PORT_NAME_TYPE work_name = "WORK";
+    static const SAMPLING_PORT_NAME_TYPE doing_name = "DOING";
     static const SAMPLING_PORT_NAME_TYPE load_name = "LOAD";
     // With a buffer of this size, a whole text is one system call.
     static char stdout_buffer[TEXT_SIZE];
@@ -220,6 +213,9 @@ void main(void)
     CREATE_SAMPLING_PORT(work_name, WORK_SIZE, DESTINATION, REFRESH,
                          &work_port, &ret);
     check_service("CREATE_SAMPLING_PORT(WORK)", ret);
+    CREATE_SAMPLING_PORT(doing_name, WORK_SIZE, SOURCE, REFRESH, &doing_port,
+                         &ret);
+    check_service("CREATE_SAMPLING_PORT(DOING)", ret);
     CREATE_SAMPLING_PORT(load_name, LOAD_SIZE, SOURCE, REFRESH, &load_port,
                          &ret);
     check_service("CREATE_SAMPLING_PORT(LOAD)", ret);
