@@ -50,6 +50,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the output buffer of the main
  * console, its limits and its functions.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: CONS_SLOT_PARTS.
  */
 
 #ifndef JET_CONS_H
@@ -234,9 +236,20 @@ int32_t read_serial_1(void);
  * @description
  * The time between two interrupts of the timer that give the device the next
  * characters while nothing else happens, in ns: at 38400 baud, a line has sent
- * CONS_SEND_SIZE characters by then, and a 16550 takes the next ones.
+ * CONS_SEND_SIZE characters by then, and a 16550 takes the next ones. It is
+ * less in a short slot (CONS_SLOT_PARTS).
  */
 #define CONS_SEND_PERIOD 4000000
+
+/**
+ * @macroname CONS_SLOT_PARTS
+ *
+ * @description
+ * The timer interrupts for the console after the duration of the slot divided
+ * by this, if that is less than CONS_SEND_PERIOD: in the middle of a short
+ * slot, far from its start and from its end.
+ */
+#define CONS_SLOT_PARTS 2
 
 /**
  * @macroname CONS_KERNEL_ROOM

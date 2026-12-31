@@ -99,6 +99,11 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: the processor time of the
  * partitions: jet_partition_cpu_time().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: sched_set_timer(): the timer
+ * interrupts for the console in each slot, also if all slots are short.
+ * pok_sched_timer_ends_slot() replaces pok_sched_slot_is_over(): it looks at
+ * what the timer was set to, not at the time.
  */
 
 /**
@@ -789,6 +794,11 @@ static void inter_partition_switch(pok_partition_t* part, pok_time_t now)
  * A timer of the partition that is due already needs no interrupt: whoever has
  * found that, or a switch to the partition, gives it the event at once.
  *
+ * The console gets its next characters after CONS_SEND_PERIOD, but in a slot
+ * that is shorter than two such periods, in the middle of the slot. So each
+ * slot sends some of the text, however short the slots are, and none begins
+ * later because of that.
+ *
  * @params
  * @table
  * @row{part, const pok_partition_t *, [in] The partition that runs, or that the
@@ -799,6 +809,9 @@ static void inter_partition_switch(pok_partition_t* part, pok_time_t now)
  *
  * @globals
  * @table
+ * @row{pok_module_sched, const pok_sched_slot_t[], The module schedule: the
+ *   slots (generated)}
+ * @row{pok_sched_current_slot, uint8_t, The slot that runs}
  * @row{pok_sched_next_deadline, pok_time_t, The end of the current slot}
  * @row{sched_timer, pok_time_t, When the timer of the board interrupts}
  * @endtable
@@ -806,17 +819,19 @@ static void inter_partition_switch(pok_partition_t* part, pok_time_t now)
  * @locals
  * @table
  * @row{next, pok_time_t, The next moment at which there is something to do}
+ * @row{period, pok_time_t, The time until the next characters for the console}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_SCHED_SCHED_SET_TIMER_01}: If the timer of the board isn't set,
  *   or is set to a later time than the earliest of the end of the slot, the
- *   time of the timer of the partition, unless the partition is paused, and 4
- *   ms from now if the output buffer of the console has characters,
- *   @p sched_set_timer() shall set the timer of the board to this earliest
- *   time.
+ *   time of the timer of the partition, unless the partition is paused, and, if
+ *   the output buffer of the console has characters, 4 ms from now, or half of
+ *   the duration of the slot from now if that is less, @p sched_set_timer()
+ *   shall set the timer of the board to this earliest time.
  *   @traced_from{SRQ_JET_TIME_004, SRQ_JET_SCHED_003, SRQ_JET_CONS_012}
  *   @traces_to{LLRQ_SCHED_SCHED_SET_TIMER_01, LLRQ_SCHED_SCHED_SET_TIMER_02,
+ *     LLRQ_SCHED_SCHED_SET_TIMER_06, LLRQ_SCHED_SCHED_SET_TIMER_07,
  *     LLRQ_SCHED_SCHED_SET_TIMER_03, LLRQ_SCHED_SCHED_SET_TIMER_04}
  * - @hlrid{HLRQ_SCHED_SCHED_SET_TIMER_02}: If the timer of the board is set to
  *   this time or to an earlier one, @p sched_set_timer() shall leave it as it
@@ -833,10 +848,19 @@ static void inter_partition_switch(pok_partition_t* part, pok_time_t now)
  *   next moment, @p sched_set_timer() shall take this @p timer as the next
  *   moment.
  *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
+ * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_06}: If @p duration of the element
+ *   @p pok_sched_current_slot of @p pok_module_sched, divided by
+ *   @p{CONS_SLOT_PARTS}, is not greater than @p{CONS_SEND_PERIOD}, the period
+ *   of the console shall be this quotient.
+ *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
+ * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_07}: If this quotient is greater than
+ *   @p{CONS_SEND_PERIOD}, the period of the console shall be
+ *   @p{CONS_SEND_PERIOD}.
+ *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
  * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_03}: If and only if
- *   @p jet_console_is_waiting() returns true and @p now plus
- *   @p{CONS_SEND_PERIOD} is less than the next moment, @p sched_set_timer()
- *   shall take this sum as the next moment.
+ *   @p jet_console_is_waiting() returns true and @p now plus the period of the
+ *   console is less than the next moment, @p sched_set_timer() shall take this
+ *   sum as the next moment.
  *   @traced_from{HLRQ_SCHED_SCHED_SET_TIMER_01}
  * - @llrid{LLRQ_SCHED_SCHED_SET_TIMER_04}: If the next moment is less than
  *   @p sched_timer, @p sched_set_timer() shall set @p sched_timer to it and
@@ -854,9 +878,19 @@ static void inter_partition_switch(pok_partition_t* part, pok_time_t now)
  *    and @p{part->timer} is less than @p{next}:
  *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_02}
  *    1. Set @p next to @p{part->timer}.
- * 3. If @p jet_console_is_waiting() is true and @p{(now + CONS_SEND_PERIOD)} is
- *    less than @p{next}: @llrref{LLRQ_SCHED_SCHED_SET_TIMER_03}
- *    1. Set @p next to @p{now + CONS_SEND_PERIOD}.
+ * 3. If @p jet_console_is_waiting() is true:
+ *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_03}
+ *    1. Set @p period to
+ *       @p{pok_module_sched[pok_sched_current_slot].duration /
+ *       CONS_SLOT_PARTS}. @llrref{LLRQ_SCHED_SCHED_SET_TIMER_06}
+ *    2. If @p period is greater than @p{CONS_SEND_PERIOD}:
+ *       @llrref{LLRQ_SCHED_SCHED_SET_TIMER_06},
+ *       @llrref{LLRQ_SCHED_SCHED_SET_TIMER_07}
+ *       1. Set @p period to @p{CONS_SEND_PERIOD}.
+ *          @llrref{LLRQ_SCHED_SCHED_SET_TIMER_07}
+ *    3. If @p{(now + period)} is less than @p{next}:
+ *       @llrref{LLRQ_SCHED_SCHED_SET_TIMER_03}
+ *       1. Set @p next to @p{now + period}.
  * 4. If @p next is less than @p{sched_timer}:
  *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_04},
  *    @llrref{LLRQ_SCHED_SCHED_SET_TIMER_05}
@@ -875,8 +909,18 @@ static void sched_set_timer(const pok_partition_t* part, pok_time_t now)
     if(!part->is_paused && (part->timer > now) && (part->timer < next)) {
         next = part->timer;
     }
-    if(jet_console_is_waiting() && ((now + CONS_SEND_PERIOD) < next)) {
-        next = now + CONS_SEND_PERIOD;
+    if(jet_console_is_waiting())
+    {
+        pok_time_t period = pok_module_sched[pok_sched_current_slot].duration
+            / CONS_SLOT_PARTS;
+
+        // Not after the end of a short slot: each slot sends some of the text.
+        if(period > CONS_SEND_PERIOD) {
+            period = CONS_SEND_PERIOD;
+        }
+        if((now + period) < next) {
+            next = now + period;
+        }
     }
     if(next < sched_timer)
     {
@@ -1692,56 +1736,58 @@ pok_time_t get_next_periodic_processing_start(void)
 }
 
 /**
- * @funcname pok_sched_slot_is_over
+ * @funcname pok_sched_timer_ends_slot
  *
  * @description
- * Tells whether the current slot is over, so that the next call of the module
- * scheduler begins the next one. The timer interrupt then does nothing else
- * before that.
+ * Tells whether the timer of the board is set to the end of the current slot,
+ * so that its interrupt ends the slot and has to do nothing else before that.
+ * An interrupt that was set to an earlier time does what it was set for, also
+ * if the board delivers it only after the end of the slot.
  *
- * @return TRUE if the slot is over, FALSE otherwise.
+ * @return TRUE if it is, FALSE if the timer is set to an earlier time.
  *
  * @globals
  * @table
  * @row{pok_sched_next_deadline, pok_time_t, When the current slot ends}
+ * @row{sched_timer, pok_time_t, When the timer of the board interrupts}
  * @endtable
  *
  * @locals
  * None.
  *
  * @hlr
- * - @hlrid{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}: If the system time has
- *   reached the end of the current slot, @p pok_sched_slot_is_over() shall
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_01}: If the timer of the board
+ *   is set to the end of the current slot, @p pok_sched_timer_ends_slot() shall
  *   return true.
  *   @traced_from{SRQ_JET_SCHED_003}
- *   @traces_to{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}
- * - @hlrid{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}: If the system time has not
- *   reached the end of the current slot, @p pok_sched_slot_is_over() shall
- *   return false.
- *   @traced_from{SRQ_JET_SCHED_003}
- *   @traces_to{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_01}
+ * - @hlrid{HLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_02}: If the timer of the board
+ *   is set to a time before the end of the current slot,
+ *   @p pok_sched_timer_ends_slot() shall return false.
+ *   @traced_from{SRQ_JET_SCHED_003, SRQ_JET_CONS_012}
+ *   @traces_to{LLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_02}
  *
  * @llr
- * - @llrid{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}: If @p pok_sched_next_deadline
- *   is not greater than the result of @p jet_system_time(),
- *   @p pok_sched_slot_is_over() shall return true.
- *   @traced_from{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01}
- * - @llrid{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}: If @p pok_sched_next_deadline
- *   is greater than the result of @p jet_system_time(),
- *   @p pok_sched_slot_is_over() shall return false.
- *   @traced_from{HLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_01}: If @p sched_timer is not
+ *   less than @p{pok_sched_next_deadline}, @p pok_sched_timer_ends_slot() shall
+ *   return true.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_01}
+ * - @llrid{LLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_02}: If @p sched_timer is less
+ *   than @p{pok_sched_next_deadline}, @p pok_sched_timer_ends_slot() shall
+ *   return false.
+ *   @traced_from{HLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_02}
  *
  * @design
- * 1. Return @p{pok_sched_next_deadline <= jet_system_time()}.
- *    @llrref{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_01},
- *    @llrref{LLRQ_SCHED_POK_SCHED_SLOT_IS_OVER_02}
+ * 1. Return @p{sched_timer >= pok_sched_next_deadline}.
+ *    @llrref{LLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_01},
+ *    @llrref{LLRQ_SCHED_POK_SCHED_TIMER_ENDS_SLOT_02}
  *
  * @calls
- * - ja_system_time()
+ * None.
  */
-pok_bool_t pok_sched_slot_is_over(void)
+pok_bool_t pok_sched_timer_ends_slot(void)
 {
-    return pok_sched_next_deadline <= jet_system_time();
+    return sched_timer >= pok_sched_next_deadline;
 }
 
 /**

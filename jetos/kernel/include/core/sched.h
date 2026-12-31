@@ -57,6 +57,9 @@
  * Pok_sched_slot_is_over(). Pok_sched_update_timer(), SCHED_TIMER_OFF.
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: jet_partition_cpu_time().
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: pok_sched_timer_ends_slot()
+ * replaces pok_sched_slot_is_over().
  */
 
 
@@ -268,8 +271,11 @@ void pok_sched_on_time_changed(void);
  */
 void pok_sched_update_timer(void);
 
-/* Whether the current slot is over, so that the next one has to begin. */
-pok_bool_t pok_sched_slot_is_over(void);
+/*
+ * Whether the timer of the board is set to the end of the current slot, so that
+ * its interrupt has to do nothing else before the next slot begins.
+ */
+pok_bool_t pok_sched_timer_ends_slot(void);
 
 /*
  * The time of a clock that runs only while the current partition has the

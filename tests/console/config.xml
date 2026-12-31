@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the time at which the timer interrupts for the console: P1 writes a
+    text, and P2 watches its slots. See tests/README, console.h, P1/src/main.c
+    and P2/src/main.c.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <!-- P2 has a slot of each kind: the shortest one, one that is as long as
+         the period of the console, and a longer one. The slots of P1 separate
+         them. P2/src/main.c has their durations, too. -->
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="1ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="1ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="1ms"
+              PeriodicProcessingStart="false" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="4ms"
+              PeriodicProcessingStart="false" />
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="1ms"
+              PeriodicProcessingStart="false" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
+              PeriodicProcessingStart="false" />
+    </Schedule>
+
+    <Connection_Table>
+        <!-- What P1 has to do. -->
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="STEP" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="STEP" />
+            </Destination>
+        </Channel>
+    </Connection_Table>
+</chpok-configuration>

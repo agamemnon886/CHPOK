@@ -1,0 +1,5 @@
+# The options that QEMU gets for this test (tests/run_test.sh).
+#
+# The time of the system follows its instructions, 4 ns for each, as in
+# tests/timing: so P2 sees exactly when it is interrupted.
+-icount shift=2,sleep=off

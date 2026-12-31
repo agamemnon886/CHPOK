@@ -5,14 +5,18 @@
 
     Test of the largest number of objects: one partition. See tests/README and
     P1/src/main.c.
+
+    Modified by Kirill Brazhnikov, 2026-12-31: the shortest slot.
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
         <xi:include href="P1/config.xml" parse="xml"/>
     </Partitions>
 
+    <!-- The shortest slot that there is: the console has to get all text,
+         although no slot is as long as its period (4 ms). -->
     <Schedule>
-        <Slot Type="Partition" PartitionNameRef="P1" Duration="50ms"
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="1ms"
               PeriodicProcessingStart="true" />
     </Schedule>
 </chpok-configuration>

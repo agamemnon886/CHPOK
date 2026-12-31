@@ -1207,7 +1207,8 @@ ports between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
 memory blocks (`tests/memblocks`), the isolation of the partitions
-(`tests/isolation`), the wait
+(`tests/isolation`), the start of the slots (`tests/timing`), the output of the
+console in short slots (`tests/console`), the wait
 queues of critical sections (`tests/msections`), the C library (`tests/libc`)
 and the mathematical library (`tests/libm`). They are built like the examples
 and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`

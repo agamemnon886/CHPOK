@@ -244,8 +244,10 @@
     <para>JetOS shall set the timer of the board to interrupt at the
     next moment at which it has something to do, and then re-evaluate
     its scheduling decisions: at the end of the slot, at the time of
-    the next delayed event of the current partition, and every 4
-    milliseconds while the output buffer of the console has text.</para>
+    the next delayed event of the current partition, and, while the
+    output buffer of the console has text, every 4 milliseconds of a
+    slot, or in the middle of a slot that is shorter than 8
+    milliseconds.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The ends of the time windows and the time-outs take effect

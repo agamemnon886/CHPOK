@@ -67,7 +67,8 @@
  * of the processes.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the clock of the processor time of
- * the partition.
+ * the partition. An interrupt of the timer that was set to a time before the
+ * end of the slot sends text to the console, also if it comes later.
  */
 
 /**
@@ -102,8 +103,8 @@
  * @description
  * Called by the board at each interrupt of its timer, which comes when it was
  * set to (ja_timer_set()): gives the main console the next characters of its
- * output buffer, unless a slot is over, and lets the scheduler see that the
- * time changed.
+ * output buffer, unless the timer was set to the end of the slot, and lets the
+ * scheduler see that the time changed.
  *
  * @globals
  * None.
@@ -116,14 +117,15 @@
  *   evaluate its decisions again at each interrupt of the timer of the board.
  *   @traced_from{SRQ_JET_TIME_004}
  *   @traces_to{LLRQ_TIME_JET_ON_TICK_01}
- * - @hlrid{HLRQ_TIME_JET_ON_TICK_02}: If the current slot is not over,
- *   @p jet_on_tick() shall first give the main console the next characters of
- *   the output buffer that it takes without waiting.
+ * - @hlrid{HLRQ_TIME_JET_ON_TICK_02}: If the timer of the board was set to a
+ *   time before the end of the current slot, @p jet_on_tick() shall first give
+ *   the main console the next characters of the output buffer that it takes
+ *   without waiting.
  *   @traced_from{SRQ_JET_CONS_012}
  *   @traces_to{LLRQ_TIME_JET_ON_TICK_02}
- * - @hlrid{HLRQ_TIME_JET_ON_TICK_03}: If the current slot is over,
- *   @p jet_on_tick() shall write nothing to the main console, so that the next
- *   slot begins at once.
+ * - @hlrid{HLRQ_TIME_JET_ON_TICK_03}: If the timer of the board was set to the
+ *   end of the current slot, @p jet_on_tick() shall write nothing to the main
+ *   console, so that the next slot begins at once.
  *   @traced_from{SRQ_JET_CONS_012, SRQ_JET_SCHED_003}
  *   @traces_to{LLRQ_TIME_JET_ON_TICK_03}
  *
@@ -131,29 +133,29 @@
  * - @llrid{LLRQ_TIME_JET_ON_TICK_01}: @p jet_on_tick() shall call
  *   @p pok_sched_on_time_changed() once for each call.
  *   @traced_from{HLRQ_TIME_JET_ON_TICK_01}
- * - @llrid{LLRQ_TIME_JET_ON_TICK_02}: If @p pok_sched_slot_is_over() returns
+ * - @llrid{LLRQ_TIME_JET_ON_TICK_02}: If @p pok_sched_timer_ends_slot() returns
  *   false, @p jet_on_tick() shall call @p jet_console_send() once before
  *   @p pok_sched_on_time_changed().
  *   @traced_from{HLRQ_TIME_JET_ON_TICK_02}
- * - @llrid{LLRQ_TIME_JET_ON_TICK_03}: If @p pok_sched_slot_is_over() returns
+ * - @llrid{LLRQ_TIME_JET_ON_TICK_03}: If @p pok_sched_timer_ends_slot() returns
  *   true, @p jet_on_tick() shall not call @p jet_console_send().
  *   @traced_from{HLRQ_TIME_JET_ON_TICK_03}
  *
  * @design
- * 1. If @p pok_sched_slot_is_over() is false:
+ * 1. If @p pok_sched_timer_ends_slot() is false:
  *    @llrref{LLRQ_TIME_JET_ON_TICK_02}, @llrref{LLRQ_TIME_JET_ON_TICK_03}
  *    1. Call @p jet_console_send(). @llrref{LLRQ_TIME_JET_ON_TICK_02}
  * 2. Call @p pok_sched_on_time_changed(). @llrref{LLRQ_TIME_JET_ON_TICK_01}
  *
  * @calls
- * - pok_sched_slot_is_over()
+ * - pok_sched_timer_ends_slot()
  * - jet_console_send()
  * - pok_sched_on_time_changed()
  */
 void jet_on_tick(void)
 {
     // Not at the end of a slot: the next one would start later.
-    if(!pok_sched_slot_is_over()) {
+    if(!pok_sched_timer_ends_slot()) {
         jet_console_send();
     }
     pok_sched_on_time_changed();

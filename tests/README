@@ -336,7 +336,9 @@ objects
         INVALID_CONFIG; that each keeps its content while all others have
         theirs, so that no two share memory; and that each is found by its
         name. The messages need exactly the memory that config.xml has for
-        them (Data_Size).
+        them (Data_Size). The only slot is as short as possible (1 ms): the
+        console has to get all text nevertheless, also if the timer interrupts
+        late, as it does in QEMU on macOS (tests/console, too).
 
 ports   Two partitions. P1 checks the queuing and sampling ports. P2 is the
         other end of each channel: it does what P1 tells it to and sends back
@@ -413,6 +415,17 @@ timing  Two partitions. P1 measures how late its slots start, while P2 does
         late. The times are not those of a board, but close to them. The checks
         are about half of the slots, and about slots that are lost completely;
         the lines "timing: ..." have more.
+
+console Two partitions. P1 writes a text of 1920 characters at once, and then
+        nothing more: only the interrupts of the timer send it on. P2 has slots
+        of 1, 4 and 10 ms, in which it reads the clock without a pause, so that
+        it sees each interrupt. While the console has text, the timer has to
+        interrupt every slot: in its middle, or after 4 ms if that is earlier,
+        and then every 4 ms. So the text doesn't stop, however short the slots
+        are, and no slot starts later because of it. Before the text and after
+        it, nothing may interrupt P2. The time follows the instructions of the
+        system, as in tests/timing (tests/console/qemu_options). tests/objects
+        checks in real time that a text doesn't stop in slots of 1 ms.
 
 isolation
         Partitions can't disturb each other. P1 attacks: it reads and writes the
