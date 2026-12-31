@@ -45,8 +45,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-24: one space on each side of the
  * binary operators.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: POK_SYSCALL_THREAD_SET_SCHEDPARAM
- * and POK_SYSCALL_THREAD_SET_SCHEDPRIO.
+ * Modified by Kirill Brazhnikov, 2026-12-31: POK_SYSCALL_THREAD_SET_SCHEDPARAM,
+ * POK_SYSCALL_THREAD_SET_SCHEDPRIO and POK_SYSCALL_MSECTION_WAIT_UNTIL.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
@@ -179,6 +179,10 @@ typedef enum
       * jet_msection_wq_size().
       */
      POK_SYSCALL_MSECTION_WQ_SIZE = 85,
+     /**
+      * jet_msection_wait_until().
+      */
+     POK_SYSCALL_MSECTION_WAIT_UNTIL = 86,
 
 #ifdef POK_NEEDS_PORTS_SAMPLING
      /**

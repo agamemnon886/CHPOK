@@ -26,17 +26,20 @@
 
 	Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present
 	names of the libraries.
+
+	Modified by Kirill Brazhnikov, 2026-12-31: the checks of
+	jet_msection_wait_until().
 */
 
 /*
 	Test of the wait queues of critical sections (msections), partition P1.
 
 	The links of such a queue are in the memory of the partition, which puts
-	its processes into the queue itself. The kernel follows the links when it
-	counts the processes that wait (jet_msection_wq_size()) and when it wakes
-	them (jet_msection_wq_notify()). Both services are checked here with
-	correct queues, with processes in the queue whose wait has ended, and
-	with links that only a faulty partition writes, such as a loop.
+	its processes into the queue itself. The kernel follows the links when
+	it counts the processes that wait (jet_msection_wq_size()) and when it
+	wakes them (jet_msection_wq_notify()). Both services are checked here
+	with correct queues, with processes in the queue whose wait has ended,
+	and with links that only a faulty partition writes, such as a loop.
 
 	The processes A, B and C wait in the queue; DRIVER does the rest. Its
 	priority is lower than theirs: a process that it starts runs at once,
@@ -55,8 +58,12 @@
 	which are the main process, the error handler, A, B, C and DRIVER.
 	longest_walks() relies on this number.
 
-	A check is named after the requirement that it verifies. The last line is
-	"P1 DONE: <n> failure(s)" (see tests/README).
+	At last, the wait until a time of a clock (jet_msection_wait_until()):
+	DRIVER waits itself for the times, or wakes A. For the stop of a process
+	in its critical section, B stops A.
+
+	A check is named after the requirement that it verifies. The last line
+	is "P1 DONE: <n> failure(s)" (see tests/README).
 */
 
 /*
@@ -64,11 +71,13 @@
 	function of a process as a SYSTEM_ADDRESS_TYPE.
 */
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include <time.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
 #include <arinc653/process.h>
@@ -77,9 +86,16 @@
 #include <kernel_shared_data.h>
 #include <msection.h>
 
+/*
+	MISRA C:2025 Rule 21.10 deviation (this file): it reads the clocks of
+	<time.h>.
+*/
+
 #define STACK_BYTES 8192
 #define WAITER_PRIORITY 20
 #define DRIVER_PRIORITY 10
+// Of A while B, which has WAITER_PRIORITY, stops it.
+#define STOPPED_PRIORITY 15
 
 // The processes that wait in the queue.
 #define A 0
@@ -100,6 +116,25 @@
 // The most processes of a queue that are written as text.
 #define TEXT_LENGTH 8
 
+/*
+	What A and B do: they wait in the queue, or, for the wait until a time,
+	without it. A may start B in the section, and B stops it then.
+*/
+#define ROLE_QUEUE 0
+#define ROLE_UNTIL 1
+#define ROLE_STOPPED 2
+#define ROLE_STOPPED_TIMEOUT 3
+
+#define MILLISECOND 1000000LL
+#define SECOND (1000 * MILLISECOND)
+// P1 runs 50 ms, and P2 after it 50 ms, as in config.xml.
+#define P2_WINDOW (50 * MILLISECOND)
+// The times until which DRIVER waits: 15 ms, 30 ms, ... from now on.
+#define TIMES 10
+#define TIME_STEP (15 * MILLISECOND)
+// A clock that doesn't exist.
+#define WRONG_CLOCK 77
+
 #define SIZE_01 "HLRQ_THREAD_JET_MSECTION_WQ_SIZE_01"
 #define SIZE_02 "HLRQ_THREAD_JET_MSECTION_WQ_SIZE_02"
 #define SIZE_03 "HLRQ_THREAD_JET_MSECTION_WQ_SIZE_03"
@@ -108,6 +143,7 @@
 #define NOTIFY_03 "HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_03"
 #define NOTIFY_04 "HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_04"
 #define NOTIFY_05 "HLRQ_THREAD_JET_MSECTION_WQ_NOTIFY_05"
+#define UNTIL "HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_"
 
 static msection_t section;
 static msection_wq_t queue;
@@ -118,6 +154,11 @@ static PROCESS_ID_TYPE waiter_pid[WAITERS];
 // Of A, B and C: the thread in the kernel, and the result of the wait.
 static volatile pok_thread_id_t waiter[WAITERS];
 static volatile int32_t result[WAITERS];
+
+// What A and B do, and for A the time and its clock.
+static volatile int32_t role = ROLE_QUEUE;
+static clockid_t until_clock;
+static pok_time_t until_time;
 
 // Counted by the error handler.
 static volatile int32_t illegal_requests;
@@ -244,8 +285,8 @@ static void check_notify_refused(pok_bool_t is_all)
 }
 
 /*
-	Checks what msection_wait() has returned to A, B and C (NOT_BACK while it
-	hasn't).
+	Checks what msection_wait() has returned to A, B and C (NOT_BACK while
+	it hasn't).
 */
 static void check_results(int32_t a, int32_t b, int32_t c)
 {
@@ -588,6 +629,161 @@ static void bad_arguments(void)
     msection_leave(&section);
 }
 
+// Returns the time of a clock in nanoseconds.
+static int64_t time_of(clockid_t clk_id)
+{
+    struct timespec value = { .tv_sec = 0, .tv_nsec = 0 };
+
+    (void) clock_gettime(clk_id, &value);
+    return ((int64_t) value.tv_sec * SECOND) + value.tv_nsec;
+}
+
+// Waits in the section until a time. DRIVER owns the section.
+static int32_t wait_until(clockid_t clk_id, int64_t limit)
+{
+    const pok_time_t kernel_limit = limit;
+
+    return jet_msection_wait_until(&section, clk_id, &kernel_limit);
+}
+
+// A time that is over: DRIVER keeps the section all the time.
+static void check_over(clockid_t clk_id, int64_t limit)
+{
+    const int64_t begin = time_of(CLOCK_MONOTONIC);
+
+    check(UNTIL "11: ETIMEDOUT", wait_until(clk_id, limit), ETIMEDOUT);
+    check(UNTIL "11: at once",
+          (time_of(CLOCK_MONOTONIC) - begin) < MILLISECOND, true);
+    check(UNTIL "11: the section is still owned", (int64_t) section.owner,
+          (int64_t) kshd.current_thread_id);
+}
+
+// Several times of a clock, in the windows of P1 and of P2.
+static void check_times(clockid_t clk_id)
+{
+    int32_t correct = 0;
+
+    for (int32_t i = 1; i <= TIMES; i++) {
+        const int64_t limit = time_of(clk_id) + (i * TIME_STEP);
+
+        if (wait_until(clk_id, limit) == ETIMEDOUT) {
+            const int64_t late = time_of(clk_id) - limit;
+
+            (void) printf("     %lld us too late\n",
+                          (long long) (late / (MILLISECOND / 1000)));
+            if ((late >= 0) && (late < (P2_WINDOW + MILLISECOND))) {
+                correct++;
+            }
+        }
+    }
+    check(UNTIL "10: the wait has ended at each time", correct, TIMES);
+    check(UNTIL "05: the section is owned again", (int64_t) section.owner,
+          (int64_t) kshd.current_thread_id);
+}
+
+// A waits until a time that is far away, and DRIVER wakes it.
+static void check_woken(clockid_t clk_id, pok_time_t limit)
+{
+    RETURN_CODE_TYPE ret;
+
+    role = ROLE_UNTIL;
+    until_clock = clk_id;
+    until_time = limit;
+    START(waiter_pid[A], &ret);
+    check_service("START() of A", ret);
+    check("A waits", result[A], NOT_BACK);
+    end_wait_and_leave(A);
+    check(UNTIL "09: a notification", result[A], EOK);
+}
+
+/*
+	A starts B in the section. B has a higher priority and stops A, but A
+	runs until it leaves the section. It may not wait there any more.
+*/
+static void check_stopped(int32_t new_role, const char *name)
+{
+    RETURN_CODE_TYPE ret;
+
+    role = new_role;
+    until_time = INFINITE_TIME_VALUE;
+    result[A] = NOT_BACK;
+    START(waiter_pid[A], &ret);
+    check_service("START() of A", ret);
+    check(name, result[A], ECANCELED);
+}
+
+// The wait until a time of a clock.
+static void waits_until(void)
+{
+    static msection_t other;
+    pok_time_t far_away;
+    LOCK_LEVEL_TYPE level;
+    RETURN_CODE_TYPE ret;
+
+    msection_init(&other);
+    subject = "bad arguments";
+    check(UNTIL "03: no time",
+          jet_msection_wait_until(&section, CLOCK_MONOTONIC, NULL), EFAULT);
+    check("HLRQ_THREAD_JET_MSECTION_WAIT_04: no time-out",
+          jet_msection_wait(&section, NULL), EFAULT);
+    check(UNTIL "04: no clock", wait_until(WRONG_CLOCK, 0), EINVAL);
+    check_errors(UNTIL "04: no illegal request", 0);
+    far_away = time_of(CLOCK_MONOTONIC) + SECOND;
+    check(UNTIL "07: no section",
+          jet_msection_wait_until(NULL, CLOCK_MONOTONIC, &far_away), EFAULT);
+    check_errors(UNTIL "07: an illegal request", 1);
+    check(UNTIL "08: the caller doesn't own the section",
+          wait_until(CLOCK_MONOTONIC, far_away), EINVAL);
+    check_errors(UNTIL "08: an illegal request", 1);
+    msection_enter(&section);
+    msection_enter(&other);
+    check(UNTIL "08: the caller owns another section, too",
+          wait_until(CLOCK_MONOTONIC, far_away), EINVAL);
+    check_errors(UNTIL "08: an illegal request", 1);
+    msection_leave(&other);
+
+    LOCK_PREEMPTION(&level, &ret);
+    check_service("LOCK_PREEMPTION()", ret);
+    check(UNTIL "06: the preemption is locked",
+          wait_until(CLOCK_MONOTONIC, far_away), EDEADLK);
+    UNLOCK_PREEMPTION(&level, &ret);
+    check_service("UNLOCK_PREEMPTION()", ret);
+
+    subject = "times that are over";
+    check_over(CLOCK_MONOTONIC, 0);
+    check_over(CLOCK_MONOTONIC, time_of(CLOCK_MONOTONIC));
+    check_over(CLOCK_REALTIME, time_of(CLOCK_REALTIME));
+    // The module has started later than this.
+    check_over(CLOCK_REALTIME, SECOND);
+
+    subject = "times to come, CLOCK_MONOTONIC";
+    check_times(CLOCK_MONOTONIC);
+    subject = "times to come, CLOCK_REALTIME";
+    check_times(CLOCK_REALTIME);
+    msection_leave(&section);
+
+    subject = "a time that is far away, CLOCK_MONOTONIC";
+    check_woken(CLOCK_MONOTONIC, time_of(CLOCK_MONOTONIC) + (SECOND * SECOND));
+    subject = "a time that is far away, CLOCK_REALTIME";
+    check_woken(CLOCK_REALTIME, time_of(CLOCK_REALTIME) + (SECOND * SECOND));
+    subject = "no time, CLOCK_REALTIME";
+    check_woken(CLOCK_REALTIME, INFINITE_TIME_VALUE);
+
+    subject = "a process that is being stopped";
+    check_stopped(ROLE_STOPPED, UNTIL "13: ECANCELED");
+    check_stopped(ROLE_STOPPED_TIMEOUT,
+                  "HLRQ_THREAD_JET_MSECTION_WAIT_10: ECANCELED");
+
+    subject = "a process that is stopped while it waits";
+    role = ROLE_UNTIL;
+    START(waiter_pid[A], &ret);
+    check_service("START() of A", ret);
+    STOP(waiter_pid[A], &ret);
+    check_service("STOP() of A", ret);
+    check(UNTIL "12: ECANCELED", result[A], ECANCELED);
+    role = ROLE_QUEUE;
+}
+
 static void driver(void)
 {
     correct_queue();
@@ -598,6 +794,7 @@ static void driver(void)
     notify_faulty_queues();
     longest_walks();
     faulty_neighbours();
+    waits_until();
 
     subject = "the whole test";
     check("errors of another kind or process", other_errors, 0);
@@ -618,14 +815,51 @@ static void wait_in_queue(int32_t i)
     STOP_SELF();
 }
 
+// Waits once without the queue, until a time.
+static void wait_for_time(void)
+{
+    pok_time_t timeout = INFINITE_TIME_VALUE;
+    RETURN_CODE_TYPE ret;
+
+    waiter[A] = kshd.current_thread_id;
+    result[A] = NOT_BACK;
+    if (role != ROLE_UNTIL) {
+        // So that B runs as soon as it is started.
+        SET_PRIORITY(waiter_pid[A], STOPPED_PRIORITY, &ret);
+    }
+    msection_enter(&section);
+    if (role != ROLE_UNTIL) {
+        START(waiter_pid[B], &ret);
+    }
+    if (role == ROLE_STOPPED_TIMEOUT) {
+        result[A] = jet_msection_wait(&section, &timeout);
+    } else {
+        result[A] = jet_msection_wait_until(&section, until_clock,
+                                            &until_time);
+    }
+    msection_leave(&section);
+    STOP_SELF();
+}
+
 static void waiter_a(void)
 {
-    wait_in_queue(A);
+    if (role == ROLE_QUEUE) {
+        wait_in_queue(A);
+    } else {
+        wait_for_time();
+    }
 }
 
 static void waiter_b(void)
 {
-    wait_in_queue(B);
+    RETURN_CODE_TYPE ret;
+
+    if (role == ROLE_QUEUE) {
+        wait_in_queue(B);
+    } else {
+        STOP(waiter_pid[A], &ret);
+        STOP_SELF();
+    }
 }
 
 static void waiter_c(void)

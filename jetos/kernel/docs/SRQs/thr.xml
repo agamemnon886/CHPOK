@@ -331,7 +331,9 @@
         HLRQ_PORT_POK_PORT_QUEUING_RECEIVE_11
         HLRQ_PORT_POK_PORT_QUEUING_SEND_11
         HLRQ_THREAD_POK_THREAD_SUSPEND_08
-        HLRQ_THREAD_POK_SCHED_END_PERIOD_04</para>
+        HLRQ_THREAD_POK_SCHED_END_PERIOD_04
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_06
+        HLRQ_THREAD_WAIT_IN_MSECTION_03</para>
     </formalpara>
   </section>
 
@@ -585,20 +587,23 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04</para>
+      <para>HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_04
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_JET_THR_029" role="requirement">
     <title><phrase role="srq">SRQ_JET_THR_029</phrase></title>
     <para>JetOS shall let a process set the current priority of a
-    process in such a way that this process goes before the ready
-    processes of its new priority if this is lower than before, behind
-    them if it is higher, and keeps its place if it is the same.</para>
+    process, together with whether this process has time slices, in such
+    a way that it goes before the ready processes of its new priority if
+    this is lower than before, behind them if it is higher, and keeps
+    its place if it is the same.</para>
     <formalpara>
       <title>Rationale</title>
-      <para><literal>pthread_setschedprio()</literal> is built on it. A
-      process that raises its priority for a while then goes on where it
+      <para><literal>pthread_setschedprio()</literal> and the mutexes of
+      POSIX with a priority ceiling are built on it. A process that
+      raises its priority for a while then goes on where it
       was.</para>
     </formalpara>
     <formalpara>
@@ -610,8 +615,35 @@
       <para>HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01
         HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02
         HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08
+        HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_09
         HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_01
-        HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02</para>
+        HLRQ_THREAD_INTERNAL_THREAD_MOVE_FIRST_02
+        HLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01
+        HLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_THR_031" role="requirement">
+    <title><phrase role="srq">SRQ_JET_THR_031</phrase></title>
+    <para>When a process sets its own current priority in this way
+    (SRQ_JET_THR_029), JetOS shall let its present time slice go
+    on.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread of POSIX that locks a mutex with a priority ceiling
+      runs on with a higher priority. If each lock began a new time
+      slice, a thread that locks and unlocks again and again would never
+      let the others of its priority run.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07
+        HLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01</para>
     </formalpara>
   </section>
 

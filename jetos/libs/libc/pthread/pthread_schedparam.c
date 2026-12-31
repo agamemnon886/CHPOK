@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: pthread_setschedprio() tells the
+ * kernel whether the thread has time slices.
  */
 
 /*
@@ -469,6 +472,7 @@ int pthread_setschedparam(pthread_t thread, int policy,
  *
  * @locals
  * @table
+ * @row{has_slices, uint32_t, Whether the thread has time slices: 0 or 1}
  * @row{result, int, The number to return}
  * @endtable
  *
@@ -507,7 +511,8 @@ int pthread_setschedparam(pthread_t thread, int policy,
  *   @p pthread_setschedprio() shall, in the critical section @p{sched_section},
  *   set @p priority of the element of @p{posix_config_threads} for the thread
  *   to @p prio and call @p jet_thread_set_schedprio() once with @p{__id} of
- *   @p thread and @p prio, and return 0.
+ *   @p thread, @p prio, and 1 if @p policy of the element is @p{SCHED_RR} or 0
+ *   if it is not, and return 0.
  *   @traced_from{HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_01}
  *
  * @design
@@ -520,12 +525,16 @@ int pthread_setschedparam(pthread_t thread, int policy,
  *    @llrref{LLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_02}
  *    1. Set @p result to @p{EINVAL}.
  * 4. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_03}
- *    1. Call @p msection_enter() with the address of @p{sched_section}.
- *    2. Set @p{posix_config_threads[thread.__id].priority} to
+ *    1. Set @p has_slices to @p{0U}.
+ *    2. Call @p msection_enter() with the address of @p{sched_section}.
+ *    3. Set @p{posix_config_threads[thread.__id].priority} to
  *       @p{(uint8_t) prio}.
- *    3. Call @p jet_thread_set_schedprio() with the arguments @p{thread.__id}
- *       and @p{(uint32_t) prio}, and discard the result.
- *    4. Call @p msection_leave() with the address of @p{sched_section}.
+ *    4. If @p{(int) posix_config_threads[thread.__id].policy} is equal to
+ *       @p{SCHED_RR}:
+ *       1. Set @p has_slices to @p{1U}.
+ *    5. Call @p jet_thread_set_schedprio() with the arguments @p{thread.__id},
+ *       @p{(uint32_t) prio} and @p has_slices, and discard the result.
+ *    6. Call @p msection_leave() with the address of @p{sched_section}.
  * 5. Return @p result.
  *    @llrref{LLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_01},
  *    @llrref{LLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_02},
@@ -547,10 +556,16 @@ int pthread_setschedprio(pthread_t thread, int prio)
     } else if (!__libc_is_priority(prio)) {
         result = EINVAL;
     } else {
+        uint32_t has_slices = 0U;
+
         msection_enter(&sched_section);
         posix_config_threads[thread.__id].priority = (uint8_t) prio;
+        if ((int) posix_config_threads[thread.__id].policy == SCHED_RR) {
+            has_slices = 1U;
+        }
         // The kernel has no reason to refuse it: both values are checked.
-        (void) jet_thread_set_schedprio(thread.__id, (uint32_t) prio);
+        (void) jet_thread_set_schedprio(thread.__id, (uint32_t) prio,
+                                        has_slices);
         msection_leave(&sched_section);
     }
 

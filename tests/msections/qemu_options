@@ -1,0 +1,6 @@
+# The options that QEMU gets for this test (tests/run_test.sh).
+#
+# The time of the system follows its instructions, 4 ns for each, as in
+# tests/timing, so that the computer has no influence on how late a wait ends:
+# macOS wakes QEMU up to 25 % later than it asks for.
+-icount shift=2,sleep=off

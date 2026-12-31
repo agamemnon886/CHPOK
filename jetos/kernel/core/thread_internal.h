@@ -34,7 +34,8 @@
  * hidden from Doxygen by the prototypes commands of
  * misc/docs/Doxyfile.common (README.md, "Commands").
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: thread_move_first().
+ * Modified by Kirill Brazhnikov, 2026-12-31: thread_move_first() and
+ * thread_move_last().
  */
 
 #ifndef POK_THREAD_INTERNAL_H
@@ -218,5 +219,11 @@ void thread_yield(pok_thread_t *t);
  * Moves an eligible thread before the other threads of its priority.
  */
 void thread_move_first(pok_thread_t* t);
+
+/*
+ * Moves an eligible thread behind the other threads of its priority. Its time
+ * slice goes on: thread_yield() begins a new one.
+ */
+void thread_move_last(pok_thread_t* t);
 /** @endprototypes */
 #endif /* POK_THREAD_INTERNAL_H */

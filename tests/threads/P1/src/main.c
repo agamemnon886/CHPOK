@@ -23,14 +23,17 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: the checks of the scheduling
+ * policies, and of clock().
  */
 
 /*
 	Test of the two environments, partition P1: a POSIX partition
-	(Environment="POSIX" in config.xml). Its main() is a thread, which runs in
-	NORMAL mode. The first time, it only creates a thread that restarts the
-	partition in the middle of a time slice. After that, it tests, one after
-	the other:
+	(Environment="POSIX" in config.xml). Its main() is a thread, which runs
+	in NORMAL mode. The first time, it only creates a thread that restarts
+	the partition in the middle of a time slice. After that, it tests, one
+	after the other:
 
 	  main() itself, its arguments and its stack: config.xml gives it 16 KiB
 	  the attributes of threads (pthread_attr_...())
@@ -57,20 +60,22 @@
 	            gets an application error
 
 	Then two processes create at the same time. CREATOR wakes up again and
-	again, and creates a process each time. LOSER, with a low priority, tries
-	all the time to create one with the name LOW, which is in use. The kernel
-	writes the attributes of a new process into a free place before it knows
-	whether all is right. So if CREATOR could interrupt LOSER in the middle of
-	that, LOSER would go on writing into the place that CREATOR has just taken.
-	At the end, each process of CREATOR has to have its own attributes.
+	again, and creates a process each time. LOSER, with a low priority,
+	tries all the time to create one with the name LOW, which is in use. The
+	kernel writes the attributes of a new process into a free place before
+	it knows whether all is right. So if CREATOR could interrupt LOSER in
+	the middle of that, LOSER would go on writing into the place that
+	CREATOR has just taken. At the end, each process of CREATOR has to have
+	its own attributes.
 
-	After that, the memory for stacks (Stacks in config.xml) and the places for
-	processes (<Threads>) are used up, and pthread_create() has to say so.
+	After that, the memory for stacks (Stacks in config.xml) and the places
+	for processes (<Threads>) are used up, and pthread_create() has to say
+	so.
 
 	At last, main() returns. The partition must then write what is still in
-	the buffer of stdout, the line with "DONE", and stop all its threads: one
-	of them would write a line with "FAIL" a little later. P2 waits so long
-	before it ends the test.
+	the buffer of stdout, the line with "DONE", and stop all its threads:
+	one of them would write a line with "FAIL" a little later. P2 waits so
+	long before it ends the test.
 */
 
 /*
@@ -170,8 +175,8 @@
 #define CPU_TOLERANCE (5 * MILLISECOND)
 /*
 	The number of no thread, 2^32 - 255. If nobody looked whether it is too
-	large, its clock would be CLOCK_MONOTONIC: 256, the clock of the thread 0,
-	plus 2^32 - 255 is 1.
+	large, its clock would be CLOCK_MONOTONIC: 256, the clock of the thread
+	0, plus 2^32 - 255 is 1.
 */
 #define NO_THREAD 0xffffff01U
 /*
@@ -344,8 +349,8 @@ static PROCESS_ID_TYPE create(const char *name, void (*entry)(void),
 }
 
 /*
-	Returns the number that the services of ARINC 653 have for a thread: they
-	count from 1. Only a test may look into a pthread_t.
+	Returns the number that the services of ARINC 653 have for a thread:
+	they count from 1. Only a test may look into a pthread_t.
 */
 static PROCESS_ID_TYPE process_of(pthread_t thread)
 {
@@ -398,7 +403,8 @@ static void periodic(void)
 	MISRA C:2025 Rule 11.4 deviation (the callers): the distance between two
 	stacks is that of two addresses, which are converted to numbers.
 
-	upper, lower    the addresses of variables near the tops of the two stacks
+	upper, lower    the addresses of variables near the tops of the two
+	stacks
 */
 static bool has_size(uintptr_t upper, uintptr_t lower, uintptr_t size)
 {
@@ -829,8 +835,8 @@ static void test_attributes(void)
 }
 
 /*
-	Creates a thread that runs noted(), waits until it has run, and checks what
-	it has noted. A thread of a higher priority has to run before
+	Creates a thread that runs noted(), waits until it has run, and checks
+	what it has noted. A thread of a higher priority has to run before
 	pthread_create() returns, any other one after that.
 */
 static void check_thread(const char *name, const pthread_attr_t *attr,
@@ -1482,11 +1488,11 @@ static void test_kernel_scheduling(void)
     check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_03: a priority of 240",
           jet_thread_set_schedparam(id, TOO_LARGE_PRIORITY, 0U), ERANGE);
     check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04: the main process",
-          jet_thread_set_schedprio(0U, LOW_PRIORITY), ESRCH);
+          jet_thread_set_schedprio(0U, LOW_PRIORITY, 0U), ESRCH);
     check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05: a priority of 0",
-          jet_thread_set_schedprio(id, 0U), ERANGE);
+          jet_thread_set_schedprio(id, 0U, 0U), ERANGE);
     check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05: a priority of 240",
-          jet_thread_set_schedprio(id, TOO_LARGE_PRIORITY), ERANGE);
+          jet_thread_set_schedprio(id, TOO_LARGE_PRIORITY, 0U), ERANGE);
 }
 
 // ---------------------------------------------------------------------------
@@ -1791,8 +1797,8 @@ static void test_race(void)
 }
 
 /*
-	Uses up the memory for stacks and then the places for processes. The thread
-	that runs endless() is the last one with a stack of that memory.
+	Uses up the memory for stacks and then the places for processes. The
+	thread that runs endless() is the last one with a stack of that memory.
 */
 static void test_limits(void)
 {
@@ -1820,8 +1826,8 @@ static void test_limits(void)
 }
 
 /*
-	Tells P2 that this partition ends now. The last line stays in the buffer of
-	stdout: it is only written if main() ends as it should.
+	Tells P2 that this partition ends now. The last line stays in the buffer
+	of stdout: it is only written if main() ends as it should.
 */
 static void end(void)
 {

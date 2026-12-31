@@ -312,7 +312,11 @@ msections
         bad addresses, and a caller that doesn't own the section. The checks
         named after an HLR (HLRQ_THREAD_...) verify it. P1 also checks that a
         process removes itself from each place of the queue, and leaves the
-        queue as it is if the kernel has removed it before. P2 checks the
+        queue as it is if the kernel has removed it before. Then it checks the
+        wait in a critical section until a time of a clock: that it ends at
+        each time, in the window of P1 or at the start of the next one, with a
+        notification before, and with ECANCELED if another process stops the
+        one that waits, or that has the critical section. P2 checks the
         same with the services of ARINC 653 (semaphores, buffers,
         blackboards, events and mutexes): the time-out of a process ends, and
         another one asks for the status before it runs; the processes that

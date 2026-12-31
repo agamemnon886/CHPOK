@@ -58,8 +58,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries. The console write system call.
  *
- * Modified by Kirill Brazhnikov, 2026-12-31: jet_thread_set_schedparam() and
- * jet_thread_set_schedprio().
+ * Modified by Kirill Brazhnikov, 2026-12-31: jet_thread_set_schedparam(),
+ * jet_thread_set_schedprio() and jet_msection_wait_until().
  */
 
 /*
@@ -90,6 +90,7 @@
 #ifndef JET_UAPI_SYSCALL_MAP_ARINC_H
 #define JET_UAPI_SYSCALL_MAP_ARINC_H
 
+#include <sys/types.h>
 #include <uapi/types.h>
 #include <uapi/thread_types.h>
 #include <uapi/partition_types.h>
@@ -374,15 +375,18 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_THREAD_SET_SCHEDPRIO(
 {
     return jet_thread_set_schedprio(
         (pok_thread_id_t)args->arg1,
-        (uint32_t)args->arg2);
+        (uint32_t)args->arg2,
+        (uint32_t)args->arg3);
 }
 #else
 static inline int32_t jet_thread_set_schedprio(pok_thread_id_t thread_id,
-    uint32_t priority)
+    uint32_t priority,
+    uint32_t is_round_robin)
 {
-    return pok_syscall2(POK_SYSCALL_THREAD_SET_SCHEDPRIO,
+    return pok_syscall3(POK_SYSCALL_THREAD_SET_SCHEDPRIO,
         (uintptr_t)thread_id,
-        (uintptr_t)priority);
+        (uintptr_t)priority,
+        (uintptr_t)is_round_robin);
 }
 #endif
 
@@ -483,6 +487,28 @@ static inline int32_t jet_msection_wait(msection_t* section,
     return pok_syscall2(POK_SYSCALL_MSECTION_WAIT,
         (uintptr_t)section,
         (uintptr_t)timeout);
+}
+#endif
+
+/* POK_SYSCALL_MSECTION_WAIT_UNTIL: jet_msection_wait_until() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_MSECTION_WAIT_UNTIL(
+    const pok_syscall_args_t* args)
+{
+    return jet_msection_wait_until(
+        (msection_t* JET_USER)args->arg1,
+        (clockid_t)args->arg2,
+        (const pok_time_t* JET_USER)args->arg3);
+}
+#else
+static inline int32_t jet_msection_wait_until(msection_t* section,
+    clockid_t clk_id,
+    const pok_time_t* limit)
+{
+    return pok_syscall3(POK_SYSCALL_MSECTION_WAIT_UNTIL,
+        (uintptr_t)section,
+        (uintptr_t)clk_id,
+        (uintptr_t)limit);
 }
 #endif
 

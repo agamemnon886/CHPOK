@@ -88,8 +88,8 @@
  * memory that the partition gives. The processor time of a new thread is 0.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: thread_insert_eligible() is a part
- * of thread_set_eligible(), which begins a new time slice. thread_move_first().
- * A new thread has no time slices.
+ * of thread_set_eligible(), which begins a new time slice. thread_move_first()
+ * and thread_move_last(). A new thread has no time slices.
  */
 
 /**
@@ -774,6 +774,69 @@ void thread_move_first(pok_thread_t* t)
     if(thread_is_eligible(t)) {
         thread_set_uneligible(t);
         thread_insert_eligible(t, (uint32_t)t->priority + 1U);
+    }
+}
+
+/**
+ * @funcname thread_move_last
+ *
+ * @description
+ * Moves an eligible thread behind the other threads of its priority (after its
+ * priority was raised). Its time slice goes on, while thread_yield() begins a
+ * new one.
+ *
+ * @params
+ * @table
+ * @row{t, pok_thread_t *, [in,out] The thread.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01}: If the process is ready,
+ *   @p thread_move_last() shall move it behind the ready processes of its
+ *   priority without beginning a new time slice.
+ *   @traced_from{SRQ_JET_THR_029, SRQ_JET_THR_031}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01}
+ * - @hlrid{HLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_02}: If the process is not
+ *   ready, @p thread_move_last() shall leave the ready processes as they are.
+ *   @traced_from{SRQ_JET_THR_029}
+ *   @traces_to{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01}: If
+ *   @p thread_is_eligible() returns true for @p t, @p thread_move_last() shall
+ *   call @p thread_set_uneligible() once with @p t and then
+ *   @p thread_insert_eligible() once with @p t and its @p priority.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01}
+ * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_02}: If
+ *   @p thread_is_eligible() returns false for @p t, @p thread_move_last() shall
+ *   leave the eligible threads as they are.
+ *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_02}
+ *
+ * @design
+ * 1. If @p{thread_is_eligible(t)} is true:
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01},
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_02}
+ *    1. Call @p thread_set_uneligible() with the argument @p t.
+ *       @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01}
+ *    2. Call @p thread_insert_eligible() with the arguments @p t and
+ *       @p{t->priority}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_MOVE_LAST_01}
+ *
+ * @calls
+ * - thread_is_eligible()
+ * - thread_set_uneligible()
+ * - thread_insert_eligible()
+ */
+void thread_move_last(pok_thread_t* t)
+{
+    if(thread_is_eligible(t)) {
+        thread_set_uneligible(t);
+        thread_insert_eligible(t, t->priority);
     }
 }
 

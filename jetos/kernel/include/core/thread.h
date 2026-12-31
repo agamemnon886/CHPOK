@@ -91,14 +91,15 @@
  * thread, and jet_thread_cpu_time().
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: is_round_robin and slice_end: the
- * time slices of a thread. jet_thread_set_schedparam() and
- * jet_thread_set_schedprio().
+ * time slices of a thread. jet_thread_set_schedparam(),
+ * jet_thread_set_schedprio() and jet_msection_wait_until().
  */
 
 #ifndef POK_THREAD_H
 #define POK_THREAD_H
 
 #include <config.h>
+#include <sys/types.h>
 
 // Note: Should come before possible inclusion of <core/partition.h>
 
@@ -664,7 +665,8 @@ int32_t pok_thread_set_priority(pok_thread_id_t id, uint32_t priority);
 /* For pthread_setschedparam() and pthread_setschedprio() of POSIX. */
 int32_t jet_thread_set_schedparam(pok_thread_id_t id, uint32_t priority,
     uint32_t is_round_robin);
-int32_t jet_thread_set_schedprio(pok_thread_id_t id, uint32_t priority);
+int32_t jet_thread_set_schedprio(pok_thread_id_t id, uint32_t priority,
+    uint32_t is_round_robin);
 
 int32_t pok_thread_resume(pok_thread_id_t id);
 
@@ -700,6 +702,8 @@ int32_t pok_sched_get_current(pok_thread_id_t* JET_USER thread_id);
 int32_t jet_msection_enter_helper(msection_t* JET_USER section);
 int32_t jet_msection_wait(msection_t* JET_USER section,
     const pok_time_t* JET_USER timeout);
+int32_t jet_msection_wait_until(msection_t* JET_USER section, clockid_t clk_id,
+    const pok_time_t* JET_USER limit);
 int32_t jet_msection_notify(msection_t* JET_USER section,
     pok_thread_id_t thread_id);
 int32_t jet_msection_wq_notify(msection_t* JET_USER section,

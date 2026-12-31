@@ -102,7 +102,41 @@
       <title>Traces To:</title>
       <para>HLRQ_THREAD_JET_MSECTION_WAIT_01
         HLRQ_THREAD_JET_MSECTION_WAIT_07
-        HLRQ_THREAD_JET_MSECTION_WAIT_08</para>
+        HLRQ_THREAD_JET_MSECTION_WAIT_08
+        HLRQ_THREAD_WAIT_IN_MSECTION_01
+        HLRQ_THREAD_WAIT_IN_MSECTION_06
+        HLRQ_THREAD_WAIT_IN_MSECTION_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_SYNC_008" role="requirement">
+    <title><phrase role="srq">SRQ_JET_SYNC_008</phrase></title>
+    <para>JetOS shall let the owner of a critical section release it and
+    wait until another process of the partition wakes it up or a clock
+    reaches a given time, either that of the calendar time or that of the
+    system time.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The time limits of POSIX are times of a clock. If a partition
+        made time-outs of them, a wait would be too long by a major frame
+        whenever its window ended between the reading of the clock and the
+        beginning of the wait.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_01
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_09
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_10
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_11
+        HLRQ_THREAD_WAIT_IN_MSECTION_01
+        HLRQ_THREAD_WAIT_IN_MSECTION_06
+        HLRQ_THREAD_WAIT_IN_MSECTION_07
+        HLRQ_THREAD_WAIT_IN_MSECTION_10</para>
     </formalpara>
   </section>
 
@@ -121,7 +155,9 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_THREAD_JET_MSECTION_WAIT_02</para>
+      <para>HLRQ_THREAD_JET_MSECTION_WAIT_02
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05
+        HLRQ_THREAD_WAIT_IN_MSECTION_02</para>
     </formalpara>
   </section>
 
@@ -192,7 +228,11 @@
         HLRQ_THREAD_POK_THREAD_STOP_03
         HLRQ_THREAD_INTERNAL_THREAD_IS_WAITING_ALLOWED_02
         HLRQ_THREAD_JET_MSECTION_WAIT_09
-        HLRQ_THREAD_JET_MSECTION_WAIT_10</para>
+        HLRQ_THREAD_JET_MSECTION_WAIT_10
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_12
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_13
+        HLRQ_THREAD_WAIT_IN_MSECTION_08
+        HLRQ_THREAD_WAIT_IN_MSECTION_09</para>
     </formalpara>
   </section>
 </chapter>

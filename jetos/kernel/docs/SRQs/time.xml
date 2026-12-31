@@ -214,7 +214,8 @@
       <title>Traces To:</title>
       <para>HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_03
         HLRQ_THREAD_JET_THREAD_CPU_TIME_02
-        HLRQ_TIME_POK_CLOCK_GETTIME_02</para>
+        HLRQ_TIME_POK_CLOCK_GETTIME_02
+        HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04</para>
     </formalpara>
   </section>
 

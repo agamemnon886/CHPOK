@@ -120,7 +120,8 @@
  * address. jet_thread_cpu_time().
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: jet_thread_set_schedparam() and
- * jet_thread_set_schedprio() for the functions of POSIX.
+ * jet_thread_set_schedprio() for the functions of POSIX, and
+ * jet_msection_wait_until() for those with a time limit.
  */
 
 /**
@@ -2260,18 +2261,24 @@ int32_t jet_thread_set_schedparam(pok_thread_id_t id, uint32_t priority,
  * @funcname jet_thread_set_schedprio
  *
  * @description
- * Sets the current priority of a process as pthread_setschedprio() of POSIX
- * does. Its place among the ready processes depends on the direction: with a
+ * Sets the current priority of a process, and whether it has time slices, so
+ * that its place among the ready processes depends on the direction: with a
  * higher priority it goes behind those of the new priority, with a lower one
  * before them, and with the same priority it keeps its place.
+ * pthread_setschedprio() of POSIX is built on it, and so are the mutexes with a
+ * priority ceiling: a thread that locks one runs on with another priority. So
+ * the time slice of the calling process goes on.
  *
  * @params
  * @table
  * @row{id, pok_thread_id_t, [in] The ID of the process.}
  * @row{priority, uint32_t, [in] The priority.}
+ * @row{is_round_robin, uint32_t, [in] 0: no time slices; another value: time
+ *   slices.}
  * @endtable
  *
- * @return EOK; ESRCH if there is no such process; ERANGE for a bad priority.
+ * @return EOK; ESRCH if there is no such process; ERANGE for a bad priority;
+ *         ENOTSUP for time slices in an ARINC 653 partition.
  *
  * @globals
  * @table
@@ -2280,29 +2287,34 @@ int32_t jet_thread_set_schedparam(pok_thread_id_t id, uint32_t priority,
  *
  * @locals
  * @table
- * @row{t, pok_thread_t *, The process}
+ * @row{has_slices, const pok_bool_t, Whether the process gets time slices}
  * @row{old_priority, uint32_t, Its priority before}
+ * @row{t, pok_thread_t *, The process}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}: If @p id is the ID of a
- *   process of the current partition and @p priority is from 1 to 239 and
- *   higher than its current priority, @p jet_thread_set_schedprio() shall make
- *   @p priority its current priority, put it behind the ready processes of this
- *   priority, and return @p{EOK}.
+ *   process of the current partition, @p priority is from 1 to 239 and higher
+ *   than its current priority, and @p is_round_robin is 0 or the partition has
+ *   time slices, @p jet_thread_set_schedprio() shall make @p priority its
+ *   current priority, put it behind the ready processes of this priority, and
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_029, SRQ_JET_THR_002}
  *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03,
- *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}
  * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}: If @p id is the ID of a
- *   process of the current partition and @p priority is from 1 to 239 and lower
- *   than its current priority, @p jet_thread_set_schedprio() shall make
- *   @p priority its current priority, put it before the ready processes of this
- *   priority, and return @p{EOK}.
+ *   process of the current partition, @p priority is from 1 to 239 and lower
+ *   than its current priority, and @p is_round_robin is 0 or the partition has
+ *   time slices, @p jet_thread_set_schedprio() shall make @p priority its
+ *   current priority, put it before the ready processes of this priority, and
+ *   return @p{EOK}.
  *   @traced_from{SRQ_JET_THR_029}
  *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03,
  *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}
  * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}: If @p id is the ID of a
- *   process of the current partition and @p priority is its current priority,
+ *   process of the current partition, @p priority is its current priority, and
+ *   @p is_round_robin is 0 or the partition has time slices,
  *   @p jet_thread_set_schedprio() shall leave its place as it is and return
  *   @p{EOK}.
  *   @traced_from{SRQ_JET_THR_029}
@@ -2319,6 +2331,31 @@ int32_t jet_thread_set_schedparam(pok_thread_id_t id, uint32_t priority,
  *   process.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_THR_002}
  *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}: If @p id is the ID of a
+ *   process of the current partition, @p priority is from 1 to 239,
+ *   @p is_round_robin is not 0 and the partition is an ARINC 653 partition,
+ *   which has no time slices, @p jet_thread_set_schedprio() shall return
+ *   @p{ENOTSUP} without changing the process.
+ *   @traced_from{SRQ_JET_THR_030}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_10}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}: If @p id is the ID of the
+ *   calling process, which has time slices already, and @p is_round_robin is
+ *   not 0, @p jet_thread_set_schedprio() shall let its present time slice go
+ *   on.
+ *   @traced_from{SRQ_JET_THR_031}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07,
+ *     LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_09}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08}: If @p is_round_robin is
+ *   not 0 and the process has no time slices yet, @p jet_thread_set_schedprio()
+ *   shall give it time slices, of which the first one begins with the call.
+ *   @traced_from{SRQ_JET_THR_029}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08}
+ * - @hlrid{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_09}: If @p is_round_robin is 0
+ *   and the process has time slices, @p jet_thread_set_schedprio() shall take
+ *   them from it.
+ *   @traced_from{SRQ_JET_THR_029}
+ *   @traces_to{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08}
  *
  * @llr
  * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}: If @p get_thread_by_id()
@@ -2330,69 +2367,120 @@ int32_t jet_thread_set_schedparam(pok_thread_id_t id, uint32_t priority,
  *   @p{MAX_PRIORITY_VALUE}, @p jet_thread_set_schedprio() shall return
  *   @p{ERANGE} and leave the thread as it is.
  *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}
- * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}: If the thread exists and
- *   @p priority is in this range, @p jet_thread_set_schedprio() shall call
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_10}: If the thread exists,
+ *   @p priority is in this range, @p is_round_robin is not 0 and @p time_slice
+ *   of the partition is 0, @p jet_thread_set_schedprio() shall return
+ *   @p{ENOTSUP} and leave the thread as it is.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}: If the thread exists,
+ *   @p priority is in this range, and @p is_round_robin is 0 or @p time_slice
+ *   of the partition is not 0, @p jet_thread_set_schedprio() shall call
  *   @p set_current_priority() once with the thread and @p priority, between
  *   @p pok_preemption_local_disable() and @p pok_preemption_local_enable(), and
  *   return @p{EOK}.
  *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01,
  *     HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02,
  *     HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
- * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}: If @p priority is in this
- *   range and greater than @p priority of the thread before,
- *   @p jet_thread_set_schedprio() shall then call @p thread_yield() once with
- *   the thread.
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08}: If in this case
+ *   @p is_round_robin of the thread is not the same as whether the argument
+ *   @p is_round_robin is not 0, @p jet_thread_set_schedprio() shall set it to
+ *   this, and then call @p jet_sched_new_slice() once with the thread and
+ *   @p pok_sched_local_invalidate() once.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08,
+ *     HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_09}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_09}: If in this case
+ *   @p is_round_robin of the thread is the same as whether the argument
+ *   @p is_round_robin is not 0, @p jet_thread_set_schedprio() shall not call
+ *   @p jet_sched_new_slice().
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}: If in this case
+ *   @p priority is greater than @p priority of the thread before, and the
+ *   thread is not the current one, @p jet_thread_set_schedprio() shall then
+ *   call @p thread_yield() once with the thread.
  *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
- * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}: If @p priority is in this
- *   range and less than @p priority of the thread before,
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}: If in this case
+ *   @p priority is greater than @p priority of the thread before, and the
+ *   thread is the current one, @p jet_thread_set_schedprio() shall then call
+ *   @p thread_move_last() once with the thread.
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01,
+ *     HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}
+ * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}: If in this case
+ *   @p priority is less than @p priority of the thread before,
  *   @p jet_thread_set_schedprio() shall then call @p thread_move_first() once
  *   with the thread.
- *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}
+ *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02,
+ *     HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}
  * - @llrid{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}: If @p priority is equal to
  *   @p priority of the thread before, @p jet_thread_set_schedprio() shall call
- *   neither @p thread_yield() nor @p thread_move_first().
+ *   none of @p thread_yield(), @p thread_move_last() and
+ *   @p thread_move_first().
  *   @traced_from{HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
  *
  * @design
  * 1. Call @p get_thread_by_id() with the argument @p id, and store the result
  *    in @p t. @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
- * 2. If @p t is NULL: @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
+ * 2. Set @p has_slices to @p{is_round_robin != 0U}.
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_10}
+ * 3. If @p t is NULL: @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_01}
  *    1. Return @p{ESRCH}.
- * 3. If @p priority is less than @p{MIN_PRIORITY_VALUE} or @p priority is
+ * 4. If @p priority is less than @p{MIN_PRIORITY_VALUE} or @p priority is
  *    greater than @p{MAX_PRIORITY_VALUE}:
  *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_02}
  *    1. Return @p{ERANGE}.
- * 4. Call @p pok_preemption_local_disable().
+ * 5. If @p has_slices is true and @p{current_partition_arinc->time_slice} is
+ *    equal to @p 0: @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_10}
+ *    1. Return @p{ENOTSUP}.
+ * 6. Call @p pok_preemption_local_disable().
  *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
- * 5. Set @p old_priority to @p{t->priority}.
+ * 7. Set @p old_priority to @p{t->priority}.
  *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04},
  *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05},
  *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}
- * 6. Call @p set_current_priority() with the arguments @p t and @p priority.
+ * 8. Call @p set_current_priority() with the arguments @p t and @p priority.
  *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
- * 7. If @p priority is greater than @p{old_priority}:
- *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}
- *    1. Call @p thread_yield() with the argument @p t.
- * 8. Otherwise, if @p priority is less than @p{old_priority}:
- *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05},
- *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}
- *    1. Call @p thread_move_first() with the argument @p t.
- *       @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}
- * 9. Call @p pok_preemption_local_enable().
- *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
- * 10. Return @p{EOK}. @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ * 9. If @p{t->is_round_robin} is not equal to @p has_slices:
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08},
+ *    @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_09}
+ *    1. Set @p{t->is_round_robin} to @p has_slices.
+ *       @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08}
+ *    2. Call @p jet_sched_new_slice() with the argument @p t.
+ *       @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08}
+ *    3. Call @p pok_sched_local_invalidate().
+ *       @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_08}
+ * 10. If @p priority is greater than @p{old_priority}:
+ *     @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04},
+ *     @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}
+ *     1. If @p t is equal to @p{current_thread}:
+ *        @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_07}
+ *        1. Call @p thread_move_last() with the argument @p t.
+ *     2. Otherwise: @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_04}
+ *        1. Call @p thread_yield() with the argument @p t.
+ * 11. Otherwise, if @p priority is less than @p{old_priority}:
+ *     @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05},
+ *     @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06}
+ *     1. Call @p thread_move_first() with the argument @p t.
+ *        @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_05}
+ * 12. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
+ * 13. Return @p{EOK}. @llrref{LLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03}
  *
  * @calls
  * - get_thread_by_id()
  * - pok_preemption_local_disable()
  * - set_current_priority()
+ * - jet_sched_new_slice()
+ * - pok_sched_local_invalidate()
+ * - thread_move_last()
  * - thread_yield()
  * - thread_move_first()
  * - pok_preemption_local_enable()
  */
-int32_t jet_thread_set_schedprio(pok_thread_id_t id, uint32_t priority)
+int32_t jet_thread_set_schedprio(pok_thread_id_t id, uint32_t priority,
+    uint32_t is_round_robin)
 {
     pok_thread_t* t = get_thread_by_id(id);
+    const pok_bool_t has_slices = (is_round_robin != 0U);
     uint32_t old_priority;
 
     if(t == NULL) {
@@ -2401,12 +2489,28 @@ int32_t jet_thread_set_schedprio(pok_thread_id_t id, uint32_t priority)
     if((priority < MIN_PRIORITY_VALUE) || (priority > MAX_PRIORITY_VALUE)) {
         return ERANGE;
     }
+    if(has_slices && (current_partition_arinc->time_slice == 0)) {
+        return ENOTSUP;
+    }
 
     pok_preemption_local_disable();
     old_priority = t->priority;
     set_current_priority(t, priority);
-    if(priority > old_priority) {
-        thread_yield(t);
+    if(t->is_round_robin != has_slices)
+    {
+        t->is_round_robin = has_slices;
+        jet_sched_new_slice(t);
+        // The scheduler arranges the end of the time slice, or removes it.
+        pok_sched_local_invalidate();
+    }
+    if(priority > old_priority)
+    {
+        if(t == current_thread) {
+            // It runs on, and so does its time slice.
+            thread_move_last(t);
+        } else {
+            thread_yield(t);
+        }
     }
     else if(priority < old_priority) {
         thread_move_first(t);
@@ -4246,18 +4350,19 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section)
 }
 
 /**
- * @funcname jet_msection_wait
+ * @funcname wait_in_msection
  *
  * @description
- * Makes the current thread, owner of an msection, release it and wait (with a
- * timeout) until it is notified; it then enters the msection again.
+ * Makes the current thread, owner of an msection, release it and wait until it
+ * is notified, or until a time; it then enters the msection again. The common
+ * part of jet_msection_wait() and jet_msection_wait_until().
  *
  * @params
  * @table
  * @row{section, msection_t * JET_USER, [in,out] Partition address of the
  *   msection.}
- * @row{timeout, const pok_time_t * JET_USER, [in] Partition address of the
- *   timeout.}
+ * @row{until, pok_time_t, [in] The system time at which the wait ends, or an
+ *   infinite one.}
  * @endtable
  *
  * @return The wait result (EOK when notified, ETIMEDOUT,
@@ -4272,7 +4377,6 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section)
  *
  * @locals
  * @table
- * @row{kernel_timeout, const pok_time_t *, Kernel address of the timeout}
  * @row{msection_entering, msection_t *, Kernel address of the msection}
  * @row{part, pok_partition_arinc_t *, The current partition}
  * @row{thread_current, pok_thread_t *, The current thread}
@@ -4281,179 +4385,187 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_01}: If the arguments are valid, the
- *   partition is not locked, the current process is not the error handler and
- *   no process is stopping it, @p jet_msection_wait() shall make the process
- *   release the section and wait, up to the time-out, until another process
- *   wakes it.
- *   @traced_from{SRQ_JET_SYNC_002}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06,
- *     LLRQ_THREAD_JET_MSECTION_WAIT_07}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_02}: @p jet_msection_wait() shall make
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_01}: If the section is valid, the
+ *   partition is not locked, the current process is not the error handler, no
+ *   process is stopping it, and the system time @p until is infinite or to
+ *   come, @p wait_in_msection() shall make the process release the section and
+ *   wait, up to this time, until another process wakes it.
+ *   @traced_from{SRQ_JET_SYNC_002, SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_05,
+ *     LLRQ_THREAD_WAIT_IN_MSECTION_06, LLRQ_THREAD_WAIT_IN_MSECTION_07,
+ *     LLRQ_THREAD_WAIT_IN_MSECTION_08}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_02}: @p wait_in_msection() shall make
  *   the process enter the section again when it wakes up.
  *   @traced_from{SRQ_JET_SYNC_007}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_03}: If the arguments are valid, and
- *   the partition is locked or the current process is the error handler,
- *   @p jet_msection_wait() shall return @p{EDEADLK} without waiting.
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_03}: If the section is valid, and the
+ *   partition is locked or the current process is the error handler,
+ *   @p wait_in_msection() shall return @p{EDEADLK} without waiting.
  *   @traced_from{SRQ_JET_THR_007}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_04}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_04}: If the partition may not read the
- *   time-out at @p timeout, @p jet_msection_wait() shall return
- *   @p{EFAULT}.
- *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_01}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_05}: If the partition may read the
- *   time-out and may not access the section at @p section,
- *   @p jet_msection_wait() shall report the error
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_03}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_04}: If the partition may not access
+ *   the section at @p section, @p wait_in_msection() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
  *   @p{EFAULT}.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_06}: If the time-out and the section
- *   are accessible, and the current process does not own the section or has
- *   entered another one, @p jet_msection_wait() shall report the error
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_01}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_05}: If the section is accessible, and
+ *   the current process does not own it or has entered another one,
+ *   @p wait_in_msection() shall report the error
  *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
  *   @p{EINVAL}.
  *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_03}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_07}: If the waiting process is woken
- *   by a notification, @p jet_msection_wait() shall return @p{EOK}.
- *   @traced_from{SRQ_JET_SYNC_002}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_08}: If the time-out of the wait ends
- *   before a notification, @p jet_msection_wait() shall return
- *   @p{ETIMEDOUT}.
- *   @traced_from{SRQ_JET_SYNC_002}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_09}: If a stop of the waiting process
- *   cancels the wait, @p jet_msection_wait() shall return
- *   @p{ECANCELED}.
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_02}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_06}: If the waiting process is woken by
+ *   a notification, @p wait_in_msection() shall return @p{EOK}.
+ *   @traced_from{SRQ_JET_SYNC_002, SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_07}: If the system time @p until comes
+ *   before a notification, @p wait_in_msection() shall return @p{ETIMEDOUT}.
+ *   @traced_from{SRQ_JET_SYNC_002, SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_08}: If a stop of the waiting process
+ *   cancels the wait, @p wait_in_msection() shall return @p{ECANCELED}.
  *   @traced_from{SRQ_JET_SYNC_005}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_10}: If the arguments are valid, the
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_09}: If the section is valid, the
  *   partition is not locked, the current process is not the error handler and
- *   another process is stopping it, @p jet_msection_wait() shall return
+ *   another process is stopping it, @p wait_in_msection() shall return
  *   @p{ECANCELED} without waiting.
  *   @traced_from{SRQ_JET_SYNC_005}
- *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_05}
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_04}
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_10}: If the section is valid, the
+ *   partition is not locked, the current process is not the error handler, no
+ *   process is stopping it, and the system time @p until has come already,
+ *   @p wait_in_msection() shall return @p{ETIMEDOUT} without releasing the
+ *   section.
+ *   @traced_from{SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_09}
  *
  * @llr
- * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_01}: If
- *   @p jet_user_to_kernel_typed_ro() returns NULL for @p timeout,
- *   @p jet_msection_wait() shall return @p{EFAULT}.
- *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_04}
- * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_02}: If @p timeout is readable and
- *   @p jet_user_to_kernel_typed() returns NULL for @p section,
- *   @p jet_msection_wait() shall call @p pok_thread_emit_os_error() once with
- *   the current thread and return @p{EFAULT}.
- *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_05}
- * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_03}: If @p timeout is readable, the
- *   section is accessible, and its @p owner is not the index of the current
- *   thread or @p msection_count of the shared data of the thread is not 1,
- *   @p jet_msection_wait() shall call @p pok_thread_emit_os_error() once with
- *   the current thread and return @p{EINVAL}.
- *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_06}
- * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_04}: If these checks pass, and
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_01}: If @p jet_user_to_kernel_typed()
+ *   returns NULL for @p section, @p wait_in_msection() shall call
+ *   @p pok_thread_emit_os_error() once with the current thread and return
+ *   @p{EFAULT}.
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_04}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_02}: If the section is accessible, and
+ *   its @p owner is not the index of the current thread or @p msection_count of
+ *   the shared data of the thread is not 1, @p wait_in_msection() shall call
+ *   @p pok_thread_emit_os_error() once with the current thread and return
+ *   @p{EINVAL}.
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_03}: If these checks pass, and
  *   @p lock_level of the partition is not 0 or (with
  *   @p{POK_NEEDS_ERROR_HANDLING}) @p thread_error is the current thread,
- *   @p jet_msection_wait() shall return @p{EDEADLK}.
- *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_03}
- * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_05}: If these checks pass and
- *   @p first_donator of the current thread is not NULL, @p jet_msection_wait()
- *   shall set its @p wait_result to @p{ECANCELED} and return it,
- *   without waiting.
- *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_10}
- * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_06}: If these checks pass and
- *   @p first_donator of the current thread is NULL, @p jet_msection_wait()
- *   shall set its @p msection_entering to the section (the result of
- *   @p jet_user_to_kernel_typed() for @p section), the @p owner of the section
- *   to @p{JET_THREAD_ID_NONE}, call @p thread_wait_common() with the thread and
- *   the time-out (the value at @p timeout), then
+ *   @p wait_in_msection() shall return @p{EDEADLK}.
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_03}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_04}: If these checks pass and
+ *   @p first_donator of the current thread is not NULL, @p wait_in_msection()
+ *   shall set its @p wait_result to @p{ECANCELED} and return it, without
+ *   waiting.
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_09}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_09}: If these checks pass,
+ *   @p first_donator of the current thread is NULL, @p until is not infinite,
+ *   and it is not greater than the result of @p jet_system_time(),
+ *   @p wait_in_msection() shall set @p wait_result of the thread to
+ *   @p{ETIMEDOUT} and return it, without changing the section.
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_10}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_05}: If these checks pass,
+ *   @p first_donator of the current thread is NULL, and @p until is infinite or
+ *   greater than the result of @p jet_system_time(), @p wait_in_msection()
+ *   shall set @p msection_entering of the thread to the section (the result of
+ *   @p jet_user_to_kernel_typed() for @p section) and the @p owner of the
+ *   section to @p{JET_THREAD_ID_NONE}, let the thread wait, then call
  *   @p pok_sched_local_invalidate(), and return @p wait_result of the thread.
- *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_01,
- *     HLRQ_THREAD_JET_MSECTION_WAIT_02, HLRQ_THREAD_JET_MSECTION_WAIT_07,
- *     HLRQ_THREAD_JET_MSECTION_WAIT_08, HLRQ_THREAD_JET_MSECTION_WAIT_09}
- * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_07}: If these checks pass,
- *   @p jet_msection_wait() shall call @p pok_preemption_local_disable() before
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_01,
+ *     HLRQ_THREAD_WAIT_IN_MSECTION_02, HLRQ_THREAD_WAIT_IN_MSECTION_06,
+ *     HLRQ_THREAD_WAIT_IN_MSECTION_07, HLRQ_THREAD_WAIT_IN_MSECTION_08}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_06}: If the thread waits and @p until
+ *   is infinite, @p wait_in_msection() shall call @p thread_wait() once with
+ *   the thread.
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_01}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_07}: If the thread waits and @p until
+ *   is not infinite, @p wait_in_msection() shall call @p thread_wait_timed()
+ *   once with the thread and @p until.
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_01}
+ * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_08}: If these checks pass,
+ *   @p wait_in_msection() shall call @p pok_preemption_local_disable() before
  *   it reads @p first_donator and @p pok_preemption_local_enable() before it
  *   returns.
- *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_01}
+ *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_01}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_04},
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_05},
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_03},
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_04},
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05}
  * 2. Set @p thread_current to @p{part->thread_current}.
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_04},
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_05},
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * 3. Set @p kernel_timeout to @p{jet_user_to_kernel_typed_ro(timeout)}.
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_01}
- * 4. If @p kernel_timeout is NULL: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_01}
- *    1. Return @p{EFAULT}.
- * 5. Set @p msection_entering to @p{jet_user_to_kernel_typed(section)}.
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_02},
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * 6. If @p msection_entering is NULL: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_02}
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_03},
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_04},
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * 3. Set @p msection_entering to @p{jet_user_to_kernel_typed(section)}.
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_01},
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * 4. If @p msection_entering is NULL: @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_01}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
  *    2. Return @p{EFAULT}.
- * 7. Set @p tshd_current to
+ * 5. Set @p tshd_current to
  *    @p{part->kshd->tshd + (thread_current - part->threads)}.
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_03}
- * 8. If @p{msection_entering->owner} is not equal to
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_02}
+ * 6. If @p{msection_entering->owner} is not equal to
  *    @p{(thread_current - part->threads)} or @p{tshd_current->msection_count}
- *    is not equal to @p{1U}: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ *    is not equal to @p{1U}: @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_02}
  *    1. Call @p pok_thread_emit_os_error() with the argument @p thread_current.
  *    2. Return @p{EINVAL}.
- * 9. If @p{(part->lock_level != 0U) #ifdef POK_NEEDS_ERROR_HANDLING ||}
+ * 7. If @p{(part->lock_level != 0U) #ifdef POK_NEEDS_ERROR_HANDLING ||}
  *    @p{(part->thread_error == thread_current)} is true:
- *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_04}
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_03}
  *    1. Return @p{EDEADLK}.
- * 10. Call @p pok_preemption_local_disable().
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_07}
- * 11. If @p{thread_current->relations_stop.first_donator} is not NULL:
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_05}
- *     1. Set @p{thread_current->wait_result} to @p{ECANCELED}.
- *     2. Go to the label @p out.
- * 12. Set @p{thread_current->msection_entering} to @p msection_entering.
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * 13. Set @p{msection_entering->owner} to @p{JET_THREAD_ID_NONE}.
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * 14. Call @p thread_wait_common() with the arguments @p thread_current and the
- *     value at @p kernel_timeout. @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * 15. Call @p pok_sched_local_invalidate().
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * 16. Label @p{out}: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_05},
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
- * 17. Call @p pok_preemption_local_enable().
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_07}
- * 18. Return @p{thread_current->wait_result}.
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_05},
- *     @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_06}
+ * 8. Call @p pok_preemption_local_disable().
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_08}
+ * 9. If @p{thread_current->relations_stop.first_donator} is not NULL:
+ *    @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_04}
+ *    1. Set @p{thread_current->wait_result} to @p{ECANCELED}.
+ * 10. Otherwise, if @p{pok_time_is_infinity(until)} is false and @p until is
+ *     less than or equal to @p{jet_system_time()}:
+ *     @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_09}
+ *     1. Set @p{thread_current->wait_result} to @p{ETIMEDOUT}.
+ * 11. Otherwise: @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05},
+ *     @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_06},
+ *     @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_07}
+ *     1. Set @p{thread_current->msection_entering} to @p msection_entering.
+ *        @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ *     2. Set @p{msection_entering->owner} to @p{JET_THREAD_ID_NONE}.
+ *        @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ *     3. If @p{pok_time_is_infinity(until)} is true:
+ *        @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_06}
+ *        1. Call @p thread_wait() with the argument @p thread_current.
+ *     4. Otherwise: @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_07}
+ *        1. Call @p thread_wait_timed() with the arguments @p thread_current
+ *           and @p until.
+ *     5. Call @p pok_sched_local_invalidate().
+ *        @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05}
+ * 12. Call @p pok_preemption_local_enable().
+ *     @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_08}
+ * 13. Return @p{thread_current->wait_result}.
+ *     @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_04},
+ *     @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05},
+ *     @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_09}
  *
  * @calls
- * - jet_user_to_kernel_ro()
  * - jet_user_to_kernel()
  * - pok_thread_emit_os_error()
  * - pok_preemption_local_disable()
- * - thread_wait_common()
+ * - ja_system_time()
+ * - thread_wait()
+ * - thread_wait_timed()
  * - pok_sched_local_invalidate()
  * - pok_preemption_local_enable()
  */
-int32_t jet_msection_wait(msection_t* JET_USER section,
-    const pok_time_t* JET_USER timeout)
+static int32_t wait_in_msection(msection_t* JET_USER section, pok_time_t until)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
     pok_thread_t* thread_current = part->thread_current;
-
-    const pok_time_t* JET_KUSER kernel_timeout =
-        jet_user_to_kernel_typed_ro(timeout);
-
-    if(kernel_timeout == NULL) {
-        return EFAULT;
-    }
 
     msection_t* JET_KUSER msection_entering =
         jet_user_to_kernel_typed(section);
@@ -4491,33 +4603,453 @@ int32_t jet_msection_wait(msection_t* JET_USER section,
     if(thread_current->relations_stop.first_donator != NULL)
     {
         thread_current->wait_result = ECANCELED;
-        goto out;
+    }
+    else if(!pok_time_is_infinity(until) && (until <= jet_system_time()))
+    {
+        // There is nothing to wait for: the thread keeps the section.
+        thread_current->wait_result = ETIMEDOUT;
+    }
+    else
+    {
+        thread_current->msection_entering = msection_entering;
+        // Release section...
+        msection_entering->owner = JET_THREAD_ID_NONE;
+        // ... And wait.
+        if(pok_time_is_infinity(until)) {
+            thread_wait(thread_current);
+        } else {
+            thread_wait_timed(thread_current, until);
+        }
+
+        /*
+         * It is possible, that current thread wasn't the highest-priority
+         * thread. Because of that, the wait may do not cause scheduling
+         * invalidation.
+         *
+         * From the other side, waiting on msection and leaving msection
+         * are the only possible state-modifications for non-highest-priority
+         * thread. Normal msection leaving is followed by jet_resched(),
+         * which invalidates scheduling.
+         *
+         * So, explicitely invalidate scheduling here.
+         */
+        pok_sched_local_invalidate();
+        // After the releasing we will be in common 'msection_entering' state.
     }
 
-    thread_current->msection_entering = msection_entering;
-    // Release section...
-    msection_entering->owner = JET_THREAD_ID_NONE;
-    // ... And use common wait.
-    thread_wait_common(thread_current, *kernel_timeout);
-
-    /*
-     * It is possible, that current thread wasn't the highest-priority
-     * thread. Because of that, `thread_wait_common` may do not cause
-     * scheduling invalidation.
-     *
-     * From the other side, waiting on msection and leaving msection
-     * are the only possible state-modifications for non-highest-priority
-     * thread. Normal msection leaving is followed by jet_resched(),
-     * which invalidates scheduling.
-     *
-     * So, explicitely invalidate scheduling here.
-     */
-    pok_sched_local_invalidate();
-    // After the releasing we will be in common 'msection_entering' state.
-out:
     pok_preemption_local_enable();
 
     return thread_current->wait_result;
+}
+
+/**
+ * @funcname jet_msection_wait
+ *
+ * @description
+ * Makes the current thread, owner of an msection, release it and wait (with a
+ * timeout) until it is notified; it then enters the msection again.
+ *
+ * @params
+ * @table
+ * @row{section, msection_t * JET_USER, [in,out] Partition address of the
+ *   msection.}
+ * @row{timeout, const pok_time_t * JET_USER, [in] Partition address of the
+ *   timeout.}
+ * @endtable
+ *
+ * @return The wait result (EOK when notified, ETIMEDOUT,
+ *         ECANCELED if the thread is being stopped); EFAULT
+ *         for a bad address; EINVAL if the thread isn't the owner of
+ *         the section only; EDEADLK if the thread may not wait.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{kernel_timeout, const pok_time_t *, Kernel address of the timeout}
+ * @row{until, pok_time_t, The system time at which the wait ends, or an
+ *   infinite one}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_01}: If the arguments are valid, the
+ *   partition is not locked, the current process is not the error handler and
+ *   no process is stopping it, @p jet_msection_wait() shall make the process
+ *   release the section and wait, up to the time-out, until another process
+ *   wakes it.
+ *   @traced_from{SRQ_JET_SYNC_002}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_02}: @p jet_msection_wait() shall make
+ *   the process enter the section again when it wakes up.
+ *   @traced_from{SRQ_JET_SYNC_007}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_03}: If the arguments are valid, and
+ *   the partition is locked or the current process is the error handler,
+ *   @p jet_msection_wait() shall return @p{EDEADLK} without waiting.
+ *   @traced_from{SRQ_JET_THR_007}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_04}: If the partition may not read the
+ *   time-out at @p timeout, @p jet_msection_wait() shall return @p{EFAULT}.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_01}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_05}: If the partition may read the
+ *   time-out and may not access the section at @p section,
+ *   @p jet_msection_wait() shall report the error
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
+ *   @p{EFAULT}.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_06}: If the time-out and the section
+ *   are accessible, and the current process does not own the section or has
+ *   entered another one, @p jet_msection_wait() shall report the error
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
+ *   @p{EINVAL}.
+ *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_07}: If the waiting process is woken
+ *   by a notification, @p jet_msection_wait() shall return @p{EOK}.
+ *   @traced_from{SRQ_JET_SYNC_002}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_08}: If the time-out of the wait ends
+ *   before a notification, @p jet_msection_wait() shall return @p{ETIMEDOUT}.
+ *   @traced_from{SRQ_JET_SYNC_002}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_09}: If a stop of the waiting process
+ *   cancels the wait, @p jet_msection_wait() shall return @p{ECANCELED}.
+ *   @traced_from{SRQ_JET_SYNC_005}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_10}: If the arguments are valid, the
+ *   partition is not locked, the current process is not the error handler and
+ *   another process is stopping it, @p jet_msection_wait() shall return
+ *   @p{ECANCELED} without waiting.
+ *   @traced_from{SRQ_JET_SYNC_005}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_02,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_01}: If
+ *   @p jet_user_to_kernel_typed_ro() returns NULL for @p timeout,
+ *   @p jet_msection_wait() shall return @p{EFAULT}.
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_04}
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_02}: If the value at @p timeout is
+ *   infinite, @p jet_msection_wait() shall call @p wait_in_msection() once with
+ *   @p section and this value, and return its result.
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_01,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_02, HLRQ_THREAD_JET_MSECTION_WAIT_03,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_05, HLRQ_THREAD_JET_MSECTION_WAIT_06,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_07, HLRQ_THREAD_JET_MSECTION_WAIT_09,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_10}
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_03}: If the value at @p timeout is not
+ *   infinite, @p jet_msection_wait() shall call @p wait_in_msection() once with
+ *   @p section and the sum that @p pok_time_add() gives for the result of
+ *   @p jet_system_time() and this value, and return its result.
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_01,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_02, HLRQ_THREAD_JET_MSECTION_WAIT_03,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_05, HLRQ_THREAD_JET_MSECTION_WAIT_06,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_07, HLRQ_THREAD_JET_MSECTION_WAIT_08,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_09, HLRQ_THREAD_JET_MSECTION_WAIT_10}
+ *
+ * @design
+ * 1. Set @p kernel_timeout to @p{jet_user_to_kernel_typed_ro(timeout)}.
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_01}
+ * 2. If @p kernel_timeout is NULL: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_01}
+ *    1. Return @p{EFAULT}.
+ * 3. Set @p until to the value at @p kernel_timeout.
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_02}
+ * 4. If @p{pok_time_is_infinity(until)} is false:
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ *    1. Set @p until to @p{pok_time_add(jet_system_time(), until)}.
+ * 5. Call @p wait_in_msection() with the arguments @p section and @p until, and
+ *    return its result. @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_02},
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_03}
+ *
+ * @calls
+ * - jet_user_to_kernel_ro()
+ * - ja_system_time()
+ * - wait_in_msection()
+ */
+int32_t jet_msection_wait(msection_t* JET_USER section,
+    const pok_time_t* JET_USER timeout)
+{
+    const pok_time_t* JET_KUSER kernel_timeout =
+        jet_user_to_kernel_typed_ro(timeout);
+    pok_time_t until;
+
+    if(kernel_timeout == NULL) {
+        return EFAULT;
+    }
+
+    until = *kernel_timeout;
+    if(!pok_time_is_infinity(until)) {
+        until = pok_time_add(jet_system_time(), until);
+    }
+
+    return wait_in_msection(section, until);
+}
+
+/**
+ * @funcname jet_msection_wait_until
+ *
+ * @description
+ * Makes the current thread, owner of an msection, release it and wait until it
+ * is notified or a clock reaches a time; it then enters the msection again. The
+ * functions of POSIX with a time limit are built on it: such a limit is a time
+ * of a clock. If the caller made a time-out of it, the wait would be too long
+ * by a major frame whenever the window of the partition ended between the
+ * reading of the clock and the call.
+ *
+ * @params
+ * @table
+ * @row{section, msection_t * JET_USER, [in,out] Partition address of the
+ *   msection.}
+ * @row{clk_id, clockid_t, [in] The clock: CLOCK_REALTIME or CLOCK_MONOTONIC.}
+ * @row{limit, const pok_time_t * JET_USER, [in] Partition address of the time
+ *   of this clock, in nanoseconds, or of an infinite one.}
+ * @endtable
+ *
+ * @return The wait result (EOK when notified, ETIMEDOUT,
+ *         ECANCELED if the thread is being stopped); EFAULT
+ *         for a bad address; EINVAL if the thread isn't the owner of
+ *         the section only, or for another clock; EDEADLK if the thread
+ *         may not wait.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{kernel_time, const pok_time_t *, Kernel address of the time}
+ * @row{until, pok_time_t, The system time at which the wait ends, or an
+ *   infinite one}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_01}: If the arguments are valid,
+ *   @p clk_id is @p{CLOCK_MONOTONIC}, the partition is not locked, the current
+ *   process is not the error handler, no process is stopping it, and the time
+ *   at @p limit is infinite or to come, @p jet_msection_wait_until() shall make
+ *   the process release the section and wait, until the system time is this
+ *   time at the latest, until another process wakes it.
+ *   @traced_from{SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02}: If @p clk_id is
+ *   @p{CLOCK_REALTIME} instead, @p jet_msection_wait_until() shall let the
+ *   process wait until the calendar time is this time at the latest.
+ *   @traced_from{SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03}: If the partition may not
+ *   read the time at @p limit, @p jet_msection_wait_until() shall return
+ *   @p{EFAULT} without waiting.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_01}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04}: If the partition may read
+ *   the time at @p limit, and @p clk_id is neither @p{CLOCK_REALTIME} nor
+ *   @p{CLOCK_MONOTONIC}, @p jet_msection_wait_until() shall return @p{EINVAL}
+ *   without waiting.
+ *   @traced_from{SRQ_JET_TIME_007}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}:
+ *   @p jet_msection_wait_until() shall make the process enter the section again
+ *   when it wakes up.
+ *   @traced_from{SRQ_JET_SYNC_007}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_06}: If the arguments are valid,
+ *   and the partition is locked or the current process is the error handler,
+ *   @p jet_msection_wait_until() shall return @p{EDEADLK} without waiting.
+ *   @traced_from{SRQ_JET_THR_007}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_07}: If the time and the clock
+ *   are valid, and the partition may not access the section at @p section,
+ *   @p jet_msection_wait_until() shall report the error
+ *   @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process and return
+ *   @p{EFAULT}.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_08}: If the time and the clock
+ *   are valid, the section is accessible, and the current process does not own
+ *   the section or has entered another one, @p jet_msection_wait_until() shall
+ *   report the error @p{POK_ERROR_ID_ILLEGAL_REQUEST} of the current process
+ *   and return @p{EINVAL}.
+ *   @traced_from{SRQ_JET_SYS_005, SRQ_JET_HM_001}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_09}: If the waiting process is
+ *   woken by a notification, @p jet_msection_wait_until() shall return @p{EOK}.
+ *   @traced_from{SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_10}: If the clock reaches the
+ *   time at @p limit before a notification, @p jet_msection_wait_until() shall
+ *   return @p{ETIMEDOUT}.
+ *   @traced_from{SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_11}: If the arguments are valid,
+ *   the process may wait, and the clock has reached the time at @p limit
+ *   already, @p jet_msection_wait_until() shall return @p{ETIMEDOUT} without
+ *   releasing the section.
+ *   @traced_from{SRQ_JET_SYNC_008}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_12}: If a stop of the waiting
+ *   process cancels the wait, @p jet_msection_wait_until() shall return
+ *   @p{ECANCELED}.
+ *   @traced_from{SRQ_JET_SYNC_005}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ * - @hlrid{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_13}: If the arguments are valid,
+ *   the partition is not locked, the current process is not the error handler
+ *   and another process is stopping it, @p jet_msection_wait_until() shall
+ *   return @p{ECANCELED} without waiting.
+ *   @traced_from{SRQ_JET_SYNC_005}
+ *   @traces_to{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04,
+ *     LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ *
+ * @llr
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_01}: If
+ *   @p jet_user_to_kernel_typed_ro() returns NULL for @p limit,
+ *   @p jet_msection_wait_until() shall return @p{EFAULT}.
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03}
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02}: If @p limit is readable,
+ *   and @p clk_id is neither @p{CLOCK_REALTIME} nor @p{CLOCK_MONOTONIC},
+ *   @p jet_msection_wait_until() shall return @p{EINVAL} without calling
+ *   @p wait_in_msection().
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04}
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03}: If @p clk_id is
+ *   @p{CLOCK_MONOTONIC}, or if it is @p{CLOCK_REALTIME} and the value at
+ *   @p limit is infinite, @p jet_msection_wait_until() shall call
+ *   @p wait_in_msection() once with @p section and this value, and return its
+ *   result.
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_01,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_06,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_07,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_08,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_09,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_10,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_11,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_12,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_13}
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04}: If @p clk_id is
+ *   @p{CLOCK_REALTIME} and the value at @p limit is not infinite and not less
+ *   than the calendar time at boot, the result of @p jet_boot_calendar_time()
+ *   times @p{JET_NS_PER_SEC}, @p jet_msection_wait_until() shall call
+ *   @p wait_in_msection() once with @p section and the difference of both, and
+ *   return its result.
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_06,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_07,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_08,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_09,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_10,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_11,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_12,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_13}
+ * - @llrid{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}: If @p clk_id is
+ *   @p{CLOCK_REALTIME} and the value at @p limit is not infinite and less than
+ *   the calendar time at boot, @p jet_msection_wait_until() shall call
+ *   @p wait_in_msection() once with @p section and 0, a time that has come, and
+ *   return its result.
+ *   @traced_from{HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_06,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_07,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_08,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_09,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_10,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_11,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_12,
+ *     HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_13}
+ *
+ * @design
+ * 1. Set @p kernel_time to @p{jet_user_to_kernel_typed_ro(limit)}.
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_01}
+ * 2. If @p kernel_time is NULL: @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_01}
+ *    1. Return @p{EFAULT}.
+ * 3. Set @p until to the value at @p kernel_time.
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03}
+ * 4. If @p clk_id is equal to @p{CLOCK_REALTIME}:
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03},
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04},
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ *    1. If @p{pok_time_is_infinity(until)} is false:
+ *       @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04},
+ *       @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ *       1. Subtract @p{(pok_time_t) jet_boot_calendar_time() *}
+ *          @p{(pok_time_t) JET_NS_PER_SEC} from @p until.
+ *          @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04}
+ *       2. If @p until is less than @p{0}:
+ *          @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ *          1. Set @p until to @p 0.
+ * 5. Otherwise, if @p clk_id is not equal to @p{CLOCK_MONOTONIC}:
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_02}
+ *    1. Return @p{EINVAL}.
+ * 6. Call @p wait_in_msection() with the arguments @p section and @p until, and
+ *    return its result. @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03},
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_04},
+ *    @llrref{LLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_05}
+ *
+ * @calls
+ * - jet_user_to_kernel_ro()
+ * - ja_boot_calendar_time()
+ * - wait_in_msection()
+ */
+int32_t jet_msection_wait_until(msection_t* JET_USER section, clockid_t clk_id,
+    const pok_time_t* JET_USER limit)
+{
+    const pok_time_t* JET_KUSER kernel_time =
+        jet_user_to_kernel_typed_ro(limit);
+    pok_time_t until;
+
+    if(kernel_time == NULL) {
+        return EFAULT;
+    }
+
+    until = *kernel_time;
+    if(clk_id == CLOCK_REALTIME)
+    {
+        if(!pok_time_is_infinity(until))
+        {
+            until -= (pok_time_t) jet_boot_calendar_time()
+                * (pok_time_t) JET_NS_PER_SEC;
+            if(until < 0) {
+                // Before the start of the module: it is over, not infinite.
+                until = 0;
+            }
+        }
+    }
+    else if(clk_id != CLOCK_MONOTONIC) {
+        return EINVAL;
+    }
+    else {
+        // The system time is what this clock shows.
+    }
+
+    return wait_in_msection(section, until);
 }
 
 /**

@@ -23,23 +23,26 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2026-12-31: such a partition has no time
+ * slices. The restart, and the checks of the processor time after it.
  */
 
 /*
 	Test of the two environments, partition P2: an ARINC 653 partition
 	(Environment="ARINC653" in config.xml, which is also the default). It
 	creates the process FIRST and the error handler before NORMAL mode. In
-	NORMAL mode, FIRST tries to create a process, ports and an error handler,
-	and to configure the one that is there: all this has to be refused, while
-	P1 may do it.
+	NORMAL mode, FIRST tries to create a process, ports and an error
+	handler, and to configure the one that is there: all this has to be
+	refused, while P1 may do it.
 
-	The partition starts twice. The first time, FIRST only uses processor time
-	and then restarts the partition: after that, the processor time of FIRST
-	and that of the partition have to begin at 0 again.
+	The partition starts twice. The first time, FIRST only uses processor
+	time and then restarts the partition: after that, the processor time of
+	FIRST and that of the partition have to begin at 0 again.
 
 	Then FIRST waits for the message of P1 that its main() returns. A thread
-	of P1 that still runs after that writes a line with "FAIL": so FIRST waits
-	a little longer before it ends the test.
+	of P1 that still runs after that writes a line with "FAIL": so FIRST
+	waits a little longer before it ends the test.
 */
 
 /*
@@ -196,6 +199,12 @@ static void first(void)
     check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPARAM_01: only the priority",
           jet_thread_set_schedparam((pok_thread_id_t) pid - 1U,
                                     FIRST_PRIORITY, 0U), EOK);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_06: time slices",
+          jet_thread_set_schedprio((pok_thread_id_t) pid - 1U,
+                                   FIRST_PRIORITY, 1U), ENOTSUP);
+    check("HLRQ_THREAD_JET_THREAD_SET_SCHEDPRIO_03: the same priority",
+          jet_thread_set_schedprio((pok_thread_id_t) pid - 1U,
+                                   FIRST_PRIORITY, 0U), EOK);
 
     RECEIVE_QUEUING_MESSAGE(end_port, INFINITE_TIME_VALUE, message, &length,
                             &ret);
