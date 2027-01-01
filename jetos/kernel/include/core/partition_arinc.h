@@ -75,7 +75,7 @@
  * threads. sets_calendar_time and calendar_start.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: what the partition may do with
- * sockets.
+ * sockets. is_room_wanted.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -242,6 +242,8 @@ struct pok_partition_arinc
     /** The addresses of the multicast groups that it may join. */
     const uint32_t*        socket_groups;
     uint32_t               nsocket_groups; /**< How many these are. */
+    /** Whether it is to be told when a port has room again. */
+    pok_bool_t             is_room_wanted;
 
 /* Error and main threads are special in sence that they cannot be reffered by ID.*/
 

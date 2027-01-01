@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -28,6 +28,9 @@
  * scheduling share, how threads wait, and the result of a function with errno.
  * A signal can interrupt a thread, also one that waits.
  * PTHREAD_PRIORITY_SERVICE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: __libc_wait_begin() and
+ * __libc_wait_end().
  */
 
 /*
@@ -310,6 +313,15 @@ const struct timespec *__libc_limit_after(const struct timespec *interval,
 */
 int __libc_wait(unsigned int *waiting, clockid_t clk_id,
                 const struct timespec *limit, uint64_t *place);
+
+/*
+	The two parts of __libc_wait(), for a wait with another system call in
+	between. __libc_wait_begin() returns false if a signal has come already:
+	then the thread doesn't wait. __libc_wait_end() gets the result of the
+	system call and returns that of the wait. In __libc_thread_section.
+*/
+bool __libc_wait_begin(unsigned int *waiting, uint64_t *place);
+int __libc_wait_end(unsigned int *waiting, int32_t error);
 
 /*
 	Ends the wait of a thread, if it waits, since a signal has come for it.

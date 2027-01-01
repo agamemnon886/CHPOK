@@ -161,4 +161,78 @@ uint32_t ntohl(uint32_t netlong);
 uint16_t ntohs(uint16_t netshort);
 /** @endprototypes */
 
+/**
+ * @name Options of IPv4
+ * The names of the options of the level @p{IPPROTO_IP}, for getsockopt() and
+ * setsockopt(). FACE requires them; the standard doesn't have them.
+ * @{
+ */
+
+/**
+ * @macroname IP_TTL
+ *
+ * @description
+ * Kept, but without an effect: there are no routers.
+ */
+#define IP_TTL 2
+
+/**
+ * @macroname IP_MULTICAST_IF
+ *
+ * @description
+ * The own address from which messages to a group go: a struct in_addr.
+ */
+#define IP_MULTICAST_IF 32
+
+/**
+ * @macroname IP_MULTICAST_TTL
+ *
+ * @description
+ * With 0, a message to a group only goes to the partition itself.
+ */
+#define IP_MULTICAST_TTL 33
+
+/**
+ * @macroname IP_MULTICAST_LOOP
+ *
+ * @description
+ * With 0, a message to a group doesn't go to the partition itself.
+ */
+#define IP_MULTICAST_LOOP 34
+
+/**
+ * @macroname IP_ADD_MEMBERSHIP
+ *
+ * @description
+ * The port joins a group: a struct ip_mreq.
+ */
+#define IP_ADD_MEMBERSHIP 35
+
+/**
+ * @macroname IP_DROP_MEMBERSHIP
+ *
+ * @description
+ * The port leaves a group: a struct ip_mreq.
+ */
+#define IP_DROP_MEMBERSHIP 36
+
+/** @} */
+
+/*
+ * The standard has no structure for a multicast group of IPv4. An application
+ * that asks for its edition of 2024 may use the name for something else.
+ */
+#if !(defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE >= 202405L)) && \
+    !(defined(_XOPEN_SOURCE) && (_XOPEN_SOURCE >= 800))
+/**
+ * @typename struct ip_mreq
+ * @description
+ * A multicast group, for setsockopt().
+ */
+struct ip_mreq {
+    struct in_addr imr_multiaddr; /**< The address of the group. */
+    struct in_addr imr_interface; /**< The own address, or INADDR_ANY. */
+};
+#endif
+
 #endif /* _LIBJET_NETINET_IN_H */

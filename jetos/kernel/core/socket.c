@@ -351,6 +351,236 @@ void jet_sockets_init(void)
 }
 
 /**
+ * @funcname sender_bit
+ *
+ * @description
+ * Gives the bit of the current partition in the member senders of a port.
+ *
+ * @return The bit: that of the number 0 for the first partition.
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_SENDER_BIT_01}: @p sender_bit() shall return a
+ *   number with only one bit set, another one for each partition.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_SENDER_BIT_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_SENDER_BIT_01}: @p sender_bit() shall return 1, shifted
+ *   to the left by the @p space_id of the current partition less 1: the index
+ *   of the partition in @p{pok_partitions_arinc}.
+ *   @traced_from{HLRQ_SOCKET_SENDER_BIT_01}
+ *
+ * @design
+ * 1. Return @p{1U << (current_partition->space_id - 1U)}.
+ *    @llrref{LLRQ_SOCKET_SENDER_BIT_01}
+ *
+ * @calls
+ * None.
+ */
+static uint32_t sender_bit(void)
+{
+    // The first partition has the space 1.
+    return 1U << (current_partition->space_id - 1U);
+}
+
+/**
+ * @funcname has_room
+ *
+ * @description
+ * Whether a port has room for a message. Called with preemption disabled.
+ *
+ * @params
+ * @table
+ * @row{port, const jet_socket_port_t *, [in] The port.}
+ * @row{size, uint32_t, [in] How many bytes the message has.}
+ * @endtable
+ *
+ * @return TRUE if it has, FALSE if not.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_HAS_ROOM_01}: If no message is in the port,
+ *   @p has_room() shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_IPC_026, SRQ_JET_IPC_032}
+ *   @traces_to{LLRQ_SOCKET_HAS_ROOM_01}
+ * - @hlrid{HLRQ_SOCKET_HAS_ROOM_02}: If the port has fewer messages than it can
+ *   have, and with this one not more bytes than may wait there, @p has_room()
+ *   shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_IPC_026, SRQ_JET_IPC_032}
+ *   @traces_to{LLRQ_SOCKET_HAS_ROOM_01}
+ * - @hlrid{HLRQ_SOCKET_HAS_ROOM_03}: If a message is in the port, and the port
+ *   has as many messages as it can have or would have more bytes than may wait
+ *   there, @p has_room() shall return @p{FALSE}.
+ *   @traced_from{SRQ_JET_IPC_026, SRQ_JET_IPC_032}
+ *   @traces_to{LLRQ_SOCKET_HAS_ROOM_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_HAS_ROOM_01}: If @p count of the port is 0, or it is
+ *   less than @p max_nb_message and @p used plus @p size is not greater than
+ *   @p{buffer_size}, @p has_room() shall return @p{TRUE}.
+ *   @traced_from{HLRQ_SOCKET_HAS_ROOM_01, HLRQ_SOCKET_HAS_ROOM_02}
+ * - @llrid{LLRQ_SOCKET_HAS_ROOM_02}: If @p count of the port is not 0, and it
+ *   is not less than @p max_nb_message or @p used plus @p size is greater than
+ *   @p{buffer_size}, @p has_room() shall return @p{FALSE}.
+ *   @traced_from{HLRQ_SOCKET_HAS_ROOM_03}
+ *
+ * @design
+ * 1. Return whether @p{port->count} is equal to @p{0U}, or @p{port->count} is
+ *    less than @p{port->max_nb_message} and @p{(port->used + size)} is less
+ *    than or equal to @p{port->buffer_size}. @llrref{LLRQ_SOCKET_HAS_ROOM_01},
+ *    @llrref{LLRQ_SOCKET_HAS_ROOM_02}
+ *
+ * @calls
+ * None.
+ */
+static pok_bool_t has_room(const jet_socket_port_t* port, uint32_t size)
+{
+    return (port->count == 0U)
+        || ((port->count < port->max_nb_message)
+            && ((port->used + size) <= port->buffer_size));
+}
+
+/**
+ * @funcname tell_senders
+ *
+ * @description
+ * Wakes the partitions that wait for room in a port. Called with preemption
+ * disabled. A partition gets one event, also if it waits for several ports: its
+ * processes then look at their ports again.
+ *
+ * @params
+ * @table
+ * @row{port, jet_socket_port_t *, [in,out] The port.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{pok_partitions_arinc, pok_partition_arinc_t[], The partitions}
+ * @row{pok_partitions_arinc_n, const uint8_t, How many there are}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{i, uint32_t, The index in the loop}
+ * @row{part, pok_partition_arinc_t *, The partition with the index i}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_TELL_SENDERS_01}: @p tell_senders() shall tell each
+ *   partition that waits for room in the port once that there may be room now.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_TELL_SENDERS_01, LLRQ_SOCKET_TELL_SENDERS_03}
+ * - @hlrid{HLRQ_SOCKET_TELL_SENDERS_02}: If a partition has been told of
+ *   another port and has not waited again since then, @p tell_senders() shall
+ *   not tell it a second time.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_TELL_SENDERS_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_TELL_SENDERS_01}: For each partition @p i whose bit is
+ *   set in @p senders of the port and whose @p is_room_wanted is true,
+ *   @p tell_senders() shall set @p is_room_wanted to false and call
+ *   @p pok_partition_add_event() once for its @p base_part with
+ *   @p{JET_PARTITION_EVENT_TYPE_SOCKET_ROOM} and 0.
+ *   @traced_from{HLRQ_SOCKET_TELL_SENDERS_01}
+ * - @llrid{LLRQ_SOCKET_TELL_SENDERS_02}: For a partition whose bit is not set
+ *   in @p{senders}, or whose @p is_room_wanted is false, @p tell_senders()
+ *   shall not call @p{pok_partition_add_event()}.
+ *   @traced_from{HLRQ_SOCKET_TELL_SENDERS_02}
+ * - @llrid{LLRQ_SOCKET_TELL_SENDERS_03}: @p tell_senders() shall set @p senders
+ *   of the port to 0 after that.
+ *   @traced_from{HLRQ_SOCKET_TELL_SENDERS_01}
+ *
+ * @design
+ * 1. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{pok_partitions_arinc_n}, repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_SOCKET_TELL_SENDERS_01}, @llrref{LLRQ_SOCKET_TELL_SENDERS_02}
+ *    1. Set @p part to the address of @p{pok_partitions_arinc[i]}.
+ *    2. If @p{(port->senders & (1U << i))} is not equal to @p{0U} and
+ *       @p{part->is_room_wanted} is true:
+ *       1. Set @p{part->is_room_wanted} to @p{FALSE}.
+ *          @llrref{LLRQ_SOCKET_TELL_SENDERS_01}
+ *       2. Call @p pok_partition_add_event() with the arguments the address of
+ *          @p{part->base_part}, @p{JET_PARTITION_EVENT_TYPE_SOCKET_ROOM} and
+ *          @p{0U}. @llrref{LLRQ_SOCKET_TELL_SENDERS_01}
+ * 2. Set @p{port->senders} to @p{0U}. @llrref{LLRQ_SOCKET_TELL_SENDERS_03}
+ *
+ * @calls
+ * - pok_partition_add_event()
+ */
+static void tell_senders(jet_socket_port_t* port)
+{
+    for (uint32_t i = 0U; i < pok_partitions_arinc_n; i++) {
+        pok_partition_arinc_t* part = &pok_partitions_arinc[i];
+
+        if (((port->senders & (1U << i)) != 0U) && part->is_room_wanted) {
+            part->is_room_wanted = FALSE;
+            pok_partition_add_event(&part->base_part,
+                JET_PARTITION_EVENT_TYPE_SOCKET_ROOM, 0U);
+        }
+    }
+    port->senders = 0U;
+}
+
+/**
+ * @funcname close_port
+ *
+ * @description
+ * Closes a port of the current partition. Called with preemption disabled. The
+ * processes that wait for a message in it are not woken: that is up to the
+ * partition.
+ *
+ * @params
+ * @table
+ * @row{port, jet_socket_port_t *, [in,out] The port.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_CLOSE_PORT_01}: @p close_port() shall close the port and
+ *   tell the partitions that wait for room in it.
+ *   @traced_from{SRQ_JET_IPC_028, SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_CLOSE_PORT_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_CLOSE_PORT_01}: @p close_port() shall set @p generation
+ *   of the port to 0 and then call @p tell_senders() once with the port.
+ *   @traced_from{HLRQ_SOCKET_CLOSE_PORT_01}
+ *
+ * @design
+ * 1. Set @p{port->generation} to @p{0U}. @llrref{LLRQ_SOCKET_CLOSE_PORT_01}
+ * 2. Call @p tell_senders() with the argument @p port.
+ *    @llrref{LLRQ_SOCKET_CLOSE_PORT_01}
+ *
+ * @calls
+ * - tell_senders()
+ */
+static void close_port(jet_socket_port_t* port)
+{
+    port->generation = 0U;
+    // A message to it would be lost now: nobody has to wait for room.
+    tell_senders(port);
+}
+
+/**
  * @funcname jet_socket_open
  *
  * @description
@@ -385,7 +615,7 @@ void jet_sockets_init(void)
  *   @p jet_socket_open() shall open it without any message and without any
  *   multicast group, store its id, its number, the most bytes of a message and
  *   the most messages at @p status and return @p{EOK}.
- *   @traced_from{SRQ_JET_IPC_024, SRQ_JET_IPC_028}
+ *   @traced_from{SRQ_JET_IPC_024, SRQ_JET_IPC_028, SRQ_JET_IPC_032}
  *   @traces_to{LLRQ_SOCKET_JET_SOCKET_OPEN_04}
  * - @hlrid{HLRQ_SOCKET_JET_SOCKET_OPEN_02}: If @p number is 0,
  *   @p jet_socket_open() shall do the same with the first port of the partition
@@ -421,9 +651,10 @@ void jet_sockets_init(void)
  * - @llrid{LLRQ_SOCKET_JET_SOCKET_OPEN_04}: If @p find_number() returns a port
  *   for which @p is_open() returns false, @p jet_socket_open() shall, with
  *   preemption disabled, set its @p generation to @p partition_generation of
- *   its @p{part}, its @p{groups}, @p first and @p count to 0 and its
- *   @p is_notify to false, store its @p{id}, @p{number}, @p max_message_size
- *   and @p max_nb_message at @p{status}, and return @p{EOK}.
+ *   its @p{part}, its @p{groups}, @p{first}, @p count and @p used to 0, its
+ *   @p is_notify to false and its @p buffer_size to @p max_message_size times
+ *   @p{max_nb_message}, store its @p{id}, @p{number}, @p max_message_size and
+ *   @p max_nb_message at @p{status}, and return @p{EOK}.
  *   @traced_from{HLRQ_SOCKET_JET_SOCKET_OPEN_01,
  *     HLRQ_SOCKET_JET_SOCKET_OPEN_02}
  *
@@ -450,10 +681,13 @@ void jet_sockets_init(void)
  *    3. Set @p{port->is_notify} to @p{FALSE}.
  *    4. Set @p{port->first} to @p{0U}.
  *    5. Set @p{port->count} to @p{0U}.
- *    6. Set @p{k_status->id} to @p{port->id}.
- *    7. Set @p{k_status->number} to @p{port->number}.
- *    8. Set @p{k_status->max_message_size} to @p{port->max_message_size}.
- *    9. Set @p{k_status->max_nb_message} to @p{port->max_nb_message}.
+ *    6. Set @p{port->used} to @p{0U}.
+ *    7. Set @p{port->buffer_size} to
+ *       @p{(uint32_t) port->max_message_size * port->max_nb_message}.
+ *    8. Set @p{k_status->id} to @p{port->id}.
+ *    9. Set @p{k_status->number} to @p{port->number}.
+ *    10. Set @p{k_status->max_message_size} to @p{port->max_message_size}.
+ *    11. Set @p{k_status->max_nb_message} to @p{port->max_nb_message}.
  * 9. Call @p{__pok_preemption_enable()}.
  *    @llrref{LLRQ_SOCKET_JET_SOCKET_OPEN_04}
  * 10. Return @p ret. @llrref{LLRQ_SOCKET_JET_SOCKET_OPEN_02},
@@ -490,6 +724,9 @@ int32_t jet_socket_open(uint32_t number, jet_socket_status_t* JET_USER status)
         port->is_notify = FALSE;
         port->first = 0U;
         port->count = 0U;
+        port->used = 0U;
+        port->buffer_size = (uint32_t) port->max_message_size
+            * port->max_nb_message;
         k_status->id = port->id;
         k_status->number = port->number;
         k_status->max_message_size = port->max_message_size;
@@ -525,9 +762,9 @@ int32_t jet_socket_open(uint32_t number, jet_socket_status_t* JET_USER status)
  *
  * @hlr
  * - @hlrid{HLRQ_SOCKET_JET_SOCKET_CLOSE_01}: If @p id is that of an open port
- *   of the partition, @p jet_socket_close() shall close the port and return
- *   @p{EOK}.
- *   @traced_from{SRQ_JET_IPC_024, SRQ_JET_IPC_028}
+ *   of the partition, @p jet_socket_close() shall close the port, tell the
+ *   partitions that wait for room in it, and return @p{EOK}.
+ *   @traced_from{SRQ_JET_IPC_024, SRQ_JET_IPC_028, SRQ_JET_IPC_031}
  *   @traces_to{LLRQ_SOCKET_JET_SOCKET_CLOSE_01}
  * - @hlrid{HLRQ_SOCKET_JET_SOCKET_CLOSE_02}: If it is not,
  *   @p jet_socket_close() shall return @p{EBADF}.
@@ -536,8 +773,8 @@ int32_t jet_socket_open(uint32_t number, jet_socket_status_t* JET_USER status)
  *
  * @llr
  * - @llrid{LLRQ_SOCKET_JET_SOCKET_CLOSE_01}: If @p find_open_port() returns a
- *   port for @p{id}, @p jet_socket_close() shall set its @p generation to 0
- *   with preemption disabled and return @p{EOK}.
+ *   port for @p{id}, @p jet_socket_close() shall call @p close_port() once with
+ *   it, with preemption disabled, and return @p{EOK}.
  *   @traced_from{HLRQ_SOCKET_JET_SOCKET_CLOSE_01}
  * - @llrid{LLRQ_SOCKET_JET_SOCKET_CLOSE_02}: If @p find_open_port() returns
  *   NULL for @p{id}, @p jet_socket_close() shall return @p{EBADF}.
@@ -552,16 +789,16 @@ int32_t jet_socket_open(uint32_t number, jet_socket_status_t* JET_USER status)
  * 4. If @p port is NULL: @llrref{LLRQ_SOCKET_JET_SOCKET_CLOSE_02}
  *    1. Set @p ret to @p{EBADF}.
  * 5. Otherwise: @llrref{LLRQ_SOCKET_JET_SOCKET_CLOSE_01}
- *    1. Set @p{port->generation} to @p{0U}.
- * 6. Call @p{__pok_preemption_enable()}.
- *    @llrref{LLRQ_SOCKET_JET_SOCKET_CLOSE_01}
+ *    1. Call @p close_port() with the argument @p port.
+ * 6. Call @p pok_preemption_enable(). @llrref{LLRQ_SOCKET_JET_SOCKET_CLOSE_01}
  * 7. Return @p ret. @llrref{LLRQ_SOCKET_JET_SOCKET_CLOSE_01},
  *    @llrref{LLRQ_SOCKET_JET_SOCKET_CLOSE_02}
  *
  * @calls
  * - pok_preemption_disable()
  * - find_open_port()
- * - `__pok_preemption_enable()`
+ * - close_port()
+ * - pok_preemption_enable()
  */
 int32_t jet_socket_close(uint32_t id)
 {
@@ -573,11 +810,160 @@ int32_t jet_socket_close(uint32_t id)
     if (port == NULL) {
         ret = EBADF;
     } else {
-        port->generation = 0U;
+        close_port(port);
     }
-    __pok_preemption_enable();
+    pok_preemption_enable();
 
     return ret;
+}
+
+/**
+ * @funcname jet_socket_set_buffer
+ *
+ * @description
+ * Sets how many bytes may wait together in an open port of the current
+ * partition (a syscall). One message may always wait, also a longer one. The
+ * memory of the port stays the same: with a larger number, the limits of the
+ * configuration count alone.
+ *
+ * @params
+ * @table
+ * @row{id, uint32_t, [in] The id that jet_socket_open() has given.}
+ * @row{size, uint32_t, [in] How many bytes.}
+ * @endtable
+ *
+ * @return EOK, or EBADF if the partition has no open port with this id.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{port, jet_socket_port_t *, The port}
+ * @row{ret, int32_t, The result}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}: If @p id is that of an open
+ *   port of the partition, @p jet_socket_set_buffer() shall let @p size bytes
+ *   wait in the port, tell the partitions that wait for room in it, and return
+ *   @p{EOK}.
+ *   @traced_from{SRQ_JET_IPC_032, SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02}: If it is not,
+ *   @p jet_socket_set_buffer() shall return @p{EBADF}.
+ *   @traced_from{SRQ_JET_IPC_024}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}: If @p find_open_port()
+ *   returns a port for @p{id}, @p jet_socket_set_buffer() shall, with
+ *   preemption disabled, set its @p buffer_size to @p size and call
+ *   @p tell_senders() once with it, and return @p{EOK}.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02}: If @p find_open_port()
+ *   returns NULL for @p{id}, @p jet_socket_set_buffer() shall return @p{EBADF}.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02}
+ *
+ * @design
+ * 1. Set @p ret to @p{EOK}. @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}
+ * 2. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}
+ * 3. Set @p port to @p{find_open_port(id)}.
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02}
+ * 4. If @p port is NULL: @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02}
+ *    1. Set @p ret to @p{EBADF}.
+ * 5. Otherwise: @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}
+ *    1. Set @p{port->buffer_size} to @p size.
+ *    2. Call @p tell_senders() with the argument @p port.
+ * 6. Call @p pok_preemption_enable().
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01}
+ * 7. Return @p ret. @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02}
+ *
+ * @calls
+ * - pok_preemption_disable()
+ * - find_open_port()
+ * - tell_senders()
+ * - pok_preemption_enable()
+ */
+int32_t jet_socket_set_buffer(uint32_t id, uint32_t size)
+{
+    jet_socket_port_t* port;
+    int32_t ret = EOK;
+
+    pok_preemption_disable();
+    port = find_open_port(id);
+    if (port == NULL) {
+        ret = EBADF;
+    } else {
+        port->buffer_size = size;
+        tell_senders(port);
+    }
+    pok_preemption_enable();
+
+    return ret;
+}
+
+/**
+ * @funcname jet_sockets_close_all
+ *
+ * @description
+ * Closes all ports of the current partition, when it starts or becomes idle. So
+ * nobody waits for a partition that receives nothing any more.
+ *
+ * @globals
+ * @table
+ * @row{current_partition_arinc, pok_partition_arinc_t *, The running partition,
+ *   as an ARINC 653 partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{i, uint32_t, The index in the loop}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}: @p jet_sockets_close_all()
+ *   shall close each port of the current partition and tell the partitions that
+ *   wait for room in it.
+ *   @traced_from{SRQ_JET_IPC_028, SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}: @p jet_sockets_close_all()
+ *   shall, with preemption disabled, call @p close_port() once for each of the
+ *   first @p nsocket_ports elements of @p socket_ports of the current partition
+ *   and set its @p is_room_wanted to false.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}
+ *
+ * @design
+ * 1. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than
+ *    @p{current_partition_arinc->nsocket_ports}, repeat (after each pass:
+ *    increment @p i): @llrref{LLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}
+ *    1. Call @p close_port() with the address of
+ *       @p{current_partition_arinc->socket_ports[i]}.
+ * 3. Set @p{current_partition_arinc->is_room_wanted} to @p{FALSE}.
+ *    @llrref{LLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}
+ * 4. Call @p pok_preemption_enable().
+ *    @llrref{LLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01}
+ *
+ * @calls
+ * - pok_preemption_disable()
+ * - close_port()
+ * - pok_preemption_enable()
+ */
+void jet_sockets_close_all(void)
+{
+    pok_preemption_disable();
+    for (uint32_t i = 0U; i < current_partition_arinc->nsocket_ports; i++) {
+        close_port(&current_partition_arinc->socket_ports[i]);
+    }
+    current_partition_arinc->is_room_wanted = FALSE;
+    pok_preemption_enable();
 }
 
 /**
@@ -848,10 +1234,10 @@ int32_t jet_socket_join(uint32_t id, uint32_t group, pok_bool_t is_member)
  *   @p{EOK}.
  *   @traced_from{SRQ_JET_IPC_028, SRQ_JET_IPC_029}
  *   @traces_to{LLRQ_SOCKET_PUT_MESSAGE_02}
- * - @hlrid{HLRQ_SOCKET_PUT_MESSAGE_04}: If the port has the most messages that
- *   it can have, @p put_message() shall return @p{ENOBUFS} and leave the port
- *   as it is.
- *   @traced_from{SRQ_JET_IPC_026}
+ * - @hlrid{HLRQ_SOCKET_PUT_MESSAGE_04}: If the port is open and a member of the
+ *   group, but has no room, @p put_message() shall return @p{ENOBUFS} and leave
+ *   the port as it is.
+ *   @traced_from{SRQ_JET_IPC_026, SRQ_JET_IPC_032}
  *   @traces_to{LLRQ_SOCKET_PUT_MESSAGE_03}
  *
  * @llr
@@ -865,15 +1251,17 @@ int32_t jet_socket_join(uint32_t id, uint32_t group, pok_bool_t is_member)
  *   changing the port.
  *   @traced_from{HLRQ_SOCKET_PUT_MESSAGE_03}
  * - @llrid{LLRQ_SOCKET_PUT_MESSAGE_03}: If the port is open and has the bits of
- *   the group, and its @p count is equal to its @p{max_nb_message},
- *   @p put_message() shall return @p{ENOBUFS} without changing the port.
+ *   the group, and @p has_room() returns false for it and @p size of
+ *   @p{message}, @p put_message() shall return @p{ENOBUFS} without changing the
+ *   port.
  *   @traced_from{HLRQ_SOCKET_PUT_MESSAGE_04}
  * - @llrid{LLRQ_SOCKET_PUT_MESSAGE_04}: If the port is open, has the bits of
- *   the group, and its @p count is less than its @p{max_nb_message},
- *   @p put_message() shall, with preemption disabled, copy @p size bytes from
- *   @p data to its @p data and @p message to its @p{messages}, at the place
- *   @p first plus @p{count}, or this less @p max_nb_message if it is not less
- *   than @p{max_nb_message}, increment @p{count}, and return @p{EOK}.
+ *   the group, and @p has_room() returns true for it and @p size of
+ *   @p{message}, @p put_message() shall, with preemption disabled, copy @p size
+ *   bytes from @p data to its @p data and @p message to its @p{messages}, at
+ *   the place @p first plus @p{count}, or this less @p max_nb_message if it is
+ *   not less than @p{max_nb_message}, increment @p{count}, add @p size to
+ *   @p{used}, and return @p{EOK}.
  *   @traced_from{HLRQ_SOCKET_PUT_MESSAGE_01}
  * - @llrid{LLRQ_SOCKET_PUT_MESSAGE_05}: If @p put_message() has copied the
  *   message and @p is_notify of the port is true, it shall set @p is_notify to
@@ -899,9 +1287,8 @@ int32_t jet_socket_join(uint32_t id, uint32_t group, pok_bool_t is_member)
  *    @p{(port->groups & receiver->group)} is equal to @p{receiver->group}.
  *    @llrref{LLRQ_SOCKET_PUT_MESSAGE_02}, @llrref{LLRQ_SOCKET_PUT_MESSAGE_03},
  *    @llrref{LLRQ_SOCKET_PUT_MESSAGE_04}
- * 6. If @p is_there is true and @p{port->count} is equal to
- *    @p{port->max_nb_message}: @llrref{LLRQ_SOCKET_PUT_MESSAGE_02},
- *    @llrref{LLRQ_SOCKET_PUT_MESSAGE_03}
+ * 6. If @p is_there is true and @p{has_room(port, message->size)} is false:
+ *    @llrref{LLRQ_SOCKET_PUT_MESSAGE_02}, @llrref{LLRQ_SOCKET_PUT_MESSAGE_03}
  *    1. Set @p ret to @p{ENOBUFS}.
  * 7. Otherwise, if @p is_there is true: @llrref{LLRQ_SOCKET_PUT_MESSAGE_02},
  *    @llrref{LLRQ_SOCKET_PUT_MESSAGE_04}
@@ -913,7 +1300,8 @@ int32_t jet_socket_join(uint32_t id, uint32_t group, pok_bool_t is_member)
  *       @p data and @p{message->size}, and discard the result.
  *    4. Set @p{port->messages[place]} to @p{*message}.
  *    5. Increment @p{port->count}.
- *    6. If @p{port->is_notify} is true: @llrref{LLRQ_SOCKET_PUT_MESSAGE_05},
+ *    6. Add @p{message->size} to @p{port->used}.
+ *    7. If @p{port->is_notify} is true: @llrref{LLRQ_SOCKET_PUT_MESSAGE_05},
  *       @llrref{LLRQ_SOCKET_PUT_MESSAGE_06}
  *       1. Set @p{port->is_notify} to @p{FALSE}.
  *       2. Call @p pok_partition_add_event() with the arguments @p{port->part},
@@ -926,6 +1314,7 @@ int32_t jet_socket_join(uint32_t id, uint32_t group, pok_bool_t is_member)
  * @calls
  * - pok_preemption_disable()
  * - is_open()
+ * - has_room()
  * - memcpy()
  * - pok_partition_add_event()
  * - pok_preemption_enable()
@@ -944,7 +1333,7 @@ static int32_t put_message(const jet_socket_receiver_t* receiver,
     pok_preemption_disable();
     is_there = is_open(port)
         && ((port->groups & receiver->group) == receiver->group);
-    if (is_there && (port->count == port->max_nb_message)) {
+    if (is_there && !has_room(port, message->size)) {
         ret = ENOBUFS;
     } else if (is_there) {
         uint32_t place = (uint32_t) port->first + port->count;
@@ -957,6 +1346,7 @@ static int32_t put_message(const jet_socket_receiver_t* receiver,
             data, message->size);
         port->messages[place] = *message;
         port->count++;
+        port->used += message->size;
         if (port->is_notify) {
             port->is_notify = FALSE;
             pok_partition_add_event(port->part,
@@ -1378,8 +1768,8 @@ static pok_bool_t is_own_port(uint32_t number)
  *
  * @description
  * Sends a message of the current partition to a port of a host (a syscall), if
- * the configuration allows it. It never waits: the partition that receives the
- * messages could otherwise stop the one that sends them.
+ * the configuration allows it. It never waits: a process that wants to waits
+ * with jet_socket_wait_room().
  *
  * @params
  * @table
@@ -1625,6 +2015,7 @@ int32_t jet_socket_send(const void* JET_USER data, size_t size,
  *
  * @locals
  * @table
+ * @row{k_size, const uint32_t, The size of the message}
  * @row{k_data, char *, Kernel address of data, or NULL}
  * @row{k_message, jet_socket_message_t *, Kernel address of message, or NULL}
  * @row{length, size_t, How many bytes are copied}
@@ -1637,8 +2028,9 @@ int32_t jet_socket_send(const void* JET_USER data, size_t size,
  * - @hlrid{HLRQ_SOCKET_JET_SOCKET_RECEIVE_01}: If a message is in the port,
  *   @p jet_socket_receive() shall store its first @p size bytes at @p{data}, or
  *   all if it has not more, its size and the address and the port of its sender
- *   at @p{message}, take it out of the port, and return @p{EOK}.
- *   @traced_from{SRQ_JET_IPC_025}
+ *   at @p{message}, take it out of the port, tell the partitions that wait for
+ *   room there, and return @p{EOK}.
+ *   @traced_from{SRQ_JET_IPC_025, SRQ_JET_IPC_031}
  *   @traces_to{LLRQ_SOCKET_JET_SOCKET_RECEIVE_04,
  *     LLRQ_SOCKET_JET_SOCKET_RECEIVE_05}
  * - @hlrid{HLRQ_SOCKET_JET_SOCKET_RECEIVE_02}: If @p flags has
@@ -1682,8 +2074,9 @@ int32_t jet_socket_send(const void* JET_USER data, size_t size,
  *     HLRQ_SOCKET_JET_SOCKET_RECEIVE_02}
  * - @llrid{LLRQ_SOCKET_JET_SOCKET_RECEIVE_05}: If @p jet_socket_receive() has
  *   copied a message and @p flags has not the bit @p{JET_SOCKET_PEEK}, it shall
- *   increment @p{first}, or set it to 0 if it becomes @p{max_nb_message}, and
- *   decrement @p{count}.
+ *   increment @p{first}, or set it to 0 if it becomes @p{max_nb_message},
+ *   decrement @p{count}, subtract the size of the message from @p{used}, and
+ *   call @p tell_senders() once with the port.
  *   @traced_from{HLRQ_SOCKET_JET_SOCKET_RECEIVE_01}
  * - @llrid{LLRQ_SOCKET_JET_SOCKET_RECEIVE_06}: If @p jet_socket_receive() has
  *   copied a message and @p flags has the bit @p{JET_SOCKET_PEEK}, it shall
@@ -1714,21 +2107,24 @@ int32_t jet_socket_send(const void* JET_USER data, size_t size,
  *    1. Set @p ret to @p{EAGAIN}.
  * 10. Otherwise: @llrref{LLRQ_SOCKET_JET_SOCKET_RECEIVE_04}
  *     1. Set @p place to @p{port->first}.
- *     2. Set @p length to @p{port->messages[place].size}.
- *     3. If @p length is greater than @p size:
+ *     2. Set @p k_size to @p{port->messages[place].size}.
+ *     3. Set @p length to @p k_size.
+ *     4. If @p length is greater than @p size:
  *        1. Set @p length to @p size.
- *     4. Call @p memcpy() with the arguments @p k_data,
+ *     5. Call @p memcpy() with the arguments @p k_data,
  *        @p{&port->data[place * JET_SOCKET_STRIDE(port->max_message_size)]} and
  *        @p length, and discard the result.
- *     5. Set @p{*k_message} to @p{port->messages[place]}.
- *     6. If @p{(flags & JET_SOCKET_PEEK)} is equal to @p{0U}:
+ *     6. Set @p{*k_message} to @p{port->messages[place]}.
+ *     7. If @p{(flags & JET_SOCKET_PEEK)} is equal to @p{0U}:
  *        @llrref{LLRQ_SOCKET_JET_SOCKET_RECEIVE_05},
  *        @llrref{LLRQ_SOCKET_JET_SOCKET_RECEIVE_06}
  *        1. Increment @p{port->first}.
  *        2. If @p{port->first} is equal to @p{port->max_nb_message}:
  *           1. Set @p{port->first} to @p{0U}.
  *        3. Decrement @p{port->count}.
- * 11. Call @p{__pok_preemption_enable()}.
+ *        4. Subtract @p k_size from @p{port->used}.
+ *        5. Call @p tell_senders() with the argument @p port.
+ * 11. Call @p pok_preemption_enable().
  *     @llrref{LLRQ_SOCKET_JET_SOCKET_RECEIVE_04}
  * 12. Return @p ret. @llrref{LLRQ_SOCKET_JET_SOCKET_RECEIVE_02},
  *     @llrref{LLRQ_SOCKET_JET_SOCKET_RECEIVE_03},
@@ -1739,7 +2135,8 @@ int32_t jet_socket_send(const void* JET_USER data, size_t size,
  * - pok_preemption_disable()
  * - find_open_port()
  * - memcpy()
- * - `__pok_preemption_enable()`
+ * - tell_senders()
+ * - pok_preemption_enable()
  */
 int32_t jet_socket_receive(uint32_t id, void* JET_USER data, size_t size,
     uint32_t flags, jet_socket_message_t* JET_USER message)
@@ -1766,7 +2163,8 @@ int32_t jet_socket_receive(uint32_t id, void* JET_USER data, size_t size,
         ret = EAGAIN;
     } else {
         const size_t place = port->first;
-        size_t length = port->messages[place].size;
+        const uint32_t k_size = port->messages[place].size;
+        size_t length = k_size;
 
         if (length > size) {
             length = size;
@@ -1781,9 +2179,11 @@ int32_t jet_socket_receive(uint32_t id, void* JET_USER data, size_t size,
                 port->first = 0U;
             }
             port->count--;
+            port->used -= k_size;
+            tell_senders(port);
         }
     }
-    __pok_preemption_enable();
+    pok_preemption_enable();
 
     return ret;
 }
@@ -1866,11 +2266,121 @@ pok_bool_t jet_socket_are_open(uint32_t ports)
 }
 
 /**
- * @funcname jet_socket_subscribe
+ * @funcname jet_socket_find_receiver
+ *
+ * @description
+ * Gives the port to which a message of the current partition goes, whether it
+ * is open or not.
+ *
+ * @params
+ * @table
+ * @row{route, const jet_socket_route_t *, [in] Where the message goes.}
+ * @endtable
+ *
+ * @return The port, or NULL if the partition may not send there, or if it is a
+ *         multicast group, for whose members nobody waits.
+ *
+ * @globals
+ * @table
+ * @row{current_partition_arinc, pok_partition_arinc_t *, The running partition,
+ *   as an ARINC 653 partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{port, jet_socket_port_t *, The port}
+ * @row{target, const jet_socket_target_t *, The target of the configuration}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01}: If @p route is a port of
+ *   the partition itself, or one of another partition to which the
+ *   configuration lets it send, @p jet_socket_find_receiver() shall return the
+ *   address of this port.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01,
+ *     LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02}
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02}: If @p route is a multicast
+ *   group, or a port that the configuration does not allow,
+ *   @p jet_socket_find_receiver() shall return NULL.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_03,
+ *     LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01}: If @p address of @p route
+ *   is @p{JET_SOCKET_LOOPBACK} or @p socket_address of the partition, and
+ *   @p port of @p route is not 0, @p jet_socket_find_receiver() shall return
+ *   the result of @p find_number() for this port.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01}
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02}: If @p address of @p route
+ *   is neither of both, and @p find_target() returns a target for it and
+ *   @p port whose first receiver has the @p group 0,
+ *   @p jet_socket_find_receiver() shall return the @p port of this receiver.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01}
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_03}: If @p address of @p route
+ *   is one of both and @p port of @p route is 0, @p jet_socket_find_receiver()
+ *   shall return NULL.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02}
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_04}: If @p address of @p route
+ *   is neither of both, and @p find_target() returns NULL or a target whose
+ *   first receiver has a @p group that is not 0, @p jet_socket_find_receiver()
+ *   shall return NULL.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02}
+ *
+ * @design
+ * 1. Set @p port to @p NULL. @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_03},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_04}
+ * 2. If @p{route->address} is equal to @p{JET_SOCKET_LOOPBACK} or to
+ *    @p{current_partition_arinc->socket_address}:
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_03}
+ *    1. If @p{route->port} is not equal to @p{0U}:
+ *       1. Set @p port to @p{find_number(route->port)}.
+ * 3. Otherwise: @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_04}
+ *    1. Set @p target to @p{find_target(route->address, route->port)}.
+ *    2. If @p target is not NULL and @p{target->receivers[0].group} is equal to
+ *       @p{0U}:
+ *       1. Set @p port to @p{target->receivers[0].port}.
+ * 4. Return @p port. @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_03},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_04}
+ *
+ * @calls
+ * - find_number()
+ * - find_target()
+ */
+jet_socket_port_t* jet_socket_find_receiver(const jet_socket_route_t* route)
+{
+    jet_socket_port_t* port = NULL;
+
+    if ((route->address == JET_SOCKET_LOOPBACK)
+        || (route->address == current_partition_arinc->socket_address)) {
+        if (route->port != 0U) {
+            port = find_number(route->port);
+        }
+    } else {
+        const jet_socket_target_t* target =
+            find_target(route->address, route->port);
+
+        // The members of a group without room don't get a message.
+        if ((target != NULL) && (target->receivers[0].group == 0U)) {
+            port = target->receivers[0].port;
+        }
+    }
+
+    return port;
+}
+
+/**
+ * @funcname is_message_there
  *
  * @description
  * Looks for a message in a set of open ports of the current partition. If a
- * port has none, the next message that comes there wakes the partition.
+ * port has none, the next message that comes there wakes the partition. Called
+ * with preemption disabled.
  *
  * @params
  * @table
@@ -1893,57 +2403,54 @@ pok_bool_t jet_socket_are_open(uint32_t ports)
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}: If a message is in one of the
- *   ports, @p jet_socket_subscribe() shall return @p{TRUE}.
+ * - @hlrid{HLRQ_SOCKET_IS_MESSAGE_THERE_01}: If a message is in one of the
+ *   ports, @p is_message_there() shall return @p{TRUE}.
  *   @traced_from{SRQ_JET_IPC_030}
- *   @traces_to{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}
- * - @hlrid{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}: If no message is in any of the
- *   ports, @p jet_socket_subscribe() shall have the partition told of the next
- *   one in each of them and return @p{FALSE}.
+ *   @traces_to{LLRQ_SOCKET_IS_MESSAGE_THERE_01}
+ * - @hlrid{HLRQ_SOCKET_IS_MESSAGE_THERE_02}: If no message is in any of the
+ *   ports, @p is_message_there() shall have the partition told of the next one
+ *   in each of them and return @p{FALSE}.
  *   @traced_from{SRQ_JET_IPC_030}
- *   @traces_to{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02,
- *     LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ *   @traces_to{LLRQ_SOCKET_IS_MESSAGE_THERE_02,
+ *     LLRQ_SOCKET_IS_MESSAGE_THERE_03}
  *
  * @llr
- * - @llrid{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}: If a bit @p i is set in
- *   @p{ports}, and the element @p i of @p socket_ports of the current partition
- *   has a @p count that is not 0, @p jet_socket_subscribe() shall leave its
- *   @p is_notify as it is and return @p{TRUE}.
- *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}
- * - @llrid{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}: For each bit @p i that is set
- *   in @p{ports}, if the @p count of the element @p i is 0,
- *   @p jet_socket_subscribe() shall set its @p is_notify to true with
- *   preemption disabled, and return @p{FALSE} if this is so for all of them.
- *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
- * - @llrid{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}: For a bit that is not set in
- *   @p{ports}, @p jet_socket_subscribe() shall leave the element as it is.
- *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
+ * - @llrid{LLRQ_SOCKET_IS_MESSAGE_THERE_01}: If a bit @p i is set in @p{ports},
+ *   and the element @p i of @p socket_ports of the current partition has a
+ *   @p count that is not 0, @p is_message_there() shall leave its @p is_notify
+ *   as it is and return @p{TRUE}.
+ *   @traced_from{HLRQ_SOCKET_IS_MESSAGE_THERE_01}
+ * - @llrid{LLRQ_SOCKET_IS_MESSAGE_THERE_02}: For each bit @p i that is set in
+ *   @p{ports}, if the @p count of the element @p i is 0, @p is_message_there()
+ *   shall set its @p is_notify to true and return @p{FALSE} if this is so for
+ *   all of them.
+ *   @traced_from{HLRQ_SOCKET_IS_MESSAGE_THERE_02}
+ * - @llrid{LLRQ_SOCKET_IS_MESSAGE_THERE_03}: For a bit that is not set in
+ *   @p{ports}, @p is_message_there() shall leave the element as it is.
+ *   @traced_from{HLRQ_SOCKET_IS_MESSAGE_THERE_02}
  *
  * @design
- * 1. Set @p is_ready to @p{FALSE}. @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
+ * 1. Set @p is_ready to @p{FALSE}. @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_02}
  * 2. Set @p i to @p{0U}; then while @p i is less than
  *    @p{current_partition_arinc->nsocket_ports}, repeat (after each pass:
- *    increment @p i): @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01},
- *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02},
- *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ *    increment @p i): @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_01},
+ *    @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_02},
+ *    @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_03}
  *    1. Set @p port to the address of
  *       @p{current_partition_arinc->socket_ports[i]}.
  *    2. If @p{(ports & (1U << i))} is not equal to @p{0U}:
- *       1. Call @p pok_preemption_disable().
- *       2. If @p{port->count} is not equal to @p{0U}:
- *          @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}
+ *       1. If @p{port->count} is not equal to @p{0U}:
+ *          @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_01}
  *          1. Set @p is_ready to @p{TRUE}.
- *       3. Otherwise: @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
+ *       2. Otherwise: @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_02}
  *          1. Set @p{port->is_notify} to @p{TRUE}.
- *       4. Call @p{__pok_preemption_enable()}.
- * 3. Return @p is_ready. @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01},
- *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
+ * 3. Return @p is_ready. @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_01},
+ *    @llrref{LLRQ_SOCKET_IS_MESSAGE_THERE_02}
  *
  * @calls
- * - pok_preemption_disable()
- * - `__pok_preemption_enable()`
+ * None.
  */
-pok_bool_t jet_socket_subscribe(uint32_t ports)
+static pok_bool_t is_message_there(uint32_t ports)
 {
     pok_bool_t is_ready = FALSE;
 
@@ -1951,15 +2458,123 @@ pok_bool_t jet_socket_subscribe(uint32_t ports)
         jet_socket_port_t* port = &current_partition_arinc->socket_ports[i];
 
         if ((ports & (1U << i)) != 0U) {
-            pok_preemption_disable();
             if (port->count != 0U) {
                 is_ready = TRUE;
             } else {
                 port->is_notify = TRUE;
             }
-            __pok_preemption_enable();
         }
     }
+
+    return is_ready;
+}
+
+/**
+ * @funcname jet_socket_subscribe
+ *
+ * @description
+ * Looks whether what a process of the current partition wants to wait for is
+ * there already. If not, the partition gets an event when it may be there.
+ *
+ * @params
+ * @table
+ * @row{wait, const jet_socket_wait_t *, [in] A message in one of several ports,
+ *   or room in one port.}
+ * @endtable
+ *
+ * @return TRUE if it is there, FALSE if not.
+ *
+ * @globals
+ * @table
+ * @row{current_partition_arinc, pok_partition_arinc_t *, The running partition,
+ *   as an ARINC 653 partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{is_ready, pok_bool_t, The result}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}: If @p wait is for a message,
+ *   @p jet_socket_subscribe() shall return @p{TRUE} if one is in one of the
+ *   ports, and otherwise have the partition told of the next one and return
+ *   @p{FALSE}.
+ *   @traced_from{SRQ_JET_IPC_030}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}: If @p wait is for room, and
+ *   the port is not open or has room for the message, @p jet_socket_subscribe()
+ *   shall return @p{TRUE}.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
+ * - @hlrid{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}: If @p wait is for room, and
+ *   the port is open and has no room, @p jet_socket_subscribe() shall have the
+ *   partition told when there may be room and return @p{FALSE}.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}: If @p full of @p wait is NULL,
+ *   @p jet_socket_subscribe() shall return the result of @p is_message_there()
+ *   for its @p{ports}, called once with preemption disabled.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}: If @p full of @p wait is not
+ *   NULL, and @p is_open() returns false for it or @p has_room() returns true
+ *   for it and @p size of @p{wait}, @p jet_socket_subscribe() shall return
+ *   @p{TRUE} without changing the port.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
+ * - @llrid{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}: If @p full of @p wait is not
+ *   NULL, @p is_open() returns true and @p has_room() returns false,
+ *   @p jet_socket_subscribe() shall, with preemption disabled, set the bit that
+ *   @p sender_bit() returns in @p senders of the port and @p is_room_wanted
+ *   of the current partition to true, and return @p{FALSE}.
+ *   @traced_from{HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ *
+ * @design
+ * 1. Call @p pok_preemption_disable().
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ * 2. If @p{wait->full} is NULL: @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01}
+ *    1. Set @p is_ready to @p{is_message_there(wait->ports)}.
+ * 3. Otherwise, if @p{is_open(wait->full)} is false or
+ *    @p{has_room(wait->full, wait->size)} is true:
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02}
+ *    1. Set @p is_ready to @p{TRUE}.
+ * 4. Otherwise: @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ *    1. Set @p is_ready to @p{FALSE}.
+ *    2. Set @p{wait->full->senders} to
+ *       @p{wait->full->senders | sender_bit()}.
+ *    3. Set @p{current_partition_arinc->is_room_wanted} to @p{TRUE}.
+ * 5. Call @p{__pok_preemption_enable()}.
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ * 6. Return @p is_ready. @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02},
+ *    @llrref{LLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03}
+ *
+ * @calls
+ * - pok_preemption_disable()
+ * - is_message_there()
+ * - is_open()
+ * - has_room()
+ * - sender_bit()
+ * - `__pok_preemption_enable()`
+ */
+pok_bool_t jet_socket_subscribe(const jet_socket_wait_t* wait)
+{
+    pok_bool_t is_ready;
+
+    pok_preemption_disable();
+    if (wait->full == NULL) {
+        is_ready = is_message_there(wait->ports);
+    } else if (!is_open(wait->full) || has_room(wait->full, wait->size)) {
+        is_ready = TRUE;
+    } else {
+        is_ready = FALSE;
+        wait->full->senders |= sender_bit();
+        current_partition_arinc->is_room_wanted = TRUE;
+    }
+    __pok_preemption_enable();
 
     return is_ready;
 }

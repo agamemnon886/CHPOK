@@ -38,12 +38,14 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <arinc653/partition.h>
 #include "../../sockets.h"
 
 int main(void)
 {
     char name[HOST_NAME_MAX + 1] = "";
     struct addrinfo *info = NULL;
+    RETURN_CODE_TYPE ret;
 
     (void) gethostname(name, sizeof(name));
     check("SRQ_LIBC_NET_010: the host that P2 is",
@@ -57,5 +59,8 @@ int main(void)
     freeaddrinfo(info);
     fails += serve_messages();
     (void) printf("P2 DONE: %d failure(s)\n", (int) fails);
+    // P1 finds out what becomes of its messages when P2 stops.
+    sleep_long();
+    SET_PARTITION_MODE(IDLE, &ret);
     return 0;
 }

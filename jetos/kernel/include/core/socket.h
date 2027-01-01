@@ -66,6 +66,17 @@ typedef struct {
 
     pok_message_range_t first; /**< The place of the oldest message. */
     pok_message_range_t count; /**< How many messages wait. */
+    uint32_t used; /**< How many bytes these messages have together. */
+    /**
+     * How many bytes may wait together. One message always may, also a longer
+     * one.
+     */
+    uint32_t buffer_size;
+    /**
+     * A bit for each partition, by its place in @p{pok_partitions_arinc}, that
+     * waits until the port has room.
+     */
+    uint32_t senders;
 
     char* data; /**< The bytes of all messages. */
     jet_socket_message_t* messages; /**< What belongs to each message. */
@@ -99,6 +110,19 @@ typedef struct {
     const jet_socket_receiver_t* receivers; /**< Who gets the messages. */
     uint32_t nreceivers; /**< How many they are, at least 1. */
 } jet_socket_target_t;
+
+/**
+ * @typename jet_socket_wait_t
+ *
+ * @description
+ * What a process waits for.
+ */
+typedef struct {
+    /** A message in one of these ports: a bit for the id of each one. */
+    uint32_t ports;
+    jet_socket_port_t* full; /**< Or room in this port, or NULL. */
+    uint32_t size; /**< For a message with so many bytes. */
+} jet_socket_wait_t;
 
 /**
  * @macroname JET_SOCKET_STRIDE
@@ -150,14 +174,23 @@ int32_t jet_socket_send(const void* JET_USER data, size_t size,
 int32_t jet_socket_receive(uint32_t id, void* JET_USER data, size_t size,
     uint32_t flags, jet_socket_message_t* JET_USER message);
 
+// Sets how many bytes may wait in an open port.
+int32_t jet_socket_set_buffer(uint32_t id, uint32_t size);
+
+// Closes all ports of the current partition, when it starts or stops.
+void jet_sockets_close_all(void);
+
 // Whether all ports with a bit in ports are open.
 pok_bool_t jet_socket_are_open(uint32_t ports);
 
+// The port to which a message goes, or NULL for a group and for no port.
+jet_socket_port_t* jet_socket_find_receiver(const jet_socket_route_t* route);
+
 /*
-	Whether a message waits in one of the ports with a bit in ports. If not,
-	the next message wakes the processes that wait for it.
+	Whether there is already what a process wants to wait for. If not, the
+	partition is told when it may be there.
 */
-pok_bool_t jet_socket_subscribe(uint32_t ports);
+pok_bool_t jet_socket_subscribe(const jet_socket_wait_t* wait);
 
 /** @endprototypes */
 

@@ -38,10 +38,15 @@
 	   and then the three results
 	m  sends as many messages to the port of P1 as it can have
 	r  restarts the partition
-	q  ends the partition
+	w  sends six messages to the small port of P1, and waits for room
+	z  sleeps, and then restarts the partition
+	q  ends the test of P2
+
+	MISRA C:2025 Rule 21.10 deviation (this file): nanosleep() of <time.h>.
 */
 
 #include <string.h>
+#include <time.h>
 #include <arinc653/partition.h>
 #include "../../sockets.h"
 
@@ -51,6 +56,9 @@
 #define FILL_COUNT 3U
 // How many messages the command m sends.
 #define MANY 8U
+// How many messages the command w sends, and how long z sleeps.
+#define WAIT_COUNT 6U
+#define SLEEP_TIME (200LL * 1000000LL)
 
 // The texts of the messages of the commands f and m: one byte each.
 static const char texts[] = "01234567";
@@ -105,6 +113,32 @@ static void answer_group(const jet_socket_message_t *message, uint32_t group)
     }
 }
 
+// Waits for room before each message. The thread has the section.
+static void send_slowly(msection_t *section)
+{
+    const pok_time_t never = POK_TIME_INFINITY;
+    const jet_socket_route_t route = { .address = ADDRESS_P1,
+                                       .port = PORT_SMALL };
+
+    int32_t waits = 0;
+
+    for (uint32_t i = 0U; i < WAIT_COUNT; i++) {
+        while (jet_socket_send(&texts[i], 1U, &route) == ENOBUFS) {
+            if (jet_socket_wait_room(section, &route, 1U, &never) == EOK) {
+                waits++;
+            }
+        }
+    }
+    check("SRQ_JET_IPC_031: P2 has waited for room", waits > 0, 1);
+}
+
+void sleep_long(void)
+{
+    const struct timespec interval = { .tv_nsec = SLEEP_TIME };
+
+    (void) nanosleep(&interval, NULL);
+}
+
 int32_t serve_messages(void)
 {
     const uint32_t display = open_own_port(PORT_DISPLAY);
@@ -140,6 +174,15 @@ int32_t serve_messages(void)
             break;
         case 'm':
             send_many(&message);
+            break;
+        case 'w':
+            msection_enter(&section);
+            send_slowly(&section);
+            msection_leave(&section);
+            break;
+        case 'z':
+            sleep_long();
+            SET_PARTITION_MODE(COLD_START, &ret);
             break;
         case 'r':
             SET_PARTITION_MODE(COLD_START, &ret);

@@ -106,7 +106,8 @@
  * mistake of a process then. The calendar time at its start.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: a partition that starts has no
- * shared memory object mapped.
+ * shared memory object mapped. A partition that starts or becomes idle has all
+ * its ports of the sockets closed.
  */
 
 /**
@@ -199,6 +200,11 @@ static void idle_func(void)
  *   mode, in which none of its processes runs again, and not return.
  *   @traced_from{SRQ_JET_PART_014, SRQ_JET_PART_007, SRQ_JET_HM_004}
  *   @traces_to{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
+ * - @hlrid{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_02}:
+ *   @p pok_partition_arinc_idle() shall close all ports of the sockets that the
+ *   partition has.
+ *   @traced_from{SRQ_JET_IPC_028}
+ *   @traces_to{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_02}
  *
  * @llr
  * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}:
@@ -206,17 +212,24 @@ static void idle_func(void)
  *   partition and restart its context on its initial kernel stack in
  *   @p idle_func() with @p ja_context_restart().
  *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
+ * - @llrid{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_02}:
+ *   @p pok_partition_arinc_idle() shall call @p jet_sockets_close_all() once
+ *   after local preemption is disabled.
+ *   @traced_from{HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_02}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
  * 2. Set @p{part->base_part.preempt_local_disabled} to @p{TRUE}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
- * 3. Call @p ja_context_restart() with the arguments
+ * 3. Call @p jet_sockets_close_all().
+ *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_02}
+ * 4. Call @p ja_context_restart() with the arguments
  *    @p{part->base_part.initial_sp} and the address of @p{idle_func}.
  *    @llrref{LLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_01}
  *
  * @calls
+ * - jet_sockets_close_all()
  * - ja_context_restart()
  */
 void pok_partition_arinc_idle(void)
@@ -225,6 +238,7 @@ void pok_partition_arinc_idle(void)
 
 	// Unconditionally off preemption.
 	part->base_part.preempt_local_disabled = TRUE;
+	jet_sockets_close_all();
 
 	jet_context_restart(part->base_part.initial_sp, &idle_func);
 }
@@ -407,6 +421,11 @@ static void thread_init(pok_thread_t* t)
  *   shared memory object.
  *   @traced_from{SRQ_JET_MEM_033}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}:
+ *   @p partition_arinc_start() shall start the partition with all its ports of
+ *   the sockets closed.
+ *   @traced_from{SRQ_JET_IPC_028}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}
  *
  * @llr
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}: If and only if
@@ -488,8 +507,10 @@ static void thread_init(pok_thread_t* t)
  *   the result of @p jet_calendar_start().
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}:
- *   @p partition_arinc_start() shall call @p jet_shm_partition_start() once.
- *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
+ *   @p partition_arinc_start() shall call @p jet_shm_partition_start() and then
+ *   @p jet_sockets_close_all() once.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10,
+ *     HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -606,7 +627,9 @@ static void thread_init(pok_thread_t* t)
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_14}
  * 39. Call @p jet_shm_partition_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}
- * 40. Call @p sched_arinc_start().
+ * 40. Call @p jet_sockets_close_all().
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}
+ * 41. Call @p sched_arinc_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
@@ -627,6 +650,7 @@ static void thread_init(pok_thread_t* t)
  * - pok_assertion_fail()
  * - jet_calendar_start()
  * - jet_shm_partition_start()
+ * - jet_sockets_close_all()
  * - sched_arinc_start()
  */
 static void partition_arinc_start(void)
@@ -726,6 +750,7 @@ static void partition_arinc_start(void)
 	part->kshd->signal_faults = 0U;
 	part->calendar_start = jet_calendar_start();
 	jet_shm_partition_start();
+	jet_sockets_close_all();
 
 	sched_arinc_start();
 

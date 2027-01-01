@@ -88,6 +88,7 @@
  * processor time.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: JET_PARTITION_EVENT_TYPE_SOCKET.
+ * JET_PARTITION_EVENT_TYPE_SOCKET_ROOM.
  */
 
 
@@ -317,6 +318,10 @@ typedef enum {
      * A message is in a port of the sockets (@p{socket_ports}).
      */
     JET_PARTITION_EVENT_TYPE_SOCKET,
+    /**
+     * A port of the sockets has room again (@p{is_room_wanted}).
+     */
+    JET_PARTITION_EVENT_TYPE_SOCKET_ROOM,
 } jet_partition_event_type_e;
 
 /**

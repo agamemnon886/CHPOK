@@ -623,7 +623,8 @@ headers of the profile:
 
 | Header | Contents |
 |--------|----------|
-| `<arpa/inet.h>`, `<netdb.h>`, `<netinet/in.h>`, `<sys/socket.h>` | `htonl()`, `htons()`, `ntohl()`, `ntohs()`, `inet_ntop()` and `inet_pton()` for addresses of IPv4, and in a POSIX partition `getaddrinfo()`, `freeaddrinfo()` and `getnameinfo()` for the names of hosts (see "Hosts"); there are no sockets yet |
+| `<arpa/inet.h>`, `<netdb.h>`, `<netinet/in.h>`, `<sys/socket.h>` | `htonl()`, `htons()`, `ntohl()`, `ntohs()`, `inet_ntop()` and `inet_pton()` for addresses of IPv4, and in a POSIX partition `getaddrinfo()`, `freeaddrinfo()` and `getnameinfo()` for the names of hosts (see "Hosts and sockets") |
+| `<sys/socket.h>`, `<devctl.h>`, `<sys/ioctl.h>` | in a POSIX partition: sockets for messages between partitions: `socket()`, `bind()`, `connect()`, `getsockname()`, `getpeername()`, `getsockopt()`, `setsockopt()`, `send()`, `sendto()`, `recv()`, `recvfrom()`, and `posix_devctl()` with `FIONBIO` and `SOCKCLOSE` (see "Hosts and sockets") |
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
@@ -865,12 +866,29 @@ is refused:
 There is no network: the kernel (`jetos/kernel/core/socket.c`) copies each
 message into the port that gets it, as a whole and behind those that are there.
 Its receiver gets the address of the sender from the kernel, so it can rely on
-it. A sender never waits: if the port is full or the message too long, it gets
-an error, and if nobody has opened the port, the message is lost, as on a
-network. A message to a group is lost only for the members that have no room.
-When a partition starts again, its ports are closed and empty. So far, there are
-only the system calls (`jet_socket_open()`, ... in `syscall_map_arinc.h`), which
-`tests/sockets` uses; `<sys/socket.h>` has no functions yet.
+it. If nobody has opened the port, the message is lost, as on a network. A
+message to a group is lost only for the members that have no room. When a
+partition starts again or becomes idle, its ports are closed and empty.
+
+The functions of `<sys/socket.h>` follow the standard and FACE. What is special:
+
+- A thread that sends to a full port waits until it has room, and one that
+  receives waits for a message. So a partition that receives nothing holds up
+  those that send to it. A partition that mustn't be held up sets `FIONBIO` with
+  `posix_devctl()`, or `SOCK_NONBLOCK`: then the functions fail with `EAGAIN`.
+- `posix_devctl()` with `SOCKCLOSE` closes a socket. Functions that wait for it
+  fail with `EBADF`.
+- A port is in one socket only, also with `SO_REUSEADDR`. `bind()` with the port
+  0, and `connect()` for a socket without a port, take the first `<Receive>`
+  that is free: a program that needs a certain port calls `bind()` for it first.
+- A socket without a port can send, but nobody can answer, and `recv()` fails
+  with `EINVAL`.
+- `SO_RCVBUF` limits how many bytes wait in the port, within its configuration.
+  `SO_SNDBUF` is the longest message that the socket sends. `IP_MULTICAST_TTL`
+  with 0 keeps a message in the partition. `IP_TTL` has no effect.
+- A port can join a multicast group after `bind()`, not before.
+- A message that is longer than the buffer of `recv()` loses its end, as the
+  standard says. A buffer with the `MaxMessageSize` of the port is long enough.
 
 ## I/O ports
 
@@ -1410,7 +1428,7 @@ possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
 mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
 and its timers (`tests/timers`), the calendar time (`tests/calendar`), its
-shared memory (`tests/sharedmem`), the addresses and names for its sockets
+shared memory (`tests/sharedmem`), its sockets with their addresses and names
 (`tests/sockets`), the memory blocks (`tests/memblocks`), the isolation of the
 partitions (`tests/isolation`), the start of the slots (`tests/timing`), the
 output of the console in short slots (`tests/console`), the wait queues of

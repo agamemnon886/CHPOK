@@ -1292,4 +1292,45 @@ static inline int32_t jet_socket_wait(msection_t* section, uint32_t ports,
 }
 #endif
 
+/* POK_SYSCALL_SOCKET_WAIT_ROOM: jet_socket_wait_room() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_WAIT_ROOM(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_wait_room(
+        (msection_t* JET_USER)args->arg1,
+        (const jet_socket_route_t* JET_USER)args->arg2,
+        (size_t)args->arg3,
+        (const pok_time_t* JET_USER)args->arg4);
+}
+#else
+static inline int32_t jet_socket_wait_room(msection_t* section,
+    const jet_socket_route_t* route, size_t size, const pok_time_t* limit)
+{
+    return pok_syscall4(POK_SYSCALL_SOCKET_WAIT_ROOM,
+        (uintptr_t)section,
+        (uintptr_t)route,
+        (uintptr_t)size,
+        (uintptr_t)limit);
+}
+#endif
+
+/* POK_SYSCALL_SOCKET_SET_BUFFER: jet_socket_set_buffer() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_SET_BUFFER(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_set_buffer(
+        (uint32_t)args->arg1,
+        (uint32_t)args->arg2);
+}
+#else
+static inline int32_t jet_socket_set_buffer(uint32_t id, uint32_t size)
+{
+    return pok_syscall2(POK_SYSCALL_SOCKET_SET_BUFFER,
+        (uintptr_t)id,
+        (uintptr_t)size);
+}
+#endif
+
 #endif /* JET_UAPI_SYSCALL_MAP_ARINC_H */

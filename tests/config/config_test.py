@@ -868,8 +868,9 @@ def test_sockets():
             '.nsocket_ports = 1U,',
             'JET_SOCKET_PORT_MEMORY(64U, 4U)',
             'JET_SOCKET_PORT_MEMORY(3U, 2U)',
-            # A queuing port, a port of a socket, and two for the timer.
-            '.partition_event_max = 4,'):
+            # A queuing port, a port of a socket, the room in the ports of
+            # others, and two for the timer.
+            '.partition_event_max = 5,'):
         result = ''
         if line not in text:
             result = 'deployment.c has not ' + line

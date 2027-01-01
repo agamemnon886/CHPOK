@@ -70,6 +70,7 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/arpa/inet.h \
                          jetos/libs/include/assert.h \
                          jetos/libs/include/ctype.h \
+                         jetos/libs/include/devctl.h \
                          jetos/libs/include/fcntl.h \
                          jetos/libs/include/inttypes.h \
                          jetos/libs/include/limits.h \
@@ -87,6 +88,7 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/stdlib.h \
                          jetos/libs/include/string.h \
                          jetos/libs/include/strings.h \
+                         jetos/libs/include/sys/ioctl.h \
                          jetos/libs/include/sys/mman.h \
                          jetos/libs/include/sys/socket.h \
                          jetos/libs/include/sys/stat.h \

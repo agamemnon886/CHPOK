@@ -77,6 +77,8 @@
 // How many messages the command f sends.
 #define FILL_COUNT 3U
 #define THREADS 3U
+// How many messages the command w sends.
+#define WAIT_COUNT 6U
 
 // A thread that waits for a message.
 typedef struct {
@@ -339,6 +341,9 @@ static int32_t send_to_group(uint32_t flags, const void *data, size_t size)
 // The multicast group, as long as P2 isn't in it.
 static void test_group(void)
 {
+    const jet_socket_route_t to_group = { .address = ADDRESS_GROUP,
+                                          .port = PORT_GROUP };
+    const pok_time_t never = POK_TIME_INFINITY;
     char data[GROUP_SIZE + 1U] = "";
     jet_socket_message_t message;
 
@@ -369,6 +374,10 @@ static void test_group(void)
     for (uint32_t i = 0U; i < GROUP_COUNT; i++) {
         (void) send_to_group(0U, "5", 1U);
     }
+    msection_enter(&section);
+    check("SRQ_JET_IPC_031: nobody waits for the members of a group",
+          jet_socket_wait_room(&section, &to_group, 1U, &never), EOK);
+    msection_leave(&section);
     check("SRQ_JET_IPC_029: no room: the message is lost for this member",
           send_to_group(0U, "6", 1U), EOK);
     for (uint32_t i = 0U; i < GROUP_COUNT; i++) {
@@ -570,6 +579,226 @@ static void test_other_wait(void)
     check("  the second, too", receive(small, &letter, 1U, 0U, &message), EOK);
 }
 
+static const jet_socket_route_t to_small = { .address = ADDRESS_P1,
+                                             .port = PORT_SMALL };
+
+static void fill_small(void)
+{
+    (void) send_message(ADDRESS_P1, PORT_SMALL, 0U, "1", 1U);
+    (void) send_message(ADDRESS_P1, PORT_SMALL, 0U, "2", 1U);
+}
+
+static char take_small(void)
+{
+    jet_socket_message_t message;
+    char letter = '-';
+
+    (void) receive(small, &letter, 1U, 0U, &message);
+    return letter;
+}
+
+static void test_room(void)
+{
+    const pok_time_t past = 0;
+    const pok_time_t never = POK_TIME_INFINITY;
+    jet_socket_route_t route = to_small;
+    pok_time_t limit;
+
+    msection_enter(&section);
+    check("SRQ_JET_IPC_031: there is room: no wait",
+          jet_socket_wait_room(&section, &to_small, 1U, &never), EOK);
+    fill_small();
+    check("  the port is full: until a time that is over",
+          jet_socket_wait_room(&section, &to_small, 1U, &past), ETIMEDOUT);
+    limit = now() + SHORT_TIME;
+    check("  until a limit",
+          jet_socket_wait_room(&section, &to_small, 1U, &limit), ETIMEDOUT);
+    check("  not before", now() >= limit, 1);
+    route.address = ADDRESS_SELF;
+    check("  the same port at 127.0.0.1",
+          jet_socket_wait_room(&section, &route, 1U, &past), ETIMEDOUT);
+    route.port = 0U;
+    check("  the port 0", jet_socket_wait_room(&section, &route, 1U, &never),
+          EOK);
+    route.address = ADDRESS_NOBODY;
+    check("  a port that P1 may not use",
+          jet_socket_wait_room(&section, &route, 1U, &never), EOK);
+    route.address = ADDRESS_GROUP;
+    route.port = PORT_GROUP;
+    check("  a multicast group",
+          jet_socket_wait_room(&section, &route, 1U, &never), EOK);
+    check("  a message that is too long for any port",
+          jet_socket_wait_room(&section, &to_small, SIZE_TOO_LARGE, &never),
+          EOK);
+    check("  a wrong pointer to the route",
+          jet_socket_wait_room(&section, WRONG_POINTER, 1U, &never), EFAULT);
+    check("  a wrong pointer to the limit",
+          jet_socket_wait_room(&section, &to_small, 1U, WRONG_POINTER),
+          EFAULT);
+    (void) jet_socket_close(small);
+    check("SRQ_JET_IPC_031: a closed port: no wait",
+          jet_socket_wait_room(&section, &to_small, 1U, &never), EOK);
+    msection_leave(&section);
+    small = open_port("  open it again", PORT_SMALL, SMALL_SIZE, SMALL_COUNT);
+}
+
+// A port that may have fewer bytes than its messages could have.
+static void test_buffer(void)
+{
+    char data[SMALL_SIZE] = "";
+
+    check("SRQ_JET_IPC_032: 16 bytes may wait",
+          jet_socket_set_buffer(small, SMALL_SIZE), EOK);
+    check("  a wrong port", jet_socket_set_buffer(PORTS, 1U), EBADF);
+    check("  15 bytes", send_message(ADDRESS_P1, PORT_SMALL, 0U, data, 15U),
+          EOK);
+    check("  two more", send_message(ADDRESS_P1, PORT_SMALL, 0U, data, 2U),
+          ENOBUFS);
+    check("  only one", send_message(ADDRESS_P1, PORT_SMALL, 0U, data, 1U),
+          EOK);
+    (void) take_small();
+    check("  15 bytes again",
+          send_message(ADDRESS_P1, PORT_SMALL, 0U, data, 15U), EOK);
+    (void) take_small();
+    (void) take_small();
+    check("SRQ_JET_IPC_032: no byte may wait", jet_socket_set_buffer(small, 0U),
+          EOK);
+    check("  but one message",
+          send_message(ADDRESS_P1, PORT_SMALL, 0U, data, SMALL_SIZE), EOK);
+    check("  not two", send_message(ADDRESS_P1, PORT_SMALL, 0U, data, 0U),
+          ENOBUFS);
+    (void) take_small();
+    (void) jet_socket_close(small);
+    small = open_port("SRQ_JET_IPC_032: an opened port has all its bytes",
+                      PORT_SMALL, SMALL_SIZE, SMALL_COUNT);
+    (void) send_message(ADDRESS_P1, PORT_SMALL, 0U, data, SMALL_SIZE);
+    check("  two long messages",
+          send_message(ADDRESS_P1, PORT_SMALL, 0U, data, SMALL_SIZE), EOK);
+    (void) take_small();
+    (void) take_small();
+}
+
+// Waits until the small port has room, without a limit.
+static void *wait_for_room(void *argument)
+{
+    const pok_time_t never = POK_TIME_INFINITY;
+    int32_t *result = argument;
+
+    msection_enter(&section);
+    *result = jet_socket_wait_room(&section, &to_small, 1U, &never);
+    msection_leave(&section);
+    finished++;
+    return NULL;
+}
+
+static void test_room_threads(void)
+{
+    int32_t results[THREADS] = { EINVAL, EINVAL, EINVAL };
+    pthread_t thread;
+
+    for (uint32_t i = 0U; i < THREADS; i++) {
+        fill_small();
+        finished = 0U;
+        (void) pthread_create(&thread, NULL, &wait_for_room, &results[i]);
+        sleep_short();
+        check("SRQ_JET_IPC_031: a thread waits for room", finished, 0);
+        switch (i) {
+        case 0U:
+            check("  a message is taken", take_small(), '1');
+            break;
+        case 1U:
+            check("  the port is closed", jet_socket_close(small), EOK);
+            break;
+        default:
+            check("  the port may have more bytes",
+                  jet_socket_set_buffer(small, SMALL_SIZE), EOK);
+            check("  but it has two messages", finished, 0);
+            check("  one is taken", take_small(), '1');
+            break;
+        }
+        wait_for_threads(1U);
+        check("  the thread goes on", results[i], EOK);
+        if (i == 1U) {
+            small = open_port("  open it again", PORT_SMALL, SMALL_SIZE,
+                              SMALL_COUNT);
+        } else {
+            check("  the second message is there", take_small(), '2');
+        }
+    }
+}
+
+// A thread waits for bytes, not for the place of a message.
+static void test_more_bytes(void)
+{
+    int32_t result = EINVAL;
+    pthread_t thread;
+
+    (void) jet_socket_set_buffer(small, 1U);
+    (void) send_message(ADDRESS_P1, PORT_SMALL, 0U, "1", 1U);
+    finished = 0U;
+    (void) pthread_create(&thread, NULL, &wait_for_room, &result);
+    sleep_short();
+    check("SRQ_JET_IPC_031: a thread waits for a byte", finished, 0);
+    check("  the port may have more", jet_socket_set_buffer(small, 2U), EOK);
+    wait_for_threads(1U);
+    check("  the thread goes on", result, EOK);
+    (void) take_small();
+    (void) jet_socket_set_buffer(small, SMALL_SIZE * SMALL_COUNT);
+}
+
+// Waits until the port 5000 has room, without a limit.
+static void *wait_at_nav(void *argument)
+{
+    const jet_socket_route_t to_nav = { .address = ADDRESS_P1,
+                                        .port = PORT_NAV };
+    const pok_time_t never = POK_TIME_INFINITY;
+    int32_t *result = argument;
+
+    msection_enter(&section);
+    *result = jet_socket_wait_room(&section, &to_nav, 1U, &never);
+    msection_leave(&section);
+    finished++;
+    return NULL;
+}
+
+/*
+	Two threads wait for room in different ports, and one for a message.
+	Both ports get room before one of the threads runs: one event wakes
+	both.
+*/
+static void test_two_rooms(void)
+{
+    waiter_t waiter = { .id = group };
+    int32_t results[2] = { EINVAL, EINVAL };
+    jet_socket_message_t message;
+    pthread_t thread;
+    char letter;
+
+    fill_small();
+    for (uint32_t i = 0U; i < NAV_COUNT; i++) {
+        (void) send_message(ADDRESS_P1, PORT_NAV, 0U, "n", 1U);
+    }
+    finished = 0U;
+    (void) pthread_create(&thread, NULL, &wait_for_room, &results[0]);
+    (void) pthread_create(&thread, NULL, &wait_at_nav, &results[1]);
+    (void) pthread_create(&waiter.thread, NULL, &wait_for_message, &waiter);
+    sleep_short();
+    check("SRQ_JET_IPC_031: three threads wait", finished, 0);
+    check("  the first port has room", take_small(), '1');
+    check("  the second, too", receive(nav, &letter, 1U, 0U, &message), EOK);
+    wait_for_threads(2U);
+    check("  a thread goes on", results[0], EOK);
+    check("  the other one, too", results[1], EOK);
+    check("  the third one doesn't", finished, 2);
+    (void) send_message(ADDRESS_P1, PORT_GROUP, 0U, "g", 1U);
+    wait_for_threads(THREADS);
+    check("  it has its message", waiter.data[0], 'g');
+    (void) take_small();
+    while (receive(nav, &letter, 1U, 0U, &message) == EOK) {
+        // The port becomes empty.
+    }
+}
+
 static int32_t ask(const char *command, size_t size)
 {
     return send_message(ADDRESS_P2, PORT_DISPLAY, PORT_NAV, command, size);
@@ -694,6 +923,71 @@ static void test_p2_group(void)
     check("  it has nothing", get_answer(data, sizeof(data)), 4);
 }
 
+/*
+	P2 sends six messages to a port for two and waits for room each time.
+	None of its threads runs while it waits.
+*/
+static void test_room_p2(void)
+{
+    jet_socket_message_t message;
+    char letter;
+    int32_t wrong = 0;
+
+    check("SRQ_JET_IPC_031: P2 sends more than there is room for",
+          ask("w", 1U), EOK);
+    for (uint32_t i = 0U; i < WAIT_COUNT; i++) {
+        sleep_short();
+        if ((receive_message(&section, small, &letter, 1U, &message,
+                             POK_TIME_INFINITY) != EOK)
+            || (letter != letters[i])) {
+            wrong++;
+        }
+    }
+    check("  all come, in their order", wrong, 0);
+}
+
+// Fills the port of P2, which doesn't receive anything, and waits for room.
+static void wait_for_p2(const char *name)
+{
+    const jet_socket_route_t to_p2 = { .address = ADDRESS_P2,
+                                       .port = PORT_DISPLAY };
+    const pok_time_t never = POK_TIME_INFINITY;
+    int32_t ret = EOK;
+
+    while (ret == EOK) {
+        ret = ask("eold", 4U);
+    }
+    check(name, ret, ENOBUFS);
+    msection_enter(&section);
+    check("  P1 goes on when P2 stops",
+          jet_socket_wait_room(&section, &to_p2, 4U, &never), EOK);
+    msection_leave(&section);
+}
+
+static void test_stop(void)
+{
+    char data[DISPLAY_SIZE];
+    jet_socket_message_t message;
+
+    check("SRQ_JET_IPC_031: P2 sleeps and restarts", ask("z", 1U), EOK);
+    sleep_short();
+    sleep_short();
+    wait_for_p2("  its port is full");
+    find_p2("  P2 is there again");
+    check("SRQ_JET_IPC_028: P2 ends, sleeps and becomes idle", ask("q", 1U),
+          EOK);
+    sleep_short();
+    sleep_short();
+    wait_for_p2("  its port is full");
+    for (uint32_t i = 0U; i < (2U * NAV_COUNT); i++) {
+        (void) ask("eold", 4U);
+    }
+    check("  then all messages are lost", ask("eold", 4U), EOK);
+    check("  no answer",
+          receive_message(&section, nav, data, sizeof(data), &message,
+                          now() + PATIENCE), ETIMEDOUT);
+}
+
 static void test_restart(void)
 {
     char data[DISPLAY_SIZE];
@@ -705,7 +999,6 @@ static void test_restart(void)
           receive_message(&section, nav, data, sizeof(data), &message,
                           now() + PATIENCE), ETIMEDOUT);
     find_p2("SRQ_JET_IPC_028: P2 is there again");
-    check("  P2 ends", ask("q", 1U), EOK);
 }
 
 int32_t test_messages(void)
@@ -720,9 +1013,16 @@ int32_t test_messages(void)
     test_threads();
     test_other_port();
     test_other_wait();
+    test_room();
+    test_buffer();
+    test_room_threads();
+    test_two_rooms();
+    test_more_bytes();
     test_p2();
     test_many();
+    test_room_p2();
     test_p2_group();
     test_restart();
+    test_stop();
     return fails;
 }

@@ -72,8 +72,14 @@ static int32_t fails;
 // P1/src/messages.c: the messages of the kernel. Returns its failures.
 int32_t test_messages(void);
 
+// P1/src/functions.c: the functions of sockets. Returns its failures.
+int32_t test_functions(void);
+
 // P2/src/messages.c: does what P1 asks for. Returns its failures.
 int32_t serve_messages(void);
+
+// Sleeps for 200 ms. P1 fills the port of P2 meanwhile.
+void sleep_long(void);
 
 static inline void check(const char *name, int64_t got, int64_t want)
 {

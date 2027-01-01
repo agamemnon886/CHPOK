@@ -59,7 +59,8 @@
 typedef enum {
     DESCRIPTOR_FREE = 0, /**< Nothing: no function has opened it. */
     DESCRIPTOR_STREAM, /**< The console: 0, 1 and 2. */
-    DESCRIPTOR_SHM /**< A shared memory object. */
+    DESCRIPTOR_SHM, /**< A shared memory object. */
+    DESCRIPTOR_SOCKET /**< A socket. */
 } __libc_descriptor_e;
 
 /**
@@ -85,7 +86,13 @@ int __libc_descriptor_find(void);
 // Sets what a descriptor refers to. In __libc_thread_section.
 void __libc_descriptor_set(int fildes, __libc_descriptor_t descriptor);
 
-// Tells what a descriptor refers to: DESCRIPTOR_FREE also for a wrong number.
+/*
+	Tells what a descriptor refers to: DESCRIPTOR_FREE also for a wrong
+	number. In __libc_thread_section.
+*/
+__libc_descriptor_t __libc_descriptor_look(int fildes);
+
+// The same, for a thread that isn't in this section.
 __libc_descriptor_t __libc_descriptor_get(int fildes);
 
 /*

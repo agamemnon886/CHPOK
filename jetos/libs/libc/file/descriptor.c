@@ -170,6 +170,83 @@ void __libc_descriptor_set(int fildes, __libc_descriptor_t descriptor)
 }
 
 /**
+ * @funcname __libc_descriptor_look
+ *
+ * @description
+ * Tells what a descriptor refers to. Called in the critical section of the
+ * threads.
+ *
+ * @params
+ * @table
+ * @row{fildes, int, [in] Its number, which may be any number.}
+ * @endtable
+ *
+ * @return What it refers to: DESCRIPTOR_FREE as its type if it is not open, or
+ *         if there is no such descriptor.
+ *
+ * @globals
+ * @table
+ * @row{descriptors, __libc_descriptor_t[], The descriptors of the partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{descriptor, __libc_descriptor_t, What it refers to}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}: If @p fildes is
+ *   from 0 to 31, @p{__libc_descriptor_look()} shall return what the descriptor
+ *   refers to.
+ *   @traced_from{SRQ_LIBC_FILE_005, SRQ_LIBC_NET_012}
+ *   @traces_to{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}
+ * - @hlrid{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}: If @p fildes is
+ *   another number, @p{__libc_descriptor_look()} shall return a descriptor that
+ *   is not open.
+ *   @traced_from{SRQ_LIBC_FILE_005, SRQ_LIBC_NET_012}
+ *   @traces_to{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}: If @p fildes is not
+ *   negative and less than @p{OPEN_MAX}, @p{__libc_descriptor_look()} shall
+ *   return a copy of the element @p fildes of @p{descriptors}.
+ *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}
+ * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}: If @p fildes is
+ *   negative or not less than @p{OPEN_MAX}, @p{__libc_descriptor_look()} shall
+ *   return a descriptor with the @p type @p{DESCRIPTOR_FREE}, false in
+ *   @p may_write and 0 in @p object.
+ *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
+ *
+ * @design
+ * 1. Set @p descriptor to a descriptor with the @p type @p{DESCRIPTOR_FREE},
+ *    @p may_write @p{false} and @p object @p{0U}.
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
+ * 2. If @p fildes is greater than or equal to @p{0} and less than @p{OPEN_MAX}:
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}
+ *    1. Set @p descriptor to @p{descriptors[fildes]}.
+ * 3. Return @p descriptor.
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01},
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
+ *
+ * @calls
+ * None.
+ */
+__libc_descriptor_t __libc_descriptor_look(int fildes)
+{
+    __libc_descriptor_t descriptor = {
+        .type = DESCRIPTOR_FREE,
+        .may_write = false,
+        .object = 0U
+    };
+
+    if ((fildes >= 0) && (fildes < OPEN_MAX)) {
+        descriptor = descriptors[fildes];
+    }
+
+    return descriptor;
+}
+
+/**
  * @funcname __libc_descriptor_get
  *
  * @description
@@ -185,7 +262,6 @@ void __libc_descriptor_set(int fildes, __libc_descriptor_t descriptor)
  *
  * @globals
  * @table
- * @row{descriptors, __libc_descriptor_t[], The descriptors of the partition}
  * @row{__libc_thread_section, msection_t, The critical section of the threads
  *   and of what they share}
  * @endtable
@@ -205,50 +281,38 @@ void __libc_descriptor_set(int fildes, __libc_descriptor_t descriptor)
  *   another number, @p{__libc_descriptor_get()} shall return a descriptor that
  *   is not open.
  *   @traced_from{SRQ_LIBC_FILE_005}
- *   @traces_to{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_02}
+ *   @traces_to{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}: If @p fildes is not
- *   negative and less than @p{OPEN_MAX}, @p{__libc_descriptor_get()} shall
- *   return a copy of the element @p fildes of @p{descriptors}, made in the
- *   critical section @p{__libc_thread_section}.
- *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}
- * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_02}: If @p fildes is
- *   negative or not less than @p{OPEN_MAX}, @p{__libc_descriptor_get()} shall
- *   return a descriptor with the @p type @p{DESCRIPTOR_FREE}, false in
- *   @p may_write and 0 in @p object.
- *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_02}
+ * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}:
+ *   @p{__libc_descriptor_get()} shall call @p{__libc_descriptor_look()} once
+ *   with @p fildes in the critical section @p{__libc_thread_section}, and
+ *   return its result.
+ *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01,
+ *     HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_02}
  *
  * @design
- * 1. Set @p descriptor to a descriptor with the @p type @p{DESCRIPTOR_FREE},
- *    @p may_write @p{false} and @p object @p{0U}.
- *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_02}
- * 2. If @p fildes is greater than or equal to @p{0} and less than @p{OPEN_MAX}:
+ * 1. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}
- *    1. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    2. Set @p descriptor to @p{descriptors[fildes]}.
- *    3. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- * 3. Return @p descriptor.
- *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01},
- *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_02}
+ * 2. Set @p descriptor to @p{__libc_descriptor_look(fildes)}.
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}
+ * 3. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}
+ * 4. Return @p descriptor.
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01}
  *
  * @calls
  * - msection_enter()
+ * - `__libc_descriptor_look()`
  * - msection_leave()
  */
 __libc_descriptor_t __libc_descriptor_get(int fildes)
 {
-    __libc_descriptor_t descriptor = {
-        .type = DESCRIPTOR_FREE,
-        .may_write = false,
-        .object = 0U
-    };
+    __libc_descriptor_t descriptor;
 
-    if ((fildes >= 0) && (fildes < OPEN_MAX)) {
-        msection_enter(&__libc_thread_section);
-        descriptor = descriptors[fildes];
-        msection_leave(&__libc_thread_section);
-    }
+    msection_enter(&__libc_thread_section);
+    descriptor = __libc_descriptor_look(fildes);
+    msection_leave(&__libc_thread_section);
 
     return descriptor;
 }

@@ -51,7 +51,7 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: POK_SYSCALL_SHM_OPEN,
  * POK_SYSCALL_SHM_TRUNCATE, POK_SYSCALL_SHM_MAP and POK_SYSCALL_SHM_GET_STATUS.
- * POK_SYSCALL_SOCKET_OPEN to POK_SYSCALL_SOCKET_WAIT.
+ * POK_SYSCALL_SOCKET_OPEN to POK_SYSCALL_SOCKET_SET_BUFFER.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
@@ -367,6 +367,14 @@ typedef enum
       * jet_socket_wait().
       */
      POK_SYSCALL_SOCKET_WAIT = 806,
+     /**
+      * jet_socket_wait_room().
+      */
+     POK_SYSCALL_SOCKET_WAIT_ROOM = 807,
+     /**
+      * jet_socket_set_buffer().
+      */
+     POK_SYSCALL_SOCKET_SET_BUFFER = 808,
 } pok_syscall_id_e;
 
 #endif /* LIBJET_SYSCALL_TYPES_H */

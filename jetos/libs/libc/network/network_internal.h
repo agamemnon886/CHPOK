@@ -36,9 +36,12 @@
 #define LIBJET_NETWORK_INTERNAL_H
 
 #include <limits.h>
+#include <stdbool.h>
+#include <stdint.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <stddef.h>
+#include <uapi/socket_types.h>
 
 /**
  * @macroname IPV4_BYTES
@@ -167,7 +170,134 @@ typedef struct {
     char name[HOST_NAME_MAX + 1]; /**< The canonical name. */
 } __libc_addrinfo_t;
 
+/**
+ * @macroname MULTICAST_MASK
+ *
+ * @description
+ * The bits that tell whether an address is that of a multicast group.
+ */
+#define MULTICAST_MASK 0xf0000000U
+
+/**
+ * @macroname MULTICAST_BITS
+ *
+ * @description
+ * What these bits are then: the addresses 224.0.0.0 to 239.255.255.255.
+ */
+#define MULTICAST_BITS 0xe0000000U
+
+/**
+ * @macroname MESSAGE_SIZE_MAX
+ *
+ * @description
+ * The longest message that a port can have in the configuration, in bytes: the
+ * most that SO_SNDBUF can be.
+ */
+#define MESSAGE_SIZE_MAX 8192
+
+/**
+ * @macroname SOCK_FLAGS
+ *
+ * @description
+ * The flags that the type of socket() can have.
+ */
+#define SOCK_FLAGS \
+    ((unsigned int) SOCK_NONBLOCK | (unsigned int) SOCK_CLOEXEC | \
+     (unsigned int) SOCK_CLOFORK)
+
+/**
+ * @macroname TTL_DEFAULT
+ *
+ * @description
+ * The value of IP_TTL that a socket has at first.
+ */
+#define TTL_DEFAULT 64
+
+/**
+ * @macroname TTL_MAX
+ *
+ * @description
+ * The largest value of IP_TTL and IP_MULTICAST_TTL.
+ */
+#define TTL_MAX 255
+
+/**
+ * @typename __libc_socket_t
+ *
+ * @description
+ * A socket of the partition. The addresses and the ports are in the byte order
+ * of the processor.
+ */
+typedef struct {
+    uint32_t serial; /**< Another one for each socket with this descriptor. */
+    unsigned int waiting; /**< How many threads wait for it. */
+    bool is_nonblocking; /**< Whether no function waits (FIONBIO). */
+
+    bool has_port; /**< Whether it has an open port in the kernel. */
+    uint32_t id; /**< The id of this port. */
+    uint32_t port_bytes; /**< How many bytes may wait in it at most. */
+    uint32_t address; /**< Its own address, or INADDR_ANY. */
+    uint16_t port; /**< Its own port, or 0. */
+
+    bool is_connected; /**< Whether connect() has set a peer. */
+    uint32_t peer_address; /**< The address of the peer. */
+    uint16_t peer_port; /**< The port of the peer. */
+
+    int receive_buffer; /**< SO_RCVBUF, or 0 for as much as possible. */
+    int send_buffer; /**< SO_SNDBUF: the longest message that it sends. */
+    int reuse_address; /**< SO_REUSEADDR: kept, but without an effect. */
+    int ttl; /**< IP_TTL: kept, but without an effect. */
+    int multicast_ttl; /**< IP_MULTICAST_TTL: 0 for this partition only. */
+    int multicast_loop; /**< IP_MULTICAST_LOOP: also to this partition. */
+    uint32_t interface; /**< IP_MULTICAST_IF, or INADDR_ANY. */
+} __libc_socket_t;
+
 /** @prototypes */
+
+/*
+	Gives the socket of a descriptor, or NULL. Then error is EBADF, or
+	ENOTSOCK if the descriptor refers to something else. In
+	__libc_thread_section, as the next ones.
+*/
+__libc_socket_t *__libc_socket_find(int fildes, int *error);
+
+// Opens a port in the kernel for a socket. Returns 0 or the error number.
+int __libc_socket_open_port(__libc_socket_t *sock, uint32_t address,
+                            uint16_t port);
+
+// Closes a socket, and wakes the threads that wait for it.
+void __libc_socket_close(int fildes, __libc_socket_t *sock);
+
+/*
+	Waits until a message is in the port of a socket, or, if route isn't
+	NULL, until there is room for one. Returns 0, EINTR or EDEADLK. After
+	that, the socket may be another one.
+*/
+int __libc_socket_wait(__libc_socket_t *sock, const jet_socket_route_t *route,
+                       size_t size, uint64_t *place);
+
+/*
+	Reads an address of the application. Returns 0, EINVAL if it is too short
+	or EAFNOSUPPORT if it isn't one of IPv4.
+*/
+int __libc_read_address(const struct sockaddr *from, socklen_t length,
+                        uint32_t *address, uint16_t *port);
+
+// Writes an address for the application, as much as has room.
+void __libc_write_address(uint32_t address, uint16_t port, struct sockaddr *to,
+                          socklen_t *length);
+
+// Whether an address is that of a multicast group.
+static inline bool __libc_is_multicast(uint32_t address)
+{
+    return (address & MULTICAST_MASK) == MULTICAST_BITS;
+}
+
+// Whether a partition with this address may name another as its own.
+static inline bool __libc_is_own_address(uint32_t address, uint32_t own)
+{
+    return (address == INADDR_ANY) || ((own != 0U) && (address == own));
+}
 
 /*
 	Writes a number of at most five digits, without zeros before it and

@@ -620,9 +620,13 @@ class Partition:
                 or len(self.socket_group_names) > 0)
 
     # For the template: how many events of other partitions can wait for it. One
-    # for each port at which a process can wait, and two for its timer.
+    # for each port at which a process can wait, one for the ports of others
+    # that have room again, and two for its timer.
     def get_event_slots(self):
-        return len(self.ports_queueing) + len(self.socket_ports) + 2
+        slots = len(self.ports_queueing) + len(self.socket_ports) + 2
+        if self.has_sockets():
+            slots = slots + 1
+        return slots
 
     # Returns the BlockUse with a name, or None if it doesn't use this block.
     def find_block_use(self, name):

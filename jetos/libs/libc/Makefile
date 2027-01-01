@@ -14,7 +14,7 @@
 # unistd/, the ID of the process and pause().
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: file/, the descriptors and the
-# shared memory objects. network/, the addresses of sockets. unistd/ has
+# shared memory objects. network/, the sockets and their addresses. unistd/ has
 # gethostname().
 
 LIBRARY := c

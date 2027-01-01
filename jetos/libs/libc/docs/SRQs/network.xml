@@ -32,25 +32,36 @@
 <chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
          xml:id="libc-network">
   <title>Network: <literal>&lt;arpa/inet.h&gt;</literal>,
+    <literal>&lt;devctl.h&gt;</literal>,
     <literal>&lt;netdb.h&gt;</literal>,
     <literal>&lt;netinet/in.h&gt;</literal>,
+    <literal>&lt;sys/ioctl.h&gt;</literal>,
     <literal>&lt;sys/socket.h&gt;</literal></title>
   <para>The requirements of this chapter follow XBD
     <literal>&lt;arpa/inet.h&gt;</literal>, XBD
+    <literal>&lt;devctl.h&gt;</literal>, XBD
     <literal>&lt;netdb.h&gt;</literal>, XBD
     <literal>&lt;netinet/in.h&gt;</literal>, XBD
-    <literal>&lt;sys/socket.h&gt;</literal>, and XSH
+    <literal>&lt;sys/socket.h&gt;</literal>, XSH 2.10, and XSH
+    <literal>bind()</literal>, <literal>connect()</literal>,
     <literal>freeaddrinfo()</literal>, <literal>gethostname()</literal>,
-    <literal>getnameinfo()</literal>, <literal>htonl()</literal> and
-    <literal>inet_ntop()</literal>.</para>
+    <literal>getnameinfo()</literal>, <literal>getpeername()</literal>,
+    <literal>getsockname()</literal>, <literal>getsockopt()</literal>,
+    <literal>htonl()</literal>, <literal>inet_ntop()</literal>,
+    <literal>posix_devctl()</literal>, <literal>recv()</literal>,
+    <literal>recvfrom()</literal>, <literal>send()</literal>,
+    <literal>sendto()</literal>, <literal>setsockopt()</literal> and
+    <literal>socket()</literal>.</para>
   <para>The addresses are those of IPv4. Those of IPv6 are an option of the
     standard, and the FACE Technical Standard leaves the choice between them to
     the operating system.</para>
   <para>The hosts of a module are its partitions, and multicast groups. The
     configuration of the project lists them with their names and their addresses
-    (<literal>Hosts</literal>). The functions that use this list apply to a
-    POSIX partition: an image of an ARINC 653 partition that uses them can't be
-    linked.</para>
+    (<literal>Hosts</literal>). The functions that use this list, and those of
+    sockets, apply to a POSIX partition: an image of an ARINC 653 partition that
+    uses them can't be linked. The sockets transport messages
+    (<literal>SOCK_DGRAM</literal>) between partitions, as the configuration of
+    each one allows it (<literal>Sockets</literal>).</para>
 
   <section xml:id="SRQ_LIBC_NET_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_NET_001</phrase></title>
@@ -252,14 +263,23 @@
     <para><literal>&lt;sys/socket.h&gt;</literal> shall define the types
       <literal>socklen_t</literal>, a 32-bit unsigned integer for the length of
       an address, and <literal>sa_family_t</literal>, a 16-bit unsigned integer
-      that names an address family, the structure <literal>sockaddr</literal>
-      with the members of the standard, and the macros
-      <literal>AF_INET</literal> and <literal>AF_UNSPEC</literal> for the
-      address families and <literal>SOCK_DGRAM</literal> and
-      <literal>SOCK_STREAM</literal> for the types of sockets.</para>
+      that names an address family, the structures <literal>sockaddr</literal>
+      and <literal>sockaddr_storage</literal> with the members of the standard,
+      and the macros <literal>AF_INET</literal> and
+      <literal>AF_UNSPEC</literal> for the address families,
+      <literal>SOCK_DGRAM</literal> and <literal>SOCK_STREAM</literal> for the
+      types of sockets, <literal>SOCK_CLOEXEC</literal>,
+      <literal>SOCK_CLOFORK</literal> and <literal>SOCK_NONBLOCK</literal>,
+      which are different bits, for the flags of <literal>socket()</literal>,
+      <literal>SOL_SOCKET</literal>, <literal>SO_RCVBUF</literal>,
+      <literal>SO_REUSEADDR</literal> and <literal>SO_SNDBUF</literal> for the
+      options, and <literal>MSG_EOR</literal>, <literal>MSG_NOSIGNAL</literal>,
+      <literal>MSG_OOB</literal>, <literal>MSG_PEEK</literal> and
+      <literal>MSG_WAITALL</literal>, which are different bits, for the flags of
+      messages, and declare the functions of sockets of this chapter.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The functions for addresses and names use them.</para>
+      <para>The functions of sockets use them.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -286,7 +306,12 @@
       <literal>INET_ADDRSTRLEN</literal>, 16, the length of an address as a
       text, and <literal>IPPROTO_ICMP</literal>, <literal>IPPROTO_IP</literal>,
       <literal>IPPROTO_TCP</literal> and <literal>IPPROTO_UDP</literal> for the
-      protocols.</para>
+      protocols, and, as the FACE Technical Standard requires it, the structure
+      <literal>ip_mreq</literal> for a multicast group and the macros
+      <literal>IP_ADD_MEMBERSHIP</literal>,
+      <literal>IP_DROP_MEMBERSHIP</literal>, <literal>IP_MULTICAST_IF</literal>,
+      <literal>IP_MULTICAST_LOOP</literal>, <literal>IP_MULTICAST_TTL</literal>
+      and <literal>IP_TTL</literal> for the options of IPv4.</para>
     <formalpara>
       <title>Rationale</title>
       <para>An application fills in these structures for the functions of
@@ -349,6 +374,391 @@
       <title>Traces To:</title>
       <para>Not applicable: met by the declarations of
         <literal>&lt;netdb.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_012</phrase></title>
+    <para><literal>socket()</literal> shall make a socket, an end of the
+      transport of messages, for the address family of its first argument
+      <literal>domain</literal>, the type of its second argument
+      <literal>type</literal> and the protocol of its third argument
+      <literal>protocol</literal>, three 32-bit signed integers, and give it a
+      descriptor.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application needs a descriptor to name a socket to all other
+        functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01
+        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_FIND_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_FIND_02
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_FIND_03
+        HLRQ_LIBC_SOCKET_CHECK_TYPE_01
+        HLRQ_LIBC_SOCKET_CHECK_TYPE_02
+        HLRQ_LIBC_SOCKET_CHECK_TYPE_03
+        HLRQ_LIBC_SOCKET_CHECK_TYPE_04
+        HLRQ_LIBC_SOCKET_SOCKET_01
+        HLRQ_LIBC_SOCKET_SOCKET_02
+        HLRQ_LIBC_SOCKET_SOCKET_03
+        HLRQ_LIBC_SOCKET_SOCKET_04</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_013</phrase></title>
+    <para><literal>bind()</literal> shall give the socket of its first argument
+      <literal>fildes</literal>, a 32-bit signed integer, the own address at its
+      second argument <literal>address</literal>, a pointer to a
+      <literal>struct sockaddr</literal> with the length of its third argument
+      <literal>address_len</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Others can only send to a socket with a known address.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_BIND_BIND_01
+        HLRQ_LIBC_BIND_BIND_02
+        HLRQ_LIBC_BIND_BIND_03
+        HLRQ_LIBC_BIND_BIND_04
+        HLRQ_LIBC_BIND_BIND_05
+        HLRQ_LIBC_BIND_BIND_06
+        HLRQ_LIBC_BIND_BIND_07
+        HLRQ_LIBC_BIND_BIND_08
+        HLRQ_LIBC_RECV_IS_FOR_SOCKET_01
+        HLRQ_LIBC_RECV_IS_FOR_SOCKET_02
+        HLRQ_LIBC_RECV_RECEIVE_MESSAGE_03
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_OPEN_PORT_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_OPEN_PORT_02
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_01
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_02
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_03</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_014</phrase></title>
+    <para><literal>connect()</literal> shall make the address at its second
+      argument <literal>address</literal>, a pointer to a
+      <literal>struct sockaddr</literal> with the length of its third argument
+      <literal>address_len</literal>, the peer of the socket of its first
+      argument <literal>fildes</literal>, a 32-bit signed integer, to which it
+      sends and from which alone it receives.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application with one partner names it once.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_BIND_IS_RESET_01
+        HLRQ_LIBC_BIND_IS_RESET_02
+        HLRQ_LIBC_BIND_SET_PEER_01
+        HLRQ_LIBC_BIND_SET_PEER_02
+        HLRQ_LIBC_BIND_SET_PEER_03
+        HLRQ_LIBC_BIND_CONNECT_01
+        HLRQ_LIBC_BIND_CONNECT_02
+        HLRQ_LIBC_BIND_CONNECT_03
+        HLRQ_LIBC_BIND_CONNECT_04
+        HLRQ_LIBC_BIND_CONNECT_05
+        HLRQ_LIBC_BIND_CONNECT_06
+        HLRQ_LIBC_BIND_CONNECT_07
+        HLRQ_LIBC_RECV_IS_FOR_SOCKET_01
+        HLRQ_LIBC_RECV_IS_FOR_SOCKET_03
+        HLRQ_LIBC_RECV_RECEIVE_MESSAGE_03
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_OPEN_PORT_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_OPEN_PORT_02
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_01
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_02
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_03</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_015</phrase></title>
+    <para><literal>getsockname()</literal> and <literal>getpeername()</literal>
+      shall store the own address of the socket of their first argument
+      <literal>fildes</literal>, a 32-bit signed integer, and that of its peer,
+      at their second argument <literal>address</literal>, a pointer to a
+      <literal>struct sockaddr</literal>, and its length at their third argument
+      <literal>address_len</literal>, a pointer to a 32-bit unsigned
+      integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application finds out which port the system has chosen.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SOCKET___LIBC_WRITE_ADDRESS_01
+        HLRQ_LIBC_SOCKNAME_GETSOCKNAME_01
+        HLRQ_LIBC_SOCKNAME_GETSOCKNAME_02
+        HLRQ_LIBC_SOCKNAME_GETSOCKNAME_03
+        HLRQ_LIBC_SOCKNAME_GETPEERNAME_01
+        HLRQ_LIBC_SOCKNAME_GETPEERNAME_02
+        HLRQ_LIBC_SOCKNAME_GETPEERNAME_03
+        HLRQ_LIBC_SOCKNAME_GETPEERNAME_04</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_016</phrase></title>
+    <para><literal>getsockopt()</literal> and <literal>setsockopt()</literal>
+      shall read and set the option with the name of their third argument
+      <literal>option_name</literal> at the level of their second argument
+      <literal>level</literal>, for the socket of their first argument
+      <literal>fildes</literal>, all 32-bit signed integers, with the value at
+      their fourth argument <literal>option_value</literal> and its length as
+      their fifth argument <literal>option_len</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard requires the sizes of the buffers and
+        the options of multicast groups. Each of them has a real effect or says
+        here that it has none.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEND_FIND_ROUTE_05
+        HLRQ_LIBC_SEND_TRY_SEND_05
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_OPEN_PORT_01
+        HLRQ_LIBC_SOCKOPT_RECEIVE_BUFFER_OF_01
+        HLRQ_LIBC_SOCKOPT_RECEIVE_BUFFER_OF_02
+        HLRQ_LIBC_SOCKOPT_GET_NUMBER_01
+        HLRQ_LIBC_SOCKOPT_GET_NUMBER_02
+        HLRQ_LIBC_SOCKOPT_GET_NUMBER_03
+        HLRQ_LIBC_SOCKOPT_GETSOCKOPT_01
+        HLRQ_LIBC_SOCKOPT_GETSOCKOPT_02
+        HLRQ_LIBC_SOCKOPT_GETSOCKOPT_03
+        HLRQ_LIBC_SOCKOPT_GETSOCKOPT_04
+        HLRQ_LIBC_SOCKOPT_GETSOCKOPT_05
+        HLRQ_LIBC_SOCKOPT_SET_RECEIVE_BUFFER_01
+        HLRQ_LIBC_SOCKOPT_SET_RECEIVE_BUFFER_02
+        HLRQ_LIBC_SOCKOPT_SET_NUMBER_01
+        HLRQ_LIBC_SOCKOPT_SET_NUMBER_02
+        HLRQ_LIBC_SOCKOPT_SET_NUMBER_03
+        HLRQ_LIBC_SOCKOPT_SET_INTERFACE_01
+        HLRQ_LIBC_SOCKOPT_SET_INTERFACE_02
+        HLRQ_LIBC_SOCKOPT_SET_INTERFACE_03
+        HLRQ_LIBC_SOCKOPT_SET_MEMBERSHIP_01
+        HLRQ_LIBC_SOCKOPT_SET_MEMBERSHIP_02
+        HLRQ_LIBC_SOCKOPT_SET_MEMBERSHIP_03
+        HLRQ_LIBC_SOCKOPT_READ_VALUE_01
+        HLRQ_LIBC_SOCKOPT_READ_VALUE_02
+        HLRQ_LIBC_SOCKOPT_READ_VALUE_03
+        HLRQ_LIBC_SOCKOPT_SETSOCKOPT_01
+        HLRQ_LIBC_SOCKOPT_SETSOCKOPT_02
+        HLRQ_LIBC_SOCKOPT_SETSOCKOPT_03
+        HLRQ_LIBC_SOCKOPT_SETSOCKOPT_04
+        HLRQ_LIBC_SOCKOPT_SETSOCKOPT_05
+        HLRQ_LIBC_SOCKOPT_SETSOCKOPT_06</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_017</phrase></title>
+    <para><literal>send()</literal> and <literal>sendto()</literal> shall send
+      the message with the address of their second argument and the length of
+      their third argument <literal>length</literal>, an object size, from the
+      socket of their first argument <literal>fildes</literal>, a 32-bit signed
+      integer, as their fourth argument <literal>flags</literal>, a 32-bit
+      signed integer, says: <literal>send()</literal> to the peer,
+      <literal>sendto()</literal> to the address at its fifth argument
+      <literal>dest_addr</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Partitions exchange messages with them. The thread waits at a full
+        port, as the FACE Technical Standard requires, if the application
+        doesn't forbid it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SEND_FIND_ROUTE_01
+        HLRQ_LIBC_SEND_FIND_ROUTE_02
+        HLRQ_LIBC_SEND_FIND_ROUTE_03
+        HLRQ_LIBC_SEND_FIND_ROUTE_04
+        HLRQ_LIBC_SEND_SEND_OR_WAIT_01
+        HLRQ_LIBC_SEND_SEND_OR_WAIT_02
+        HLRQ_LIBC_SEND_SEND_OR_WAIT_03
+        HLRQ_LIBC_SEND_SEND_OR_WAIT_04
+        HLRQ_LIBC_SEND_SEND_OR_WAIT_05
+        HLRQ_LIBC_SEND_SEND_OR_WAIT_06
+        HLRQ_LIBC_SEND_TRY_SEND_01
+        HLRQ_LIBC_SEND_TRY_SEND_02
+        HLRQ_LIBC_SEND_TRY_SEND_03
+        HLRQ_LIBC_SEND_TRY_SEND_04
+        HLRQ_LIBC_SEND_TRY_SEND_05
+        HLRQ_LIBC_SEND_SENDTO_01
+        HLRQ_LIBC_SEND_SENDTO_02
+        HLRQ_LIBC_SEND_SENDTO_03
+        HLRQ_LIBC_SEND_SENDTO_04
+        HLRQ_LIBC_SEND_SEND_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_02
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_03
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_04
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_01
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_02
+        HLRQ_LIBC_SOCKET___LIBC_READ_ADDRESS_03
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_BEGIN_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_BEGIN_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_END_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_END_02</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_018</phrase></title>
+    <para><literal>recv()</literal> and <literal>recvfrom()</literal> shall
+      receive a message at the socket of their first argument
+      <literal>fildes</literal>, a 32-bit signed integer, into their second
+      argument <literal>buffer</literal>, a buffer with the size of their third
+      argument <literal>length</literal>, an object size, as their fourth
+      argument <literal>flags</literal>, a 32-bit signed integer, says,
+      <literal>recvfrom()</literal> with the address of the sender.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Partitions exchange messages with them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_RECV_RECEIVE_MESSAGE_01
+        HLRQ_LIBC_RECV_RECEIVE_MESSAGE_02
+        HLRQ_LIBC_RECV_RECEIVE_MESSAGE_04
+        HLRQ_LIBC_RECV_RECEIVE_OR_WAIT_01
+        HLRQ_LIBC_RECV_RECEIVE_OR_WAIT_02
+        HLRQ_LIBC_RECV_RECEIVE_OR_WAIT_03
+        HLRQ_LIBC_RECV_RECEIVE_OR_WAIT_04
+        HLRQ_LIBC_RECV_RECEIVE_OR_WAIT_05
+        HLRQ_LIBC_RECV_TRY_RECEIVE_01
+        HLRQ_LIBC_RECV_TRY_RECEIVE_02
+        HLRQ_LIBC_RECV_TRY_RECEIVE_03
+        HLRQ_LIBC_RECV_TRY_RECEIVE_04
+        HLRQ_LIBC_RECV_RECVFROM_01
+        HLRQ_LIBC_RECV_RECVFROM_02
+        HLRQ_LIBC_RECV_RECVFROM_03
+        HLRQ_LIBC_RECV_RECVFROM_04
+        HLRQ_LIBC_RECV_RECVFROM_05
+        HLRQ_LIBC_RECV_RECV_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_03
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_04
+        HLRQ_LIBC_SOCKET___LIBC_WRITE_ADDRESS_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_BEGIN_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_BEGIN_02
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_END_01
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_END_02</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_019</phrase></title>
+    <para><literal>posix_devctl()</literal> shall give the command of its second
+      argument <literal>dcmd</literal> with the data at its third argument
+      <literal>dev_data_ptr</literal>, whose length is its fourth argument
+      <literal>nbyte</literal>, an object size, to the socket of its first
+      argument <literal>fildes</literal>, a 32-bit signed integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard closes sockets with this function, and
+        sets with it whether functions wait.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DEVCTL_POSIX_DEVCTL_01
+        HLRQ_LIBC_DEVCTL_POSIX_DEVCTL_02
+        HLRQ_LIBC_DEVCTL_POSIX_DEVCTL_03
+        HLRQ_LIBC_DEVCTL_POSIX_DEVCTL_04
+        HLRQ_LIBC_DEVCTL_POSIX_DEVCTL_05
+        HLRQ_LIBC_RECV_RECEIVE_OR_WAIT_05
+        HLRQ_LIBC_SEND_SEND_OR_WAIT_05
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_02</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_020</phrase></title>
+    <para><literal>&lt;devctl.h&gt;</literal> shall declare
+      <literal>posix_devctl()</literal> and define the type
+      <literal>size_t</literal> and the macro <literal>SOCKCLOSE</literal>, a
+      command that closes a socket.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard requires the macro.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;devctl.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_LIBC_NET_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_021</phrase></title>
+    <para><literal>&lt;sys/ioctl.h&gt;</literal> shall define the macro
+      <literal>FIONBIO</literal>, a command of <literal>posix_devctl()</literal>
+      that sets whether functions wait for a socket.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard requires the header, which the standard
+        doesn't have.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;sys/ioctl.h&gt;</literal>, not implemented by a
         function.</para>
     </formalpara>
   </section>

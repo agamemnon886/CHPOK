@@ -95,7 +95,7 @@
  * jet_thread_set_schedprio() and jet_msection_wait_until(). calendar_limit.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: socket_ports and
- * jet_socket_wait().
+ * jet_socket_wait(). is_room_wanted and jet_socket_wait_room().
  */
 
 #ifndef POK_THREAD_H
@@ -108,6 +108,7 @@
 
 #include <uapi/thread_types.h>
 #include <uapi/msection.h>
+#include <uapi/socket_types.h>
 
 #include <types.h>
 #include <errno.h>
@@ -275,6 +276,12 @@ typedef struct pok_thread {
      * the thread (jet_socket_wait()). 0 if it doesn't wait for a message.
      */
     uint32_t socket_ports;
+
+    /**
+     * Whether the thread waits until a port of the sockets has room
+     * (jet_socket_wait_room()).
+     */
+    pok_bool_t is_room_wanted;
 
     /** When process is started in INIT_* mode, it sets this field
      * to the delay.
@@ -721,6 +728,9 @@ int32_t jet_msection_wait(msection_t* JET_USER section,
 int32_t jet_msection_wait_until(msection_t* JET_USER section, clockid_t clk_id,
     const pok_time_t* JET_USER limit);
 int32_t jet_socket_wait(msection_t* JET_USER section, uint32_t ports,
+    const pok_time_t* JET_USER limit);
+int32_t jet_socket_wait_room(msection_t* JET_USER section,
+    const jet_socket_route_t* JET_USER route, size_t size,
     const pok_time_t* JET_USER limit);
 int32_t jet_msection_notify(msection_t* JET_USER section,
     pok_thread_id_t thread_id);

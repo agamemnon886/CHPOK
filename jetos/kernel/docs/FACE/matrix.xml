@@ -381,13 +381,12 @@
           </row>
           <row>
             <entry>F-60 <phrase role="page">26</phrase></entry>
-            <entry>partly</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
               <para>The configuration of the communication between partitions:
               the queuing and sampling ports of each partition, the channels
-              between them, and the ports of the sockets. Missing: the functions
-              of sockets.</para>
+              between them, and the ports of the sockets.</para>
               <para role="srqs">SRQ_JET_CFG_003 SRQ_JET_CFG_013 SRQ_JET_CFG_019
               SRQ_JET_CFG_032 SRQ_JET_IPC_001 SRQ_JET_IPC_002
               SRQ_JET_IPC_017</para>
@@ -407,13 +406,12 @@
           </row>
           <row>
             <entry>F-64, F-65, F-66 <phrase role="page">26</phrase></entry>
-            <entry>partly</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
               <para>Which partitions may connect to a network endpoint, receive
               from it and send to it: the configuration says it, and the kernel
-              refuses everything else. Missing: the functions of
-              sockets.</para>
+              refuses everything else.</para>
               <para role="srqs">SRQ_JET_CFG_031 SRQ_JET_CFG_032 SRQ_JET_IPC_024
               SRQ_JET_IPC_027 SRQ_JET_IPC_029</para>
               <para role="config"><literal>&lt;Hosts&gt;</literal>,
@@ -859,14 +857,23 @@
             <entry>F-192, F-193, F-194, F-196, F-197, F-198, F-199
               <phrase role="page">34</phrase>, F-202, F-203, F-205, F-206
               <phrase role="page">35</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
-              <para>Messages between partitions through sockets, the options of
-              sockets, and <literal>FIONBIO</literal> and
-              <literal>SOCKCLOSE</literal>: so far, the kernel carries the
-              messages, and libc has the functions for the addresses and names,
-              but not those of sockets.</para>
+              <para>Messages between partitions through sockets: whole, in their
+              order, with a wait at an empty and at a full socket, which
+              <literal>FIONBIO</literal> turns off. A buffer with the size that
+              the configuration allows gets each message completely.
+              <literal>SO_RCVBUF</literal>, <literal>SO_SNDBUF</literal> and the
+              options of multicast groups can be set and read.
+              <literal>SO_REUSEADDR</literal> and <literal>IP_TTL</literal> are
+              kept, but have no effect.</para>
+              <para role="srqs">SRQ_JET_IPC_025 SRQ_JET_IPC_026 SRQ_JET_IPC_029
+              SRQ_JET_IPC_030 SRQ_JET_IPC_031 SRQ_JET_IPC_032 SRQ_JET_CFG_032
+              SRQ_LIBC_NET_016 SRQ_LIBC_NET_017 SRQ_LIBC_NET_018
+              SRQ_LIBC_NET_019 SRQ_LIBC_NET_020 SRQ_LIBC_NET_021</para>
+              <para role="config"><literal>&lt;Sockets&gt;</literal></para>
+              <para role="tests">tests/sockets</para>
             </entry>
           </row>
         </tbody>
@@ -914,15 +921,14 @@
           </row>
           <row>
             <entry>F-212 <phrase role="page">36</phrase></entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
-              <para>The POSIX functions of the profile. Missing:
-              sockets.</para>
+              <para>The POSIX functions of the profile.</para>
               <para role="tests">tests/calendar tests/libc tests/libm
               tests/sharedmem tests/signals tests/sockets tests/sync
               tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/security</literal>: 157 of 171
+              <para role="suite"><literal>POSIX/security</literal>: 171 of 171
               tests pass</para>
             </entry>
           </row>
@@ -1070,7 +1076,7 @@
               <para role="tests">tests/calendar tests/libc tests/libm
               tests/sharedmem tests/signals tests/sockets tests/sync
               tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 173 of 255
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 187 of 255
               tests pass</para>
             </entry>
           </row>

@@ -457,6 +457,12 @@ sockets Three POSIX partitions, and the addresses and names for the sockets of
         P1, joins the group and leaves it, and starts again. While P1 waits for
         an answer, none of its threads runs. Each message that config.xml
         doesn't allow is refused, and P3, without <Sockets>, may do nothing.
+        P1 and P2 also wait for room in a full port, until a message is taken,
+        the port is closed, or its partition restarts or becomes idle.
+        Before that, P1 checks the functions of <sys/socket.h> and
+        posix_devctl() with each error, each option and each flag: threads wait
+        in recv() and sendto() until a message comes, a signal, with and without
+        SA_RESTART, or the end of the socket.
 
 calendar Three partitions and clock_settime(). P1, a POSIX partition, sets the
         calendar time forward, back, to the Epoch and to the last time that is

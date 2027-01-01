@@ -657,7 +657,8 @@
         HLRQ_SOCKET_JET_SOCKET_JOIN_03
         HLRQ_SOCKET_JET_SOCKET_RECEIVE_05
         HLRQ_SOCKET_FIND_OPEN_PORT_01
-        HLRQ_SOCKET_FIND_OPEN_PORT_02</para>
+        HLRQ_SOCKET_FIND_OPEN_PORT_02
+        HLRQ_SOCKET_JET_SOCKET_SET_BUFFER_02</para>
     </formalpara>
   </section>
 
@@ -719,7 +720,10 @@
         HLRQ_SOCKET_SEND_TO_TARGET_01
         HLRQ_SOCKET_SEND_TO_TARGET_03
         HLRQ_SOCKET_JET_SOCKET_SEND_01
-        HLRQ_SOCKET_JET_SOCKET_SEND_04</para>
+        HLRQ_SOCKET_JET_SOCKET_SEND_04
+        HLRQ_SOCKET_HAS_ROOM_01
+        HLRQ_SOCKET_HAS_ROOM_02
+        HLRQ_SOCKET_HAS_ROOM_03</para>
     </formalpara>
   </section>
 
@@ -755,9 +759,9 @@
 
   <section xml:id="SRQ_JET_IPC_028" role="requirement">
     <title><phrase role="srq">SRQ_JET_IPC_028</phrase></title>
-    <para>When a partition closes a port of the sockets or starts again, JetOS
-      shall discard the messages in the port, and those that are sent to it
-      until it is open again.</para>
+    <para>When a partition closes a port of the sockets, starts again or becomes
+      idle, JetOS shall discard the messages in the port, and those that are
+      sent to it until it is open again.</para>
     <formalpara>
       <title>Rationale</title>
       <para>A partition that starts again doesn't find messages that were for
@@ -778,7 +782,11 @@
         HLRQ_SOCKET_SEND_TO_TARGET_01
         HLRQ_SOCKET_JET_SOCKET_SEND_01
         HLRQ_SOCKET_FIND_OPEN_PORT_01
-        HLRQ_SOCKET_FIND_OPEN_PORT_02</para>
+        HLRQ_SOCKET_FIND_OPEN_PORT_02
+        HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_02
+        HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11
+        HLRQ_SOCKET_CLOSE_PORT_01
+        HLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01</para>
     </formalpara>
   </section>
 
@@ -839,13 +847,79 @@
         HLRQ_SOCKET_JET_SOCKET_ARE_OPEN_01
         HLRQ_SOCKET_JET_SOCKET_ARE_OPEN_02
         HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01
-        HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02
         HLRQ_THREAD_WAIT_IN_MSECTION_12
         HLRQ_THREAD_WAIT_IN_MSECTION_13
         HLRQ_THREAD_JET_SOCKET_WAIT_01
         HLRQ_THREAD_JET_SOCKET_WAIT_02
         HLRQ_THREAD_JET_SOCKET_WAIT_03
-        HLRQ_THREAD_JET_SOCKET_WAIT_05</para>
+        HLRQ_THREAD_JET_SOCKET_WAIT_05
+        HLRQ_SOCKET_IS_MESSAGE_THERE_01
+        HLRQ_SOCKET_IS_MESSAGE_THERE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_IPC_031" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_031</phrase></title>
+    <para>JetOS shall let a process wait, also up to a time limit, until a port
+      of the sockets to which its partition may send has room for a message or
+      is closed.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard requires that a partition can wait at a
+        full socket. A partition that mustn't be held up by another one doesn't
+        wait.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SOCKET_ROOM_FIRED_01
+        HLRQ_SCHED_ARINC_SOCKET_ROOM_FIRED_02
+        HLRQ_SOCKET_SENDER_BIT_01
+        HLRQ_SOCKET_TELL_SENDERS_01
+        HLRQ_SOCKET_TELL_SENDERS_02
+        HLRQ_SOCKET_CLOSE_PORT_01
+        HLRQ_SOCKET_JET_SOCKET_CLOSE_01
+        HLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01
+        HLRQ_SOCKET_JET_SOCKETS_CLOSE_ALL_01
+        HLRQ_SOCKET_JET_SOCKET_RECEIVE_01
+        HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_01
+        HLRQ_SOCKET_JET_SOCKET_FIND_RECEIVER_02
+        HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02
+        HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_03
+        HLRQ_THREAD_WAIT_IN_MSECTION_12
+        HLRQ_THREAD_WAIT_IN_MSECTION_13
+        HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01
+        HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02
+        HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_JET_IPC_032" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_032</phrase></title>
+    <para>JetOS shall let a partition set how many bytes may wait together in an
+      open port of the sockets, within the limits of the configuration and with
+      at least one message.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition can decide how old the messages may be that it receives.
+        The memory of the port is reserved in any case.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SOCKET_HAS_ROOM_01
+        HLRQ_SOCKET_HAS_ROOM_02
+        HLRQ_SOCKET_HAS_ROOM_03
+        HLRQ_SOCKET_JET_SOCKET_OPEN_01
+        HLRQ_SOCKET_JET_SOCKET_SET_BUFFER_01
+        HLRQ_SOCKET_PUT_MESSAGE_04</para>
     </formalpara>
   </section>
 </chapter>

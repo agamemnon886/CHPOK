@@ -462,6 +462,7 @@ int main(void)
     test_names();
     test_name_errors();
     test_own_name();
+    fails += test_functions();
     fails += test_messages();
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     return 0;
