@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: mq_close() can end a wait.
  */
 
 // mq_receive() and mq_timedreceive() of libc.
@@ -313,7 +315,7 @@ static void remove_message(__libc_queue_t *queue, __libc_message_t *message)
  *   thread does not wait, or its wait ends before it gets a message,
  *   @p try_receive() shall return the number of the error that says why.
  *   @traced_from{SRQ_LIBC_MQ_013, SRQ_LIBC_MQ_014, SRQ_LIBC_MQ_018,
- *     SRQ_LIBC_SIGNAL_029}
+ *     SRQ_LIBC_MQ_028, SRQ_LIBC_SIGNAL_029}
  *   @traces_to{LLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_05}
  *
  * @llr
@@ -456,7 +458,8 @@ static int try_receive(mqd_t mqdes, __libc_message_t *message,
  *
  * @return The length of the message; -1 if there is an error, with its number
  *         in errno: EBADF if this isn't a descriptor of a message queue that is
- *         open for receiving; EMSGSIZE if the buffer is too short; EAGAIN if
+ *         open for receiving, or if it is closed while the thread waits;
+ *         EMSGSIZE if the buffer is too short; EAGAIN if
  *         the queue is empty and the descriptor has the flag O_NONBLOCK; EINVAL
  *         if the thread would have to wait and the nanoseconds of the time are
  *         wrong; ETIMEDOUT if the time has come; EINTR if a function has
@@ -540,12 +543,18 @@ static int try_receive(mqd_t mqdes, __libc_message_t *message,
  *   store @p{EDEADLK} in @p{errno}.
  *   @traced_from{SRQ_LIBC_MQ_013, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_04}
+ * - @hlrid{HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_11}: If another thread closes
+ *   the descriptor while the calling one waits, @p mq_timedreceive() shall
+ *   return -1 and store @p{EBADF} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_MQ_028, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_04}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01}: @p mq_timedreceive() shall
- *   call @p try_receive() with @p{mqdes}, a message with the buffer @p msg_ptr
- *   and the length @p{msg_len}, @p{abstime}, the address of a number that is 0
- *   at first and @p interruptions of the calling thread at the start.
+ *   call @p try_receive() with @p{mqdes}, a message with the buffer
+ *   @p{msg_ptr}, the length @p{msg_len}, the descriptor @p mqdes and the error
+ *   0, @p{abstime}, the address of a number that is 0 at first and
+ *   @p interruptions of the calling thread at the start.
  *   @traced_from{HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01}
  * - @llrid{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_02}: If @p try_receive()
  *   returns 0, @p mq_timedreceive() shall return @p length of this message.
@@ -565,7 +574,8 @@ static int try_receive(mqd_t mqdes, __libc_message_t *message,
  *     HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_06,
  *     HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_07,
  *     HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_08,
- *     HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_10}
+ *     HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_10,
+ *     HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_11}
  * - @llrid{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_05}: If @p try_receive()
  *   returns @p{EINTR}, and @p interruptions of the calling thread is the same
  *   as at the start, @p mq_timedreceive() shall call it again with the same
@@ -583,7 +593,8 @@ static int try_receive(mqd_t mqdes, __libc_message_t *message,
  *    @llrref{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_04},
  *    @llrref{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_05}
  * 3. Set @p{message.data} to NULL, @p{message.buffer} to @p{msg_ptr},
- *    @p{message.length} to @p msg_len and @p{message.priority} to @p{0U}.
+ *    @p{message.length} to @p{msg_len}, @p{message.priority} to @p{0U},
+ *    @p{message.descriptor} to @p mqdes and @p{message.error} to @p{0}.
  *    @llrref{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01}
  * 4. Set @p place to @p{0U}. @llrref{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01}
  * 5. Set @p result to @p{-1}. @llrref{LLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_04}
@@ -622,7 +633,9 @@ ssize_t mq_timedreceive(mqd_t mqdes, char *msg_ptr, size_t msg_len,
         .data = NULL,
         .buffer = msg_ptr,
         .length = msg_len,
-        .priority = 0U
+        .priority = 0U,
+        .descriptor = mqdes,
+        .error = 0
     };
     uint64_t place = 0U;
     ssize_t result = -1;
@@ -706,6 +719,11 @@ ssize_t mq_timedreceive(mqd_t mqdes, char *msg_ptr, size_t msg_len,
  *   @p{EDEADLK} in @p{errno}.
  *   @traced_from{SRQ_LIBC_MQ_013, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_01}
+ * - @hlrid{HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_07}: If another thread closes the
+ *   descriptor while the calling one waits, @p mq_receive() shall return -1 and
+ *   store @p{EBADF} in @p{errno}.
+ *   @traced_from{SRQ_LIBC_MQ_028, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_01}: @p mq_receive() shall call
@@ -714,7 +732,7 @@ ssize_t mq_timedreceive(mqd_t mqdes, char *msg_ptr, size_t msg_len,
  *   @traced_from{HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_01,
  *     HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_02, HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_03,
  *     HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_04, HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_05,
- *     HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_06}
+ *     HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_06, HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_07}
  *
  * @design
  * 1. Return @p{mq_timedreceive(mqdes, msg_ptr, msg_len, msg_prio, NULL)}.

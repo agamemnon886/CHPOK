@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: MOMENTS and MOMENT are in
+ * queues.h.
  */
 
 // The checks of waits at a message queue that a signal interrupts.
@@ -42,12 +45,6 @@
 
 // An address at which there is no code.
 #define NOWHERE 0x10U
-/*
-	How many moments test_moments() tries, and how far they are apart, in
-	nanoseconds: see tests/signals/P1/src/service.c.
-*/
-#define MOMENTS 256
-#define MOMENT 853
 
 static volatile int next_signo;
 

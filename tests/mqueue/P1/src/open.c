@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: mq_close().
  */
 
 // The checks of mq_open(), of the attributes, and of the descriptors.
@@ -262,6 +264,7 @@ static void test_wrong_descriptors(void)
                     mq_notify(wrong[i], &(struct sigevent) { 0 }), EBADF);
         check_error("SRQ_LIBC_MQ_024: mq_notify() with NULL",
                     mq_notify(wrong[i], NULL), EBADF);
+        check_error("SRQ_LIBC_MQ_026: mq_close()", mq_close(wrong[i]), EBADF);
     }
     // Other functions don't take a message queue for something else.
     check_error("  recv() from a message queue",

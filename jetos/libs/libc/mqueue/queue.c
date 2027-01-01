@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: mq_close() can end a wait.
  */
 
 /*
@@ -415,9 +417,9 @@ bool __libc_queue_add(__libc_queue_t *queue, const __libc_message_t *message)
  *
  * @description
  * Lets the calling thread wait at a message queue until another one has
- * received its message or has given it one, a time has come or a signal
- * interrupts it. Called in the critical section of the threads, which the
- * thread leaves while it waits.
+ * received its message or has given it one, a time has come, a signal
+ * interrupts it, or its descriptor is closed. Called in the critical section of
+ * the threads, which the thread leaves while it waits.
  *
  * @params
  * @table
@@ -437,7 +439,8 @@ bool __libc_queue_add(__libc_queue_t *queue, const __libc_message_t *message)
  *
  * @return 0; EAGAIN if the descriptor has the flag O_NONBLOCK; EINVAL if the
  *         time limit is none; ETIMEDOUT if the time has come; EINTR if a signal
- *         has come before; EDEADLK if the thread may not wait.
+ *         has come before; EDEADLK if the thread may not wait; EBADF if the
+ *         descriptor was closed before.
  *
  * @globals
  * @table
@@ -456,10 +459,11 @@ bool __libc_queue_add(__libc_queue_t *queue, const __libc_message_t *message)
  * @hlr
  * - @hlrid{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_01}: If the descriptor has not the
  *   flag @p{O_NONBLOCK}, @p{__libc_queue_wait()} shall wait until another
- *   thread wakes the calling one for the object of @p waiting, and then return
- *   0.
+ *   thread has received the message of the calling one or has given it one, and
+ *   then return 0.
  *   @traced_from{SRQ_LIBC_MQ_012, SRQ_LIBC_MQ_013}
- *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
+ *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04,
+ *     LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
  * - @hlrid{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_02}: If the descriptor has the
  *   flag @p{O_NONBLOCK}, @p{__libc_queue_wait()} shall return @p{EAGAIN}
  *   without waiting.
@@ -475,18 +479,26 @@ bool __libc_queue_add(__libc_queue_t *queue, const __libc_message_t *message)
  *   the time of @p limit before another thread has woken the calling one,
  *   @p{__libc_queue_wait()} shall return @p{ETIMEDOUT}.
  *   @traced_from{SRQ_LIBC_MQ_017, SRQ_LIBC_MQ_018}
- *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
+ *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04,
+ *     LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05}
  * - @hlrid{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05}: If a signal comes for the
  *   calling thread while it waits, or a function has handled one just before so
  *   that @p before is no longer the number of interruptions,
  *   @p{__libc_queue_wait()} shall return @p{EINTR}.
  *   @traced_from{SRQ_LIBC_SIGNAL_029}
  *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_03,
- *     LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
+ *     LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04,
+ *     LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05}
  * - @hlrid{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}: If the calling thread would
  *   have to wait and may not, @p{__libc_queue_wait()} shall return @p{EDEADLK}.
  *   @traced_from{SRQ_LIBC_MQ_012, SRQ_LIBC_MQ_013}
- *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
+ *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04,
+ *     LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05}
+ * - @hlrid{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_07}: If the descriptor is closed
+ *   while the calling thread waits, @p{__libc_queue_wait()} shall return
+ *   @p{EBADF}.
+ *   @traced_from{SRQ_LIBC_MQ_028}
+ *   @traces_to{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_01}: If @p is_nonblocking of
@@ -505,13 +517,21 @@ bool __libc_queue_add(__libc_queue_t *queue, const __libc_message_t *message)
  *   @p use is false, @p{__libc_is_limit()} returns true for @p{limit}, and
  *   @p interruptions of the calling thread is equal to @p{before},
  *   @p{__libc_queue_wait()} shall set @p message of this element of
- *   @p{posix_config_threads} to @p{message}, call @p{__libc_wait()} once with
- *   @p{waiting}, @p{CLOCK_REALTIME}, @p limit and @p{place}, and return the
- *   result.
+ *   @p{posix_config_threads} to @p message and call @p{__libc_wait()} once with
+ *   @p{waiting}, @p{CLOCK_REALTIME}, @p limit and @p{place}.
  *   @traced_from{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_01,
  *     HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04,
  *     HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05,
  *     HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
+ * - @llrid{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05}: If @p{__libc_wait()} returns
+ *   another number than 0, @p{__libc_queue_wait()} shall return this number.
+ *   @traced_from{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04,
+ *     HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05,
+ *     HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
+ * - @llrid{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}: If @p{__libc_wait()} returns
+ *   0, @p{__libc_queue_wait()} shall return @p error of @p{message}.
+ *   @traced_from{HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_01,
+ *     HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_07}
  *
  * @design
  * 1. Set @p self to the address of
@@ -527,15 +547,24 @@ bool __libc_queue_add(__libc_queue_t *queue, const __libc_message_t *message)
  * 4. Otherwise, if @p{self->interruptions} is not equal to @p{before}:
  *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_03}
  *    1. Set @p error to @p{EINTR}.
- * 5. Otherwise: @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
+ * 5. Otherwise: @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04},
+ *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05},
+ *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
  *    1. Set @p{self->message} to @p message.
+ *       @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
  *    2. Call @p{__libc_wait()} with the arguments @p{waiting},
  *       @p{CLOCK_REALTIME}, @p limit and @p place, and store the result in
- *       @p error.
+ *       @p error. @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
+ *    3. If @p error is equal to @p{0}:
+ *       @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05},
+ *       @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
+ *       1. Set @p error to @p{message->error}.
+ *          @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
  * 6. Return @p error. @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_01},
  *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_02},
  *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_03},
- *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04}
+ *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05},
+ *    @llrref{LLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06}
  *
  * @calls
  * - `__libc_is_limit()`
@@ -558,6 +587,10 @@ int __libc_queue_wait(unsigned int *waiting, const __libc_queue_use_t *use,
     } else {
         self->message = message;
         error = __libc_wait(waiting, CLOCK_REALTIME, limit, place);
+        if (error == 0) {
+            // mq_close() wakes the thread, too.
+            error = message->error;
+        }
     }
 
     return error;

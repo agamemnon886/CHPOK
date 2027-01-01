@@ -38,6 +38,7 @@
  * Modified by Kirill Brazhnikov, 2027-01-01: ftruncate(), and the descriptors
  * of the standard streams. gethostname(). _POSIX_CLOCK_SELECTION,
  * _POSIX_THREAD_ATTR_STACKADDR and _POSIX_THREAD_ATTR_STACKSIZE.
+ * _POSIX_MESSAGE_PASSING.
  */
 
 /*
@@ -87,6 +88,14 @@
  * are provided: 202405L.
  */
 #define _POSIX_CLOCK_SELECTION 202405L
+
+/**
+ * @macroname _POSIX_MESSAGE_PASSING
+ *
+ * @description
+ * Message queues are provided: 202405L.
+ */
+#define _POSIX_MESSAGE_PASSING 202405L
 
 /**
  * @macroname _POSIX_MONOTONIC_CLOCK

@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: mq_close() and mq_unlink().
  */
 
 /*
@@ -67,6 +69,12 @@ int main(void)
     errno = 0;
     check("SRQ_LIBC_MQ_008: mq_getattr()", mq_getattr(0, &attr), -1);
     check("  errno", errno, EBADF);
+    errno = 0;
+    check("SRQ_LIBC_MQ_026: mq_close()", mq_close(0), -1);
+    check("  errno", errno, EBADF);
+    errno = 0;
+    check("SRQ_LIBC_MQ_029: mq_unlink()", mq_unlink(NAME), -1);
+    check("  errno", errno, ENOENT);
     (void) printf("P2 DONE: %d failure(s)\n", fails);
     return 0;
 }

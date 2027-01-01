@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: mq_close() and mq_unlink().
  */
 
 /*
@@ -70,6 +72,7 @@ struct mq_attr {
 struct sigevent;
 
 /** @prototypes */
+int mq_close(mqd_t mqdes);
 int mq_getattr(mqd_t mqdes, struct mq_attr *mqstat);
 int mq_notify(mqd_t mqdes, const struct sigevent *notification);
 mqd_t mq_open(const char *name, int oflag, ...);
@@ -84,6 +87,7 @@ ssize_t mq_timedreceive(mqd_t mqdes, char *msg_ptr, size_t msg_len,
                         const struct timespec *abstime);
 int mq_timedsend(mqd_t mqdes, const char *msg_ptr, size_t msg_len,
                  unsigned int msg_prio, const struct timespec *abstime);
+int mq_unlink(const char *name);
 /** @endprototypes */
 
 #endif /* _LIBJET_MQUEUE_H */

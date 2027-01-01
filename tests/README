@@ -553,8 +553,13 @@ mqueue  Two POSIX partitions. P1 has message queues, the largest ones that
         run. Signals interrupt such waits at 256 moments, 853 ns apart, as in
         tests/signals. mq_notify() tells main() with a signal, also when 32
         others are pending, and lets a thread call a function, which registers
-        the partition again. At the end, main() opens message queues until no
-        descriptor is left. P2 has no message queues in its config.xml.
+        the partition again. mq_close() ends the registration and the waits of
+        its descriptor, but not those of another one, also while a thread is
+        just registering the partition, at 256 moments. A queue that
+        mq_unlink() has removed still works until its last descriptor is closed;
+        then a new one begins empty, with other attributes. At the end, main()
+        opens message queues until no descriptor is left. P2 has no message
+        queues in its config.xml.
 
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096

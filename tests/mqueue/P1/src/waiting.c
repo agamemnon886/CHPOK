@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: compute_until() is in worker.c.
  */
 
 // The checks of threads that wait at a message queue.
@@ -45,14 +47,6 @@
 
 // How long main() waits for a time limit, much shorter than its window.
 #define SHORT_WAIT (5 * MILLISECOND)
-
-// Runs until a time has passed, without waiting.
-static void compute_until(int64_t moment)
-{
-    while (now() < moment) {
-        // The others can't run.
-    }
-}
 
 // Fills /commands with messages of the priority 1.
 static void fill(void)

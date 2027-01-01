@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the registration belongs to a
+ * descriptor, which mq_close() can close.
  */
 
 /*
@@ -33,6 +36,9 @@
 	place, and one call of a function that hasn't begun. Until the signal
 	has reached a thread, or the call has begun, the partition counts as
 	registered. So neither gets lost or mixed up with the next one.
+
+	A registration ends when the descriptor that it was made with is
+	closed.
 */
 
 /*
@@ -109,9 +115,10 @@
  * - @llrid{LLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_01}: If @p{__libc_queue_find()}
  *   returns a use for @p{mqdes}, @p notice of its queue is
  *   @p{QUEUE_NOTICE_NONE} and @p calls of the @p notifier of the queue is 0,
- *   @p reserve_notice() shall set @p notice to @p{QUEUE_NOTICE_PREPARED}, in
- *   the critical section @p{__libc_thread_section}, store the address of the
- *   queue at @p queue and return 0.
+ *   @p reserve_notice() shall set @p notice to @p{QUEUE_NOTICE_PREPARED} and
+ *   @p notice_descriptor to @p{mqdes}, in the critical section
+ *   @p{__libc_thread_section}, store the address of the queue at @p queue and
+ *   return 0.
  *   @traced_from{HLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_01}
  * - @llrid{LLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_02}: If @p{__libc_queue_find()}
  *   returns NULL for @p{mqdes}, @p reserve_notice() shall return @p{EBADF}.
@@ -137,7 +144,8 @@
  *    1. Set @p error to @p{EBUSY}.
  * 6. Otherwise: @llrref{LLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_01}
  *    1. Set @p{use->queue->notice} to @p{QUEUE_NOTICE_PREPARED}.
- *    2. Set the pointer at @p queue to @p{use->queue}.
+ *    2. Set @p{use->queue->notice_descriptor} to @p mqdes.
+ *    3. Set the pointer at @p queue to @p{use->queue}.
  * 7. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_01}
  * 8. Return @p error. @llrref{LLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_01},
@@ -163,6 +171,7 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
         error = EBUSY;
     } else {
         use->queue->notice = QUEUE_NOTICE_PREPARED;
+        use->queue->notice_descriptor = mqdes;
         *queue = use->queue;
     }
     msection_leave(&__libc_thread_section);
@@ -185,9 +194,9 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
  * @endtable
  *
  * @return 0; EINVAL if there is no such way; EBADF if this isn't a descriptor
- *         of a message queue; EBUSY if the partition is registered already, or
- *         if its last signal or call is still on its way; EAGAIN if there is no
- *         thread for the function.
+ *         of a message queue, or if it is closed in the meantime; EBUSY if the
+ *         partition is registered already, or if its last signal or call is
+ *         still on its way; EAGAIN if there is no thread for the function.
  *
  * @globals
  * @table
@@ -233,6 +242,11 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
  *   way, @p request_notice() shall return @p{EBUSY}.
  *   @traced_from{SRQ_LIBC_MQ_025}
  *   @traces_to{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_02}
+ * - @hlrid{HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}: If another thread closes the
+ *   descriptor before the partition is registered, @p request_notice() shall
+ *   return @p{EBADF}, and the partition is not registered.
+ *   @traced_from{SRQ_LIBC_MQ_027}
+ *   @traces_to{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_01}: If
@@ -252,7 +266,8 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
  *   queue and the attributes, outside the critical section.
  *   @traced_from{HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_01}
  * - @llrid{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04}: If @p reserve_notice()
- *   returns 0, and @p{__libc_notifier_provide()} was not called or returns 0,
+ *   returns 0, @p{__libc_notifier_provide()} was not called or returns 0, and
+ *   @p notice_descriptor of the queue is then equal to @p{mqdes},
  *   @p request_notice() shall set, in the critical section
  *   @p{__libc_thread_section}, in the queue: @p notify to @p{sigev_notify}; in
  *   @p{info}, @p si_signo to @p{sigev_signo}, @p si_code to @p{SI_MESGQ} and
@@ -265,6 +280,12 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
  *   shall set only @p notice of the queue, to @p{QUEUE_NOTICE_NONE}, and return
  *   this number.
  *   @traced_from{HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04}
+ * - @llrid{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}: If @p reserve_notice()
+ *   returns 0, @p{__libc_notifier_provide()} was not called or returns 0, and
+ *   @p notice_descriptor of the queue is then not equal to @p{mqdes},
+ *   @p request_notice() shall set only @p notice of the queue, to
+ *   @p{QUEUE_NOTICE_NONE}, and return @p{EBADF}.
+ *   @traced_from{HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}
  *
  * @design
  * 1. Set @p thread_attr to @p{__libc_notifier_attr(event, &attr)}.
@@ -279,7 +300,8 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
  *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_02},
  *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_03},
  *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04},
- *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05}
+ *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05},
+ *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}
  *    1. If @p thread_attr is not NULL:
  *       @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_03}
  *       1. Set @p error to
@@ -287,7 +309,10 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
  *    2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *       @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04},
  *       @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05}
- *    3. If @p error is equal to @p{0}:
+ *    3. If @p error is equal to @p{0}, and @p{queue->notice_descriptor} is not
+ *       equal to @p{mqdes}: @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}
+ *       1. Set @p error to @p{EBADF}.
+ *    4. If @p error is equal to @p{0}:
  *       @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04}
  *       1. Set @p{queue->notify} to @p{event->sigev_notify}.
  *       2. Set @p{queue->info.si_signo} to @p{event->sigev_signo}.
@@ -297,15 +322,17 @@ static int reserve_notice(mqd_t mqdes, __libc_queue_t **queue)
  *          @p{event->sigev_notify_function}.
  *       6. Set @p{queue->notifier.value} to @p{event->sigev_value}.
  *       7. Set @p{queue->notice} to @p{QUEUE_NOTICE_WANTED}.
- *    4. Otherwise: @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05}
+ *    5. Otherwise: @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05},
+ *       @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}
  *       1. Set @p{queue->notice} to @p{QUEUE_NOTICE_NONE}.
- *    5. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    6. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *       @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04},
  *       @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05}
  * 6. Return @p error. @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_01},
  *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_02},
  *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04},
- *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05}
+ *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05},
+ *    @llrref{LLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06}
  *
  * @calls
  * - `__libc_notifier_attr()`
@@ -330,6 +357,10 @@ static int request_notice(mqd_t mqdes, const struct sigevent *event)
             error = __libc_notifier_provide(&queue->notifier, thread_attr);
         }
         msection_enter(&__libc_thread_section);
+        if ((error == 0) && (queue->notice_descriptor != mqdes)) {
+            // mq_close() has closed the descriptor in the meantime.
+            error = EBADF;
+        }
         if (error == 0) {
             queue->notify = event->sigev_notify;
             queue->info.si_signo = event->sigev_signo;
@@ -463,7 +494,7 @@ static int cancel_notice(mqd_t mqdes)
  *
  * Until a thread has got the signal, or the call of the function has begun, the
  * partition can not be registered at the same queue again. So no notification
- * is lost.
+ * is lost. When mq_close() closes the descriptor, the registration ends.
  *
  * @params
  * @table
@@ -473,11 +504,11 @@ static int cancel_notice(mqd_t mqdes)
  * @endtable
  *
  * @return 0; -1 if there is an error, with its number in errno: EBADF if this
- *         isn't a descriptor of a message queue; EBUSY if the partition is
- *         registered already, or if its last signal or call is still on its
- *         way; EINVAL if there is no such way to tell it, or if notification is
- *         NULL and the partition isn't registered; EAGAIN if there is no thread
- *         for the function.
+ *         isn't a descriptor of a message queue, or if it is closed in the
+ *         meantime; EBUSY if the partition is registered already, or if its
+ *         last signal or call is still on its way; EINVAL if there is no such
+ *         way to tell it, or if notification is NULL and the partition isn't
+ *         registered; EAGAIN if there is no thread for the function.
  *
  * @globals
  * None.
@@ -530,6 +561,11 @@ static int cancel_notice(mqd_t mqdes)
  *   return -1 and store @p{EINVAL} in @p{errno}.
  *   @traced_from{SRQ_LIBC_MQ_024, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_02}
+ * - @hlrid{HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_08}: If another thread closes the
+ *   descriptor before the partition is registered, @p mq_notify() shall return
+ *   -1, store @p{EBADF} in @p errno and not register the partition.
+ *   @traced_from{SRQ_LIBC_MQ_027, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_01}: If @p notification is not NULL,
@@ -538,7 +574,8 @@ static int cancel_notice(mqd_t mqdes)
  *   result.
  *   @traced_from{HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_01,
  *     HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_03, HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_04,
- *     HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_05, HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_06}
+ *     HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_05, HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_06,
+ *     HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_08}
  * - @llrid{LLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_02}: If @p notification is NULL,
  *   @p mq_notify() shall call @p cancel_notice() once with @p{mqdes}, and
  *   return the result of @p{__libc_result()} for its result.

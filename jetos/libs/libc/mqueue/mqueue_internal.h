@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: QUEUE_NO_DESCRIPTOR.
  */
 
 /*
@@ -60,6 +62,14 @@ typedef struct {
     bool is_nonblocking; /**< Whether the functions don't wait (O_NONBLOCK). */
 } __libc_queue_use_t;
 
+/**
+ * @macroname QUEUE_NO_DESCRIPTOR
+ *
+ * @description
+ * No descriptor: no function returns -1 as one.
+ */
+#define QUEUE_NO_DESCRIPTOR (-1)
+
 /** @prototypes */
 /*
 	What a descriptor is for, or NULL if it isn't one of a message queue. In
@@ -79,8 +89,9 @@ bool __libc_queue_add(__libc_queue_t *queue, const __libc_message_t *message);
 	from a queue, or has given it one. waiting: the number of such threads
 	that the queue has. use: whether it may wait. before: interruptions of
 	the thread, before the function of the application has begun. Returns 0,
-	EAGAIN if it may not wait, EINVAL if limit isn't a time, or the errors of
-	__libc_wait(). In __libc_thread_section.
+	EAGAIN if it may not wait, EINVAL if limit isn't a time, EBADF if the
+	descriptor has been closed, or the errors of __libc_wait(). In
+	__libc_thread_section.
 */
 int __libc_queue_wait(unsigned int *waiting, const __libc_queue_use_t *use,
                       __libc_message_t *message, const struct timespec *limit,

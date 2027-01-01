@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: mq_close() can end a wait.
  */
 
 // mq_send() and mq_timedsend() of libc.
@@ -55,8 +57,9 @@
  *
  * @description
  * Sends a message to a message queue, or lets the calling thread wait until
- * another one has taken the message from it, a time has come or a signal
- * interrupts it. A function has handled this signal when try_send() returns.
+ * another one has taken the message from it, a time has come, a signal
+ * interrupts it or the descriptor is closed. A function has handled this signal
+ * when try_send() returns.
  *
  * @params
  * @table
@@ -115,7 +118,7 @@
  *   return the number of the error that says why, and the message does not come
  *   into the queue.
  *   @traced_from{SRQ_LIBC_MQ_012, SRQ_LIBC_MQ_014, SRQ_LIBC_MQ_017,
- *     SRQ_LIBC_SIGNAL_029}
+ *     SRQ_LIBC_MQ_028, SRQ_LIBC_SIGNAL_029}
  *   @traces_to{LLRQ_LIBC_MQ_SEND_TRY_SEND_04}
  *
  * @llr
@@ -230,7 +233,8 @@ static int try_send(mqd_t mqdes, __libc_message_t *message,
  * @return 0; -1 if there is an error, with its number in errno: EINVAL if the
  *         priority is too high, or if the thread would have to wait and the
  *         nanoseconds of the time are wrong; EBADF if this isn't a descriptor
- *         of a message queue that is open for sending; EMSGSIZE if the message
+ *         of a message queue that is open for sending, or if it is closed while
+ *         the thread waits; EMSGSIZE if the message
  *         is too long; EAGAIN if the queue is full and the descriptor has the
  *         flag O_NONBLOCK; ETIMEDOUT if the time has come; EINTR if a function
  *         has handled a signal without the flag SA_RESTART; EDEADLK if the
@@ -310,13 +314,19 @@ static int try_send(mqd_t mqdes, __libc_message_t *message,
  *   @p{EDEADLK} in @p{errno}.
  *   @traced_from{SRQ_LIBC_MQ_012, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_02}
+ * - @hlrid{HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_11}: If another thread closes the
+ *   descriptor while the calling one waits, @p mq_timedsend() shall return -1
+ *   and store @p{EBADF} in @p{errno}, and the message does not come into the
+ *   queue.
+ *   @traced_from{SRQ_LIBC_MQ_028, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_02}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01}: If @p msg_prio is less than
  *   @p{MQ_PRIO_MAX}, @p mq_timedsend() shall call @p try_send() with @p{mqdes},
- *   a message with @p{msg_ptr}, @p msg_len and @p{msg_prio}, @p{abstime}, the
- *   address of a number that is 0 at first and @p interruptions of the calling
- *   thread at the start.
+ *   a message with @p{msg_ptr}, @p{msg_len}, @p{msg_prio}, @p mqdes and the
+ *   error 0, @p{abstime}, the address of a number that is 0 at first and
+ *   @p interruptions of the calling thread at the start.
  *   @traced_from{HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01}
  * - @llrid{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_02}: If @p try_send() returns another
  *   number than @p{EINTR}, or @p interruptions of the calling thread is another
@@ -326,7 +336,7 @@ static int try_send(mqd_t mqdes, __libc_message_t *message,
  *     HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_03, HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_04,
  *     HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_05, HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_06,
  *     HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_07, HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_08,
- *     HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_10}
+ *     HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_10, HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_11}
  * - @llrid{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_03}: If @p msg_prio is not less than
  *   @p{MQ_PRIO_MAX}, @p mq_timedsend() shall return the result of
  *   @p{__libc_result()} for @p{EINVAL} without calling @p{try_send()}.
@@ -347,7 +357,8 @@ static int try_send(mqd_t mqdes, __libc_message_t *message,
  *    @llrref{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_02},
  *    @llrref{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_04}
  * 3. Set @p{message.data} to @p{msg_ptr}, @p{message.buffer} to NULL,
- *    @p{message.length} to @p msg_len and @p{message.priority} to @p msg_prio.
+ *    @p{message.length} to @p{msg_len}, @p{message.priority} to @p{msg_prio},
+ *    @p{message.descriptor} to @p mqdes and @p{message.error} to @p{0}.
  *    @llrref{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01}
  * 4. Set @p place to @p{0U}. @llrref{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01}
  * 5. Set @p error to @p{EINVAL}. @llrref{LLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_03}
@@ -380,7 +391,9 @@ int mq_timedsend(mqd_t mqdes, const char *msg_ptr, size_t msg_len,
         .data = msg_ptr,
         .buffer = NULL,
         .length = msg_len,
-        .priority = msg_prio
+        .priority = msg_prio,
+        .descriptor = mqdes,
+        .error = 0
     };
     uint64_t place = 0U;
     int error = EINVAL;
@@ -456,6 +469,11 @@ int mq_timedsend(mqd_t mqdes, const char *msg_ptr, size_t msg_len,
  *   @p{errno}.
  *   @traced_from{SRQ_LIBC_MQ_012, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_MQ_SEND_MQ_SEND_01}
+ * - @hlrid{HLRQ_LIBC_MQ_SEND_MQ_SEND_08}: If another thread closes the
+ *   descriptor while the calling one waits, @p mq_send() shall return -1 and
+ *   store @p{EBADF} in @p{errno}, and the message does not come into the queue.
+ *   @traced_from{SRQ_LIBC_MQ_028, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_MQ_SEND_MQ_SEND_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_MQ_SEND_MQ_SEND_01}: @p mq_send() shall call
@@ -464,7 +482,7 @@ int mq_timedsend(mqd_t mqdes, const char *msg_ptr, size_t msg_len,
  *   @traced_from{HLRQ_LIBC_MQ_SEND_MQ_SEND_01, HLRQ_LIBC_MQ_SEND_MQ_SEND_02,
  *     HLRQ_LIBC_MQ_SEND_MQ_SEND_03, HLRQ_LIBC_MQ_SEND_MQ_SEND_04,
  *     HLRQ_LIBC_MQ_SEND_MQ_SEND_05, HLRQ_LIBC_MQ_SEND_MQ_SEND_06,
- *     HLRQ_LIBC_MQ_SEND_MQ_SEND_07}
+ *     HLRQ_LIBC_MQ_SEND_MQ_SEND_07, HLRQ_LIBC_MQ_SEND_MQ_SEND_08}
  *
  * @design
  * 1. Return @p{mq_timedsend(mqdes, msg_ptr, msg_len, msg_prio, NULL)}.

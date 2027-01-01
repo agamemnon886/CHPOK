@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: compute_until(), which was in
+ * waiting.c, and the error EBADF. The threads have larger stacks: a function
+ * that handles a signal has overwritten that of another thread.
  */
 
 // The threads of the test of message queues, and its helpers.
@@ -52,6 +56,12 @@
 
 // The number of the threads A to D.
 #define WORKERS 4
+/*
+	The stack of each of them: a function that handles a signal runs on it,
+	too, when the thread waits. With SANITIZE=1, both need more than the
+	8 KiB that a thread gets by itself.
+*/
+#define STACK_BYTES 16384
 // The longest text of a step in the log.
 #define NOTE_BYTES 32
 
@@ -134,6 +144,9 @@ static const char *name_of(int error)
         break;
     case EAGAIN:
         name = ":EAGAIN";
+        break;
+    case EBADF:
+        name = ":EBADF";
         break;
     case EINTR:
         name = ":EINTR";
@@ -255,6 +268,7 @@ void create_workers(void)
     (void) pthread_attr_init(&attr);
     (void) pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
     (void) pthread_attr_setschedparam(&attr, &param);
+    (void) pthread_attr_setstacksize(&attr, STACK_BYTES);
     for (int32_t i = 0; i < WORKERS; i++) {
         if (pthread_create(&workers[i].id, &attr, work, &workers[i]) == 0) {
             created++;
@@ -322,6 +336,13 @@ struct timespec in(int64_t delay)
     };
 
     return limit;
+}
+
+void compute_until(int64_t moment)
+{
+    while (now() < moment) {
+        // The others can't run.
+    }
 }
 
 sigset_t set_of(int signo)

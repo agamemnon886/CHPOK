@@ -296,4 +296,26 @@
         function.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_012</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_MESSAGE_PASSING</literal> as
+      <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides the message queues, with all their
+        functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
 </chapter>

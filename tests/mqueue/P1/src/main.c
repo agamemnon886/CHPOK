@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: test_close().
  */
 
 /*
@@ -58,6 +60,7 @@ int main(void)
     test_waiting();
     test_signals();
     test_notify();
+    test_close();
     test_descriptors();
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     return 0;

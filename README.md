@@ -454,6 +454,8 @@ these can be. Every other name gets `EACCES`, and attributes that ask for more
 `MaxMessageSize` and 24 bytes for each of `MaxNbMessage` messages.
 `mq_notify()` tells the partition with a signal when a message comes to an empty
 queue, or lets a thread call a function; this thread counts in `<Threads>`.
+`mq_unlink()` removes a message queue, and after the last `mq_close()`,
+`mq_open()` can create it again.
 
 A thread can also have values of its own, each for a key that all threads know
 (`pthread_key_create()`, `pthread_setspecific()`, `pthread_getspecific()`).
@@ -675,7 +677,7 @@ headers of the profile:
 | `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `MQ_PRIO_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
-| `<mqueue.h>` | the message queues of a POSIX partition: `mq_open()`, `mq_send()`, `mq_timedsend()`, `mq_receive()`, `mq_timedreceive()`, `mq_getattr()`, `mq_setattr()` and `mq_notify()` |
+| `<mqueue.h>` | the message queues of a POSIX partition: `mq_open()`, `mq_send()`, `mq_timedsend()`, `mq_receive()`, `mq_timedreceive()`, `mq_getattr()`, `mq_setattr()`, `mq_notify()`, `mq_close()` and `mq_unlink()` |
 | `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`); their condition variables (`pthread_cond_init()`, `pthread_cond_wait()`, `pthread_cond_timedwait()`, `pthread_cond_signal()`, `pthread_cond_broadcast()`, `pthread_cond_destroy()`) with attributes (`pthread_condattr_...()`); and the values that each thread has for itself (`pthread_key_create()`, `pthread_setspecific()`, `pthread_getspecific()`) |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<signal.h>` | the signals of a POSIX partition: `sigqueue()`, `sigaction()` for functions that handle them, the functions that wait for one (`sigsuspend()`, `sigwait()`, `sigwaitinfo()`, `sigtimedwait()`), `pthread_sigmask()`, `sigpending()`, and sets of signals (`sigemptyset()`, `sigaddset()`, ...) |
@@ -765,8 +767,12 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   `mq_notify()`. Here, each message queue has one for all its calls, which can't
   get another stack later (`EAGAIN`). Until a thread has got the signal of a
   queue, or the call has begun, `mq_notify()` gives `EBUSY` for this queue: so
-  each registration leads to one signal or call. A message queue stays until the
-  partition restarts: the profile has neither `mq_close()` nor `mq_unlink()`.
+  each registration leads to one signal or call. `mq_close()` ends the waits of
+  the threads that wait with the descriptor (`EBADF`), which the standard leaves
+  open.
+- There is memory for one message queue of each name in the configuration
+  (`<Message_Queues>`). `mq_unlink()` removes it, but as long as it is still
+  open, `mq_open()` can't create a new one with this name (`ENOSPC`).
 - A signal can only be sent to the own partition: for every other process,
   `sigqueue()` gives `ESRCH`. Of several threads that wait for a signal, the one
   with the highest priority gets it. The values of the signals are also kept if
@@ -812,9 +818,10 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   those of the user count (`S_IRUSR`, `S_IWUSR`).
 - A partition can have 32 descriptors (`OPEN_MAX`), of which 0, 1 and 2 are the
   standard streams; the others are for shared memory objects, sockets and
-  message queues, so `MQ_OPEN_MAX` isn't defined. The FACE profile Security has
-  no function that closes a descriptor, ends a mapping or removes an object, and
-  the library doesn't have them yet.
+  message queues, so `MQ_OPEN_MAX` isn't defined. `mq_close()` closes that of a
+  message queue, and `posix_devctl()` that of a socket. The FACE profile
+  Security has no function that closes that of a shared memory object, ends a
+  mapping or removes such an object, and the library doesn't have them yet.
 - The addresses for sockets are those of IPv4 (`AF_INET`): the FACE Technical
   Standard leaves the choice between IPv4 and IPv6 to the operating system.
 - `getaddrinfo()` knows the hosts of the configuration, and sends nothing to
@@ -826,9 +833,9 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
   priority ceiling, `_POSIX_THREAD_ATTR_STACKADDR` and
   `_POSIX_THREAD_ATTR_STACKSIZE`, the stacks of threads, `_POSIX_SEMAPHORES`,
-  `_POSIX_REALTIME_SIGNALS`, `_POSIX_TIMERS` and `_POSIX_CLOCK_SELECTION`, but
-  no other one for threads (`_POSIX_THREADS`, `_POSIX_TIMEOUTS`, ...), and
-  neither `_POSIX_SHARED_MEMORY_OBJECTS` nor `_POSIX_MESSAGE_PASSING`, since the
+  `_POSIX_REALTIME_SIGNALS`, `_POSIX_TIMERS`, `_POSIX_CLOCK_SELECTION` and
+  `_POSIX_MESSAGE_PASSING`, but no other one for threads (`_POSIX_THREADS`,
+  `_POSIX_TIMEOUTS`, ...), and not `_POSIX_SHARED_MEMORY_OBJECTS`, since the
   profile doesn't have all functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is

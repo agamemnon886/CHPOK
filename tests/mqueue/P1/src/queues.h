@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: what the checks of mq_close()
+ * and mq_unlink() need.
  */
 
 /*
@@ -65,14 +68,28 @@
 #define DEEP 4
 #define READ 5
 #define WRITE 6
-#define QUEUES 7
+// Two descriptors for the checks of mq_close().
+#define ONE 7
+#define OTHER 8
+#define QUEUES 9
 // How many messages /commands can hold, and how long they are.
 #define COMMANDS_COUNT 3
 #define COMMANDS_SIZE 16U
+// How many messages /temporary can hold.
+#define TEMPORARY_COUNT 2
 // No attributes for mq_open(), whose variable argument is such a pointer.
 #define NO_ATTRIBUTES ((struct mq_attr *) NULL)
 // The permissions: to receive and to send.
 #define MODE (S_IRUSR | S_IWUSR)
+
+/*
+	How many moments the checks of what happens at the same time try, and
+	how far they are apart, in nanoseconds: see
+	tests/signals/P1/src/service.c. Together, they are longer than what a
+	thread needs for one function.
+*/
+#define MOMENTS 256
+#define MOMENT 853
 
 // A signal whose action has no flag: what it interrupts fails. And one with the
 // flag SA_RESTART: what it interrupts goes on.
@@ -155,6 +172,9 @@ void settle(void);
 int64_t now(void);
 struct timespec in(int64_t delay);
 
+// Runs until a time has passed, without waiting.
+void compute_until(int64_t moment);
+
 // Returns a set with one signal.
 sigset_t set_of(int signo);
 
@@ -188,6 +208,9 @@ void test_signals(void);
 
 // The checks of mq_notify().
 void test_notify(void);
+
+// The checks of mq_close() and mq_unlink().
+void test_close(void);
 
 // The checks of the number of descriptors: none is left then.
 void test_descriptors(void);

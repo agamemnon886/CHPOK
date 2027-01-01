@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: MOMENTS and MOMENT are in
+ * queues.h.
  */
 
 // The checks of mq_notify().
@@ -63,13 +66,6 @@
 #define WRONG_SIGNAL 64
 #define STACK_BYTES 8192
 #define STACK_ALIGNMENT 16
-/*
-	How many moments test_both() tries, and how far they are apart, in
-	nanoseconds: see interrupted.c. Together, they are longer than what A
-	needs.
-*/
-#define MOMENTS 256
-#define MOMENT 853
 
 // What the functions have seen.
 static volatile int32_t calls;

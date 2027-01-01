@@ -33,9 +33,10 @@
   <title>Message queues: <literal>&lt;mqueue.h&gt;</literal></title>
   <para>The requirements of this chapter follow XBD
     <literal>&lt;mqueue.h&gt;</literal>, and XSH
-    <literal>mq_getattr()</literal>, <literal>mq_notify()</literal>,
-    <literal>mq_open()</literal>, <literal>mq_receive()</literal>,
-    <literal>mq_send()</literal> and <literal>mq_setattr()</literal>.</para>
+    <literal>mq_close()</literal>, <literal>mq_getattr()</literal>,
+    <literal>mq_notify()</literal>, <literal>mq_open()</literal>,
+    <literal>mq_receive()</literal>, <literal>mq_send()</literal>,
+    <literal>mq_setattr()</literal> and <literal>mq_unlink()</literal>.</para>
   <para>They apply to a POSIX partition, as those of the chapter
     <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
     functions can't be linked.</para>
@@ -53,10 +54,10 @@
       <literal>&lt;signal.h&gt;</literal>.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications use message queues with these names. Of the standard,
-        <literal>mq_close()</literal> and <literal>mq_unlink()</literal> are
-        missing: the profile Safety Base of the FACE Technical Standard has no
-        function that closes or removes a message queue.</para>
+      <para>Applications use message queues with these names. The profile Safety
+        Base of the FACE Technical Standard has neither
+        <literal>mq_close()</literal> nor <literal>mq_unlink()</literal>, but
+        they belong to the option for message queues of the standard.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -80,7 +81,8 @@
     <formalpara>
       <title>Rationale</title>
       <para>Parts of an application that know only a name can use the same
-        message queue. It exists until the partition restarts.</para>
+        message queue. It exists until <literal>mq_unlink()</literal> removes it
+        or the partition restarts.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -754,6 +756,126 @@
         HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_03
         HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05
         HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_026</phrase></title>
+    <para><literal>mq_close()</literal> shall close its argument
+      <literal>mqdes</literal>, a descriptor of a message queue.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition has only a fixed number of descriptors, so an
+        application closes those that it doesn't need any more. The message
+        queue keeps its messages.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_MQ_CLOSE_01
+        HLRQ_LIBC_MQ_OPEN_MQ_CLOSE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_027</phrase></title>
+    <para>A registration of the partition at a message queue shall end when the
+      descriptor with which <literal>mq_notify()</literal> has made it is
+      closed.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The part of an application that has closed the descriptor doesn't
+        expect to be told any more, and another one can register the partition.
+        This doesn't take back a signal or a call that is on its way.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_06
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_08
+        HLRQ_LIBC_MQ_OPEN_MQ_CLOSE_03
+        HLRQ_LIBC_MQ_OPEN_MQ_CLOSE_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_028" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_028</phrase></title>
+    <para><literal>mq_close()</literal> shall end the waits of the threads that
+      wait at the message queue with this descriptor.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves open what happens to them. Without this, a
+        thread could wait for ever at a queue that nobody can use any more. The
+        functions that send or receive fail with <literal>EBADF</literal> then,
+        as those of a socket that is closed.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_END_WAITS_01
+        HLRQ_LIBC_MQ_OPEN_END_WAITS_02
+        HLRQ_LIBC_MQ_OPEN_MQ_CLOSE_05
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_06
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_11
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_07
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_05
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_11
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_08
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_029" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_029</phrase></title>
+    <para><literal>mq_unlink()</literal> shall remove the message queue with the
+      name of its argument <literal>name</literal>, a string.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can begin again with a new message queue of the same
+        name, also with other attributes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_MQ_UNLINK_01
+        HLRQ_LIBC_MQ_OPEN_MQ_UNLINK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_030" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_030</phrase></title>
+    <para>As long as a message queue that <literal>mq_unlink()</literal> has
+      removed is open, it shall stay as it is for those who use it, and no new
+      one with its name can be created.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The build reserves the memory for one message queue of each name.
+        The error <literal>ENOSPC</literal> of <literal>mq_open()</literal> says
+        that it is still used.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_04
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_08
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_12
+        HLRQ_LIBC_MQ_OPEN_MQ_CLOSE_06
+        HLRQ_LIBC_MQ_OPEN_MQ_UNLINK_02</para>
     </formalpara>
   </section>
 </chapter>

@@ -31,7 +31,8 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: __libc_host_t, and the hosts of
  * the project. The values that each thread has for itself. The message queues,
- * and the threads that call a function for them or for a timer.
+ * and the threads that call a function for them or for a timer. What mq_close()
+ * and mq_unlink() need.
  */
 
 /*
@@ -80,9 +81,12 @@ typedef void *(*__libc_start_fn_t)(void *arg);
 typedef struct {
     const char *data; /**< The message that it sends. */
     char *buffer; /**< Where the message that it receives is stored. */
-    /** The length of the message. Before one is received, that of the buffer. */
+    /** The length of the message. Before one is received: of the buffer. */
     size_t length;
     unsigned int priority; /**< The priority of the message. */
+    int descriptor; /**< The descriptor of the message queue. */
+    /** 0, or EBADF if mq_close() has closed it while the thread waited. */
+    int error;
 } __libc_message_t;
 
 /**
@@ -225,7 +229,10 @@ typedef struct {
     uint32_t count_limit; /**< For how many messages it has memory. */
     char *data; /**< The memory for the messages. */
     __libc_queue_place_t *places; /**< A place for each message. */
-    bool is_created; /**< Whether mq_open() has created it. */
+    /** Whether it exists: mq_open() has created it, and mq_unlink() hasn't
+     * removed it. */
+    bool is_created;
+    uint32_t descriptors; /**< How many descriptors it has. */
     mode_t mode; /**< Its permissions. */
     size_t max_size; /**< The longest message that it takes (mq_msgsize). */
     uint32_t max_count; /**< How many messages it can hold (mq_maxmsg). */
@@ -236,6 +243,9 @@ typedef struct {
     /** Whether the partition is told when a message comes to the empty
      * queue. */
     __libc_queue_notice_e notice;
+    /** The descriptor with which it was registered last, or -1 if this has been
+     * closed. */
+    int notice_descriptor;
     int notify; /**< How it is told: SIGEV_SIGNAL, ... */
     siginfo_t info; /**< The signal for SIGEV_SIGNAL. */
     __libc_notifier_t notifier; /**< It calls the function for SIGEV_THREAD. */

@@ -6,7 +6,10 @@
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
-    <Memory Bytes="560K" />
+    <!-- Stacks: 8 KiB on which the partition starts, and for each of main(), the
+         thread of the timers, the error handler and the threads of two message
+         queues, and 16 KiB for each of the 4 threads of the test. -->
+    <Memory Bytes="560K" Stacks="112K" />
     <!-- 4 threads of the test, and those of two message queues, which call a
          function. None is left for a third one. -->
     <Threads Count="6" />
@@ -29,6 +32,7 @@
         <Message_Queue Name="/deep" MaxMessageSize="2" MaxNbMessage="512" />
         <Message_Queue Name="/read" MaxMessageSize="8" MaxNbMessage="2" />
         <Message_Queue Name="/write" MaxMessageSize="8" MaxNbMessage="2" />
+        <Message_Queue Name="/temporary" MaxMessageSize="8" MaxNbMessage="2" />
     </Message_Queues>
 
     <!-- No error is expected. -->
