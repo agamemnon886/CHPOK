@@ -1,0 +1,41 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of select(), partition P1: waits for its sockets.
+-->
+<Partition>
+    <Definition Identifier="1" Name="P1" Environment="POSIX" />
+    <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), 8 KiB
+         for the error handler, and 16 KiB for each of the 2 threads. -->
+    <Memory Bytes="400K" MainStack="16K" Stacks="64K" />
+    <Threads Count="2" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <!-- For descriptors that aren't those of a socket. -->
+    <Message_Queues>
+        <Message_Queue Name="/queue" MaxMessageSize="8" MaxNbMessage="1" />
+    </Message_Queues>
+    <Memory_Blocks>
+        <Memory_Block NameRef="Shared" UserAccess="READ_WRITE" />
+    </Memory_Blocks>
+
+    <Sockets>
+        <Receive Port="5000" MaxMessageSize="16" MaxNbMessage="4" />
+        <Receive Port="5001" MaxMessageSize="16" MaxNbMessage="2" />
+        <Receive Port="5002" MaxMessageSize="16" MaxNbMessage="1" />
+        <Receive Port="7000" MaxMessageSize="16" MaxNbMessage="1" />
+        <Join HostNameRef="all" />
+        <Send HostNameRef="two" Port="6000" />
+        <Send HostNameRef="two" Port="6001" />
+        <Send HostNameRef="all" Port="7000" />
+    </Sockets>
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

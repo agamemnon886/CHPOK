@@ -124,8 +124,8 @@
  * jet_msection_wait_until() for those with a time limit.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: a wait until a calendar time
- * follows the clock if a partition sets it. jet_socket_wait(): a wait for a
- * message of the sockets. jet_socket_wait_room(): a wait for room in a port.
+ * follows the clock if a partition sets it. jet_socket_wait(): a wait for
+ * messages of the sockets, and for room in their ports.
  */
 
 /**
@@ -4369,13 +4369,12 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section)
  *   one.}
  * @row{is_calendar_time, pok_bool_t, [in] Whether this is a calendar time, not
  *   a system time.}
- * @row{socket_wait, const jet_socket_wait_t *, [in] The message or the room in
- *   a port of the sockets that ends the wait, too, or NULL.}
+ * @row{socket_wait, const jet_socket_wait_t *, [in] The messages and the room
+ *   in ports of the sockets that end the wait, too, or NULL.}
  * @endtable
  *
- * @return The wait result (EOK when notified or when a message is there,
- *         ETIMEDOUT,
- *         ECANCELED if the thread is being stopped); EFAULT
+ * @return The wait result (EOK when notified or when a message or room is
+ *         there, ETIMEDOUT, ECANCELED if the thread is being stopped); EFAULT
  *         for a bad address; EINVAL if the thread isn't the owner of
  *         the section only; EDEADLK if the thread may not wait.
  *
@@ -4465,15 +4464,15 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section)
  *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_10,
  *     LLRQ_THREAD_WAIT_IN_MSECTION_11}
  * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_12}: If the section is valid, the
- *   process may wait, and the message or the room that @p socket_wait is for is
+ *   process may wait, and a message or room that @p socket_wait is for is
  *   there, @p wait_in_msection() shall return @p{EOK} without releasing the
  *   section.
- *   @traced_from{SRQ_JET_IPC_030, SRQ_JET_IPC_031}
+ *   @traced_from{SRQ_JET_IPC_030, SRQ_JET_IPC_031, SRQ_JET_IPC_033}
  *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_13}
- * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_13}: If the message or the room that
+ * - @hlrid{HLRQ_THREAD_WAIT_IN_MSECTION_13}: If a message or room that
  *   @p socket_wait is for comes during the wait, @p wait_in_msection() shall
  *   return @p{EOK}.
- *   @traced_from{SRQ_JET_IPC_030, SRQ_JET_IPC_031}
+ *   @traced_from{SRQ_JET_IPC_030, SRQ_JET_IPC_031, SRQ_JET_IPC_033}
  *   @traces_to{LLRQ_THREAD_WAIT_IN_MSECTION_05,
  *     LLRQ_THREAD_WAIT_IN_MSECTION_14}
  *
@@ -4532,7 +4531,7 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section)
  * - @llrid{LLRQ_THREAD_WAIT_IN_MSECTION_14}: If the thread waits and
  *   @p socket_wait is not NULL, @p wait_in_msection() shall set @p socket_ports
  *   of the thread to @p ports of @p socket_wait and its @p is_room_wanted to
- *   whether @p full of @p socket_wait is not NULL, before it calls
+ *   whether @p nrooms of @p socket_wait is not 0, before it calls
  *   @p thread_wait() or @p{thread_wait_timed()}.
  *   @traced_from{HLRQ_THREAD_WAIT_IN_MSECTION_01,
  *     HLRQ_THREAD_WAIT_IN_MSECTION_13}
@@ -4623,7 +4622,7 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section)
  *        @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_14}
  *        1. Set @p{thread_current->socket_ports} to @p{socket_wait->ports}.
  *        2. Set @p{thread_current->is_room_wanted} to whether
- *           @p{socket_wait->full} is not NULL.
+ *           @p{socket_wait->nrooms} is not equal to @p{0U}.
  *     3. Set @p{msection_entering->owner} to @p{JET_THREAD_ID_NONE}.
  *        @llrref{LLRQ_THREAD_WAIT_IN_MSECTION_05}
  *     4. If @p{pok_time_is_infinity(system_limit)} is true:
@@ -4728,7 +4727,7 @@ static int32_t wait_in_msection(msection_t* JET_USER section, pok_time_t until,
         if(socket_wait != NULL)
         {
             thread_current->socket_ports = socket_wait->ports;
-            thread_current->is_room_wanted = (socket_wait->full != NULL);
+            thread_current->is_room_wanted = (socket_wait->nrooms != 0U);
         }
         // Release section...
         msection_entering->owner = JET_THREAD_ID_NONE;
@@ -5118,27 +5117,38 @@ int32_t jet_msection_wait_until(msection_t* JET_USER section, clockid_t clk_id,
  *
  * @description
  * Makes the current thread, owner of an msection, release it and wait until a
- * message is in one of its ports, it is notified, or the system time reaches a
- * limit; it then enters the msection again (a syscall). If a message is there
- * already, it does not wait. Since the same call looks for a message and begins
- * the wait, none can come unnoticed in between. A message wakes all threads
- * that wait for it, and only one of them gets it: the others find nothing and
- * wait again.
+ * message is in one of its ports, a message that it wants to send would no
+ * longer fail with ENOBUFS, it is notified, or the system time reaches a limit;
+ * it then enters the msection again (a syscall). If one of these is so already,
+ * it does not wait. Since the same call looks for it and begins the wait,
+ * nothing can come unnoticed in between.
+ *
+ * A message wakes all threads that wait for it, and only one of them gets it.
+ * In the same way, somebody else may take the room first. So each thread tries
+ * again what it wants to do, and waits again if this fails. If a message goes
+ * to a port that is closed or not allowed, or to a multicast group, nobody
+ * waits for room: jet_socket_send() gives the result.
  *
  * @params
  * @table
  * @row{section, msection_t * JET_USER, [in,out] Partition address of the
  *   msection.}
- * @row{ports, uint32_t, [in] The open ports: a bit for the id of each one, as
- *   jet_socket_open() has given it.}
+ * @row{ports, uint32_t, [in] The open ports for whose messages it waits: a bit
+ *   for the id of each one, as jet_socket_open() has given it.}
+ * @row{rooms, const jet_socket_room_t * JET_USER, [in] Partition address of the
+ *   messages for whose room it waits: where each one goes, and its length. Not
+ *   read if there are none.}
+ * @row{nrooms, uint32_t, [in] How many these are, at most
+ *   JET_SOCKET_ROOMS_MAX.}
  * @row{limit, const pok_time_t * JET_USER, [in] Partition address of the system
  *   time at which the wait ends, or of an infinite one.}
  * @endtable
  *
- * @return The result of wait_in_msection() (EOK if a message is there, or when
- *         notified; ETIMEDOUT; ECANCELED; EFAULT; EINVAL; EDEADLK); EFAULT if
- *         limit is not a partition address; EBADF if ports is 0 or has a port
- *         that is not open.
+ * @return The result of wait_in_msection() (EOK if a message is there, if there
+ *         may be room, or when notified; ETIMEDOUT; ECANCELED; EFAULT; EINVAL;
+ *         EDEADLK); EINVAL if there are too many rooms; EFAULT if rooms or
+ *         limit is not a partition address; EBADF if ports has a port that is
+ *         not open.
  *
  * @globals
  * None.
@@ -5146,65 +5156,92 @@ int32_t jet_msection_wait_until(msection_t* JET_USER section, clockid_t clk_id,
  * @locals
  * @table
  * @row{kernel_time, const pok_time_t *, Kernel address of the time}
- * @row{wait, const jet_socket_wait_t, What the process waits for}
+ * @row{wait, jet_socket_wait_t, What the process waits for}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_01}: If a message is in one of the
  *   ports, @p jet_socket_wait() shall return @p{EOK} without releasing the
  *   section.
- *   @traced_from{SRQ_JET_IPC_030}
+ *   @traced_from{SRQ_JET_IPC_030, SRQ_JET_IPC_033}
  *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_03}
  * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_02}: If no message is in any of the
- *   ports, @p jet_socket_wait() shall make the process release the section and
- *   wait, and return @p{EOK} when a message comes to one of them or another
- *   process wakes it, with the section entered again.
- *   @traced_from{SRQ_JET_IPC_030}
+ *   ports and all messages at @p rooms would be refused because of room,
+ *   @p jet_socket_wait() shall make the process release the section and wait,
+ *   and return @p{EOK} when a message comes to one of the ports, there may be
+ *   room for one of the messages, its port is closed, or another process wakes
+ *   it, with the section entered again.
+ *   @traced_from{SRQ_JET_IPC_030, SRQ_JET_IPC_031, SRQ_JET_IPC_033}
  *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_03}
  * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_03}: If the system time reaches the time
- *   at @p limit before a message comes, @p jet_socket_wait() shall return
- *   @p{ETIMEDOUT}.
- *   @traced_from{SRQ_JET_IPC_030}
+ *   at @p limit before that, @p jet_socket_wait() shall return @p{ETIMEDOUT}.
+ *   @traced_from{SRQ_JET_IPC_030, SRQ_JET_IPC_031, SRQ_JET_IPC_033}
  *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_03}
  * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_04}: If the partition may not read the
- *   time at @p limit, @p jet_socket_wait() shall return @p{EFAULT} without
- *   waiting.
+ *   time at @p limit or the messages at @p{rooms}, @p jet_socket_wait() shall
+ *   return @p{EFAULT} without waiting.
  *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
  *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_01}
- * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_05}: If @p ports is 0, or has a bit that
- *   is not that of an open port of the partition, @p jet_socket_wait() shall
- *   return @p{EBADF} without waiting.
+ * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_05}: If @p ports has a bit that is not
+ *   that of an open port of the partition, @p jet_socket_wait() shall return
+ *   @p{EBADF} without waiting.
  *   @traced_from{SRQ_JET_IPC_030}
  *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_02}
+ * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_06}: If one of the messages at @p rooms
+ *   would not be refused because of room, @p jet_socket_wait() shall return
+ *   @p{EOK} without releasing the section.
+ *   @traced_from{SRQ_JET_IPC_031, SRQ_JET_IPC_033}
+ *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_03}
+ * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_07}: If @p nrooms is greater than 32,
+ *   @p jet_socket_wait() shall return @p{EINVAL} without waiting.
+ *   @traced_from{SRQ_JET_IPC_031}
+ *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_04}
  *
  * @llr
- * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_01}: If @p jet_user_to_kernel_typed_ro()
- *   returns NULL for @p{limit}, @p jet_socket_wait() shall return @p{EFAULT}.
+ * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_01}: If @p nrooms is not greater than
+ *   @p{JET_SOCKET_ROOMS_MAX}, and @p jet_user_to_kernel_typed_ro() returns NULL
+ *   for @p{limit}, or @p nrooms is not 0 and @p jet_user_to_kernel_ro() returns
+ *   NULL for so many elements at @p{rooms}, @p jet_socket_wait() shall return
+ *   @p{EFAULT}.
  *   @traced_from{HLRQ_THREAD_JET_SOCKET_WAIT_04}
- * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_02}: If @p limit is readable, and
- *   @p ports is 0 or @p jet_socket_are_open() returns false for it,
- *   @p jet_socket_wait() shall return @p{EBADF} without calling
- *   @p{wait_in_msection()}.
+ * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_02}: If these checks pass, and
+ *   @p jet_socket_are_open() returns false for @p{ports}, @p jet_socket_wait()
+ *   shall return @p{EBADF} without calling @p{wait_in_msection()}.
  *   @traced_from{HLRQ_THREAD_JET_SOCKET_WAIT_05}
- * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_03}: If @p limit is readable, @p ports
- *   is not 0 and @p jet_socket_are_open() returns true for it,
- *   @p jet_socket_wait() shall call @p wait_in_msection() once with
- *   @p{section}, the value at @p{limit}, @p{FALSE} and a @p{jet_socket_wait_t}
- *   with @p ports and no port in @p{full}, and return its result.
+ * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_03}: If these checks pass, and
+ *   @p jet_socket_are_open() returns true for @p{ports}, @p jet_socket_wait()
+ *   shall call @p wait_in_msection() once with @p{section}, the value at
+ *   @p{limit}, @p{FALSE} and a @p{jet_socket_wait_t} with @p{ports}, the kernel
+ *   address of @p rooms (NULL if @p nrooms is 0) and @p{nrooms}, and return its
+ *   result.
  *   @traced_from{HLRQ_THREAD_JET_SOCKET_WAIT_01,
- *     HLRQ_THREAD_JET_SOCKET_WAIT_02, HLRQ_THREAD_JET_SOCKET_WAIT_03}
+ *     HLRQ_THREAD_JET_SOCKET_WAIT_02, HLRQ_THREAD_JET_SOCKET_WAIT_03,
+ *     HLRQ_THREAD_JET_SOCKET_WAIT_06}
+ * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_04}: If @p nrooms is greater than
+ *   @p{JET_SOCKET_ROOMS_MAX}, @p jet_socket_wait() shall return @p{EINVAL}
+ *   without reading what is at @p{rooms}.
+ *   @traced_from{HLRQ_THREAD_JET_SOCKET_WAIT_07}
  *
  * @design
  * 1. Set @p kernel_time to @p{jet_user_to_kernel_typed_ro(limit)}.
  *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_01}
- * 2. If @p kernel_time is NULL: @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_01}
+ * 2. Set @p wait to @p{{ .ports = ports, .rooms = NULL, .nrooms = nrooms }}.
+ *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_03}
+ * 3. If @p nrooms is greater than @p{JET_SOCKET_ROOMS_MAX}:
+ *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_04}
+ *    1. Return @p{EINVAL}.
+ * 4. If @p nrooms is not equal to @p{0U}:
+ *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_01},
+ *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_03}
+ *    1. Set @p{wait.rooms} to
+ *       @p{jet_user_to_kernel_ro(rooms, nrooms * sizeof(*rooms))}.
+ * 5. If @p kernel_time is NULL, or @p nrooms is not equal to @p{0U} and
+ *    @p{wait.rooms} is NULL: @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_01}
  *    1. Return @p{EFAULT}.
- * 3. If @p ports is equal to @p{0U} or @p{jet_socket_are_open(ports)} is false:
+ * 6. If @p{jet_socket_are_open(ports)} is false:
  *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_02}
  *    1. Return @p{EBADF}.
- * 4. Set @p wait to @p{{ .ports = ports, .full = NULL, .size = 0U }}.
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_03}
- * 5. Call @p wait_in_msection() with the arguments @p section,
+ * 7. Call @p wait_in_msection() with the arguments @p section,
  *    @p{*kernel_time}, @p{FALSE} and the address of @p{wait}, and return its
  *    result. @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_03}
  *
@@ -5214,158 +5251,25 @@ int32_t jet_msection_wait_until(msection_t* JET_USER section, clockid_t clk_id,
  * - wait_in_msection()
  */
 int32_t jet_socket_wait(msection_t* JET_USER section, uint32_t ports,
+    const jet_socket_room_t* JET_USER rooms, uint32_t nrooms,
     const pok_time_t* JET_USER limit)
 {
     const pok_time_t* JET_KUSER kernel_time =
         jet_user_to_kernel_typed_ro(limit);
+    jet_socket_wait_t wait = { .ports = ports, .rooms = NULL,
+        .nrooms = nrooms };
 
-    if(kernel_time == NULL) {
+    if(nrooms > JET_SOCKET_ROOMS_MAX) {
+        return EINVAL;
+    }
+    if(nrooms != 0U) {
+        wait.rooms = jet_user_to_kernel_ro(rooms, nrooms * sizeof(*rooms));
+    }
+    if((kernel_time == NULL) || ((nrooms != 0U) && (wait.rooms == NULL))) {
         return EFAULT;
     }
-    if((ports == 0U) || !jet_socket_are_open(ports)) {
+    if(!jet_socket_are_open(ports)) {
         return EBADF;
-    }
-
-    const jet_socket_wait_t wait = { .ports = ports, .full = NULL, .size = 0U };
-
-    return wait_in_msection(section, *kernel_time, FALSE, &wait);
-}
-
-/**
- * @funcname jet_socket_wait_room
- *
- * @description
- * Makes the current thread, owner of an msection, release it and wait until a
- * message that it wants to send would no longer fail with ENOBUFS, it is
- * notified, or the system time reaches a limit; it then enters the msection
- * again (a syscall). Somebody else may take the room first: the thread sends
- * the message and, if this fails again, waits again. If the port is closed or
- * not allowed, or is a multicast group, it does not wait: jet_socket_send()
- * gives the result.
- *
- * @params
- * @table
- * @row{section, msection_t * JET_USER, [in,out] Partition address of the
- *   msection.}
- * @row{route, const jet_socket_route_t * JET_USER, [in] Partition address of
- *   where the message goes.}
- * @row{size, size_t, [in] How many bytes it has.}
- * @row{limit, const pok_time_t * JET_USER, [in] Partition address of the system
- *   time at which the wait ends, or of an infinite one.}
- * @endtable
- *
- * @return The result of wait_in_msection() (EOK if there may be room, or when
- *         notified; ETIMEDOUT; ECANCELED; EFAULT; EINVAL; EDEADLK); EOK if the
- *         message would not fail because of room; EFAULT if route or limit is
- *         not a partition address.
- *
- * @globals
- * None.
- *
- * @locals
- * @table
- * @row{k_route, const jet_socket_route_t *, Kernel address of the route}
- * @row{kernel_time, const pok_time_t *, Kernel address of the time}
- * @row{to, const jet_socket_route_t, A copy of the route}
- * @row{wait, jet_socket_wait_t, What the process waits for}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01}: If the message can go into the
- *   port, or would not be refused because of room, @p jet_socket_wait_room()
- *   shall return @p{EOK} without releasing the section.
- *   @traced_from{SRQ_JET_IPC_031}
- *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02,
- *     LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}
- * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02}: If the port is open and has no
- *   room for the message, @p jet_socket_wait_room() shall make the process
- *   release the section and wait, and return @p{EOK} when there may be room,
- *   the port is closed or another process wakes it, with the section entered
- *   again.
- *   @traced_from{SRQ_JET_IPC_031}
- *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}
- * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}: If the system time reaches the
- *   time at @p limit before that, @p jet_socket_wait_room() shall return
- *   @p{ETIMEDOUT}.
- *   @traced_from{SRQ_JET_IPC_031}
- *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}
- * - @hlrid{HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_04}: If the partition may not read
- *   what is at @p route or @p{limit}, @p jet_socket_wait_room() shall return
- *   @p{EFAULT} without waiting.
- *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
- *   @traces_to{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01}
- *
- * @llr
- * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01}: If
- *   @p jet_user_to_kernel_typed_ro() returns NULL for @p route or for
- *   @p{limit}, @p jet_socket_wait_room() shall return @p{EFAULT}.
- *   @traced_from{HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_04}
- * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02}: If @p size is greater than
- *   @p{UINT16_MAX}, or @p jet_socket_find_receiver() returns NULL for a copy of
- *   the route, @p jet_socket_wait_room() shall return @p{EOK} without calling
- *   @p{wait_in_msection()}.
- *   @traced_from{HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01}
- * - @llrid{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}: If @p size is not greater than
- *   @p{UINT16_MAX} and @p jet_socket_find_receiver() returns a port for a copy
- *   of the route, @p jet_socket_wait_room() shall call @p wait_in_msection()
- *   once with @p{section}, the value at @p{limit}, @p{FALSE} and a
- *   @p{jet_socket_wait_t} with no @p{ports}, this port in @p full and @p{size},
- *   and return its result.
- *   @traced_from{HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01,
- *     HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02, HLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}
- *
- * @design
- * 1. Set @p k_route to @p{jet_user_to_kernel_typed_ro(route)}.
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01}
- * 2. Set @p kernel_time to @p{jet_user_to_kernel_typed_ro(limit)}.
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01}
- * 3. Set @p wait to @p{{ .ports = 0U, .full = NULL, .size = 0U }}.
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02},
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}
- * 4. If @p k_route is NULL or @p kernel_time is NULL:
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_01}
- *    1. Return @p{EFAULT}.
- * 5. If @p size is less than or equal to @p{(size_t) UINT16_MAX}:
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02},
- *    @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}
- *    1. Set @p to to @p{*k_route}.
- *    2. Set @p{wait.full} to @p{jet_socket_find_receiver(&to)}.
- *    3. Set @p{wait.size} to @p{(uint32_t) size}.
- * 6. If @p{wait.full} is NULL: @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_02}
- *    1. Return @p{EOK}.
- * 7. Call @p wait_in_msection() with the arguments @p section,
- *    @p{*kernel_time}, @p{FALSE} and the address of @p{wait}, and return its
- *    result. @llrref{LLRQ_THREAD_JET_SOCKET_WAIT_ROOM_03}
- *
- * @calls
- * - jet_user_to_kernel_ro()
- * - jet_socket_find_receiver()
- * - wait_in_msection()
- */
-int32_t jet_socket_wait_room(msection_t* JET_USER section,
-    const jet_socket_route_t* JET_USER route, size_t size,
-    const pok_time_t* JET_USER limit)
-{
-    const jet_socket_route_t* JET_KUSER k_route =
-        jet_user_to_kernel_typed_ro(route);
-    const pok_time_t* JET_KUSER kernel_time =
-        jet_user_to_kernel_typed_ro(limit);
-    jet_socket_wait_t wait = { .ports = 0U, .full = NULL, .size = 0U };
-
-    if((k_route == NULL) || (kernel_time == NULL)) {
-        return EFAULT;
-    }
-    if(size <= (size_t) UINT16_MAX)
-    {
-        // The partition may change the route meanwhile.
-        const jet_socket_route_t to = *k_route;
-
-        wait.full = jet_socket_find_receiver(&to);
-        wait.size = (uint32_t) size;
-    }
-    if(wait.full == NULL) {
-        // jet_socket_send() doesn't fail because of room.
-        return EOK;
     }
 
     return wait_in_msection(section, *kernel_time, FALSE, &wait);

@@ -100,7 +100,8 @@
       <literal>pthread_mutexattr_t</literal>, <literal>pthread_once_t</literal>,
       <literal>pthread_t</literal>, <literal>size_t</literal>,
       <literal>ssize_t</literal>, a 64-bit signed integer that counts bytes or
-      reports an error, <literal>time_t</literal> and
+      reports an error, <literal>suseconds_t</literal>, a 64-bit signed integer
+      for a time in microseconds, <literal>time_t</literal> and
       <literal>timer_t</literal>, and <literal>&lt;unistd.h&gt;</literal> the
       macro <literal>NULL</literal> and the types <literal>size_t</literal>,
       <literal>ssize_t</literal>, <literal>off_t</literal> and

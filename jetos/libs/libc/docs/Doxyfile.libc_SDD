@@ -91,8 +91,10 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/strings.h \
                          jetos/libs/include/sys/ioctl.h \
                          jetos/libs/include/sys/mman.h \
+                         jetos/libs/include/sys/select.h \
                          jetos/libs/include/sys/socket.h \
                          jetos/libs/include/sys/stat.h \
+                         jetos/libs/include/sys/time.h \
                          jetos/libs/include/time.h \
                          jetos/libs/include/unistd.h \
                          jetos/libs/include/x86_64/arch/setjmp.h \

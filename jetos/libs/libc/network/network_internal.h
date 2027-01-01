@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: what select() needs.
  */
 
 /*
@@ -41,6 +43,7 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <stddef.h>
+#include <sys/select.h>
 #include <uapi/socket_types.h>
 
 /**
@@ -252,6 +255,53 @@ typedef struct {
     uint32_t interface; /**< IP_MULTICAST_IF, or INADDR_ANY. */
 } __libc_socket_t;
 
+/**
+ * @macroname TIME_USECS_PER_SEC
+ *
+ * @description
+ * How many microseconds a second has.
+ */
+#define TIME_USECS_PER_SEC 1000000
+
+/**
+ * @macroname SELECT_AT_ONCE
+ *
+ * @description
+ * The time limit of a select() that doesn't wait. The system time is never 0
+ * any more when a partition runs.
+ */
+#define SELECT_AT_ONCE 0
+
+/**
+ * @typename __libc_ready_t
+ *
+ * @description
+ * For what select() is to look at descriptors, or what it has found.
+ */
+typedef struct {
+    uint32_t read; /**< A bit for each one that is ready for reading. */
+    uint32_t write; /**< A bit for each one that is ready for writing. */
+    uint32_t error; /**< A bit for each one with an exceptional condition. */
+} __libc_ready_t;
+
+/**
+ * @typename __libc_select_wait_t
+ *
+ * @description
+ * What ends the wait of select(), as jet_socket_wait() of the kernel takes it.
+ */
+typedef struct {
+    uint32_t ports; /**< A bit for each port with sockets that receive. */
+    uint32_t nrooms; /**< How many sockets send to a full port. */
+    jet_socket_room_t rooms[FD_SETSIZE]; /**< To which ports they send. */
+} __libc_select_wait_t;
+
+/*
+	How many threads wait in select(). It is here and not in select.c, so
+	that a program without select() doesn't get it.
+*/
+extern unsigned int __libc_selecting;
+
 /** @prototypes */
 
 /*
@@ -269,6 +319,19 @@ int __libc_socket_open_port(__libc_socket_t *sock, uint32_t address,
 void __libc_socket_close(int fildes, __libc_socket_t *sock);
 
 /*
+	Lets the threads that wait in select() look at their descriptors again,
+	after a socket has changed.
+*/
+void __libc_select_wake(void);
+
+/*
+	Looks for the next message for a socket, which has a port, and discards
+	all others before it. Returns 0, or EAGAIN if there is none.
+*/
+int __libc_socket_look(const __libc_socket_t *sock,
+                       jet_socket_message_t *message);
+
+/*
 	Waits until a message is in the port of a socket, or, if route isn't
 	NULL, until there is room for one. Returns 0, EINTR or EDEADLK. After
 	that, the socket may be another one.
@@ -277,8 +340,8 @@ int __libc_socket_wait(__libc_socket_t *sock, const jet_socket_route_t *route,
                        size_t size, uint64_t *place);
 
 /*
-	Reads an address of the application. Returns 0, EINVAL if it is too short
-	or EAFNOSUPPORT if it isn't one of IPv4.
+	Reads an address of the application. Returns 0, EINVAL if it is too
+	short or EAFNOSUPPORT if it isn't one of IPv4.
 */
 int __libc_read_address(const struct sockaddr *from, socklen_t length,
                         uint32_t *address, uint16_t *port);
@@ -306,6 +369,11 @@ static inline bool __libc_is_own_address(uint32_t address, uint32_t own)
 size_t __libc_write_number(unsigned int number, char *text);
 
 /** @endprototypes */
+
+// A set has a bit for each descriptor, and the kernel a place for each one.
+_Static_assert((FD_SETSIZE == OPEN_MAX) &&
+               ((unsigned int) FD_SETSIZE <= JET_SOCKET_ROOMS_MAX),
+               "select() has to know all descriptors");
 
 // byteorder.c always changes the order of the bytes.
 _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__,

@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: jet_socket_room_t,
+ * JET_SOCKET_ROOMS_MAX and JET_SOCKET_PROBE.
  */
 
 // What the kernel and the libraries know of the sockets of POSIX.
@@ -48,6 +51,15 @@
  * groups that it may join: each has a bit in a @p{uint32_t}.
  */
 #define JET_SOCKET_PORTS_MAX 32U
+
+/**
+ * @macroname JET_SOCKET_ROOMS_MAX
+ *
+ * @description
+ * The most ports for whose room a process can wait at once: as many as a
+ * partition can have descriptors (OPEN_MAX).
+ */
+#define JET_SOCKET_ROOMS_MAX 32U
 
 /**
  * @name Flags of messages
@@ -79,6 +91,14 @@
  */
 #define JET_SOCKET_PEEK 0x4U
 
+/**
+ * @macroname JET_SOCKET_PROBE
+ *
+ * @description
+ * Nothing is sent: jet_socket_send() only tells what its result would be.
+ */
+#define JET_SOCKET_PROBE 0x8U
+
 /** @} */
 
 /**
@@ -105,9 +125,20 @@ typedef struct {
     uint16_t port;    /**< The port to which it goes. */
     /** An open port of the sender, or 0: then nobody can answer. */
     uint16_t own_port;
-    /** JET_SOCKET_NOT_TO_SELF, JET_SOCKET_NOT_TO_OTHERS. */
+    /** JET_SOCKET_NOT_TO_SELF, JET_SOCKET_NOT_TO_OTHERS, JET_SOCKET_PROBE. */
     uint32_t flags;
 } jet_socket_route_t;
+
+/**
+ * @typename jet_socket_room_t
+ *
+ * @description
+ * Room for a message, for which a process waits.
+ */
+typedef struct {
+    jet_socket_route_t route; /**< Where the message goes. */
+    uint32_t size;            /**< Its length in bytes. */
+} jet_socket_room_t;
 
 /**
  * @typename jet_socket_message_t

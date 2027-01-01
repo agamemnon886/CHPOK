@@ -1,0 +1,28 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of select(), partition P2: does what P1 asks for.
+-->
+<Partition>
+    <Definition Identifier="2" Name="P2" Environment="POSIX" />
+    <Memory Bytes="300K" />
+    <Threads Count="0" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <!-- 6000: for messages that P2 only takes when P1 wants it. 6001: for the
+         commands of P1. -->
+    <Sockets>
+        <Receive Port="6000" MaxMessageSize="16" MaxNbMessage="2" />
+        <Receive Port="6001" MaxMessageSize="16" MaxNbMessage="4" />
+        <Send HostNameRef="one" Port="5000" />
+    </Sockets>
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

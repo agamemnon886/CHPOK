@@ -666,6 +666,7 @@ headers of the profile:
 |--------|----------|
 | `<arpa/inet.h>`, `<netdb.h>`, `<netinet/in.h>`, `<sys/socket.h>` | `htonl()`, `htons()`, `ntohl()`, `ntohs()`, `inet_ntop()` and `inet_pton()` for addresses of IPv4, and in a POSIX partition `getaddrinfo()`, `freeaddrinfo()` and `getnameinfo()` for the names of hosts (see "Hosts and sockets") |
 | `<sys/socket.h>`, `<devctl.h>`, `<sys/ioctl.h>` | in a POSIX partition: sockets for messages between partitions: `socket()`, `bind()`, `connect()`, `getsockname()`, `getpeername()`, `getsockopt()`, `setsockopt()`, `send()`, `sendto()`, `recv()`, `recvfrom()`, and `posix_devctl()` with `FIONBIO` and `SOCKCLOSE` (see "Hosts and sockets") |
+| `<sys/select.h>`, `<sys/time.h>` | in a POSIX partition: `select()`, a wait until one of several sockets is ready, with `FD_ZERO()`, `FD_SET()`, `FD_CLR()` and `FD_ISSET()` for its sets of descriptors (see "Hosts and sockets") |
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
@@ -962,6 +963,14 @@ The functions of `<sys/socket.h>` follow the standard and FACE. What is special:
 - A port can join a multicast group after `bind()`, not before.
 - A message that is longer than the buffer of `recv()` loses its end, as the
   standard says. A buffer with the `MaxMessageSize` of the port is long enough.
+- `select()` waits until one of several sockets is ready: for reading, if
+  `recv()` wouldn't wait, and for writing, if `send()` wouldn't with a message
+  of one byte. So a socket without a peer is always ready for writing, whatever
+  `sendto()` does. None has an exceptional condition. If another thread closes a
+  socket or gives it another peer, `select()` looks again. After a signal whose
+  action has the flag `SA_RESTART`, it goes on waiting until the same time.
+- The standard streams and shared memory objects are always ready for
+  `select()`, as no function waits for them. A message queue gives `EBADF`.
 
 ## Health monitoring
 
@@ -1567,14 +1576,15 @@ possible (`tests/processes`) or with as many buffers, events, ... as possible
 mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
 and its timers (`tests/timers`), its message queues (`tests/mqueue`), the
 calendar time (`tests/calendar`), its shared memory (`tests/sharedmem`), its
-sockets with their addresses and names (`tests/sockets`), the memory blocks
-(`tests/memblocks`), the isolation of the partitions (`tests/isolation`), the
-start of the slots (`tests/timing`), the output of the console in short slots
-(`tests/console`), the wait queues of critical sections (`tests/msections`), the
-health monitoring (`tests/health`, `tests/levels`), the C library (`tests/libc`)
-and the mathematical library (`tests/libm`). They are built like the examples
-and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`
-must be installed:
+sockets with their addresses and names (`tests/sockets`) and the wait for
+several of them (`tests/select`), the memory blocks (`tests/memblocks`), the
+isolation of the partitions (`tests/isolation`), the start of the slots
+(`tests/timing`), the output of the console in short slots (`tests/console`),
+the wait queues of critical sections (`tests/msections`), the health monitoring
+(`tests/health`, `tests/levels`), the C library (`tests/libc`) and the
+mathematical library (`tests/libm`). They are built like the examples and run in
+QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be
+installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

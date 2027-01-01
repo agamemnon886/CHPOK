@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: wait_for_route() instead of
+ * jet_socket_wait_room().
  */
 
 /*
@@ -124,7 +127,7 @@ static void send_slowly(msection_t *section)
 
     for (uint32_t i = 0U; i < WAIT_COUNT; i++) {
         while (jet_socket_send(&texts[i], 1U, &route) == ENOBUFS) {
-            if (jet_socket_wait_room(section, &route, 1U, &never) == EOK) {
+            if (wait_for_route(section, &route, 1U, &never) == EOK) {
                 waits++;
             }
         }

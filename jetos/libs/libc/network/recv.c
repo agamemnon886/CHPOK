@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: __libc_socket_look(), which
+ * select() uses, too.
  */
 
 // recv() and recvfrom() of libc.
@@ -154,6 +157,95 @@ static bool is_for_socket(const __libc_socket_t *sock,
 }
 
 /**
+ * @funcname __libc_socket_look
+ *
+ * @description
+ * Looks for the next message for a socket, which has a port, without waiting.
+ * It stays in the port. Those before it that are not for the socket are
+ * discarded. Called in the critical section of the threads.
+ *
+ * @params
+ * @table
+ * @row{sock, const __libc_socket_t *, [in] The socket.}
+ * @row{message, jet_socket_message_t *, [out] Its size and its sender.}
+ * @endtable
+ *
+ * @return 0; EAGAIN if there is no message for the socket.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{error, int, The error number, 0 if there is none}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_01}: If a message for the socket
+ *   is in its port, @p{__libc_socket_look()} shall store its size and sender at
+ *   @p message and return 0.
+ *   @traced_from{SRQ_LIBC_NET_018, SRQ_LIBC_SELECT_009}
+ *   @traces_to{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_01}
+ * - @hlrid{HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_02}: @p{__libc_socket_look()}
+ *   shall discard all messages before it that are not for the socket.
+ *   @traced_from{SRQ_LIBC_NET_013, SRQ_LIBC_NET_014}
+ *   @traces_to{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_02}
+ * - @hlrid{HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_03}: If no message for the socket
+ *   is in its port, @p{__libc_socket_look()} shall return @p{EAGAIN}.
+ *   @traced_from{SRQ_LIBC_NET_018, SRQ_LIBC_SELECT_009}
+ *   @traces_to{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_01}: If @p jet_socket_receive()
+ *   returns 0 with @p{JET_SOCKET_PEEK}, no buffer and a message for which
+ *   @p is_for_socket() returns true, @p{__libc_socket_look()} shall return 0
+ *   and leave this message in the port.
+ *   @traced_from{HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_01}
+ * - @llrid{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_02}: While @p is_for_socket()
+ *   returns false for the message, @p{__libc_socket_look()} shall call
+ *   @p jet_socket_receive() once without a buffer and without flags, and look
+ *   for the next message.
+ *   @traced_from{HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_02}
+ * - @llrid{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_03}: If @p jet_socket_receive()
+ *   returns an error number with @p{JET_SOCKET_PEEK}, @p{__libc_socket_look()}
+ *   shall return it.
+ *   @traced_from{HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_03}
+ *
+ * @design
+ * 1. Call @p jet_socket_receive() with the arguments @p{sock->id}, @p NULL,
+ *    @p{0U}, @p{JET_SOCKET_PEEK} and @p message, and store the result in
+ *    @p error. @llrref{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_01},
+ *    @llrref{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_03}
+ * 2. While @p error is equal to @p 0 and @p{is_for_socket(sock, message)} is
+ *    false: @llrref{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_02}
+ *    1. Call @p jet_socket_receive() with the arguments @p{sock->id}, @p NULL,
+ *       @p{0U}, @p{0U} and @p message, and discard the result.
+ *    2. Call @p jet_socket_receive() with the arguments @p{sock->id}, @p NULL,
+ *       @p{0U}, @p{JET_SOCKET_PEEK} and @p message, and store the result in
+ *       @p error.
+ * 3. Return @p error. @llrref{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_01},
+ *    @llrref{LLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_03}
+ *
+ * @calls
+ * - lja_do_syscall()
+ * - is_for_socket()
+ */
+int __libc_socket_look(const __libc_socket_t *sock,
+                       jet_socket_message_t *message)
+{
+    int error = jet_socket_receive(sock->id, NULL, 0U, JET_SOCKET_PEEK,
+                                   message);
+
+    while ((error == 0) && !is_for_socket(sock, message)) {
+        (void) jet_socket_receive(sock->id, NULL, 0U, 0U, message);
+        error = jet_socket_receive(sock->id, NULL, 0U, JET_SOCKET_PEEK,
+                                   message);
+    }
+
+    return error;
+}
+
+/**
  * @funcname receive_message
  *
  * @description
@@ -202,20 +294,19 @@ static bool is_for_socket(const __libc_socket_t *sock,
  * - @hlrid{HLRQ_LIBC_RECV_RECEIVE_MESSAGE_04}: If no message for the socket is
  *   in its port, @p receive_message() shall return @p{EAGAIN}.
  *   @traced_from{SRQ_LIBC_NET_018}
- *   @traces_to{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_05}
+ *   @traces_to{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01}: If @p jet_socket_receive()
- *   returns 0 with @p{JET_SOCKET_PEEK}, no buffer and a message for which
- *   @p is_for_socket() returns true, @p receive_message() shall call
- *   @p jet_socket_receive() once more with @p buffer and @p length and return
- *   its result.
+ * - @llrid{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01}: If @p{__libc_socket_look()}
+ *   returns 0 for the socket, @p receive_message() shall call
+ *   @p jet_socket_receive() once with @p buffer and @p length and return its
+ *   result.
  *   @traced_from{HLRQ_LIBC_RECV_RECEIVE_MESSAGE_01}
- * - @llrid{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_02}: While @p is_for_socket() returns
- *   false for the message, @p receive_message() shall call
- *   @p jet_socket_receive() once without a buffer and without flags, and look
- *   for the next message.
- *   @traced_from{HLRQ_LIBC_RECV_RECEIVE_MESSAGE_03}
+ * - @llrid{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_02}: @p receive_message() shall call
+ *   @p{__libc_socket_look()} once with @p sock and @p{message}, and return the
+ *   result if it is not 0.
+ *   @traced_from{HLRQ_LIBC_RECV_RECEIVE_MESSAGE_03,
+ *     HLRQ_LIBC_RECV_RECEIVE_MESSAGE_04}
  * - @llrid{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_03}: If @p flags has the bit
  *   @p{MSG_PEEK}, @p receive_message() shall receive the message with
  *   @p{JET_SOCKET_PEEK}.
@@ -223,39 +314,27 @@ static bool is_for_socket(const __libc_socket_t *sock,
  * - @llrid{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_04}: If @p flags has not the bit
  *   @p{MSG_PEEK}, @p receive_message() shall receive the message without flags.
  *   @traced_from{HLRQ_LIBC_RECV_RECEIVE_MESSAGE_02}
- * - @llrid{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_05}: If @p jet_socket_receive()
- *   returns an error number when @p receive_message() looks for a message,
- *   @p receive_message() shall return it.
- *   @traced_from{HLRQ_LIBC_RECV_RECEIVE_MESSAGE_04}
  *
  * @design
  * 1. Set @p how to @p{0U}. @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_04}
- * 2. Call @p jet_socket_receive() with the arguments @p{sock->id}, @p NULL,
- *    @p{0U}, @p{JET_SOCKET_PEEK} and @p message, and store the result in
- *    @p error. @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01},
- *    @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_05}
- * 3. While @p error is equal to @p 0 and @p{is_for_socket(sock, message)} is
- *    false: @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_02}
- *    1. Call @p jet_socket_receive() with the arguments @p{sock->id}, @p NULL,
- *       @p{0U}, @p{0U} and @p message, and discard the result.
- *    2. Call @p jet_socket_receive() with the arguments @p{sock->id}, @p NULL,
- *       @p{0U}, @p{JET_SOCKET_PEEK} and @p message, and store the result in
- *       @p error.
- * 4. If @p error is equal to @p 0: @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01},
+ * 2. Set @p error to @p{__libc_socket_look(sock, message)}.
+ *    @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01},
+ *    @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_02}
+ * 3. If @p error is equal to @p{0}: @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01},
  *    @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_03},
  *    @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_04}
- *    1. If @p{(flags & MSG_PEEK)} is not equal to @p 0:
+ *    1. If @p{(flags & MSG_PEEK)} is not equal to @p{0}:
  *       @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_03}
  *       1. Set @p how to @p{JET_SOCKET_PEEK}.
  *    2. Call @p jet_socket_receive() with the arguments @p{sock->id},
  *       @p buffer, @p length, @p how and @p message, and store the result in
  *       @p error. @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01}
- * 5. Return @p error. @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01},
- *    @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_05}
+ * 4. Return @p error. @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_01},
+ *    @llrref{LLRQ_LIBC_RECV_RECEIVE_MESSAGE_02}
  *
  * @calls
+ * - `__libc_socket_look()`
  * - lja_do_syscall()
- * - is_for_socket()
  */
 static int receive_message(const __libc_socket_t *sock, void *buffer,
                            size_t length, int flags,
@@ -263,14 +342,8 @@ static int receive_message(const __libc_socket_t *sock, void *buffer,
 {
     uint32_t how = 0U;
     // First only who has sent it: the buffer is for the right message.
-    int error = jet_socket_receive(sock->id, NULL, 0U, JET_SOCKET_PEEK,
-                                   message);
+    int error = __libc_socket_look(sock, message);
 
-    while ((error == 0) && !is_for_socket(sock, message)) {
-        (void) jet_socket_receive(sock->id, NULL, 0U, 0U, message);
-        error = jet_socket_receive(sock->id, NULL, 0U, JET_SOCKET_PEEK,
-                                   message);
-    }
     if (error == 0) {
         if ((flags & MSG_PEEK) != 0) {
             how = JET_SOCKET_PEEK;

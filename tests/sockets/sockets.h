@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: wait_for_ports() and
+ * wait_for_route(): one system call does both.
  */
 
 /*
@@ -117,6 +120,23 @@ static inline int32_t send_message(uint32_t address, uint32_t port,
     return jet_socket_send(data, size, &route);
 }
 
+// Waits until a message is in one of some ports.
+static inline int32_t wait_for_ports(msection_t *lock, uint32_t ports,
+                                     const pok_time_t *limit)
+{
+    return jet_socket_wait(lock, ports, NULL, 0U, limit);
+}
+
+// Waits until a message would not be refused because of room.
+static inline int32_t wait_for_route(msection_t *lock,
+                                     const jet_socket_route_t *route,
+                                     uint32_t size, const pok_time_t *limit)
+{
+    const jet_socket_room_t room = { .route = *route, .size = size };
+
+    return jet_socket_wait(lock, 0U, &room, 1U, limit);
+}
+
 /*
 	Takes a message out of an open port, and waits for it until a limit.
 	Returns EOK or the result of the wait.
@@ -131,7 +151,7 @@ static inline int32_t receive_message(msection_t *lock, uint32_t id,
     msection_enter(lock);
     ret = jet_socket_receive(id, data, size, 0U, message);
     while (ret == EAGAIN) {
-        ret = jet_socket_wait(lock, 1U << id, &limit);
+        ret = wait_for_ports(lock, 1U << id, &limit);
         if (ret == EOK) {
             ret = jet_socket_receive(id, data, size, 0U, message);
         }

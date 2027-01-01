@@ -42,7 +42,7 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: the types of files: dev_t, gid_t,
  * ino_t, nlink_t and off_t. pthread_cond_t, pthread_condattr_t and
- * pthread_key_t.
+ * pthread_key_t. suseconds_t.
  */
 
 /*
@@ -112,6 +112,15 @@ typedef long long clock_t;
  * for the signed type of the size of @p{size_t}, @p{ptrdiff_t}.
  */
 typedef signed long long ssize_t;
+
+/**
+ * @typename suseconds_t
+ *
+ * @description
+ * A time in microseconds, or -1 (POSIX): a 64-bit signed integer, a
+ * @p{signed long} (the standard defines its sign).
+ */
+typedef signed long suseconds_t;
 
 /**
  * @typename pid_t

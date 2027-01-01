@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Waiting for sockets: <sys/select.h>,
+  <sys/time.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-select">
+  <title>Waiting for sockets: <literal>&lt;sys/select.h&gt;</literal>,
+    <literal>&lt;sys/time.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;sys/select.h&gt;</literal>, XBD
+    <literal>&lt;sys/time.h&gt;</literal>, and XSH
+    <literal>pselect()</literal>, which also describes
+    <literal>select()</literal> and the functions for sets of
+    descriptors.</para>
+  <para>The FACE Technical Standard requires these functions for sockets. They
+    apply to a POSIX partition, as those of the chapter
+    <quote>Network</quote>.</para>
+
+  <section xml:id="SRQ_LIBC_SELECT_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_001</phrase></title>
+    <para><literal>&lt;sys/select.h&gt;</literal> shall declare the functions of
+      this chapter, make the names of <literal>&lt;signal.h&gt;</literal> and
+      <literal>&lt;time.h&gt;</literal> visible, and define the type
+      <literal>fd_set</literal>, a structure, the macro
+      <literal>FD_SETSIZE</literal>, how many descriptors a set can have, as 32,
+      and the structure <literal>timeval</literal> with the members
+      <literal>tv_sec</literal>, a 64-bit signed integer in seconds, and
+      <literal>tv_usec</literal>, a 64-bit signed integer in
+      microseconds.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications use these names. A partition has at most 32 descriptors
+        (<literal>OPEN_MAX</literal>). Of the standard,
+        <literal>pselect()</literal> is missing: of the profiles of the FACE
+        Technical Standard, only General Purpose has it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;sys/select.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_002</phrase></title>
+    <para><literal>&lt;sys/time.h&gt;</literal> shall declare and define all
+      that <literal>&lt;sys/select.h&gt;</literal> does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard requires the functions in both headers.
+        In the standard, <literal>&lt;sys/time.h&gt;</literal> is an option; its
+        function <literal>utimes()</literal> is missing, since the library has
+        no files with times that it could set.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;sys/time.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_003</phrase></title>
+    <para><literal>FD_ZERO()</literal> shall make its argument
+      <literal>fdset</literal>, a set of descriptors, empty.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A set can have any contents before.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FD_SET_FD_ZERO_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_004</phrase></title>
+    <para><literal>FD_SET()</literal> shall put its first argument
+      <literal>fd</literal>, a 32-bit signed integer, into its second argument
+      <literal>fdset</literal>, a set of descriptors.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application makes a set of the descriptors for which it waits.
+        The standard leaves open what happens with a number that no set can
+        have: here, nothing.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FD_SET_BIT_OF_01
+        HLRQ_LIBC_FD_SET_BIT_OF_02
+        HLRQ_LIBC_FD_SET_FD_SET_01
+        HLRQ_LIBC_FD_SET_FD_SET_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_005</phrase></title>
+    <para><literal>FD_CLR()</literal> shall take its first argument
+      <literal>fd</literal>, a 32-bit signed integer, out of its second argument
+      <literal>fdset</literal>, a set of descriptors.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application no longer waits for a descriptor.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FD_SET_BIT_OF_01
+        HLRQ_LIBC_FD_SET_BIT_OF_02
+        HLRQ_LIBC_FD_SET_FD_CLR_01
+        HLRQ_LIBC_FD_SET_FD_CLR_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_006</phrase></title>
+    <para><literal>FD_ISSET()</literal> shall tell whether its first argument
+      <literal>fd</literal>, a 32-bit signed integer, is in its second argument
+      <literal>fdset</literal>, a set of descriptors.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application finds out which descriptors are ready.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FD_SET_BIT_OF_01
+        HLRQ_LIBC_FD_SET_BIT_OF_02
+        HLRQ_LIBC_FD_SET_FD_ISSET_01
+        HLRQ_LIBC_FD_SET_FD_ISSET_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_007</phrase></title>
+    <para><literal>select()</literal> shall leave in the sets of its second,
+      third and fourth arguments <literal>readfds</literal>,
+      <literal>writefds</literal> and <literal>errorfds</literal>, sets of
+      descriptors or null pointers, only those descriptors, less than its first
+      argument <literal>nfds</literal>, a 32-bit signed integer, that are ready
+      for reading, are ready for writing, or have an exceptional condition, and
+      return how many these are.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>One thread can work with several sockets, without waiting for one of
+        them while another one has a message.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SELECT_BITS_OF_01
+        HLRQ_LIBC_SELECT_BITS_OF_02
+        HLRQ_LIBC_SELECT_COUNT_BITS_01
+        HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_05
+        HLRQ_LIBC_SELECT_LOOK_01
+        HLRQ_LIBC_SELECT_TRY_SELECT_01
+        HLRQ_LIBC_SELECT_STORE_SET_01
+        HLRQ_LIBC_SELECT_SELECT_01
+        HLRQ_LIBC_SELECT_SELECT_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_008</phrase></title>
+    <para>If none of these descriptors is ready, <literal>select()</literal>
+      shall wait until one is, but not longer than its fifth argument
+      <literal>timeout</literal>, a pointer to a <literal>struct
+      timeval</literal> or a null pointer for no limit, says.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The thread waits for all of them at once, and uses no processor time
+        for it. With a time of 0, it only looks. The library doesn't change the
+        time at <literal>timeout</literal>, which the standard leaves
+        open.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SELECT_FIND_LIMIT_01
+        HLRQ_LIBC_SELECT_FIND_LIMIT_02
+        HLRQ_LIBC_SELECT_FIND_LIMIT_03
+        HLRQ_LIBC_SELECT_FIND_LIMIT_04
+        HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_02
+        HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04
+        HLRQ_LIBC_SELECT_LOOK_02
+        HLRQ_LIBC_SELECT_WAIT_FOR_01
+        HLRQ_LIBC_SELECT_WAIT_FOR_02
+        HLRQ_LIBC_SELECT_WAIT_FOR_04
+        HLRQ_LIBC_SELECT_TRY_SELECT_02
+        HLRQ_LIBC_SELECT_TRY_SELECT_03
+        HLRQ_LIBC_SELECT_TRY_SELECT_06
+        HLRQ_LIBC_SELECT_SELECT_02
+        HLRQ_LIBC_SELECT_SELECT_03
+        HLRQ_LIBC_SELECT_SELECT_06
+        HLRQ_LIBC_SELECT_SELECT_10</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_009</phrase></title>
+    <para>A socket shall be ready for reading if <literal>recv()</literal>
+      wouldn't wait for it: if there is a message for it, or if it can't receive
+      any since it has no port.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This is the rule of the standard: a function that fails at once
+        doesn't wait, either. A message that isn't of the peer of the socket
+        doesn't count: nobody gets it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_01
+        HLRQ_LIBC_RECV___LIBC_SOCKET_LOOK_03
+        HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_01
+        HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_02
+        HLRQ_LIBC_SELECT_LOOK_01
+        HLRQ_LIBC_SELECT_SELECT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_010</phrase></title>
+    <para>A socket shall be ready for writing if <literal>send()</literal> with
+      a message of one byte wouldn't wait for it: if the port of its peer has
+      room or isn't open, if it is a multicast group, or if the socket has no
+      peer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard requires that a thread can wait at a
+        full socket. So it has to be able to find out when it would. The length
+        of one byte is that of the standard: a longer message may still have to
+        wait if the receiver has made its port smaller
+        (<literal>SO_RCVBUF</literal>).</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_03
+        HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04
+        HLRQ_LIBC_SELECT_LOOK_01
+        HLRQ_LIBC_SELECT_SELECT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_011</phrase></title>
+    <para>No descriptor shall have an exceptional condition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A socket for messages has no urgent data, and no error that comes
+        later: each function reports its own.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SELECT_LOOK_05
+        HLRQ_LIBC_SELECT_SELECT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_012</phrase></title>
+    <para>A descriptor of a standard stream or of a shared memory object shall
+      always be ready for reading and for writing.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>No function of the library waits for them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SELECT_LOOK_03
+        HLRQ_LIBC_SELECT_SELECT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_013</phrase></title>
+    <para><literal>select()</literal> shall not accept a descriptor that isn't
+      open, or that of a message queue.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants the first and leaves the second open. A message
+        queue has functions of its own, with time limits and with
+        <literal>mq_notify()</literal>; if it counted as ready, a thread would
+        wait where it doesn't expect it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SELECT_LOOK_04
+        HLRQ_LIBC_SELECT_TRY_SELECT_04
+        HLRQ_LIBC_SELECT_SELECT_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_014</phrase></title>
+    <para>If a socket is closed or gets another peer while a thread waits in
+      <literal>select()</literal>, this shall look at its descriptors
+      again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread doesn't wait for something that can't come any more, or
+        that is there already.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_BIND_CONNECT_08
+        HLRQ_LIBC_SELECT_WAIT_FOR_01
+        HLRQ_LIBC_SELECT_TRY_SELECT_02
+        HLRQ_LIBC_SELECT_TRY_SELECT_04
+        HLRQ_LIBC_SELECT_SELECT_02
+        HLRQ_LIBC_SELECT_SELECT_07
+        HLRQ_LIBC_SOCKET_WAKE_ALL_01
+        HLRQ_LIBC_SOCKET___LIBC_SELECT_WAKE_01
+        HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_03</para>
+    </formalpara>
+  </section>
+</chapter>

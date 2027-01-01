@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a socket that is closed wakes the
+ * threads in select(). One system call for all waits.
  */
 
 /*
@@ -53,6 +56,8 @@
 
 // The sockets: one place for each descriptor.
 static __libc_socket_t sockets[OPEN_MAX];
+
+unsigned int __libc_selecting;
 
 /**
  * @funcname __libc_socket_find
@@ -268,6 +273,89 @@ int __libc_socket_open_port(__libc_socket_t *sock, uint32_t address,
 }
 
 /**
+ * @funcname wake_all
+ *
+ * @description
+ * Wakes all threads that wait for an object. Called in the critical section of
+ * the threads, so they go on when the calling thread has left it.
+ *
+ * @params
+ * @table
+ * @row{waiting, unsigned int *, [in,out] How many threads wait for it.}
+ * @endtable
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SOCKET_WAKE_ALL_01}: @p wake_all() shall end the waits of
+ *   all threads that wait for the object of @p{waiting}.
+ *   @traced_from{SRQ_LIBC_NET_019, SRQ_LIBC_SELECT_014}
+ *   @traces_to{LLRQ_LIBC_SOCKET_WAKE_ALL_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SOCKET_WAKE_ALL_01}: @p wake_all() shall call
+ *   @p{__libc_wake_first()} with @p waiting until this returns
+ *   @p{PTHREAD_ID_NONE}.
+ *   @traced_from{HLRQ_LIBC_SOCKET_WAKE_ALL_01}
+ *
+ * @design
+ * 1. While @p{__libc_wake_first(waiting)} is not equal to @p{PTHREAD_ID_NONE},
+ *    repeat: do nothing more. @llrref{LLRQ_LIBC_SOCKET_WAKE_ALL_01}
+ *
+ * @calls
+ * - `__libc_wake_first()`
+ */
+static void wake_all(unsigned int *waiting)
+{
+    while (__libc_wake_first(waiting) != PTHREAD_ID_NONE) {
+        // One more is awake.
+    }
+}
+
+/**
+ * @funcname __libc_select_wake
+ *
+ * @description
+ * Lets the threads that wait in select() look at their descriptors again, after
+ * a socket has changed. Called in the critical section of the threads.
+ *
+ * @globals
+ * @table
+ * @row{__libc_selecting, unsigned int, How many threads wait in select()}
+ * @endtable
+ *
+ * @locals
+ * None.
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_SOCKET___LIBC_SELECT_WAKE_01}: @p{__libc_select_wake()}
+ *   shall let all threads that wait in @p select() look at their descriptors
+ *   again.
+ *   @traced_from{SRQ_LIBC_SELECT_014}
+ *   @traces_to{LLRQ_LIBC_SOCKET___LIBC_SELECT_WAKE_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_SOCKET___LIBC_SELECT_WAKE_01}: @p{__libc_select_wake()}
+ *   shall call @p wake_all() once with the address of @p{__libc_selecting}.
+ *   @traced_from{HLRQ_LIBC_SOCKET___LIBC_SELECT_WAKE_01}
+ *
+ * @design
+ * 1. Call @p wake_all() with the address of @p{__libc_selecting}.
+ *    @llrref{LLRQ_LIBC_SOCKET___LIBC_SELECT_WAKE_01}
+ *
+ * @calls
+ * - wake_all()
+ */
+void __libc_select_wake(void)
+{
+    wake_all(&__libc_selecting);
+}
+
+/**
  * @funcname __libc_socket_close
  *
  * @description
@@ -301,6 +389,11 @@ int __libc_socket_open_port(__libc_socket_t *sock, uint32_t address,
  *   shall end the waits of all threads that wait for the socket.
  *   @traced_from{SRQ_LIBC_NET_019}
  *   @traces_to{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_04}
+ * - @hlrid{HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_03}: @p{__libc_socket_close()}
+ *   shall let all threads that wait in @p select() look at their descriptors
+ *   again.
+ *   @traced_from{SRQ_LIBC_SELECT_014}
+ *   @traces_to{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_01}: If @p has_port of the
@@ -316,10 +409,12 @@ int __libc_socket_open_port(__libc_socket_t *sock, uint32_t address,
  *   of the @p type @p{DESCRIPTOR_FREE}.
  *   @traced_from{HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_01}
  * - @llrid{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_04}: @p{__libc_socket_close()}
- *   shall then increment @p serial of the socket and call
- *   @p{__libc_wake_first()} with the address of its @p waiting until this
- *   returns @p{PTHREAD_ID_NONE}.
+ *   shall then increment @p serial of the socket and call @p wake_all() once
+ *   with the address of its @p{waiting}.
  *   @traced_from{HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_02}
+ * - @llrid{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_05}: @p{__libc_socket_close()}
+ *   shall then call @p{__libc_select_wake()} once.
+ *   @traced_from{HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_03}
  *
  * @design
  * 1. Set @p nothing to a descriptor with the @p type @p{DESCRIPTOR_FREE},
@@ -334,14 +429,16 @@ int __libc_socket_open_port(__libc_socket_t *sock, uint32_t address,
  *    @p nothing. @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_03}
  * 4. Increment @p{sock->serial}.
  *    @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_04}
- * 5. While @p{__libc_wake_first(&sock->waiting)} is not equal to
- *    @p{PTHREAD_ID_NONE}, repeat: do nothing more.
+ * 5. Call @p wake_all() with the address of @p{sock->waiting}.
  *    @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_04}
+ * 6. Call @p{__libc_select_wake()}.
+ *    @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_05}
  *
  * @calls
  * - lja_do_syscall()
  * - `__libc_descriptor_set()`
- * - `__libc_wake_first()`
+ * - wake_all()
+ * - `__libc_select_wake()`
  */
 void __libc_socket_close(int fildes, __libc_socket_t *sock)
 {
@@ -355,9 +452,8 @@ void __libc_socket_close(int fildes, __libc_socket_t *sock)
     __libc_descriptor_set(fildes, nothing);
     // So that the threads that wait find out.
     sock->serial++;
-    while (__libc_wake_first(&sock->waiting) != PTHREAD_ID_NONE) {
-        // One more is awake.
-    }
+    wake_all(&sock->waiting);
+    __libc_select_wake();
 }
 
 /**
@@ -392,6 +488,7 @@ void __libc_socket_close(int fildes, __libc_socket_t *sock)
  * @table
  * @row{error, int32_t, The result of the wait}
  * @row{never, const pok_time_t, No limit}
+ * @row{room, const jet_socket_room_t, The message for which there is no room}
  * @endtable
  *
  * @hlr
@@ -423,16 +520,17 @@ void __libc_socket_close(int fildes, __libc_socket_t *sock)
  * - @llrid{LLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_01}: If @p{__libc_wait_begin()}
  *   returns true for @p waiting of the socket and @p{place}, and @p route is
  *   NULL, @p{__libc_socket_wait()} shall call @p jet_socket_wait() once with
- *   the section @p{__libc_thread_section}, the bit of the @p id of the socket
- *   and no limit, and return what @p{__libc_wait_end()} gives for its result.
+ *   the section @p{__libc_thread_section}, the bit of the @p id of the socket,
+ *   no rooms and no limit, and return what @p{__libc_wait_end()} gives for its
+ *   result.
  *   @traced_from{HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_01,
  *     HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_03,
  *     HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_04}
  * - @llrid{LLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_02}: If @p{__libc_wait_begin()}
  *   returns true and @p route is not NULL, @p{__libc_socket_wait()} shall call
- *   @p jet_socket_wait_room() once with the section @p{__libc_thread_section},
- *   @p{route}, @p size and no limit, and return what @p{__libc_wait_end()}
- *   gives for its result.
+ *   @p jet_socket_wait() once with the section @p{__libc_thread_section}, no
+ *   ports, one room with what is at @p route and @p{size}, and no limit, and
+ *   return what @p{__libc_wait_end()} gives for its result.
  *   @traced_from{HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_02,
  *     HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_03,
  *     HLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_04}
@@ -452,12 +550,15 @@ void __libc_socket_close(int fildes, __libc_socket_t *sock)
  *    @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_03}
  *    1. If @p route is NULL: @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_01}
  *       1. Call @p jet_socket_wait() with the arguments the address of
- *          @p{__libc_thread_section}, @p{1U << sock->id} and the address of
- *          @p{never}, and store the result in @p error.
+ *          @p{__libc_thread_section}, @p{(uint32_t) 1U << sock->id}, @p NULL,
+ *          @p{0U} and the address of @p{never}, and store the result in
+ *          @p error.
  *    2. Otherwise: @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_02}
- *       1. Call @p jet_socket_wait_room() with the arguments the address of
- *          @p{__libc_thread_section}, @p route, @p size and the address of
- *          @p{never}, and store the result in @p error.
+ *       1. Set @p room to
+ *          @p{{ .route = *route, .size = (uint32_t) size }}.
+ *       2. Call @p jet_socket_wait() with the arguments the address of
+ *          @p{__libc_thread_section}, @p{0U}, the address of @p{room}, @p{1U}
+ *          and the address of @p{never}, and store the result in @p error.
  *    3. Set @p error to @p{__libc_wait_end(&sock->waiting, error)}.
  *       @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_01},
  *       @llrref{LLRQ_LIBC_SOCKET___LIBC_SOCKET_WAIT_02}
@@ -478,11 +579,16 @@ int __libc_socket_wait(__libc_socket_t *sock, const jet_socket_route_t *route,
 
     if (__libc_wait_begin(&sock->waiting, place)) {
         if (route == NULL) {
-            error = jet_socket_wait(&__libc_thread_section, 1U << sock->id,
+            error = jet_socket_wait(&__libc_thread_section,
+                                    (uint32_t) 1U << sock->id, NULL, 0U,
                                     &never);
         } else {
-            error = jet_socket_wait_room(&__libc_thread_section, route, size,
-                                         &never);
+            const jet_socket_room_t room = {
+                .route = *route, .size = (uint32_t) size
+            };
+
+            error = jet_socket_wait(&__libc_thread_section, 0U, &room, 1U,
+                                    &never);
         }
         error = __libc_wait_end(&sock->waiting, error);
     }

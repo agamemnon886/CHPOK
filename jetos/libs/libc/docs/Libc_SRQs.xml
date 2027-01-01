@@ -60,6 +60,7 @@
   <xi:include href="SRQs/mqueue.xml"/>
   <xi:include href="SRQs/file.xml"/>
   <xi:include href="SRQs/network.xml"/>
+  <xi:include href="SRQs/select.xml"/>
   <xi:include href="SRQs/signal.xml"/>
   <xi:include href="SRQs/timer.xml"/>
   <xi:include href="SRQs/locale.xml"/>

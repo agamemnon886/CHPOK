@@ -334,6 +334,12 @@
         </listitem>
       </varlistentry>
       <varlistentry>
+        <term>a set of descriptors</term>
+        <listitem>
+          <para>a pointer to an <literal>fd_set</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
         <term>an initialization function</term>
         <listitem>
           <para>a pointer to a function without arguments that returns

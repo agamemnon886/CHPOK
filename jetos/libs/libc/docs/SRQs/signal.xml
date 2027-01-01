@@ -800,8 +800,9 @@
     <title><phrase role="srq">SRQ_LIBC_SIGNAL_029</phrase></title>
     <para><literal>mq_receive()</literal>, <literal>mq_send()</literal>,
       <literal>mq_timedreceive()</literal>, <literal>mq_timedsend()</literal>,
-      <literal>sem_wait()</literal>, <literal>sem_timedwait()</literal>,
-      <literal>sem_clockwait()</literal>, <literal>sigwaitinfo()</literal> and
+      <literal>select()</literal>, <literal>sem_wait()</literal>,
+      <literal>sem_timedwait()</literal>, <literal>sem_clockwait()</literal>,
+      <literal>sigwaitinfo()</literal> and
       <literal>sigtimedwait()</literal> shall fail with the error
       <literal>EINTR</literal> if a function handles a signal in the calling
       thread while it waits, unless the action of the signal has the flag
@@ -810,8 +811,9 @@
       <title>Rationale</title>
       <para>The thread can do something else then. With
         <literal>SA_RESTART</literal>, it goes on waiting, until the same time
-        as before. The standard wants it to be documented for the last two
-        functions.</para>
+        as before. The standard wants it to be documented for
+        <literal>select()</literal>, <literal>sigwaitinfo()</literal> and
+        <literal>sigtimedwait()</literal>.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -839,7 +841,11 @@
         HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_06
         HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_05
         HLRQ_LIBC_MQ_SEND_TRY_SEND_05
-        HLRQ_LIBC_MQ_SEND_MQ_SEND_06</para>
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_06
+        HLRQ_LIBC_SELECT_WAIT_FOR_03
+        HLRQ_LIBC_SELECT_TRY_SELECT_05
+        HLRQ_LIBC_SELECT_SELECT_08
+        HLRQ_LIBC_SELECT_SELECT_09</para>
     </formalpara>
   </section>
 

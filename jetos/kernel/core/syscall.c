@@ -314,8 +314,8 @@ static int32_t unprotected_syscall(
  *   @p{POK_SYSCALL_SHM_GET_STATUS}, @p{POK_SYSCALL_SOCKET_OPEN},
  *   @p{POK_SYSCALL_SOCKET_CLOSE}, @p{POK_SYSCALL_SOCKET_JOIN},
  *   @p{POK_SYSCALL_SOCKET_SEND}, @p{POK_SYSCALL_SOCKET_RECEIVE},
- *   @p{POK_SYSCALL_SOCKET_WAIT}, @p{POK_SYSCALL_SOCKET_WAIT_ROOM} or
- *   @p{POK_SYSCALL_SOCKET_SET_BUFFER} (each built in as the configuration
+ *   @p{POK_SYSCALL_SOCKET_WAIT} or @p{POK_SYSCALL_SOCKET_SET_BUFFER} (each
+ *   built in as the configuration
  *   enables it), @p pok_core_syscall_internal() shall return the result of
  *   @p unprotected_syscall() for the wrapper of that identifier
  *   (@p{pok_syscall_wrapper_<id>}) and @p args.
@@ -652,17 +652,12 @@ static int32_t unprotected_syscall(
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_WAIT}.
  *        2. Leave the switch.
- *    63. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_WAIT_ROOM)}:
- *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
- *        1. Use the macro @p SYSCALL_ENTRY() with the argument
- *           @p{POK_SYSCALL_SOCKET_WAIT_ROOM}.
- *        2. Leave the switch.
- *    64. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SET_BUFFER)}:
+ *    63. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SET_BUFFER)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_SET_BUFFER}.
  *        2. Leave the switch.
- *    65. Otherwise (default):
+ *    64. Otherwise (default):
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *        1. Call @p printf() with the arguments
  *           @p{"Tried to use syscall %%d\n"} and @p syscall_id.
@@ -832,7 +827,6 @@ static inline int32_t pok_core_syscall_internal (
      SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SEND)
      SYSCALL_ENTRY(POK_SYSCALL_SOCKET_RECEIVE)
      SYSCALL_ENTRY(POK_SYSCALL_SOCKET_WAIT)
-     SYSCALL_ENTRY(POK_SYSCALL_SOCKET_WAIT_ROOM)
      SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SET_BUFFER)
 
       default:

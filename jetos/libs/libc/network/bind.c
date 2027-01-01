@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: connect() wakes the threads in
+ * select().
  */
 
 // bind() and connect() of libc.
@@ -460,6 +463,11 @@ static int set_peer(__libc_socket_t *sock, const struct sockaddr *address,
  *   -1.
  *   @traced_from{SRQ_LIBC_NET_014, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_BIND_CONNECT_02}
+ * - @hlrid{HLRQ_LIBC_BIND_CONNECT_08}: If a thread waits in @p select() until
+ *   the socket is ready, and it is ready with its new peer or without one,
+ *   @p connect() shall let this thread go on.
+ *   @traced_from{SRQ_LIBC_SELECT_014}
+ *   @traces_to{LLRQ_LIBC_BIND_CONNECT_04}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_BIND_CONNECT_01}: If @p{__libc_socket_find()} returns NULL
@@ -476,6 +484,10 @@ static int set_peer(__libc_socket_t *sock, const struct sockaddr *address,
  *   address, @p connect() shall set @p is_connected of the socket to false and
  *   return 0.
  *   @traced_from{HLRQ_LIBC_BIND_CONNECT_04}
+ * - @llrid{LLRQ_LIBC_BIND_CONNECT_04}: If and only if @p connect() returns 0,
+ *   it shall have called @p{__libc_select_wake()} once after it has changed the
+ *   socket.
+ *   @traced_from{HLRQ_LIBC_BIND_CONNECT_08}
  *
  * @design
  * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_BIND_CONNECT_03}
@@ -489,10 +501,12 @@ static int set_peer(__libc_socket_t *sock, const struct sockaddr *address,
  *    1. Set @p{sock->is_connected} to @p{false}.
  * 5. Otherwise, if @p sock is not NULL: @llrref{LLRQ_LIBC_BIND_CONNECT_02}
  *    1. Set @p error to @p{set_peer(sock, address, address_len)}.
- * 6. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ * 6. If @p error is equal to @p{0}: @llrref{LLRQ_LIBC_BIND_CONNECT_04}
+ *    1. Call @p{__libc_select_wake()}.
+ * 7. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_BIND_CONNECT_01}, @llrref{LLRQ_LIBC_BIND_CONNECT_02},
  *    @llrref{LLRQ_LIBC_BIND_CONNECT_03}
- * 7. Return @p{__libc_result(error)}. @llrref{LLRQ_LIBC_BIND_CONNECT_01},
+ * 8. Return @p{__libc_result(error)}. @llrref{LLRQ_LIBC_BIND_CONNECT_01},
  *    @llrref{LLRQ_LIBC_BIND_CONNECT_02}, @llrref{LLRQ_LIBC_BIND_CONNECT_03}
  *
  * @calls
@@ -500,6 +514,7 @@ static int set_peer(__libc_socket_t *sock, const struct sockaddr *address,
  * - `__libc_socket_find()`
  * - is_reset()
  * - set_peer()
+ * - `__libc_select_wake()`
  * - msection_leave()
  * - `__libc_result()`
  */
@@ -516,6 +531,10 @@ int connect(int fildes, const struct sockaddr *address, socklen_t address_len)
         sock->is_connected = false;
     } else {
         error = set_peer(sock, address, address_len);
+    }
+    if (error == 0) {
+        // The socket may be ready for writing now.
+        __libc_select_wake();
     }
     msection_leave(&__libc_thread_section);
 

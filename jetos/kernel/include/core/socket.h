@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a wait for room in several
+ * ports.
  */
 
 // The ports at which partitions receive messages with the sockets of POSIX.
@@ -120,8 +123,9 @@ typedef struct {
 typedef struct {
     /** A message in one of these ports: a bit for the id of each one. */
     uint32_t ports;
-    jet_socket_port_t* full; /**< Or room in this port, or NULL. */
-    uint32_t size; /**< For a message with so many bytes. */
+    /** Or room for one of these messages. */
+    const jet_socket_room_t* JET_KUSER rooms;
+    uint32_t nrooms; /**< How many these are. */
 } jet_socket_wait_t;
 
 /**
@@ -182,9 +186,6 @@ void jet_sockets_close_all(void);
 
 // Whether all ports with a bit in ports are open.
 pok_bool_t jet_socket_are_open(uint32_t ports);
-
-// The port to which a message goes, or NULL for a group and for no port.
-jet_socket_port_t* jet_socket_find_receiver(const jet_socket_route_t* route);
 
 /*
 	Whether there is already what a process wants to wait for. If not, the

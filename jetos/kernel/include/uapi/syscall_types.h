@@ -368,13 +368,9 @@ typedef enum
       */
      POK_SYSCALL_SOCKET_WAIT = 806,
      /**
-      * jet_socket_wait_room().
-      */
-     POK_SYSCALL_SOCKET_WAIT_ROOM = 807,
-     /**
       * jet_socket_set_buffer().
       */
-     POK_SYSCALL_SOCKET_SET_BUFFER = 808,
+     POK_SYSCALL_SOCKET_SET_BUFFER = 807,
 } pok_syscall_id_e;
 
 #endif /* LIBJET_SYSCALL_TYPES_H */

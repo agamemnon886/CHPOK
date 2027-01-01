@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: wait_for_ports() instead of
+ * jet_socket_wait().
  */
 
 /*
@@ -67,7 +70,7 @@ static void test_no_sockets(void)
     msection_init(&section);
     msection_enter(&section);
     check("SRQ_JET_IPC_030: P3 can't wait",
-          jet_socket_wait(&section, 1U, &limit), EBADF);
+          wait_for_ports(&section, 1U, &limit), EBADF);
     msection_leave(&section);
 }
 

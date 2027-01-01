@@ -1279,38 +1279,19 @@ static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_WAIT(
     return jet_socket_wait(
         (msection_t* JET_USER)args->arg1,
         (uint32_t)args->arg2,
-        (const pok_time_t* JET_USER)args->arg3);
+        (const jet_socket_room_t* JET_USER)args->arg3,
+        (uint32_t)args->arg4,
+        (const pok_time_t* JET_USER)args->arg5);
 }
 #else
 static inline int32_t jet_socket_wait(msection_t* section, uint32_t ports,
-    const pok_time_t* limit)
+    const jet_socket_room_t* rooms, uint32_t nrooms, const pok_time_t* limit)
 {
-    return pok_syscall3(POK_SYSCALL_SOCKET_WAIT,
+    return pok_syscall5(POK_SYSCALL_SOCKET_WAIT,
         (uintptr_t)section,
         (uintptr_t)ports,
-        (uintptr_t)limit);
-}
-#endif
-
-/* POK_SYSCALL_SOCKET_WAIT_ROOM: jet_socket_wait_room() */
-#if defined(__JETOS_KERNEL__)
-static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_WAIT_ROOM(
-    const pok_syscall_args_t* args)
-{
-    return jet_socket_wait_room(
-        (msection_t* JET_USER)args->arg1,
-        (const jet_socket_route_t* JET_USER)args->arg2,
-        (size_t)args->arg3,
-        (const pok_time_t* JET_USER)args->arg4);
-}
-#else
-static inline int32_t jet_socket_wait_room(msection_t* section,
-    const jet_socket_route_t* route, size_t size, const pok_time_t* limit)
-{
-    return pok_syscall4(POK_SYSCALL_SOCKET_WAIT_ROOM,
-        (uintptr_t)section,
-        (uintptr_t)route,
-        (uintptr_t)size,
+        (uintptr_t)rooms,
+        (uintptr_t)nrooms,
         (uintptr_t)limit);
 }
 #endif

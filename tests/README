@@ -492,11 +492,25 @@ sockets Three POSIX partitions, and the addresses and names for the sockets of
         an answer, none of its threads runs. Each message that config.xml
         doesn't allow is refused, and P3, without <Sockets>, may do nothing.
         P1 and P2 also wait for room in a full port, until a message is taken,
-        the port is closed, or its partition restarts or becomes idle.
+        the port is closed, or its partition restarts or becomes idle. A thread
+        of P1 waits for a message and for room in two ports at once.
         Before that, P1 checks the functions of <sys/socket.h> and
         posix_devctl() with each error, each option and each flag: threads wait
         in recv() and sendto() until a message comes, a signal, with and without
         SA_RESTART, or the end of the socket.
+
+select  Two POSIX partitions. P1 checks the sets of descriptors, and when
+        select() says that a socket is ready: with and without a message, a
+        peer, a port, and room at the peer. Two threads wait for messages and
+        for room, and go on for the right one; until time limits, which are
+        measured; and while main() closes a socket or gives it another peer. A
+        message that comes after the time, but before the thread can run, is
+        still found. Signals interrupt select(), with and without SA_RESTART,
+        also at 256 moments, 853 ns apart: while it begins, while main() just
+        sends the signal, and while the window of P1 ends. Neither select() nor
+        recv() nor send() may overlook one of them. At the end, no thread of P1
+        runs, and only P2 can end the wait: with a message, by taking one, or by
+        starting again.
 
 calendar Three partitions and clock_settime(). P1, a POSIX partition, sets the
         calendar time forward, back, to the Epoch and to the last time that is

@@ -1076,22 +1076,31 @@
             <entry>-</entry>
             <entry>partly</entry>
             <entry>
-              <para>The POSIX functions of the sub-profile. Missing:
-              <function>select()</function>, files and directories.</para>
+              <para>The POSIX functions of the sub-profile. Missing: files and
+              directories.</para>
               <para role="tests">tests/calendar tests/keys tests/libc tests/libm
-              tests/mqueue tests/sharedmem tests/signals tests/sockets
-              tests/sync tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 211 of 255
+              tests/mqueue tests/select tests/sharedmem tests/signals
+              tests/sockets tests/sync tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 221 of 255
               tests pass</para>
             </entry>
           </row>
           <row>
             <entry>F-230 <phrase role="page">37</phrase></entry>
             <entry>-</entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>
-              <para><function>select()</function> for sockets: JetOS doesn't
-              have it yet.</para>
+              <para><function>select()</function> waits until one of several
+              sockets has a message, or has room for one at its peer, or until a
+              time limit.</para>
+              <para role="srqs">SRQ_JET_IPC_033 SRQ_JET_IPC_034
+              SRQ_LIBC_SELECT_003 SRQ_LIBC_SELECT_004 SRQ_LIBC_SELECT_005
+              SRQ_LIBC_SELECT_006 SRQ_LIBC_SELECT_007 SRQ_LIBC_SELECT_008
+              SRQ_LIBC_SELECT_009 SRQ_LIBC_SELECT_010</para>
+              <para role="tests">tests/select tests/sockets</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: the 10
+              tests of <literal>&lt;sys/select.h&gt;</literal> and
+              <literal>&lt;sys/time.h&gt;</literal> pass</para>
             </entry>
           </row>
           <row>
