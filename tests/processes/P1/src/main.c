@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the error handler stores the error
+ * in the last bytes of the memory of the partition.
  */
 
 /*
@@ -43,7 +46,9 @@
 	                 goes on. Then it raises an error
 	  error handler  stores 0 in its errno, which must not change that of
 	                 DRIVER. It is created last, so it has the last element
-	                 of the area
+	                 of the area. It stores the error in the last bytes of
+	                 the memory of the partition: on the stack of main(),
+	                 which doesn't run any more
 
 	The error handler has a place of its own, which the configuration of the
 	partition doesn't count. The test creates all processes before it, and
@@ -53,10 +58,14 @@
 /*
 	MISRA C:2025 Rule 11.1 deviation (this file): ARINC 653 takes the
 	function of a process as a SYSTEM_ADDRESS_TYPE.
+
+	MISRA C:2025 Rule 11.4 and Rule 11.6 deviation (this file): the end of
+	the memory of the partition is a number, which becomes an address.
 */
 
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <errno.h>
 #include <arinc653/types.h>
 #include <arinc653/partition.h>
@@ -66,6 +75,9 @@
 
 // A partition has 8 KB of memory for the stack of each thread.
 #define STACK_BYTES 8192
+
+// The memory of a partition has whole pages.
+#define PAGE_BYTES 4096U
 
 // The priority of DRIVER is the lower one: it runs only when no worker can.
 #define WORKER_PRIORITY 20
@@ -81,8 +93,11 @@ static PROCESS_ID_TYPE worker_pid[WORKERS];
 static volatile int32_t waiting;
 static volatile int32_t correct;
 
-// How many errors the error handler has got.
+// How many errors the error handler has got, and where it has stored them.
 static volatile int32_t errors;
+static ERROR_STATUS_TYPE *last_status;
+
+static const APEX_BYTE message[] = "an error for the error handler";
 
 static int32_t fails;
 
@@ -120,12 +135,11 @@ static void worker(void)
 
 static void error_handler(void)
 {
-    ERROR_STATUS_TYPE status;
     RETURN_CODE_TYPE ret;
 
     errno = 0;
     for (;;) {
-        GET_ERROR_STATUS(&status, &ret);
+        GET_ERROR_STATUS(last_status, &ret);
         if (ret != NO_ERROR) {
             break;
         }
@@ -136,7 +150,6 @@ static void error_handler(void)
 
 static void driver(void)
 {
-    static const APEX_BYTE message[] = "an error for the error handler";
     EVENT_STATUS_TYPE event_status;
     PROCESS_STATUS_TYPE status;
     PROCESS_ID_TYPE me = 0;
@@ -167,6 +180,10 @@ static void driver(void)
                             (ERROR_MESSAGE_SIZE_TYPE) sizeof(message), &ret);
     check_ret("RAISE_APPLICATION_ERROR()", ret, NO_ERROR);
     check("the error handler has run, for one error", errors, 1);
+    check("SRQ_JET_HM_007: the last bytes of the memory have the length",
+          last_status->LENGTH, sizeof(message));
+    check("  and the message",
+          memcmp(last_status->MESSAGE, message, sizeof(message)), 0);
     check("DRIVER has its errno", errno, me);
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     STOP_SELF();
@@ -207,6 +224,11 @@ void main(void)
     RETURN_CODE_TYPE ret;
     int32_t created = 0;
     int32_t i;
+    uintptr_t end;
+
+    // This stack is the last one in the memory of the partition.
+    end = (((uintptr_t) &ret / PAGE_BYTES) + 1U) * PAGE_BYTES;
+    last_status = (ERROR_STATUS_TYPE *) (end - sizeof(ERROR_STATUS_TYPE));
 
     CREATE_EVENT(event_name, &event, &ret);
     check_ret("CREATE_EVENT()", ret, NO_ERROR);

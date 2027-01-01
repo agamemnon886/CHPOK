@@ -330,7 +330,9 @@ processes
         created last, still has its place. Then that all wait for an event at
         the same time and are woken by it, and that each has its own errno.
         That needs the whole area that the kernel shares with a partition: if
-        it is too small, it overlaps the code of the partition.
+        it is too small, it overlaps the code of the partition. At last, that
+        the error handler can store an error in the last bytes of the memory
+        of the partition.
 
 objects
         One partition with 256 buffers, blackboards, semaphores, events and

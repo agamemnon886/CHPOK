@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -55,6 +55,10 @@
  * Modified by Kirill Brazhnikov, 2026-12-12: the results of the kernel's
  * services are EOK and the error numbers of POSIX (<errno.h>) instead of the
  * POK_ERRNO_* codes, and their type is int32_t instead of pok_ret_e.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: POK_ERROR_MAX_MSG_SIZE is 128, as
+ * ARINC 653 says. It was 250, more than the memory that the error handler has
+ * for the message.
  */
 
 #ifndef POK_CORE_ERROR_ARINC_H
@@ -77,9 +81,10 @@
  *
  * @description
  * The maximum size of the message of an error (RAISE_APPLICATION_ERROR,
- * REPORT_APPLICATION_MESSAGE).
+ * REPORT_APPLICATION_MESSAGE), as ARINC 653 and FACE have it: the error handler
+ * has memory for so many bytes.
  */
-#define POK_ERROR_MAX_MSG_SIZE                  250U
+#define POK_ERROR_MAX_MSG_SIZE                  128U
 
 
 /**
