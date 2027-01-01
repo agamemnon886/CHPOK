@@ -55,7 +55,7 @@
  * buffer of the main console before it starts the schedule.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: the ports of the sockets get their
- * memory. jet_boot() writes the name of the module.
+ * memory. jet_boot() writes the name of the module. It makes the volumes ready.
  */
 
 /**
@@ -75,6 +75,7 @@
 #include <core/partition_arinc.h>
 #include <core/channel.h>
 #include <core/socket.h>
+#include <fs/volume.h>
 #include <asp/entries.h>
 #include <libc.h>
 
@@ -89,9 +90,9 @@
  *
  * @description
  * Starts the kernel after the architecture and board are set up: initializes
- * the partitions, the monitor and GDB threads, the scheduler and the channels,
- * writes the name of the module, if it has one, then starts scheduling. It
- * doesn't return.
+ * the partitions, the monitor and GDB threads, the scheduler, the channels and
+ * the volumes, writes the name of the module, if it has one, then starts
+ * scheduling. It doesn't return.
  *
  * @globals
  * @table
@@ -106,8 +107,8 @@
  * @hlr
  * - @hlrid{HLRQ_BOOT_JET_BOOT_01}: @p jet_boot() shall initialize, after the
  *   processor and the board, the partitions, the kernel-only partitions that
- *   are configured, the scheduler and the channels, in this order.
- *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_CFG_011}
+ *   are configured, the scheduler, the channels and the volumes, in this order.
+ *   @traced_from{SRQ_JET_BOOT_002, SRQ_JET_CFG_011, SRQ_JET_FILE_003}
  *   @traces_to{LLRQ_BOOT_JET_BOOT_01}
  * - @hlrid{HLRQ_BOOT_JET_BOOT_04}: If and only if the configuration gives the
  *   module a name, @p jet_boot() shall then write it on the console.
@@ -127,7 +128,7 @@
  *   @p{POK_SYSTEM_STATE_OS_MOD} and then call, in this order,
  *   @p pok_partition_arinc_init_all(), @p pok_monitor_thread_init(),
  *   @p pok_gdb_thread_init(), @p pok_sched_init(), @p{pok_channels_init_all()},
- *   @p jet_sockets_init() and @p pok_cons_write() with
+ *   @p{jet_sockets_init()}, @p jet_volumes_init() and @p pok_cons_write() with
  *   @p{"JET OS kernel initialized\n"} and 26.
  *   @traced_from{HLRQ_BOOT_JET_BOOT_01}
  * - @llrid{LLRQ_BOOT_JET_BOOT_04}: If and only if the first character of
@@ -151,15 +152,16 @@
  * 5. Call @p pok_sched_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
  * 6. Call @p pok_channels_init_all(). @llrref{LLRQ_BOOT_JET_BOOT_01}
  * 7. Call @p jet_sockets_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
- * 8. Call @p pok_cons_write() with the arguments
+ * 8. Call @p jet_volumes_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 9. Call @p pok_cons_write() with the arguments
  *    @p{"JET OS kernel initialized\n"} and @p 26.
  *    @llrref{LLRQ_BOOT_JET_BOOT_01}
- * 9. If @p{jet_module_name[0]} is not equal to @p{'\0'}:
- *    @llrref{LLRQ_BOOT_JET_BOOT_04}
- *    1. Call @p printf() with the arguments @p{"[KERNEL] Module name: %%s\n"}
- *       and @p{jet_module_name}.
- * 10. Call @p jet_console_start(). @llrref{LLRQ_BOOT_JET_BOOT_03}
- * 11. Call @p pok_sched_start(). @llrref{LLRQ_BOOT_JET_BOOT_02}
+ * 10. If @p{jet_module_name[0]} is not equal to @p{'\0'}:
+ *     @llrref{LLRQ_BOOT_JET_BOOT_04}
+ *     1. Call @p printf() with the arguments @p{"[KERNEL] Module name: %%s\n"}
+ *        and @p{jet_module_name}.
+ * 11. Call @p jet_console_start(). @llrref{LLRQ_BOOT_JET_BOOT_03}
+ * 12. Call @p pok_sched_start(). @llrref{LLRQ_BOOT_JET_BOOT_02}
  *
  * @calls
  * - pok_partition_arinc_init_all()
@@ -168,6 +170,7 @@
  * - pok_sched_init()
  * - pok_channels_init_all()
  * - jet_sockets_init()
+ * - jet_volumes_init()
  * - pok_cons_write()
  * - printf()
  * - jet_console_start()
@@ -198,6 +201,7 @@ void jet_boot (void)
    pok_channels_init_all ();
 #endif
    jet_sockets_init();
+   jet_volumes_init();
 
 #if defined (POK_NEEDS_DEBUG) || defined (POK_NEEDS_CONSOLE)
   (void) pok_cons_write ("JET OS kernel initialized\n", 26);

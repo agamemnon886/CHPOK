@@ -57,6 +57,7 @@
   <xi:include href="SRQs/sig.xml"/>
   <xi:include href="SRQs/time.xml"/>
   <xi:include href="SRQs/ipc.xml"/>
+  <xi:include href="SRQs/file.xml"/>
   <xi:include href="SRQs/hm.xml"/>
   <xi:include href="SRQs/sys.xml"/>
   <xi:include href="SRQs/int.xml"/>

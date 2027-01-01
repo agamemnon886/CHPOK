@@ -60,7 +60,8 @@
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
 # block has the name IO. The element <Hosts>. The element <Sockets>. The name of
-# a module. The attribute Keys of <Threads>. The element <Message_Queues>.
+# a module. The attribute Keys of <Threads>. The element <Message_Queues>. The
+# elements <Volumes>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -85,6 +86,7 @@
 #       <Memory_Blocks>
 #       <IO_Ports>                                    read_io_ports()
 #       <Sockets>                                     read_sockets()
+#       <Volumes>                                     read_volume_uses()
 #   <Schedule>                                        read_schedule()
 #     <Slot Type= Duration= ... />
 #   <Connection_Table>                                read_channels()
@@ -93,6 +95,8 @@
 #     <Memory_Block Name= Size= ... />
 #   <Hosts>                                           read_hosts()
 #     <Host Name= Address= PartitionNameRef= />
+#   <Volumes>                                         read_volume()
+#     <Volume Name= Size= MaxNbFile= />
 #   <System_HM_Table>                                 read_error_levels()
 #   <Module_HM_Table>                                 read_error_actions()
 #
@@ -404,6 +408,10 @@ def read_partition(conf, element, identifier):
     sockets = element.find('Sockets')
     if sockets is not None:
         read_sockets(partition, sockets)
+
+    volumes = element.find('Volumes')
+    if volumes is not None:
+        read_volume_uses(partition, volumes)
     return partition
 
 
@@ -443,6 +451,20 @@ def read_message_queues(partition, element):
     check_limits('partition %s: the number of <Message_Queue> in '
                  '<Message_Queues>' % partition.name,
                  len(partition.message_queues), 0, config_data.MAX_OBJECTS)
+
+
+# Reads <Volumes> of a partition: the volumes that it uses, and what it may do
+# with them. They are described in the config.xml of the project.
+def read_volume_uses(partition, element):
+    # An ARINC 653 partition has no functions for files yet.
+    if not partition.is_posix:
+        raise ConfigError('partition %s: only a POSIX partition can have '
+                          '<Volumes>' % partition.name)
+    for item in element.findall('Volume'):
+        name = item.get('NameRef')
+        partition.add_volume_use(config_data.VolumeUse(
+            name, item.get('Alias', name),
+            item.get('UserAccess') == 'READ_WRITE'))
 
 
 # Reads <IO_Ports>: the ranges of I/O ports that a partition may use.
@@ -636,6 +658,19 @@ def read_memory_block(conf, element):
     conf.add_memory_block(block)
 
 
+# Reads a <Volume> of the project.
+def read_volume(conf, element):
+    name = element.get('Name')
+    length = size(element, 'Size')
+    if length == 0 or length % config_data.VOLUME_BLOCK != 0:
+        raise ConfigError('volume %s: its Size is a multiple of %d bytes, not '
+                          '%d' % (name, config_data.VOLUME_BLOCK, length))
+    max_nb_file = number(element, 'MaxNbFile')
+    check_limits('volume %s: the MaxNbFile' % name, max_nb_file, 1,
+                 config_data.MAX_NB_FILE)
+    conf.add_volume(config_data.Volume(name, length, max_nb_file))
+
+
 # Reads <System_HM_Table>, which says who handles an error: the system itself
 # (MODULE) or the partition. PARTITION and PROCESS mean the same here: the
 # <HM_Table> of the partition chooses between the two.
@@ -690,6 +725,10 @@ def read_project(root):
         for element in blocks.findall('Memory_Block'):
             read_memory_block(conf, element)
     read_hosts(conf, root)
+    volumes = root.find('Volumes')
+    if volumes is not None:
+        for element in volumes.findall('Volume'):
+            read_volume(conf, element)
 
     levels = root.find('System_HM_Table')
     if levels is not None:

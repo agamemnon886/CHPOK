@@ -58,7 +58,8 @@
       <listitem>
         <para>the kernel (<filename>jetos/kernel/</filename>): the
         architecture independent core
-        (<filename>jetos/kernel/core</filename>), the debugging support
+        (<filename>jetos/kernel/core</filename>), the files
+        (<filename>jetos/kernel/fs</filename>), the debugging support
         (<filename>jetos/kernel/debug</filename>), the CPU support packages
         of the supported processor architectures, x86_64 and arm64
         (<filename>jetos/csps</filename>), and the board support
@@ -164,6 +165,13 @@
           <para>A port is the end of a channel in a partition, through
           which the partition sends or receives messages; a channel
           connects a source port with a destination port.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>Volume</term>
+        <listitem>
+          <para>A part of the RAM that has files and directories, which
+          one partition or several ones can use.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

@@ -48,7 +48,8 @@
   Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
   block has the name IO. The elements <Hosts> and <Sockets>. Who handles an
   error that the libraries of a partition report. The name of a module. The
-  attribute Keys of <Threads>. The element <Message_Queues>.
+  attribute Keys of <Threads>. The element <Message_Queues>. The elements
+  <Volumes>.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -85,6 +86,16 @@
     <xs:restriction base="xs:string">
       <xs:pattern
           value="[A-Za-z0-9]([A-Za-z0-9.\-]{0,253}[A-Za-z0-9])?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- The name of a volume, which is that of a directory: 1 to 30 characters
+       that POSIX allows in the names of files on each system. It begins with a
+       letter, a digit or an underscore. In a path, capital and small letters
+       are different; here, two names may not differ only in them. -->
+  <xs:simpleType name="VolumeName">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9_][A-Za-z0-9._\-]{0,29}"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -497,6 +508,34 @@
             </xs:sequence>
           </xs:complexType>
         </xs:element>
+
+        <!-- Only a POSIX partition: the volumes with files that it uses. Each
+             one is a directory in /. -->
+        <xs:element name="Volumes" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Volume" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <!-- The name of the volume in the project. -->
+                  <xs:attribute name="NameRef" type="VolumeName"
+                                use="required"/>
+                  <!-- The name that it has in this partition. Without the
+                       attribute, it is NameRef. -->
+                  <xs:attribute name="Alias" type="VolumeName"/>
+                  <!-- Only one partition may have READ_WRITE. -->
+                  <xs:attribute name="UserAccess" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="READ_ONLY"/>
+                        <xs:enumeration value="READ_WRITE"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
       </xs:all>
     </xs:complexType>
   </xs:element>
@@ -568,8 +607,6 @@
           </xs:complexType>
         </xs:element>
 
-        <!-- Memory that partitions get besides their own (README.md, "Memory
-             blocks"). -->
         <!-- The names and the addresses for the sockets of POSIX. -->
         <xs:element name="Hosts" minOccurs="0">
           <xs:complexType>
@@ -588,6 +625,28 @@
           </xs:complexType>
         </xs:element>
 
+        <!-- The volumes with the files of the partitions. They are in RAM, and
+             empty when the module starts. -->
+        <xs:element name="Volumes" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Volume" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Name" type="VolumeName" use="required"/>
+                  <!-- How many bytes there are for the contents of the files,
+                       in blocks of 1 KiB. Each block belongs to one file. -->
+                  <xs:attribute name="Size" type="Size" use="required"/>
+                  <!-- The most files and directories. -->
+                  <xs:attribute name="MaxNbFile" type="xs:nonNegativeInteger"
+                                use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- Memory that partitions get besides their own (README.md, "Memory
+             blocks"). -->
         <xs:element name="Memory_Blocks" minOccurs="0">
           <xs:complexType>
             <xs:sequence>

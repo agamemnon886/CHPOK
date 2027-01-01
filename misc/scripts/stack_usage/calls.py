@@ -71,7 +71,8 @@
 # Modified by Kirill Brazhnikov, 2027-01-01: handler_entry() of libface calls
 # the function of the fault handler. call_destructors() of libc calls the
 # destructors of the keys. call_function() is in signal/notifier.c: the message
-# queues use it, too.
+# queues use it, too. jetos/kernel/fs/volume.c calls the functions of a
+# file system.
 
 import bisect
 import os
@@ -139,6 +140,8 @@ PARTITION_OPERATIONS = Held(
 SCHEDULER_OPERATIONS = Held(
     r'pok_partition_arinc_init\.arinc_sched_ops|partition_sched_ops_kernel',
     False)
+# The functions of a file system (jet_file_system_t): those of the one in RAM.
+FILE_SYSTEMS = Held(r'jet_ramfs', False)
 # The consoles of a board (jet_iostream_t).
 CONSOLES = Held(r'\w+_stream_\w+', False)
 
@@ -203,6 +206,23 @@ POINTERS = {
     'jetos/kernel/core/partition_arinc.c': {
         # An argument that its caller has got as an argument, too.
         'arinc_thread_write_str': Given(['pok_sched_arinc_get_thread_info']),
+    },
+    'jetos/kernel/fs/volume.c': {
+        'jet_volumes_init': FILE_SYSTEMS,
+        'jet_volumes_close_all': FILE_SYSTEMS,
+        'end_use': FILE_SYSTEMS,
+        'jet_file_open': FILE_SYSTEMS,
+        'jet_file_read': FILE_SYSTEMS,
+        'jet_file_write': FILE_SYSTEMS,
+        'jet_file_resize': FILE_SYSTEMS,
+        'jet_file_sync': FILE_SYSTEMS,
+        'jet_file_get_status': FILE_SYSTEMS,
+        'jet_file_read_directory': FILE_SYSTEMS,
+        'jet_file_find': FILE_SYSTEMS,
+        'jet_file_make_directory': FILE_SYSTEMS,
+        'jet_file_link': FILE_SYSTEMS,
+        'jet_file_remove': FILE_SYSTEMS,
+        'jet_file_rename': FILE_SYSTEMS,
     },
     'jetos/kernel/debug/gdbserver.c': {
         'gdb_process_threads': SCHEDULER_OPERATIONS,

@@ -67,7 +67,8 @@
 # a memory block has a second view of it. The element <Sockets>. An error that
 # the libraries of a partition report is one of the partition, if config.xml
 # doesn't say something else. A module can have a name. The keys of the values
-# that each thread has for itself. The message queues of a POSIX partition.
+# that each thread has for itself. The message queues of a POSIX partition. The
+# volumes, and the partitions that use them.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -82,6 +83,8 @@
 #     TimeSlot          a slot of the schedule
 #     MemoryBlock       a memory block that partitions can share
 #     BlockUse          a memory block that a partition uses
+#     Volume            a volume with files
+#     VolumeUse         a volume that a partition uses
 #     IoRange           I/O ports that a partition may use
 #     Space             the memory of a partition
 #     ErrorTable        what the health monitor does after an error
@@ -185,6 +188,15 @@ MAX_NB_MESSAGE = 512
 # jetos/kernel/include/uapi/socket_types.h). The last port of a host.
 MAX_SOCKET_PORTS = 32
 LAST_PORT = 65535
+
+# The size of the blocks in which a volume stores its files: JET_RAMFS_BLOCK in
+# jetos/kernel/include/fs/ramfs.h.
+VOLUME_BLOCK = 1024
+
+# The most files and directories of a volume. The kernel has a table of their
+# names, and looks through all of it for each name in a path. So this number
+# limits how long that takes.
+MAX_NB_FILE = 256
 
 # The most processes of a partition, without its main process and its error
 # handler: SYSTEM_LIMIT_NUMBER_OF_PROCESSES in
@@ -495,6 +507,35 @@ class MessageQueue:
         self.max_nb_message = max_nb_message
 
 
+# A volume with files (<Volume> of the project). It is in RAM.
+class Volume:
+    def __init__(self, name, size, max_nb_file):
+        self.name = name
+        # How many bytes there are for the contents of its files.
+        self.size = size
+        # The most files and directories that it can have.
+        self.max_nb_file = max_nb_file
+        # Its place in Configuration.volumes: 0 for the first one.
+        self.index = 0
+
+    # For the template: how many blocks it has.
+    def get_blocks(self):
+        return self.size // VOLUME_BLOCK
+
+
+# A volume that a partition uses (<Volume> of the partition).
+class VolumeUse:
+    def __init__(self, volume_name, alias, may_write):
+        # Its name in the project, as the config.xml of the partition writes it.
+        self.volume_name = volume_name
+        # The name that it has in the partition: that of a directory in /.
+        self.alias = alias
+        # Whether the partition may change it, and not only read it.
+        self.may_write = may_write
+        # check_volumes() finds the Volume with the name.
+        self.volume = None
+
+
 # A partition.
 class Partition:
     def __init__(self, name, identifier, index):
@@ -556,6 +597,9 @@ class Partition:
 
         # The I/O ports that it may use, each range as an IoRange.
         self.io_ranges = []
+
+        # The volumes that it uses, each as a VolumeUse.
+        self.volume_uses = []
 
         # The sockets of POSIX: the ports at which it receives messages, those
         # to which it may send, and the names of the multicast groups that it
@@ -666,6 +710,19 @@ class Partition:
                               '(capital and small letters are the same)'
                               % (self.name, name))
         self.block_uses.append(BlockUse(name, access))
+
+    # Adds a volume that it uses.
+    def add_volume_use(self, use):
+        for other in self.volume_uses:
+            if name_key(other.volume_name) == name_key(use.volume_name):
+                raise ConfigError('partition %s names the volume %s twice '
+                                  '(capital and small letters are the same)'
+                                  % (self.name, use.volume_name))
+            if name_key(other.alias) == name_key(use.alias):
+                raise ConfigError('partition %s has two volumes with the name '
+                                  '%s (capital and small letters are the same)'
+                                  % (self.name, use.alias))
+        self.volume_uses.append(use)
 
     # For the template: the number of its processes, with its main process and
     # its error handler, and in a POSIX partition with the thread that runs
@@ -889,6 +946,7 @@ class Configuration:
         self.channels_queueing = []
         self.channels_sampling = []
         self.memory_blocks = []
+        self.volumes = []
         # The hosts for the sockets.
         self.hosts = []
 
@@ -979,6 +1037,22 @@ class Configuration:
                     block.views.append(partition.part_index + 1)
         self.memory_blocks.append(block)
 
+    # Returns the volume with a name, or None if there is none.
+    def find_volume(self, name):
+        for volume in self.volumes:
+            if name_key(volume.name) == name_key(name):
+                return volume
+        return None
+
+    # Adds a volume.
+    def add_volume(self, volume):
+        if self.find_volume(volume.name) is not None:
+            raise ConfigError('two volumes have the name %s (capital and small '
+                              'letters are the same)' % volume.name)
+        volume.index = len(self.volumes)
+        self.volumes.append(volume)
+        check_count('volumes', len(self.volumes), MAX_OBJECTS)
+
     # Adds a host. Each name, each address and each partition is only in one of
     # them.
     def add_host(self, host):
@@ -1014,8 +1088,8 @@ class Configuration:
                 return host
         return None
 
-    # For the template: how many bytes of RAM the partitions and the memory
-    # blocks need. The memory of a device isn't RAM.
+    # For the template: how many bytes of RAM the partitions, the memory blocks
+    # and the volumes need. The memory of a device isn't RAM.
     def get_needed_ram(self):
         needed = 0
         for space in self.spaces:
@@ -1023,6 +1097,8 @@ class Configuration:
         for block in self.memory_blocks:
             if not block.is_device:
                 needed = needed + round_up(block.actual_size, PAGE_SIZE)
+        for volume in self.volumes:
+            needed = needed + volume.size
         return needed
 
     # For the template: how many page tables of the two last levels the kernel
@@ -1138,6 +1214,44 @@ class Configuration:
                                       self.memory_blocks[j])
 
         self.check_io_ports()
+        for partition in self.partitions:
+            self.check_volume_uses(partition)
+        for volume in self.volumes:
+            self.check_volume(volume)
+
+    # Finds the volumes that a partition uses. In the partition, each one is a
+    # directory in /. There are also the names of its shared memory objects,
+    # which are memory blocks, so no volume can have such a name.
+    def check_volume_uses(self, partition):
+        for use in partition.volume_uses:
+            use.volume = self.find_volume(use.volume_name)
+            if use.volume is None:
+                raise ConfigError('partition %s: there is no volume "%s"'
+                                  % (partition.name, use.volume_name))
+            if partition.find_block_use(use.alias) is not None:
+                raise ConfigError('partition %s: a memory block and a volume '
+                                  'have the same name there, %s'
+                                  % (partition.name, use.alias))
+
+    # Checks which partitions use a volume. Only one may change it: this is a
+    # rule of ARINC 653 and of FACE. Without one, it would always be empty.
+    def check_volume(self, volume):
+        users = 0
+        writers = []
+        for partition in self.partitions:
+            for use in partition.volume_uses:
+                if use.volume is volume:
+                    users = users + 1
+                    if use.may_write:
+                        writers.append(partition.name)
+        if users == 0:
+            raise ConfigError('volume %s: no partition uses it' % volume.name)
+        if len(writers) == 0:
+            raise ConfigError('volume %s: no partition may write to it, so it '
+                              'would always be empty' % volume.name)
+        if len(writers) > 1:
+            raise ConfigError('volume %s: only one partition may write to it, '
+                              'not %s' % (volume.name, ' and '.join(writers)))
 
     # Checks that a partition with <Sockets> has an address, and finds the
     # multicast groups that it may join.

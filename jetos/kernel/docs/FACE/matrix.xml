@@ -463,12 +463,42 @@
             </entry>
           </row>
           <row>
-            <entry>F-73, F-74, F-75, F-80 <phrase role="page">26</phrase>, F-81,
-              F-82, F-87, F-88, F-97 <phrase role="page">27</phrase></entry>
+            <entry>F-73 <phrase role="page">26</phrase></entry>
+            <entry>-</entry>
+            <entry>met</entry>
+            <entry>
+              <para>The configuration gives the volumes with their names, their
+              sizes and their largest numbers of files. They are in RAM.</para>
+              <para role="srqs">SRQ_JET_FILE_003 SRQ_JET_FILE_005
+                SRQ_JET_CFG_037</para>
+              <para role="config"><literal>&lt;Volumes&gt;</literal> of the
+              project</para>
+              <para role="tests">tests/files tests/config</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-87, F-88 <phrase role="page">27</phrase></entry>
+            <entry>-</entry>
+            <entry>met</entry>
+            <entry>
+              <para>A partition has only the volumes that the configuration
+              gives it, each of them only for reading, or also for writing. The
+              build stops if two partitions may write to the same one.</para>
+              <para role="srqs">SRQ_JET_FILE_001 SRQ_JET_FILE_002
+                SRQ_JET_CFG_038</para>
+              <para role="config"><literal>&lt;Volumes&gt;</literal> of a
+              partition, with the attribute <literal>UserAccess</literal></para>
+              <para role="tests">tests/files tests/config</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-74, F-75, F-80 <phrase role="page">26</phrase>, F-81,
+              F-82, F-97 <phrase role="page">27</phrase></entry>
             <entry>-</entry>
             <entry>open</entry>
             <entry>
-              <para>JetOS has no file system yet.</para>
+              <para>The kernel has files, directories and volumes, but the
+              library has no functions of POSIX for them yet.</para>
             </entry>
           </row>
           <row>

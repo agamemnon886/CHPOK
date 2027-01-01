@@ -64,7 +64,7 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: jet_shm_open(),
  * jet_shm_truncate(), jet_shm_map() and jet_shm_get_status(). The system calls
- * for the sockets.
+ * for the sockets. Those for volumes and files.
  */
 
 /*
@@ -102,6 +102,7 @@
 #include <uapi/partition_arinc_types.h>
 #include <uapi/port_types.h>
 #include <uapi/error_arinc_types.h>
+#include <uapi/file_types.h>
 #include <uapi/memblock_types.h>
 #include <uapi/msection.h>
 #include <uapi/shm_types.h>
@@ -1311,6 +1312,273 @@ static inline int32_t jet_socket_set_buffer(uint32_t id, uint32_t size)
     return pok_syscall2(POK_SYSCALL_SOCKET_SET_BUFFER,
         (uintptr_t)id,
         (uintptr_t)size);
+}
+#endif
+
+/* POK_SYSCALL_VOLUME_GET_STATUS: jet_volume_get_status() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_VOLUME_GET_STATUS(
+    const pok_syscall_args_t* args)
+{
+    return jet_volume_get_status(
+        (uint32_t)args->arg1,
+        (jet_volume_status_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_volume_get_status(uint32_t volume,
+    jet_volume_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_VOLUME_GET_STATUS,
+        (uintptr_t)volume,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_FILE_OPEN: jet_file_open() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_OPEN(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_open(
+        (const jet_file_path_t* JET_USER)args->arg1,
+        (uint32_t)args->arg2,
+        (uint32_t)args->arg3,
+        (jet_file_status_t* JET_USER)args->arg4);
+}
+#else
+static inline int32_t jet_file_open(const jet_file_path_t* path, uint32_t flags,
+    uint32_t mode, jet_file_status_t* status)
+{
+    return pok_syscall4(POK_SYSCALL_FILE_OPEN,
+        (uintptr_t)path,
+        (uintptr_t)flags,
+        (uintptr_t)mode,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_FILE_CLOSE: jet_file_close() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_CLOSE(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_close(
+        (uint32_t)args->arg1);
+}
+#else
+static inline int32_t jet_file_close(uint32_t id)
+{
+    return pok_syscall1(POK_SYSCALL_FILE_CLOSE,
+        (uintptr_t)id);
+}
+#endif
+
+/* POK_SYSCALL_FILE_READ: jet_file_read() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_READ(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_read(
+        (uint32_t)args->arg1,
+        (void* JET_USER)args->arg2,
+        (jet_file_part_t* JET_USER)args->arg3);
+}
+#else
+static inline int32_t jet_file_read(uint32_t id, void* data,
+    jet_file_part_t* part)
+{
+    return pok_syscall3(POK_SYSCALL_FILE_READ,
+        (uintptr_t)id,
+        (uintptr_t)data,
+        (uintptr_t)part);
+}
+#endif
+
+/* POK_SYSCALL_FILE_WRITE: jet_file_write() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_WRITE(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_write(
+        (uint32_t)args->arg1,
+        (const void* JET_USER)args->arg2,
+        (jet_file_part_t* JET_USER)args->arg3);
+}
+#else
+static inline int32_t jet_file_write(uint32_t id, const void* data,
+    jet_file_part_t* part)
+{
+    return pok_syscall3(POK_SYSCALL_FILE_WRITE,
+        (uintptr_t)id,
+        (uintptr_t)data,
+        (uintptr_t)part);
+}
+#endif
+
+/* POK_SYSCALL_FILE_RESIZE: jet_file_resize() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_RESIZE(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_resize(
+        (uint32_t)args->arg1,
+        (uint64_t)args->arg2);
+}
+#else
+static inline int32_t jet_file_resize(uint32_t id, uint64_t size)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_RESIZE,
+        (uintptr_t)id,
+        (uintptr_t)size);
+}
+#endif
+
+/* POK_SYSCALL_FILE_SYNC: jet_file_sync() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_SYNC(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_sync(
+        (uint32_t)args->arg1);
+}
+#else
+static inline int32_t jet_file_sync(uint32_t id)
+{
+    return pok_syscall1(POK_SYSCALL_FILE_SYNC,
+        (uintptr_t)id);
+}
+#endif
+
+/* POK_SYSCALL_FILE_GET_STATUS: jet_file_get_status() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_GET_STATUS(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_get_status(
+        (uint32_t)args->arg1,
+        (jet_file_status_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_file_get_status(uint32_t id,
+    jet_file_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_GET_STATUS,
+        (uintptr_t)id,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_FILE_READ_DIRECTORY: jet_file_read_directory() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_READ_DIRECTORY(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_read_directory(
+        (uint32_t)args->arg1,
+        (jet_file_entry_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_file_read_directory(uint32_t id,
+    jet_file_entry_t* entry)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_READ_DIRECTORY,
+        (uintptr_t)id,
+        (uintptr_t)entry);
+}
+#endif
+
+/* POK_SYSCALL_FILE_FIND: jet_file_find() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_FIND(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_find(
+        (const jet_file_path_t* JET_USER)args->arg1,
+        (jet_file_status_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_file_find(const jet_file_path_t* path,
+    jet_file_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_FIND,
+        (uintptr_t)path,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_FILE_MAKE_DIRECTORY: jet_file_make_directory() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_MAKE_DIRECTORY(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_make_directory(
+        (const jet_file_path_t* JET_USER)args->arg1,
+        (uint32_t)args->arg2);
+}
+#else
+static inline int32_t jet_file_make_directory(const jet_file_path_t* path,
+    uint32_t mode)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_MAKE_DIRECTORY,
+        (uintptr_t)path,
+        (uintptr_t)mode);
+}
+#endif
+
+/* POK_SYSCALL_FILE_LINK: jet_file_link() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_LINK(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_link(
+        (const jet_file_path_t* JET_USER)args->arg1,
+        (const jet_file_path_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_file_link(const jet_file_path_t* from,
+    const jet_file_path_t* to)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_LINK,
+        (uintptr_t)from,
+        (uintptr_t)to);
+}
+#endif
+
+/* POK_SYSCALL_FILE_REMOVE: jet_file_remove() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_REMOVE(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_remove(
+        (const jet_file_path_t* JET_USER)args->arg1,
+        (pok_bool_t)args->arg2);
+}
+#else
+static inline int32_t jet_file_remove(const jet_file_path_t* path,
+    pok_bool_t is_directory)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_REMOVE,
+        (uintptr_t)path,
+        (uintptr_t)is_directory);
+}
+#endif
+
+/* POK_SYSCALL_FILE_RENAME: jet_file_rename() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_FILE_RENAME(
+    const pok_syscall_args_t* args)
+{
+    return jet_file_rename(
+        (const jet_file_path_t* JET_USER)args->arg1,
+        (const jet_file_path_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_file_rename(const jet_file_path_t* from,
+    const jet_file_path_t* to)
+{
+    return pok_syscall2(POK_SYSCALL_FILE_RENAME,
+        (uintptr_t)from,
+        (uintptr_t)to);
 }
 #endif
 

@@ -1,0 +1,39 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of files, partition P1: may write to three volumes.
+-->
+<Partition>
+    <Definition Identifier="1" Name="P1" Environment="POSIX" />
+    <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), 8 KiB
+         for the error handler, and 16 KiB for each of the 2 threads. -->
+    <Memory Bytes="900K" MainStack="16K" Stacks="64K" />
+    <Threads Count="2" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports>
+        <Queueing_Port Name="TO_P2" MaxMessageSize="4"
+                       Direction="SOURCE" MaxNbMessage="4" />
+        <Queueing_Port Name="FROM_P2" MaxMessageSize="4"
+                       Direction="DESTINATION" MaxNbMessage="4" />
+    </ARINC653_Ports>
+
+    <!-- In this order, they have the numbers 0 to 3. -->
+    <Volumes>
+        <Volume NameRef="data" UserAccess="READ_WRITE" />
+        <Volume NameRef="small" UserAccess="READ_WRITE" />
+        <Volume NameRef="other" UserAccess="READ_ONLY" />
+        <Volume NameRef="deep" UserAccess="READ_WRITE" />
+    </Volumes>
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="neighbour" UserAccess="READ_WRITE" />
+    </Memory_Blocks>
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

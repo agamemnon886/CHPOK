@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -65,6 +65,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: JA_SPACES_MEMORY(), with the
  * macros of <arch/space.h>, which each architecture has.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: ja_volumes_place().
  */
 
 #ifndef JET_ASP_SPACE_H
@@ -261,6 +263,9 @@ jet_ustack_t ja_ustack_alloc (jet_space_id space_id, size_t stack_size);
  */
 uintptr_t ja_memory_block_place(const memory_block_t* mblock, size_t size,
     uintptr_t* phys_next);
+
+// Gives the volumes their RAM, which begins behind an address.
+void ja_volumes_place(uintptr_t phys_first);
 
 /** @endprototypes */
 

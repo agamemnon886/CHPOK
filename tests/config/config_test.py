@@ -63,7 +63,8 @@
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
 # Its type IO. The hosts. The element Sockets. Who handles an error by default.
-# The name of the module. The attribute Keys. The element Message_Queues.
+# The name of the module. The attribute Keys. The element Message_Queues. The
+# volumes.
 
 import contextlib
 import copy
@@ -136,6 +137,8 @@ QUEUE = 'Message_Queues/Message_Queue'
 RECEIVE = 'Sockets/Receive'
 JOIN = 'Sockets/Join'
 SEND = 'Sockets/Send'
+# The volumes, in the project and in P1.
+VOLUME = 'Volumes/Volume'
 # The outermost element itself.
 MODULE = '.'
 # The host that is P1, and the multicast group.
@@ -161,6 +164,7 @@ OPTIONAL = [
     ('Memory_Block', 'Type'),
     ('Memory_Block', 'UserAccess'),
     ('Queueing_Port', 'Protocol'),
+    ('Volume', 'Alias'),
 ]
 
 # The attributes whose text can be nearly anything: the names, a remark for
@@ -463,6 +467,34 @@ TEXTS = [
     ('SRQ_JET_CFG_018', P1, PORT_RANGE, 'First',
      ['960', '0x3C0'], ['', '-1', '0x', '3c0', '0x3c0-0x3c1'], NOT_A),
 
+    # The volumes. test_volumes() checks more of them.
+    ('SRQ_JET_CFG_037', CONFIG, VOLUME + '[1]', 'Name', ['maps-2.X'],
+     ['', '-a', '.a', '..', 'a b', 'a/b', 'n' * 31], NOT_A),
+    ('SRQ_JET_CFG_037', CONFIG, VOLUME + '[2]', 'Name',
+     [], ['Maps-2.x', 'MAPS-2.X'], 'two volumes have the name %s'),
+    ('SRQ_JET_CFG_037', CONFIG, VOLUME + '[1]', 'Size',
+     ['1K', '1024', '64M'], ['0', '1', '1023', '1025'],
+     'volume Maps-2.x: its Size is a multiple of 1024 bytes, not %s'),
+    ('SRQ_JET_CFG_018', CONFIG, VOLUME + '[1]', 'Size',
+     [], ['', '-1024', '1.5K', '1 K'], NOT_A),
+    ('SRQ_JET_CFG_037', CONFIG, VOLUME + '[1]', 'MaxNbFile',
+     ['1', '256'], ['0', '257'], 'the MaxNbFile is from 1 to 256, not %s'),
+    ('SRQ_JET_CFG_038', P1, VOLUME + '[1]', 'NameRef',
+     ['MAPS-2.X'], ['maps'], 'partition P1: there is no volume "%s"'),
+    ('SRQ_JET_CFG_038', P1, VOLUME + '[2]', 'NameRef',
+     [], ['Maps-2.x', 'MAPS-2.X'], 'partition P1 names the volume %s twice'),
+    ('SRQ_JET_CFG_038', P1, VOLUME + '[1]', 'UserAccess', [], ['READ_ONLY'],
+     'volume Maps-2.x: no partition may write to it'),
+    ('SRQ_JET_CFG_018', P1, VOLUME + '[1]', 'UserAccess',
+     [], ['WRITE', 'NO_ACCESS'], NOT_A),
+    ('SRQ_JET_CFG_039', P1, VOLUME + '[1]', 'Alias',
+     ['a', '_', '9.b-C_d', 'n' * 30],
+     ['', '-a', '.', '..', 'a b', 'a/b', '/a', 'n' * 31], NOT_A),
+    ('SRQ_JET_CFG_039', P1, VOLUME + '[1]', 'Alias', [], ['log_1', 'LOG_1'],
+     'partition P1 has two volumes with the name '),
+    ('SRQ_JET_CFG_039', P1, VOLUME + '[1]', 'Alias', [], ['RAM', 'device'],
+     'a memory block and a volume have the same name there, %s'),
+
     # A file that isn't there.
     ('', CONFIG, 'Partitions/*[2]', 'href', [], ['P3.xml'], 'P3.xml'),
 ]
@@ -576,6 +608,9 @@ class Project:
         self.remove(P1, 'Message_Queues')
         self.remove(P1, 'Timers')
         self.remove(P1, 'Sockets')
+        # Somebody has to use each volume.
+        self.remove(P1, 'Volumes')
+        self.remove(CONFIG, 'Volumes')
 
     # Puts a copy of the first element at a place behind it, and returns it.
     def double(self, file, place):
@@ -747,6 +782,8 @@ def test_missing_and_double():
             project.remove(P1, 'Sockets/*')
             if inner == '':
                 project.remove(P1, 'Sockets')
+            project.remove(CONFIG, 'Volumes' + inner)
+            project.remove(P1, 'Volumes' + inner)
             project.remove(P1, 'Memory_Blocks' + inner)
             if HAS_IO_PORTS:
                 project.remove(P1, 'IO_Ports' + inner)
@@ -961,6 +998,88 @@ def test_sockets():
         project.check('SRQ_JET_CFG_032: %d groups' % count, message)
 
 
+# Checks the volumes: which partitions may use them, and what the kernel gets.
+def test_volumes():
+    # Makes P2 a POSIX partition that uses the volume Maps-2.x.
+    def new_project(access):
+        project = Project()
+        project.set(P2, 'Definition', 'Environment', 'POSIX')
+        volumes = etree.SubElement(project.trees[P2].getroot(), 'Volumes')
+        etree.SubElement(volumes, 'Volume', NameRef='Maps-2.x',
+                         UserAccess=access)
+        return project
+
+    for access, message in (
+            ('READ_ONLY', ''),
+            ('READ_WRITE', 'volume Maps-2.x: only one partition may write to '
+                           'it, not P1 and P2')):
+        new_project(access).check('SRQ_JET_CFG_038: P2 uses a volume of P1, '
+                                  + access, message)
+    project = new_project('READ_ONLY')
+    del project.find(P2, 'Definition')[0].attrib['Environment']
+    project.check('SRQ_JET_CFG_038: a volume in an ARINC 653 partition',
+                  'partition P2: only a POSIX partition can have <Volumes>')
+    project = Project()
+    project.remove(P1, VOLUME + '[2]')
+    project.check('SRQ_JET_CFG_038: a volume that nobody uses',
+                  'volume log_1: no partition uses it')
+
+    # As many as possible, and one more. P1 uses them all.
+    for count, message in ((256, ''), (257, 'there can be 256 volumes, not')):
+        project = Project()
+        for i in range(2, count):
+            project.double(CONFIG, VOLUME).set('Name', 'v%d' % i)
+            twin = project.double(P1, VOLUME)
+            twin.set('NameRef', 'v%d' % i)
+            twin.set('Alias', 'v%d' % i)
+        project.check('SRQ_JET_CFG_037: %d volumes' % count, message)
+
+    # The tables in deployment.c: one place more for the root directory, and the
+    # blocks of 1 KiB.
+    project = new_project('READ_ONLY')
+    project.check('SRQ_JET_FILE_001: the volumes of P1 and P2', '')
+    with open('deployment.c', encoding='utf-8') as file:
+        text = ' '.join(file.read().split())
+    for line in (
+            'static jet_ramfs_file_t volume_files_0[9];',
+            'static jet_ramfs_name_t volume_names_0[8];',
+            'static uint32_t volume_next_0[64];',
+            '.files = volume_files_0, .nfiles = 9U, .names = volume_names_0, '
+            '.nnames = 8U, .next = volume_next_0, .nblocks = 64U,',
+            'static jet_ramfs_file_t volume_files_1[2];',
+            'static jet_ramfs_name_t volume_names_1[1];',
+            'static uint32_t volume_next_1[4];',
+            '{ .system = &jet_ramfs, .state = &volume_state_0, '
+            '.size = 65536U, },',
+            '{ .system = &jet_ramfs, .state = &volume_state_1, '
+            '.size = 4096U, },',
+            'const uint32_t jet_volumes_n = 2U;',
+            'volume_uses_0[] = { { .volume = &jet_volumes[0], // Maps-2.x '
+            '.name = "maps", .may_write = TRUE, }, { .volume = &jet_volumes[1],'
+            ' // log_1 .name = "log_1", .may_write = TRUE, }, };',
+            'volume_uses_1[] = { { .volume = &jet_volumes[0], // Maps-2.x '
+            '.name = "Maps-2.x", .may_write = FALSE, }, };',
+            '.volumes = volume_uses_0, .nvolumes = 2U, '
+            '.open_files = open_files_0, .nopen_files = JET_FILES_OPEN_MAX,',
+            '.volumes = volume_uses_1, .nvolumes = 1U, '
+            '.open_files = open_files_1, .nopen_files = JET_FILES_OPEN_MAX,'):
+        result = ''
+        if text.count(line) != 1:
+            result = 'deployment.c has not once ' + line
+        check('SRQ_JET_FILE_001: ' + line, '', result)
+
+    project = Project()
+    project.remove(CONFIG, 'Volumes')
+    project.remove(P1, 'Volumes')
+    project.check('SRQ_JET_FILE_001: no volumes', '')
+    with open('deployment.c', encoding='utf-8') as file:
+        text = file.read()
+    result = ''
+    if 'jet_volumes_n = 0U;' not in text or '.volumes =' in text:
+        result = 'deployment.c has volumes'
+    check('SRQ_JET_FILE_001: deployment.c without volumes', '', result)
+
+
 # Checks that the memory fits into the RAM of the board, to the byte.
 def test_ram():
     # The deployment.c of the project has the number of bytes that it needs, in
@@ -975,6 +1094,13 @@ def test_ram():
         project.set(CONFIG, RAM, 'VirtualAddress', '0x80000000')
         project.set(CONFIG, RAM, 'Size', str(size + more))
         project.check('SRQ_JET_CFG_015: all RAM of the board and %d bytes'
+                      % more, message)
+    # Or the first volume, which has 64 KiB, gets it.
+    size = BOARD_RAM - int(needed) + 0x10000
+    for more, message in ((0, ''), (1024, 'need more RAM than the board has')):
+        project = Project()
+        project.set(CONFIG, VOLUME + '[1]', 'Size', str(size + more))
+        project.check('SRQ_JET_CFG_015: a volume with all RAM and %d bytes'
                       % more, message)
 
 
@@ -1833,6 +1959,7 @@ def main(directory):
     test_views()
     test_hosts()
     test_sockets()
+    test_volumes()
     test_kernel_memory()
     test_images()
     test_lists()

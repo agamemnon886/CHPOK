@@ -8,7 +8,7 @@
     needs only what the build makes of its configuration.
 
     Modified by Kirill Brazhnikov, 2027-01-01: the type IO of a memory block.
-    The element <Hosts>. The name of the module.
+    The element <Hosts>. The name of the module. The element <Volumes>.
 -->
 <chpok-configuration Name="Module 1"
                      xmlns:xi="http://www.w3.org/2001/XInclude">
@@ -58,6 +58,11 @@
         <Host Name="first" Address="10.0.0.1" PartitionNameRef="P1"/>
         <Host Name="group-1.all" Address="224.0.0.1"/>
     </Hosts>
+
+    <Volumes>
+        <Volume Name="Maps-2.x" Size="64K" MaxNbFile="8"/>
+        <Volume Name="log_1" Size="4K" MaxNbFile="1"/>
+    </Volumes>
 
     <System_HM_Table>
         <System_State_Entry SystemState="USER">

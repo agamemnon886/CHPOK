@@ -15,6 +15,8 @@ JetOS supports x86_64 and arm64 (AArch64).
       kernel/             the kernel
         core/             the kernel proper: independent of the processor
                           and of the board
+        fs/               the volumes, and the file system that keeps them in
+                          RAM (see "Volumes and files")
         debug/            GDB server, monitor, readline
         include/          its headers
         coverage/         prints what the tests have run (see "Coverage")
@@ -392,7 +394,7 @@ There are these limits:
 | In `config.xml` | At most |
 |---|---|
 | Partitions | 32 |
-| The name of the module, a partition, a port or a memory block | 30 characters |
+| The name of the module, a partition, a port, a memory block or a volume | 30 characters |
 | `Identifier` of a partition | 255 |
 | `<Slot>` | 255, each of at least 1 ms, and 365 days together |
 | `<Channel>` | 255 between queuing ports and 255 between sampling ports |
@@ -406,12 +408,13 @@ There are these limits:
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
 | `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` (in a POSIX partition, 8 KiB less, and in one with `<Timers>` 16 KiB) |
-| `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, the stacks (`Stacks`, or 8 KiB for each process), and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
+| `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, the stacks (`Stacks`, or 8 KiB for each process), the memory blocks of the type `DATA`, and the volumes, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
 | The image of a partition, with its variables | `Bytes` of its `<Memory>` |
-| The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, and 4 KiB for the console of each partition | 15 MiB, which are in front of the memory of the partitions on both boards |
+| The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, 4 KiB for the console of each partition, and the tables of the volumes: about 150 bytes for each of the `MaxNbFile`, and 4 for each block | 15 MiB, which are in front of the memory of the partitions on both boards |
 | `<Host>` | 256; a name has up to 255 letters, digits, points and hyphens; see "Hosts and sockets" |
 | `<Receive>` and `<Join>` of `<Sockets>` | 32 each, only in a POSIX partition; the limits of a message are those of a port |
 | `<Send>` of `<Sockets>` | 256, only in a POSIX partition |
+| `<Volume>` | 256, used only by POSIX partitions; 1 to 256 files and directories in each (`MaxNbFile`), and a `Size` in blocks of 1 KiB; see "Volumes and files" |
 | `<Memory_Block>` | the addresses from 0x80000000 to 0xffffffff, from a multiple of 4096 on (see "Memory blocks") |
 
 A partition has one of two environments, the attribute `Environment` of its
@@ -971,6 +974,81 @@ The functions of `<sys/socket.h>` follow the standard and FACE. What is special:
   action has the flag `SA_RESTART`, it goes on waiting until the same time.
 - The standard streams and shared memory objects are always ready for
   `select()`, as no function waits for them. A message queue gives `EBADF`.
+
+## Volumes and files
+
+A volume is a part of the RAM that has files and directories. Several POSIX
+partitions can use the same one. The `config.xml` of the project lists them
+(`tests/files`):
+
+    <Volumes>
+        <Volume Name="routes" Size="256K" MaxNbFile="32"/>
+    </Volumes>
+
+- `Name` has letters, digits, points, hyphens and underscores. Two volumes can't
+  have names that differ only in capital and small letters.
+- `Size` is the room for the contents of the files, in blocks of 1 KiB. Each
+  block belongs to one file.
+- `MaxNbFile` is how many files and directories there can be together, and how
+  many names: a file with two names needs two of them.
+
+Each partition that uses a volume names it in its own `config.xml`:
+
+    <Volumes>
+        <Volume NameRef="routes" Alias="maps" UserAccess="READ_ONLY"/>
+    </Volumes>
+
+`Alias` is the name that the volume has in this partition; without it, it is
+that of the project. `UserAccess` is `READ_ONLY` or `READ_WRITE`, and exactly
+one partition has to have `READ_WRITE`. The build stops if there is none or more
+than one, if nobody uses a volume, and if a partition has a volume and a memory
+block with the same name.
+
+libc has no functions for files yet: a partition uses the system calls of the
+kernel (`jet_file_open()` and the others in `<uapi/syscall_map_arinc.h>`).
+
+- A volume is empty when the module starts. It keeps its files when a partition
+  starts again. The files that the partition had open are closed then.
+- Directories can be in directories, to any depth. A name has up to 63 bytes,
+  none of which is a slash or a NUL, and a path up to 1023. Capital and small
+  letters are different.
+- A partition that may only read changes nothing, also not the time of the last
+  access. Everything else gives it `EROFS`.
+- All of a write is seen or nothing of it, by each partition and at each moment.
+  If it goes over several blocks that the file already has, the kernel first
+  fills new ones, so for a moment it needs as many free blocks. Without them, it
+  writes only the first bytes and tells how many, as if the volume were full.
+- A partition that reads never waits for the one that writes. If a file changes
+  while it is read, the kernel reads all of the part again.
+- A removed file, or one that another file replaces (`jet_file_rename()`), can
+  still be read by those that have it open. Then its blocks are free.
+- A partition can have 32 files open at the same time.
+- Of the permissions of a file, those of its owner count, as all partitions are
+  the same user.
+- If two threads of a partition change the contents of files of the same volume
+  at the same time, the first one gets `EBUSY` and has changed nothing.
+
+The kernel has no other file system than this one in RAM, `ramfs.c`, but there
+is a place for more. `volume.c` has the system calls: it checks the addresses,
+the access and the open files of a partition, and then calls the functions of
+the file system that the volume has, a table of the type `jet_file_system_t`
+(`<fs/volume.h>`). What a further one needs:
+
+1. A C file in `jetos/kernel/fs` with its functions and its table, and a header
+   in `jetos/kernel/include/fs` with the type of what it keeps for each volume
+   (`state`). The functions get paths without a slash in front, and copies of
+   the open files. No file is closed while they use it.
+2. A way to choose it in `config.xml`: an attribute of `<Volume>` in
+   `misc/scripts/generate`, and its tables in
+   `misc/templates/deployment_kernel.tpl`.
+3. Its functions in the table `POINTERS` of
+   `misc/scripts/stack_usage/calls.py` (see "The stacks").
+
+They are called with preemption enabled, and by several partitions at the same
+time. What disables it has to be short, or the window of another partition
+begins late: one step of `ramfs.c` copies two blocks at most, or goes up from a
+directory to the root. It looks for a name, and for a part of a file, with
+preemption enabled.
 
 ## Health monitoring
 
@@ -1577,14 +1655,14 @@ mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
 and its timers (`tests/timers`), its message queues (`tests/mqueue`), the
 calendar time (`tests/calendar`), its shared memory (`tests/sharedmem`), its
 sockets with their addresses and names (`tests/sockets`) and the wait for
-several of them (`tests/select`), the memory blocks (`tests/memblocks`), the
-isolation of the partitions (`tests/isolation`), the start of the slots
-(`tests/timing`), the output of the console in short slots (`tests/console`),
-the wait queues of critical sections (`tests/msections`), the health monitoring
-(`tests/health`, `tests/levels`), the C library (`tests/libc`) and the
-mathematical library (`tests/libm`). They are built like the examples and run in
-QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be
-installed:
+several of them (`tests/select`), the files on volumes (`tests/files`), the
+memory blocks (`tests/memblocks`), the isolation of the partitions
+(`tests/isolation`), the start of the slots (`tests/timing`), the output of the
+console in short slots (`tests/console`), the wait queues of critical sections
+(`tests/msections`), the health monitoring (`tests/health`, `tests/levels`), the
+C library (`tests/libc`) and the mathematical library (`tests/libm`). They are
+built like the examples and run in QEMU on the host, so `qemu-system-x86_64` /
+`qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

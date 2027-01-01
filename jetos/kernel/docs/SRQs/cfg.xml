@@ -379,9 +379,9 @@
   <section xml:id="SRQ_JET_CFG_015" role="requirement">
     <title><phrase role="srq">SRQ_JET_CFG_015</phrase></title>
     <para>JetOS shall be built only from a configuration in which the
-    memory of all partitions, with their heaps and stacks, and the memory
-    blocks that are RAM fit into the RAM that the board has behind the
-    kernel.</para>
+    memory of all partitions, with their heaps and stacks, the memory
+    blocks that are RAM, and the volumes fit into the RAM that the board
+    has behind the kernel.</para>
     <formalpara>
       <title>Rationale</title>
       <para>Otherwise the kernel would stop when it starts.</para>
@@ -820,6 +820,78 @@
         configuration lists, and has the memory for their messages from the
         start. The limits of a message are those of a port. An ARINC 653
         partition can't use message queues.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+        configuration tool checks when the module is built; no function of the
+        kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_037" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_037</phrase></title>
+    <para>JetOS shall be built only from a configuration with at most 256
+      volumes, each of which has a name of 1 to 30 characters that no other one
+      has, also not in other letters (capital or small), a size that is a
+      multiple of 1024 bytes, and room for 1 to 256 files and
+      directories.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The kernel has the tables for the files from the start, and a volume
+        has whole blocks. The name is that of a directory, also in messages and
+        tools, so it has only letters, digits, dots, hyphens and
+        underscores.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+        configuration tool checks when the module is built; no function of the
+        kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_038" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_038</phrase></title>
+    <para>JetOS shall be built only from a configuration in which each volume
+      that a partition names is one of the module, a partition names each one
+      once at most, only POSIX partitions name volumes, and exactly one
+      partition may change each volume.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>If two partitions could change a volume, one with an error could
+        spoil the files of the other. A volume that nobody may change would
+        always be empty. An ARINC 653 partition has no services for
+        files.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+        configuration tool checks when the module is built; no function of the
+        kernel implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_CFG_039" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_039</phrase></title>
+    <para>JetOS shall be built only from a configuration in which no volume of a
+      partition has the name of another volume or of a memory block that the
+      partition can use.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library shows both under such a name.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

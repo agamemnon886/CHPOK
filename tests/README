@@ -575,6 +575,30 @@ mqueue  Two POSIX partitions. P1 has message queues, the largest ones that
         opens message queues until no descriptor is left. P2 has no message
         queues in its config.xml.
 
+files   Three partitions and the files on volumes, with the system calls of the
+        kernel. P1 may write: it opens, reads, writes, resizes, renames, links
+        and removes files and directories, with each error, also on a volume
+        that is full, with as many names as there can be, and with paths that
+        other threads change meanwhile. After 400 random writes and other sizes,
+        a file has the same bytes as a copy of it in memory. Two threads write
+        to the same volume, and close files that the other one just uses. P2 may
+        only read. P1 writes one value into all of a file again and again, and
+        replaces the file by another one: P2 never sees two values, always finds
+        the file, and doesn't wait for P1, which is in the middle of a write at
+        the end of nearly each window. P2 reads a file that P1 has removed. It
+        looks for a file while P1 replaces all directories of the path by
+        others, which have the same names, and the same places in the kernel,
+        but on another level. While P1 does what takes longest, with 250 names
+        and long writes, or only looks for names, the windows of P2 begin at
+        most 30 us later, or half the time of a search: the lines with "the
+        windows of P2 begin" say how much. P1 starts again in the middle of a
+        write and with files open, P2 starts again with an open file that has no
+        name, and becomes idle with another one: nothing of the write is there,
+        and all blocks are free again. A memory block of P1, which is next to
+        the volumes in RAM, keeps its bytes. P3, a partition of ARINC 653, has
+        no volume. The time follows the instructions of the system
+        (tests/files/qemu_options).
+
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096
         bytes to the console, reports application messages, and makes wrong

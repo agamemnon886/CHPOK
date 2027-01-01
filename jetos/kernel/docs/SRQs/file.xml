@@ -1,0 +1,927 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  JetOS System Requirements, chapter "Files".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="jet-file">
+  <title>Files</title>
+  <para>The functions of POSIX for files are a matter of the library
+    <literal>libc</literal>, as are the place at which an open file is read next
+    and the working directory. The volumes are in the kernel, because several
+    partitions can use the same one: a partition with an error can't damage them
+    there.</para>
+  <para>A volume is a part of the RAM that has files and directories. The
+    configuration gives it a name, a size and a largest number of files, and
+    says which partitions can use it, and which one of them may also change it.
+    To a partition, each of its volumes is a directory.</para>
+  <para>The kernel reaches a volume only through the functions of its file
+    system, which is today always the one for RAM. So another one can be
+    added.</para>
+
+  <section xml:id="SRQ_JET_FILE_001" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_001</phrase></title>
+    <para>JetOS shall give each partition the volumes that the configuration
+      lets it use, under the names and in the order that they have there, and no
+      other one.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The configuration shows which partitions can exchange data in files,
+        and nothing else is possible. A partition that has no volume has no
+        files.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_VOLUME_FIND_USE_01
+        HLRQ_VOLUME_FIND_USE_02
+        HLRQ_VOLUME_TAKE_PATH_01
+        HLRQ_VOLUME_TAKE_PATH_04
+        HLRQ_VOLUME_TAKE_PATH_TO_CHANGE_01
+        HLRQ_VOLUME_TAKE_PATH_TO_CHANGE_03
+        HLRQ_VOLUME_TAKE_TWO_PATHS_01
+        HLRQ_VOLUME_TAKE_TWO_PATHS_03
+        HLRQ_VOLUME_JET_VOLUME_GET_STATUS_01
+        HLRQ_VOLUME_JET_VOLUME_GET_STATUS_03
+        HLRQ_VOLUME_JET_FILE_OPEN_03
+        HLRQ_VOLUME_JET_FILE_FIND_03
+        HLRQ_VOLUME_JET_FILE_MAKE_DIRECTORY_02
+        HLRQ_VOLUME_JET_FILE_LINK_02
+        HLRQ_VOLUME_JET_FILE_REMOVE_02
+        HLRQ_VOLUME_JET_FILE_RENAME_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_002" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_002</phrase></title>
+    <para>JetOS shall keep a partition from changing anything on a volume that
+      the configuration lets it only read.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>At most one partition may change a volume. So an error in another
+        one can't spoil its files.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_RAMFS_OPEN_05
+        HLRQ_RAMFS_BEGIN_READ_03
+        HLRQ_RAMFS_RAMFS_READ_DIRECTORY_04
+        HLRQ_VOLUME_TAKE_PATH_TO_CHANGE_01
+        HLRQ_VOLUME_TAKE_PATH_TO_CHANGE_02
+        HLRQ_VOLUME_TAKE_TWO_PATHS_03
+        HLRQ_VOLUME_JET_VOLUME_GET_STATUS_01
+        HLRQ_VOLUME_JET_FILE_OPEN_04
+        HLRQ_VOLUME_JET_FILE_MAKE_DIRECTORY_02
+        HLRQ_VOLUME_JET_FILE_LINK_02
+        HLRQ_VOLUME_JET_FILE_REMOVE_02
+        HLRQ_VOLUME_JET_FILE_RENAME_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_003" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_003</phrase></title>
+    <para>When the module starts, JetOS shall make each volume an empty one,
+      which has only its root directory.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The volumes are in RAM, whose contents are lost when the module is
+        switched off.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_BOOT_JET_BOOT_01
+        HLRQ_RAMFS_RAMFS_START_01
+        HLRQ_VOLUME_JET_VOLUMES_INIT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_004" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_004</phrase></title>
+    <para>JetOS shall keep the files of a volume when a partition that uses it
+      starts again or becomes idle.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>So a partition can leave data for its next start, and the others
+        don't lose what it has written for them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_VOLUME_JET_VOLUMES_CLOSE_ALL_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_005" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_005</phrase></title>
+    <para>JetOS shall let a volume have as many files and directories, and as
+      many blocks of 1024 bytes for their contents, as the configuration says,
+      and refuse with an error what goes beyond.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The memory for it is reserved when the module is built. A volume
+        that is full takes none from another one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_JA_VOLUMES_PLACE_01
+        HLRQ_RAMFS_BLOCK_AT_01
+        HLRQ_RAMFS_ADD_NAME_03
+        HLRQ_RAMFS_CREATE_FILE_02
+        HLRQ_RAMFS_CREATE_FILE_03
+        HLRQ_RAMFS_RAMFS_START_02
+        HLRQ_RAMFS_RAMFS_OPEN_06
+        HLRQ_RAMFS_BEGIN_CHANGE_03
+        HLRQ_RAMFS_PREPARE_BLOCK_04
+        HLRQ_RAMFS_MAKE_CHANGE_02
+        HLRQ_RAMFS_MAKE_CHANGE_03
+        HLRQ_RAMFS_RAMFS_WRITE_03
+        HLRQ_RAMFS_RAMFS_RESIZE_02
+        HLRQ_RAMFS_RAMFS_MAKE_DIRECTORY_03
+        HLRQ_RAMFS_RAMFS_LINK_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_032" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_032</phrase></title>
+    <para>JetOS shall give each volume RAM of its own, which no partition can
+      access but by the services for files.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition with an error can write wrong data into its files, but
+        it can't damage the structure of a volume.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04
+        HLRQ_SPACE_ARM64_JA_SPACE_INIT_04
+        HLRQ_SPACE_JA_VOLUMES_PLACE_01
+        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_04
+        HLRQ_SPACE_X86_64_JA_SPACE_INIT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_006" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_006</phrase></title>
+    <para>JetOS shall open a file for a partition, for reading, for writing or
+      for both, and make it an empty one then if the partition wants
+      that.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This and the next requirements are the base for the functions of
+        POSIX, such as open(), which are in the library.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_CHECK_OPEN_01
+        HLRQ_RAMFS_CHECK_OPEN_03
+        HLRQ_RAMFS_RAMFS_OPEN_01
+        HLRQ_RAMFS_RAMFS_OPEN_03
+        HLRQ_RAMFS_RAMFS_OPEN_04
+        HLRQ_RAMFS_RAMFS_OPEN_06
+        HLRQ_VOLUME_JET_FILE_OPEN_01
+        HLRQ_VOLUME_JET_FILE_OPEN_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_007" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_007</phrase></title>
+    <para>When a partition opens a file that doesn't exist, JetOS shall create
+      it if the partition wants that, and refuse to open one that exists if the
+      partition wants a new one.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>To look whether a file exists, and then to create it, would be two
+        steps, and something else could happen between them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_ADD_NAME_01
+        HLRQ_RAMFS_CREATE_FILE_01
+        HLRQ_RAMFS_CHECK_OPEN_02
+        HLRQ_RAMFS_RAMFS_OPEN_02
+        HLRQ_RAMFS_RAMFS_OPEN_06
+        HLRQ_VOLUME_JET_FILE_OPEN_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_008" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_008</phrase></title>
+    <para>JetOS shall let each partition have up to 32 files open at the same
+      time, each of them with a number that no other one of the partition has,
+      until it closes them.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition has as many descriptors of POSIX (OPEN_MAX). The number
+        is small enough for a table in the kernel.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_RAMFS_CLOSE_01
+        HLRQ_VOLUME_TAKE_FREE_PLACE_01
+        HLRQ_VOLUME_TAKE_FREE_PLACE_02
+        HLRQ_VOLUME_END_USE_02
+        HLRQ_VOLUME_JET_FILE_OPEN_01
+        HLRQ_VOLUME_JET_FILE_OPEN_05
+        HLRQ_VOLUME_JET_FILE_CLOSE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_009" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_009</phrase></title>
+    <para>JetOS shall refuse with an error a request for a number with which the
+      partition has no file open, or not for this purpose.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The number may come from an error of the partition. It must not lead
+        to a file of another one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_VOLUME_BEGIN_USE_01
+        HLRQ_VOLUME_BEGIN_USE_02
+        HLRQ_VOLUME_JET_FILE_CLOSE_02
+        HLRQ_VOLUME_JET_FILE_READ_03
+        HLRQ_VOLUME_JET_FILE_WRITE_03
+        HLRQ_VOLUME_JET_FILE_RESIZE_02
+        HLRQ_VOLUME_JET_FILE_SYNC_02
+        HLRQ_VOLUME_JET_FILE_GET_STATUS_03
+        HLRQ_VOLUME_JET_FILE_READ_DIRECTORY_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_010" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_010</phrase></title>
+    <para>JetOS shall give a partition the bytes of a part of an open file, up
+      to its end, and tell how many these are.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library knows where each of its open files is read next. So the
+        kernel needs no place of its own for that.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_SMALLER_OF_01
+        HLRQ_RAMFS_SMALLER_OF_02
+        HLRQ_RAMFS_GO_TO_01
+        HLRQ_RAMFS_GO_TO_02
+        HLRQ_RAMFS_BEGIN_READ_01
+        HLRQ_RAMFS_BEGIN_READ_02
+        HLRQ_RAMFS_READ_BLOCK_01
+        HLRQ_RAMFS_RAMFS_READ_01
+        HLRQ_RAMFS_RAMFS_READ_02
+        HLRQ_VOLUME_JET_FILE_READ_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_011" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_011</phrase></title>
+    <para>JetOS shall write bytes of a partition to a part of an open file,
+      which gets longer if the part ends behind it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>See the requirement before. If the volume has no room for all of the
+        bytes, the first ones are written, as POSIX wants it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_SMALLER_OF_01
+        HLRQ_RAMFS_SMALLER_OF_02
+        HLRQ_RAMFS_GO_TO_01
+        HLRQ_RAMFS_GO_TO_02
+        HLRQ_RAMFS_BEGIN_CHANGE_01
+        HLRQ_RAMFS_NOTE_OLD_BLOCK_01
+        HLRQ_RAMFS_NOTE_OLD_BLOCK_02
+        HLRQ_RAMFS_PREPARE_BLOCK_01
+        HLRQ_RAMFS_APPEND_BLOCKS_01
+        HLRQ_RAMFS_APPEND_BLOCKS_03
+        HLRQ_RAMFS_REPLACE_BLOCKS_01
+        HLRQ_RAMFS_REPLACE_BLOCKS_03
+        HLRQ_RAMFS_FINISH_CHANGE_01
+        HLRQ_RAMFS_MAKE_CHANGE_01
+        HLRQ_RAMFS_MAKE_CHANGE_02
+        HLRQ_RAMFS_RAMFS_WRITE_01
+        HLRQ_RAMFS_RAMFS_WRITE_02
+        HLRQ_VOLUME_JET_FILE_WRITE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_012" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_012</phrase></title>
+    <para>Bytes of a file that nobody has written shall be 0.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The memory has had data of another file, which the partition perhaps
+        may not read.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_PREPARE_BLOCK_02
+        HLRQ_RAMFS_APPEND_BLOCKS_02
+        HLRQ_RAMFS_RAMFS_RESIZE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_013" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_013</phrase></title>
+    <para>If a file is open for that, JetOS shall write all bytes to its end,
+      and tell where this was.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Two processes that write to the same file, such as a log, would else
+        write to the same place.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_BEGIN_CHANGE_02
+        HLRQ_RAMFS_RAMFS_WRITE_01
+        HLRQ_VOLUME_JET_FILE_WRITE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_014" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_014</phrase></title>
+    <para>JetOS shall give an open file another size when a partition wants
+      that, and keep the contents up to the smaller one of both sizes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This is the base for ftruncate().</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_CUT_BLOCKS_01
+        HLRQ_RAMFS_CUT_BLOCKS_02
+        HLRQ_RAMFS_APPEND_BLOCKS_03
+        HLRQ_RAMFS_FINISH_CHANGE_01
+        HLRQ_RAMFS_MAKE_CHANGE_01
+        HLRQ_RAMFS_SHORTEN_01
+        HLRQ_RAMFS_RAMFS_RESIZE_01
+        HLRQ_VOLUME_JET_FILE_RESIZE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_015" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_015</phrase></title>
+    <para>Of each change of the contents of a file, JetOS shall let a partition
+      that reads the file see either all or nothing.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The window of a partition can end in the middle of a write. What
+        another partition reads in its own window must not be half old and half
+        new.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_NOTE_CHANGE_02
+        HLRQ_RAMFS_RAMFS_OPEN_03
+        HLRQ_RAMFS_READ_BLOCK_01
+        HLRQ_RAMFS_READ_BLOCK_02
+        HLRQ_RAMFS_RAMFS_READ_03
+        HLRQ_RAMFS_PREPARE_BLOCK_01
+        HLRQ_RAMFS_REPLACE_BLOCKS_01
+        HLRQ_RAMFS_FINISH_CHANGE_01
+        HLRQ_RAMFS_SHORTEN_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_016" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_016</phrase></title>
+    <para>JetOS shall not let a partition that uses a volume wait for another
+      partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Else a partition that stops in the middle of a change would stop the
+        others, too. A process only looks again if something has changed while
+        it was looking.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_FIND_AND_HOLD_01
+        HLRQ_RAMFS_RAMFS_READ_03
+        HLRQ_RAMFS_RAMFS_READ_DIRECTORY_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_017" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_017</phrase></title>
+    <para>JetOS shall tell a partition what a file is like, by its number or by
+      its path: its size, its times, its permissions, how many names it has,
+      whether it is a directory, and a number that no other file of the volume
+      has ever had.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This is the base for fstat() and stat().</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_NUMBER_OF_01
+        HLRQ_RAMFS_TELL_STATUS_01
+        HLRQ_RAMFS_RAMFS_GET_STATUS_01
+        HLRQ_RAMFS_RAMFS_FIND_01
+        HLRQ_VOLUME_JET_FILE_GET_STATUS_01
+        HLRQ_VOLUME_JET_FILE_FIND_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_018" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_018</phrase></title>
+    <para>JetOS shall keep for each file the calendar time at which the
+      partition that may change it has last read it, that of the last change of
+      its contents, and that of the last change of its status.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>POSIX has these three times. That a file is read by a partition that
+        may only read the volume changes nothing (see SRQ_JET_FILE_002).</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_NOTE_CHANGE_01
+        HLRQ_RAMFS_ADD_NAME_01
+        HLRQ_RAMFS_REMOVE_NAME_01
+        HLRQ_RAMFS_CREATE_FILE_01
+        HLRQ_RAMFS_BEGIN_READ_03
+        HLRQ_RAMFS_FINISH_CHANGE_01
+        HLRQ_RAMFS_RAMFS_WRITE_02
+        HLRQ_RAMFS_SHORTEN_01
+        HLRQ_RAMFS_RAMFS_READ_DIRECTORY_04
+        HLRQ_RAMFS_MOVE_NAME_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_019" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_019</phrase></title>
+    <para>When a partition wants that, JetOS shall let it go on only after
+      everything that it has written to a file is where it stays.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>For a volume in RAM, this is always so. A file system that keeps
+        files on a device would have to wait here.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_RAMFS_SYNC_01
+        HLRQ_VOLUME_JET_FILE_SYNC_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_020" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_020</phrase></title>
+    <para>JetOS shall find a file by its path, which is a list of names of 1 to
+      63 bytes with a slash between them: the first one is a name in the root
+      directory of the volume, and each other one in the directory before
+      it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library takes the other forms of a path, as with "..", and gives
+        the kernel such a list. The path of the root directory is empty.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_NUMBER_OF_01
+        HLRQ_RAMFS_SCAN_NAMES_01
+        HLRQ_RAMFS_SCAN_NAMES_02
+        HLRQ_RAMFS_LOOK_UP_01
+        HLRQ_RAMFS_LOOK_UP_02
+        HLRQ_RAMFS_LOOK_UP_03
+        HLRQ_RAMFS_LOOK_UP_05
+        HLRQ_RAMFS_FIND_AND_HOLD_01
+        HLRQ_RAMFS_TAKE_NAME_01
+        HLRQ_RAMFS_TAKE_NAME_02
+        HLRQ_RAMFS_TAKE_NAME_03
+        HLRQ_RAMFS_ENTER_DIRECTORY_01
+        HLRQ_RAMFS_ENTER_DIRECTORY_02
+        HLRQ_RAMFS_ENTER_DIRECTORY_03
+        HLRQ_RAMFS_FIND_PLACE_01
+        HLRQ_RAMFS_FIND_PLACE_02
+        HLRQ_RAMFS_RAMFS_OPEN_04
+        HLRQ_RAMFS_RAMFS_FIND_01
+        HLRQ_RAMFS_RAMFS_FIND_02
+        HLRQ_RAMFS_RAMFS_MAKE_DIRECTORY_03
+        HLRQ_RAMFS_FIND_TWO_PLACES_02
+        HLRQ_RAMFS_RAMFS_LINK_04
+        HLRQ_RAMFS_RAMFS_REMOVE_02
+        HLRQ_RAMFS_RAMFS_RENAME_03
+        HLRQ_VOLUME_TAKE_PATH_01
+        HLRQ_VOLUME_TAKE_PATH_03
+        HLRQ_VOLUME_TAKE_PATH_TO_CHANGE_03
+        HLRQ_VOLUME_TAKE_TWO_PATHS_03
+        HLRQ_VOLUME_JET_FILE_OPEN_03
+        HLRQ_VOLUME_JET_FILE_FIND_01
+        HLRQ_VOLUME_JET_FILE_FIND_03
+        HLRQ_VOLUME_JET_FILE_MAKE_DIRECTORY_02
+        HLRQ_VOLUME_JET_FILE_LINK_02
+        HLRQ_VOLUME_JET_FILE_REMOVE_02
+        HLRQ_VOLUME_JET_FILE_RENAME_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_021" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_021</phrase></title>
+    <para>JetOS shall create a directory when a partition wants that.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A volume with many files is easier to read for people, and for the
+        programs that list its names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_ADD_NAME_01
+        HLRQ_RAMFS_CREATE_FILE_01
+        HLRQ_RAMFS_RAMFS_MAKE_DIRECTORY_01
+        HLRQ_RAMFS_RAMFS_MAKE_DIRECTORY_02
+        HLRQ_VOLUME_JET_FILE_MAKE_DIRECTORY_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_022" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_022</phrase></title>
+    <para>JetOS shall remove a name of a file, or a directory that has no names
+      in it, when a partition wants that.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A directory with names isn't removed: the files in it could not be
+        found any more.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_REMOVE_NAME_01
+        HLRQ_RAMFS_CHECK_REMOVE_01
+        HLRQ_RAMFS_CHECK_REMOVE_02
+        HLRQ_RAMFS_CHECK_REMOVE_03
+        HLRQ_RAMFS_CHECK_REMOVE_04
+        HLRQ_RAMFS_CHECK_REMOVE_05
+        HLRQ_RAMFS_RAMFS_REMOVE_01
+        HLRQ_RAMFS_RAMFS_REMOVE_02
+        HLRQ_VOLUME_JET_FILE_REMOVE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_023" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_023</phrase></title>
+    <para>JetOS shall keep a file as long as it has a name or somebody has it
+      open, and then give its room back to the volume.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition can finish reading a file that another one has removed,
+        or replaced by a new one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_FREE_BLOCKS_01
+        HLRQ_RAMFS_STOP_CHANGE_01
+        HLRQ_RAMFS_CUT_BLOCKS_01
+        HLRQ_RAMFS_DROP_FILE_01
+        HLRQ_RAMFS_DROP_FILE_02
+        HLRQ_RAMFS_REMOVE_NAME_02
+        HLRQ_RAMFS_RAMFS_OPEN_01
+        HLRQ_RAMFS_RAMFS_CLOSE_01
+        HLRQ_RAMFS_REPLACE_BLOCKS_02
+        HLRQ_RAMFS_SHORTEN_01
+        HLRQ_RAMFS_RAMFS_REMOVE_01
+        HLRQ_RAMFS_MOVE_NAME_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_024" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_024</phrase></title>
+    <para>JetOS shall give a file one more name on the same volume when a
+      partition wants that.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This is the base for link().</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_FIND_TWO_AND_HOLD_01
+        HLRQ_RAMFS_ADD_NAME_01
+        HLRQ_RAMFS_FIND_TWO_PLACES_01
+        HLRQ_RAMFS_RAMFS_LINK_01
+        HLRQ_RAMFS_RAMFS_LINK_02
+        HLRQ_RAMFS_RAMFS_LINK_03
+        HLRQ_VOLUME_TAKE_TWO_PATHS_02
+        HLRQ_VOLUME_JET_FILE_LINK_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_025" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_025</phrase></title>
+    <para>JetOS shall give a file or a directory another path on the same volume
+      when a partition wants that, in one step in which also goes what had this
+      path before.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>So a partition can write a new version of a file under another name,
+        and then let it replace the old one: everybody finds the one or the
+        other, and never none.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_FIND_TWO_AND_HOLD_01
+        HLRQ_RAMFS_REMOVE_NAME_01
+        HLRQ_RAMFS_FIND_TWO_PLACES_01
+        HLRQ_RAMFS_CHECK_REMOVE_01
+        HLRQ_RAMFS_CHECK_REMOVE_02
+        HLRQ_RAMFS_CHECK_REMOVE_03
+        HLRQ_RAMFS_CHECK_REMOVE_04
+        HLRQ_RAMFS_CHECK_REMOVE_05
+        HLRQ_RAMFS_IS_INSIDE_01
+        HLRQ_RAMFS_IS_INSIDE_02
+        HLRQ_RAMFS_CHECK_RENAME_01
+        HLRQ_RAMFS_CHECK_RENAME_02
+        HLRQ_RAMFS_CHECK_RENAME_04
+        HLRQ_RAMFS_CHECK_RENAME_05
+        HLRQ_RAMFS_MOVE_NAME_01
+        HLRQ_RAMFS_MOVE_NAME_02
+        HLRQ_RAMFS_RAMFS_RENAME_01
+        HLRQ_RAMFS_RAMFS_RENAME_02
+        HLRQ_RAMFS_RAMFS_RENAME_03
+        HLRQ_VOLUME_TAKE_TWO_PATHS_02
+        HLRQ_VOLUME_JET_FILE_RENAME_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_026" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_026</phrase></title>
+    <para>JetOS shall tell a partition all names in an open directory, one by
+      one, each with the number of its file.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A name that is there all the time is told exactly once, also if
+        others come and go meanwhile.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_NEXT_NAME_01
+        HLRQ_RAMFS_NEXT_NAME_02
+        HLRQ_RAMFS_RAMFS_READ_DIRECTORY_01
+        HLRQ_RAMFS_RAMFS_READ_DIRECTORY_02
+        HLRQ_RAMFS_RAMFS_READ_DIRECTORY_03
+        HLRQ_VOLUME_JET_FILE_READ_DIRECTORY_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_027" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_027</phrase></title>
+    <para>JetOS shall refuse with an error what the permissions of a file or a
+      directory don't allow: to read it, to change its contents or the names in
+      it, or to look for a name in it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>POSIX has these permissions. For a volume, there is only one user,
+        so only three of them count.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_LOOK_UP_04
+        HLRQ_RAMFS_ENTER_DIRECTORY_03
+        HLRQ_RAMFS_FIND_PLACE_02
+        HLRQ_RAMFS_MAY_CHANGE_01
+        HLRQ_RAMFS_MAY_CHANGE_02
+        HLRQ_RAMFS_ADD_NAME_02
+        HLRQ_RAMFS_CREATE_FILE_03
+        HLRQ_RAMFS_CHECK_OPEN_04
+        HLRQ_RAMFS_RAMFS_OPEN_06
+        HLRQ_RAMFS_RAMFS_FIND_02
+        HLRQ_RAMFS_RAMFS_MAKE_DIRECTORY_03
+        HLRQ_RAMFS_RAMFS_LINK_04
+        HLRQ_RAMFS_RAMFS_REMOVE_02
+        HLRQ_RAMFS_CHECK_RENAME_03
+        HLRQ_RAMFS_RAMFS_RENAME_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_028" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_028</phrase></title>
+    <para>When a partition starts or becomes idle, JetOS shall close all files
+      that it has open.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition that starts again doesn't know them any more, and a file
+        without a name would keep its room for ever.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_PARTITION_ARINC_POK_PARTITION_ARINC_IDLE_03
+        HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_12
+        HLRQ_RAMFS_STOP_CHANGE_01
+        HLRQ_VOLUME_JET_VOLUMES_CLOSE_ALL_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_029" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_029</phrase></title>
+    <para>If several processes of a partition change the contents of files of
+      one volume at the same time, JetOS shall refuse, with an error and without
+      an effect, all of these changes but the one that has begun last.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A change is prepared before it is made, and a volume has room for
+        one. The process that has begun the others may have stopped for ever.
+        The library lets its processes wait for each other.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_STOP_CHANGE_02
+        HLRQ_RAMFS_RAMFS_OPEN_03
+        HLRQ_RAMFS_BEGIN_CHANGE_01
+        HLRQ_RAMFS_PREPARE_BLOCK_03
+        HLRQ_RAMFS_FINISH_CHANGE_02
+        HLRQ_RAMFS_MAKE_CHANGE_04
+        HLRQ_RAMFS_RAMFS_WRITE_03
+        HLRQ_RAMFS_SHORTEN_02
+        HLRQ_RAMFS_RAMFS_RESIZE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_030" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_030</phrase></title>
+    <para>If a process closes a file that others are just using, JetOS shall let
+      them finish before the file is closed, and let nobody begin to use it any
+      more.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Else the file could be gone, and its room be that of another one,
+        while a process still writes to it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_VOLUME_BEGIN_USE_01
+        HLRQ_VOLUME_END_USE_01
+        HLRQ_VOLUME_END_USE_02
+        HLRQ_VOLUME_END_USE_03
+        HLRQ_VOLUME_JET_FILE_CLOSE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_FILE_031" role="requirement">
+    <title><phrase role="srq">SRQ_JET_FILE_031</phrase></title>
+    <para>JetOS shall let the window of each partition begin as scheduled while
+      another partition uses its files, later at most by the time in which 2048
+      bytes are copied, or the up to 256 directories of a path are
+      followed.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The size of a file and the number of names in a directory don't
+        matter: all that can take longer can be interrupted.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test and analysis.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_RAMFS_SCAN_NAMES_03
+        HLRQ_RAMFS_GO_TO_03
+        HLRQ_RAMFS_READ_BLOCK_03
+        HLRQ_RAMFS_PREPARE_BLOCK_05
+        HLRQ_RAMFS_NEXT_NAME_03
+        HLRQ_RAMFS_IS_INSIDE_03</para>
+    </formalpara>
+  </section>
+</chapter>

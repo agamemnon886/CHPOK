@@ -52,6 +52,8 @@
  * Modified by Kirill Brazhnikov, 2027-01-01: POK_SYSCALL_SHM_OPEN,
  * POK_SYSCALL_SHM_TRUNCATE, POK_SYSCALL_SHM_MAP and POK_SYSCALL_SHM_GET_STATUS.
  * POK_SYSCALL_SOCKET_OPEN to POK_SYSCALL_SOCKET_SET_BUFFER.
+ * POK_SYSCALL_VOLUME_GET_STATUS and POK_SYSCALL_FILE_OPEN to
+ * POK_SYSCALL_FILE_RENAME.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
@@ -371,6 +373,63 @@ typedef enum
       * jet_socket_set_buffer().
       */
      POK_SYSCALL_SOCKET_SET_BUFFER = 807,
+
+     /**
+      * jet_volume_get_status().
+      */
+     POK_SYSCALL_VOLUME_GET_STATUS = 901,
+     /**
+      * jet_file_open().
+      */
+     POK_SYSCALL_FILE_OPEN = 902,
+     /**
+      * jet_file_close().
+      */
+     POK_SYSCALL_FILE_CLOSE = 903,
+     /**
+      * jet_file_read().
+      */
+     POK_SYSCALL_FILE_READ = 904,
+     /**
+      * jet_file_write().
+      */
+     POK_SYSCALL_FILE_WRITE = 905,
+     /**
+      * jet_file_resize().
+      */
+     POK_SYSCALL_FILE_RESIZE = 906,
+     /**
+      * jet_file_sync().
+      */
+     POK_SYSCALL_FILE_SYNC = 907,
+     /**
+      * jet_file_get_status().
+      */
+     POK_SYSCALL_FILE_GET_STATUS = 908,
+     /**
+      * jet_file_read_directory().
+      */
+     POK_SYSCALL_FILE_READ_DIRECTORY = 909,
+     /**
+      * jet_file_find().
+      */
+     POK_SYSCALL_FILE_FIND = 910,
+     /**
+      * jet_file_make_directory().
+      */
+     POK_SYSCALL_FILE_MAKE_DIRECTORY = 911,
+     /**
+      * jet_file_link().
+      */
+     POK_SYSCALL_FILE_LINK = 912,
+     /**
+      * jet_file_remove().
+      */
+     POK_SYSCALL_FILE_REMOVE = 913,
+     /**
+      * jet_file_rename().
+      */
+     POK_SYSCALL_FILE_RENAME = 914,
 } pok_syscall_id_e;
 
 #endif /* LIBJET_SYSCALL_TYPES_H */

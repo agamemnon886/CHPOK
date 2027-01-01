@@ -6,7 +6,7 @@
     partition can have.
 
     Modified by Kirill Brazhnikov, 2027-01-01: the attribute Keys of <Threads>.
-    The element <Message_Queues>.
+    The element <Message_Queues>. The element <Volumes>.
 -->
 <Partition>
     <Definition Name="P1" Identifier="1" Environment="POSIX"
@@ -50,4 +50,8 @@
         <Join HostNameRef="group-1.all"/>
         <Send HostNameRef="group-1.all" Port="5000"/>
     </Sockets>
+    <Volumes>
+        <Volume NameRef="Maps-2.x" Alias="maps" UserAccess="READ_WRITE"/>
+        <Volume NameRef="log_1" UserAccess="READ_WRITE"/>
+    </Volumes>
 </Partition>

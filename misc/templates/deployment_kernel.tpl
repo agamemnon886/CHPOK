@@ -60,7 +60,8 @@
  * set the calendar time.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: which partitions have a second
- * view of a memory block. The ports of the sockets. The name of the module.
+ * view of a memory block. The ports of the sockets. The name of the module. The
+ * volumes, and what the partitions may do with them.
  */
 
 #include <config.h>
@@ -76,6 +77,7 @@
 #include <asp/deployment.h>
 #include <arch/ioports.h>
 #include <bsp/bsp.h>
+#include <fs/ramfs.h>
 #include <uapi/kernel_shared_data.h>
 
 {# C has no arrays of size 0: an empty array has one unused element, and
@@ -304,6 +306,58 @@ static const uint32_t socket_groups_{{part_index}}[] = {
 {%endif%}
 {%endfor%}{#partitions loop#}
 
+/********************** The volumes ***********************************/
+// The root directory of a volume has a place among the files, but no name.
+{%for volume in conf.volumes%}
+// {{volume.name}}
+static jet_ramfs_file_t
+    volume_files_{{volume.index}}[{{volume.max_nb_file + 1}}];
+static jet_ramfs_name_t volume_names_{{volume.index}}[{{volume.max_nb_file}}];
+static uint32_t volume_next_{{volume.index}}[{{volume.get_blocks()}}];
+static jet_ramfs_t volume_state_{{volume.index}} = {
+    .files = volume_files_{{volume.index}},
+    .nfiles = {{volume.max_nb_file + 1}}U,
+    .names = volume_names_{{volume.index}},
+    .nnames = {{volume.max_nb_file}}U,
+    .next = volume_next_{{volume.index}},
+    .nblocks = {{volume.get_blocks()}}U,
+};
+_Static_assert({{volume.size}}U == ({{volume.get_blocks()}}U * JET_RAMFS_BLOCK),
+    "the blocks of a volume have another size in the kernel");
+
+{%endfor%}
+{%if not conf.volumes%}
+jet_volume_t jet_volumes[1];
+{%else%}
+jet_volume_t jet_volumes[] = {
+{%for volume in conf.volumes%}
+    {
+        .system = &jet_ramfs,
+        .state = &volume_state_{{volume.index}},
+        .size = {{volume.size}}U,
+    },
+{%endfor%}
+};
+{%endif%}
+
+const uint32_t jet_volumes_n = {{conf.volumes | length}}U;
+
+// The volumes that the partitions use, and places for their open files.
+{%for part in conf.partitions%}
+{%if part.volume_uses%}
+static const jet_volume_use_t volume_uses_{{loop.index0}}[] = {
+{%for use in part.volume_uses%}
+    {
+        .volume = &jet_volumes[{{use.volume.index}}], // {{use.volume.name}}
+        .name = "{{use.alias}}",
+        .may_write = {%if use.may_write%}TRUE{%else%}FALSE{%endif%},
+    },
+{%endfor%}
+};
+static jet_open_file_t open_files_{{loop.index0}}[JET_FILES_OPEN_MAX];
+{%endif%}
+{%endfor%}{#partitions loop#}
+
 /*************** Setup partitions array *******************************/
 pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
 {%for part in conf.partitions%}
@@ -362,6 +416,13 @@ pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
 {%if part.socket_groups%}
         .socket_groups = socket_groups_{{loop.index0}},
         .nsocket_groups = {{part.socket_groups | length}}U,
+{%endif%}
+
+{%if part.volume_uses%}
+        .volumes = volume_uses_{{loop.index0}},
+        .nvolumes = {{part.volume_uses | length}}U,
+        .open_files = open_files_{{loop.index0}},
+        .nopen_files = JET_FILES_OPEN_MAX,
 {%endif%}
 
         .partition_hm_selector = &partition_hm_selector_{{loop.index0}},
@@ -559,7 +620,9 @@ const jet_kernel_memory_t jet_kernel_memory = {
     .end = BOARD_PARTITION_PHYS_START,
 };
 
-// The kernel puts all partitions, and then the memory blocks, behind itself.
+// The kernel puts all partitions, and then the memory blocks and the volumes,
+// behind itself.
 _Static_assert({{conf.get_needed_ram()}}ULL
     <= ((BOARD_RAM_BASE + BOARD_RAM_SIZE) - BOARD_PARTITION_PHYS_START),
-    "the partitions and the memory blocks need more RAM than the board has");
+    "the partitions, the memory blocks and the volumes need more RAM than the "
+    "board has");

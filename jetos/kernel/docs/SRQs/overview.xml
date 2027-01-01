@@ -56,6 +56,11 @@
         a processor or a board.</para>
       </listitem>
       <listitem>
+        <para>The files (<filename>jetos/kernel/fs</filename>): the services
+        for the volumes that partitions share, and the file system that keeps
+        them in RAM.</para>
+      </listitem>
+      <listitem>
         <para>The CPU support packages
         (<filename>jetos/csps</filename>) give the core the memory
         spaces, the contexts of processes, the entry to the kernel from

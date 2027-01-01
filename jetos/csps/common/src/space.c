@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -101,14 +101,17 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-26: moved from
  * kernel/csps/common/space.c; the comments name the files by their new places.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: ja_volumes_place(), which gives
+ * the volumes their RAM.
  */
 
 /**
  * @file
  * The parts of the memory spaces of the partitions that are the same on
  * x86_64 and arm64: their layout, shared data, heap and user stacks, the
- * place of the memory blocks, the floating point stores, and the translation of
- * addresses of the current space (the page tables are in
+ * place of the memory blocks and of the volumes, the floating point stores, and
+ * the translation of addresses of the current space (the page tables are in
  * jetos/csps/x86_64/src/space.c and jetos/csps/arm64/src/space.c).
  */
 
@@ -123,6 +126,7 @@
 #include <bsp/bsp.h>
 #include <core/debug.h>
 #include <core/memblocks_config.h>
+#include <fs/volume.h>
 
 /* The private header of the architecture (jetos/csps/<arch>). */
 #include "space.h"
@@ -132,9 +136,9 @@
  * memory as a pointer to void, which is converted to the type of the object
  * allocated.
  * MISRA C:2025 Rule 11.4 and Rule 11.6 deviation (this file): the memory of
- * the partitions is described by physical addresses, which are converted to
- * pointers (the kernel maps physical memory one-to-one), and user addresses
- * are fixed integers converted to pointers.
+ * the partitions and of the volumes is described by physical addresses, which
+ * are converted to pointers (the kernel maps physical memory one-to-one), and
+ * user addresses are fixed integers converted to pointers.
  */
 
 /**
@@ -605,6 +609,68 @@ uintptr_t ja_memory_block_place(const memory_block_t* mblock, size_t size,
     }
 
     return phys;
+}
+
+/**
+ * @funcname ja_volumes_place
+ *
+ * @description
+ * Gives each volume its RAM, behind that of the partitions and of the memory
+ * blocks. Only the kernel can use it. That the RAM of the board is large enough
+ * is checked when the module is built.
+ *
+ * @params
+ * @table
+ * @row{phys_first, uintptr_t, [in] The first free physical address.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{jet_volumes, jet_volume_t[], The volumes of the module}
+ * @row{jet_volumes_n, const uint32_t, How many there are}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{i, uint32_t, The index of a volume}
+ * @row{phys, uintptr_t, The next free physical address}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SPACE_JA_VOLUMES_PLACE_01}: @p ja_volumes_place() shall give
+ *   each volume as many bytes of RAM as the configuration says, which begin at
+ *   @p phys_first or behind it and which nothing else has.
+ *   @traced_from{SRQ_JET_FILE_005, SRQ_JET_FILE_032}
+ *   @traces_to{LLRQ_SPACE_JA_VOLUMES_PLACE_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_SPACE_JA_VOLUMES_PLACE_01}: For each of the first
+ *   @p jet_volumes_n elements of @p{jet_volumes}, in their order,
+ *   @p ja_volumes_place() shall set @p memory to the next free address, which
+ *   is @p phys_first rounded up to @p{PAGE_SIZE} for the first one, and the one
+ *   before plus the @p size of that element for each other one.
+ *   @traced_from{HLRQ_SPACE_JA_VOLUMES_PLACE_01}
+ *
+ * @design
+ * 1. Call @p ALIGN_VAL() with the arguments @p phys_first and @p{PAGE_SIZE},
+ *    and store the result in @p phys. @llrref{LLRQ_SPACE_JA_VOLUMES_PLACE_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p{jet_volumes_n}, repeat
+ *    (after each pass: increment @p i): @llrref{LLRQ_SPACE_JA_VOLUMES_PLACE_01}
+ *    1. Set @p{jet_volumes[i].memory} to @p{(char*)phys}.
+ *    2. Add @p{jet_volumes[i].size} to @p phys.
+ *
+ * @calls
+ * - ALIGN_VAL()
+ */
+void ja_volumes_place(uintptr_t phys_first)
+{
+    // deployment.c checks at build time that the RAM is large enough.
+    uintptr_t phys = ALIGN_VAL(phys_first, PAGE_SIZE);
+
+    for (uint32_t i = 0U; i < jet_volumes_n; i++) {
+        jet_volumes[i].memory = (char*)phys;
+        phys += jet_volumes[i].size;
+    }
 }
 
 /**

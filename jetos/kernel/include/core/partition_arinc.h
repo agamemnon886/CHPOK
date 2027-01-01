@@ -75,7 +75,8 @@
  * threads. sets_calendar_time and calendar_start.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: what the partition may do with
- * sockets. is_room_wanted.
+ * sockets. is_room_wanted. The volumes that the partition can use, and its open
+ * files.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -85,6 +86,7 @@
 #include <core/error_arinc.h>
 #include <core/port.h>
 #include <core/socket.h>
+#include <fs/volume.h>
 
 #include <uapi/partition_arinc_types.h>
 
@@ -244,6 +246,17 @@ struct pok_partition_arinc
     uint32_t               nsocket_groups; /**< How many these are. */
     /** Whether it is to be told when a port has room again. */
     pok_bool_t             is_room_wanted;
+
+    /**
+     * The volumes that the partition can use (@p{<Volumes>}), or NULL if there
+     * are none.
+     *
+     * Set in deployment.c, as the next members are.
+     */
+    const jet_volume_use_t* volumes;
+    uint32_t               nvolumes; /**< How many these are. */
+    jet_open_file_t*       open_files; /**< Places for its open files. */
+    uint32_t               nopen_files; /**< How many places these are. */
 
 /* Error and main threads are special in sence that they cannot be reffered by ID.*/
 
