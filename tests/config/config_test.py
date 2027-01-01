@@ -63,7 +63,7 @@
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
 # Its type IO. The hosts. The element Sockets. Who handles an error by default.
-# The name of the module. The attribute Keys.
+# The name of the module. The attribute Keys. The element Message_Queues.
 
 import contextlib
 import copy
@@ -132,6 +132,7 @@ USE_OF_RAM = 'Memory_Blocks/Memory_Block[@NameRef="RAM"]'
 USE_OF_DEVICE = 'Memory_Blocks/Memory_Block[@NameRef="Device"]'
 PORT_RANGE = 'IO_Ports/Port_Range'
 SEMAPHORE = 'Named_Semaphores/Semaphore'
+QUEUE = 'Message_Queues/Message_Queue'
 RECEIVE = 'Sockets/Receive'
 JOIN = 'Sockets/Join'
 SEND = 'Sockets/Send'
@@ -397,6 +398,20 @@ TEXTS = [
      ['', '/', 'ready', '//ready', '/a/b', '/a b', '/a"', '/' + 'n' * 255],
      NOT_A),
 
+    # The message queues of P1. test_message_queues() checks how many there can
+    # be. The second one has another name than all these.
+    ('SRQ_JET_CFG_036', P1, QUEUE + '[1]', 'Name',
+     ['/a', '/A.b_c-9', '/queue-2.x', '/' + 'n' * 254],
+     ['', '/', 'queue', '//queue', '/a/b', '/' + 'n' * 255], NOT_A),
+    ('SRQ_JET_CFG_036', P1, QUEUE + '[1]', 'MaxMessageSize',
+     ['1', '8192', '8K'], ['0', '8193'],
+     'partition P1: the MaxMessageSize of the <Message_Queue> /queue is from 1 '
+     'to 8192, not %s'),
+    ('SRQ_JET_CFG_036', P1, QUEUE + '[1]', 'MaxNbMessage',
+     ['1', '512'], ['0', '513'],
+     'partition P1: the MaxNbMessage of the <Message_Queue> /queue is from 1 '
+     'to 512, not %s'),
+
     # The timers of P1. test_timers() checks what it gets for them.
     ('SRQ_JET_CFG_029', P1, 'Timers', 'Count',
      ['0', '256'], ['257'], 'is from 0 to 256, not %s'),
@@ -558,6 +573,7 @@ class Project:
         del self.find(P1, 'Threads')[0].attrib['TimeSlice']
         del self.find(P1, 'Threads')[0].attrib['Keys']
         self.remove(P1, 'Named_Semaphores')
+        self.remove(P1, 'Message_Queues')
         self.remove(P1, 'Timers')
         self.remove(P1, 'Sockets')
 
@@ -735,6 +751,7 @@ def test_missing_and_double():
             if HAS_IO_PORTS:
                 project.remove(P1, 'IO_Ports' + inner)
             project.remove(P1, 'Named_Semaphores' + inner)
+            project.remove(P1, 'Message_Queues' + inner)
             if inner == '':
                 project.remove(P1, 'Timers')
             project.remove(P1, 'HM_Table' + inner)
@@ -1191,6 +1208,9 @@ def test_named_semaphores():
             result = compile_file('partition.c', 'PARTITION_CFLAGS')
         with open('partition.c', encoding='utf-8') as file:
             text = file.read()
+        # The message queues have names, too.
+        begin = text.find('posix_config_semaphores[]')
+        text = text[begin:text.find(';', text.find('semaphores_n', begin)) + 1]
         found = text.count('.name = "/') + text.count('.name = NULL')
         if found != max(len(names), 1):
             result = result + 'the number of the names is wrong '
@@ -1198,6 +1218,75 @@ def test_named_semaphores():
             if text.count(line) != 1:
                 result = result + 'partition.c has not once: ' + line
         check('SRQ_LIBC_SEM_005: the semaphores ' + ' '.join(names), '',
+              result)
+
+
+# Gives P1 other message queues: names is a list of their names.
+def set_queues(project, names):
+    element = project.find(P1, 'Message_Queues')[0]
+    for item in element.findall('Message_Queue'):
+        element.remove(item)
+    for name in names:
+        etree.SubElement(element, 'Message_Queue',
+                         {'Name': name, 'MaxMessageSize': '3',
+                          'MaxNbMessage': '5'})
+
+
+# Checks how many message queues a partition can have, and what it gets for
+# them.
+def test_message_queues():
+    names = []
+    for i in range(257):
+        names.append('/q%d' % i)
+    for count, message in (
+            (256, ''),
+            (257, 'partition P1: the number of <Message_Queue> in '
+                  '<Message_Queues> is from 0 to 256, not 257')):
+        project = Project()
+        set_queues(project, names[:count])
+        project.check('SRQ_JET_CFG_036: %d message queues' % count, message)
+
+    project = Project()
+    project.set(P1, 'Definition', 'Environment', 'ARINC653')
+    del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+    del project.find(P1, 'Threads')[0].attrib['Keys']
+    project.remove(P1, 'Timers')
+    project.remove(P1, 'Named_Semaphores')
+    project.check('SRQ_JET_CFG_036: message queues in an ARINC 653 partition',
+                  'only a POSIX partition can have <Message_Queues>')
+
+    # The deployment.c of the partition, which has 3 timers and the one of
+    # alarm(): the signals of the message queues have the numbers after them.
+    for names, expected in (
+            (['/a', '/A'],
+             ['static char queue_data_1[ 5 * 3];',
+              'static __libc_queue_place_t queue_places_1[5];',
+              '{ .name = "/a", .size_limit = 3U, .count_limit = 5U, '
+              '.data = queue_data_1, .places = queue_places_1, '
+              '.info = { .__source = 5U } },',
+              'static char queue_data_2[ 5 * 3];',
+              '{ .name = "/A", .size_limit = 3U, .count_limit = 5U, '
+              '.data = queue_data_2, .places = queue_places_2, '
+              '.info = { .__source = 6U } },',
+              'posix_config_queues_n = 2U;',
+              'posix_config_signals[ SIGQUEUE_MAX + 4 + 2];']),
+            ([], ['posix_config_queues[] = { { .name = NULL } };',
+                  'posix_config_queues_n = 0U;',
+                  'posix_config_signals[ SIGQUEUE_MAX + 4 + 0];'])):
+        project = Project()
+        set_queues(project, names)
+        project.write()
+        result = run_deployment(['partition', P1, 'partition.c'])
+        if result == '':
+            result = compile_file('partition.c', 'PARTITION_CFLAGS')
+        with open('partition.c', encoding='utf-8') as file:
+            text = ' '.join(file.read().split())
+        if text.count('.size_limit') != len(names):
+            result = result + 'the number of the message queues is wrong '
+        for line in expected:
+            if text.count(line) != 1:
+                result = result + 'partition.c has not once: ' + line
+        check('SRQ_LIBC_MQ_003: the message queues ' + ' '.join(names), '',
               result)
 
 
@@ -1222,10 +1311,12 @@ def test_timers():
         if result == '':
             result = compile_file('partition.c', 'PARTITION_CFLAGS')
         with open('partition.c', encoding='utf-8') as file:
-            text = file.read()
+            # The array of the signals has more than one line. P1 also has 2
+            # message queues.
+            text = ' '.join(file.read().split())
         for line in ('posix_config_timers[%d];' % elements,
                      'posix_config_timers_n = %dU;' % timers,
-                     'posix_config_signals[SIGQUEUE_MAX + %d];' % timers):
+                     'posix_config_signals[ SIGQUEUE_MAX + %d + 2];' % timers):
             if text.count(line) != 1:
                 result = result + 'partition.c has not once: ' + line
         if ('posix_config_alarm' in text) != (count is not None):
@@ -1698,13 +1789,13 @@ def test_files():
             result = compile_file('partition.c', 'PARTITION_CFLAGS')
         check('partition ' + ' '.join(arguments), message, result)
 
-    # A mistake in line 13 of the file of P1, and the file without all lines
+    # A mistake in line 14 of the file of P1, and the file without all lines
     # from line 21 on.
     with open(os.path.join(HERE, P1), encoding='utf-8') as file:
         text = file.read()
     for name, changed, message in (
-            ('a mistake in line 13', text.replace('Heap=', 'Hepa='),
-             P1 + ':13: Element \'Memory\', attribute \'Hepa\': The attribute'),
+            ('a mistake in line 14', text.replace('Heap=', 'Hepa='),
+             P1 + ':14: Element \'Memory\', attribute \'Hepa\': The attribute'),
             ('a file that breaks off', '\n'.join(text.split('\n')[:20]),
              'this isn\'t XML:\n%s:20: ' % P1)):
         with open(P1, 'w', encoding='utf-8') as file:
@@ -1735,6 +1826,7 @@ def main(directory):
     test_time_slice()
     test_keys()
     test_named_semaphores()
+    test_message_queues()
     test_timers()
     test_io_ports()
     test_entry()

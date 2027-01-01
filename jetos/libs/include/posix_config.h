@@ -30,7 +30,8 @@
  * the pending signals, which were in signal.c.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: __libc_host_t, and the hosts of
- * the project. The values that each thread has for itself.
+ * the project. The values that each thread has for itself. The message queues,
+ * and the threads that call a function for them or for a timer.
  */
 
 /*
@@ -44,8 +45,9 @@
 	slice is a struct timespec of <time.h>, as sched_rr_get_interval() gives
 	it.
 
-	MISRA C:2025 Rule 21.5 deviation (this header): the signals of a thread
-	have the types of <signal.h>.
+	MISRA C:2025 Rule 19.2 and Rule 21.5 deviation (this header): the
+	signals of a thread have the types of <signal.h>, and the value of a
+	signal is a union there.
 */
 
 #ifndef LIBJET_POSIX_CONFIG_H
@@ -58,6 +60,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
+#include <sys/types.h>
 
 /**
  * @typename __libc_start_fn_t
@@ -67,6 +70,20 @@
  * and nobody reads what it returns.
  */
 typedef void *(*__libc_start_fn_t)(void *arg);
+
+/**
+ * @typename __libc_message_t
+ *
+ * @description
+ * The message that a thread sends to a message queue or receives from one.
+ */
+typedef struct {
+    const char *data; /**< The message that it sends. */
+    char *buffer; /**< Where the message that it receives is stored. */
+    /** The length of the message. Before one is received, that of the buffer. */
+    size_t length;
+    unsigned int priority; /**< The priority of the message. */
+} __libc_message_t;
 
 /**
  * @typename __libc_thread_t
@@ -99,6 +116,9 @@ typedef struct {
     sigset_t awaited; /**< The signals for one of which it waits. */
     /** Where the thread that sends such a signal stores it. */
     siginfo_t *received;
+    /** The message for which it waits at a message queue, or which it waits to
+     * send there. */
+    __libc_message_t *message;
     bool is_interrupted; /**< Whether a signal has ended its last wait. */
     uint32_t handled; /**< How many signals functions have handled in it. */
     /** How many of these signals let a function that they interrupt fail: their
@@ -123,6 +143,25 @@ typedef struct {
 } __libc_named_semaphore_t;
 
 /**
+ * @typename __libc_notifier_t
+ *
+ * @description
+ * A thread of libc that calls a function of the application when something has
+ * happened (SIGEV_THREAD).
+ */
+typedef struct {
+    __libc_notify_fn_t function; /**< The function. */
+    union sigval value; /**< Its argument. */
+    /** The ID of the thread, which stays with the notifier. 0: it never had
+     * one. */
+    uint32_t thread;
+    const void *stack; /**< The stack of this thread, or NULL. */
+    size_t stack_size; /**< The size of this stack. */
+    unsigned int waiting; /**< Whether the thread waits for a call: 1 or 0. */
+    unsigned int calls; /**< How many calls it still has to make. */
+} __libc_notifier_t;
+
+/**
  * @typename __libc_timer_t
  *
  * @description
@@ -143,15 +182,64 @@ typedef struct {
     bool is_pending; /**< Whether its signal is pending. */
     int overruns; /**< How often it has expired since it sent this signal. */
     int delivered; /**< The overruns of the last signal that a thread got. */
-    __libc_notify_fn_t function; /**< The function for SIGEV_THREAD. */
-    /** The ID of the thread that calls it, which stays with the timer. 0: it
-     * never had one. */
-    uint32_t thread;
-    const void *stack; /**< The stack of this thread, or NULL. */
-    size_t stack_size; /**< The size of this stack. */
-    unsigned int waiting; /**< Whether the thread waits for a call: 1 or 0. */
-    unsigned int calls; /**< How many calls it still has to make. */
+    __libc_notifier_t notifier; /**< It calls the function for SIGEV_THREAD. */
 } __libc_timer_t;
+
+/**
+ * @typename __libc_queue_place_t
+ *
+ * @description
+ * A place for a message in a message queue.
+ */
+typedef struct {
+    /** Which message it has, in the order in which they came: 1 for the first
+     * one. 0: none. */
+    uint64_t number;
+    size_t length; /**< The length of the message. */
+    unsigned int priority; /**< Its priority. */
+} __libc_queue_place_t;
+
+/**
+ * @typename __libc_queue_notice_e
+ *
+ * @description
+ * Whether the partition is registered at a message queue (mq_notify()).
+ */
+typedef enum {
+    QUEUE_NOTICE_NONE = 0, /**< It is not. */
+    QUEUE_NOTICE_PREPARED, /**< A thread is registering it. */
+    QUEUE_NOTICE_WANTED, /**< It is. */
+    /** It was, and the signal has been sent, but no thread has got it yet. */
+    QUEUE_NOTICE_SENT
+} __libc_queue_notice_e;
+
+/**
+ * @typename __libc_queue_t
+ *
+ * @description
+ * What libc keeps for a message queue.
+ */
+typedef struct {
+    const char *name; /**< Its name, as in the configuration. */
+    size_t size_limit; /**< The longest message for which it has memory. */
+    uint32_t count_limit; /**< For how many messages it has memory. */
+    char *data; /**< The memory for the messages. */
+    __libc_queue_place_t *places; /**< A place for each message. */
+    bool is_created; /**< Whether mq_open() has created it. */
+    mode_t mode; /**< Its permissions. */
+    size_t max_size; /**< The longest message that it takes (mq_msgsize). */
+    uint32_t max_count; /**< How many messages it can hold (mq_maxmsg). */
+    uint32_t count; /**< How many messages it has (mq_curmsgs). */
+    uint64_t last_number; /**< The number of the last message that has come. */
+    unsigned int receivers; /**< How many threads wait for a message. */
+    unsigned int senders; /**< How many threads wait for room. */
+    /** Whether the partition is told when a message comes to the empty
+     * queue. */
+    __libc_queue_notice_e notice;
+    int notify; /**< How it is told: SIGEV_SIGNAL, ... */
+    siginfo_t info; /**< The signal for SIGEV_SIGNAL. */
+    __libc_notifier_t notifier; /**< It calls the function for SIGEV_THREAD. */
+} __libc_queue_t;
 
 /**
  * @typename __libc_destructor_fn_t
@@ -215,11 +303,21 @@ extern const uint32_t posix_config_timers_n;
 extern const uint32_t posix_config_alarm;
 
 /*
-	Room for the pending signals: SIGQUEUE_MAX of sigqueue(), and one of
-	each timer.
+	The message queues that the partition may open (Message_Queues), and how
+	many there are. Without any, the array has one element all the same.
 
-	MISRA C:2025 Rule 8.11 deviation: how many timers there are depends on
-	the configuration of the partition.
+	MISRA C:2025 Rule 8.11 deviation: how many there are depends on the
+	configuration of the partition.
+*/
+extern __libc_queue_t posix_config_queues[];
+extern const uint32_t posix_config_queues_n;
+
+/*
+	Room for the pending signals: SIGQUEUE_MAX of sigqueue(), one of each
+	timer, and one of each message queue.
+
+	MISRA C:2025 Rule 8.11 deviation: how many timers and message queues
+	there are depends on the configuration of the partition.
 */
 extern siginfo_t posix_config_signals[];
 

@@ -807,4 +807,29 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_036" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_036</phrase></title>
+    <para>JetOS shall be built only from a configuration in which a POSIX
+      partition lists at most 256 message queues, each of them once, with a name
+      as that of a named semaphore, for 1 to 512 messages of 1 to 8192 bytes,
+      and an ARINC 653 partition none.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library can create only the message queues that the
+        configuration lists, and has the memory for their messages from the
+        start. The limits of a message are those of a port. An ARINC 653
+        partition can't use message queues.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+        configuration tool checks when the module is built; no function of the
+        kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

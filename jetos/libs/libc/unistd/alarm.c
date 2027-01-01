@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the timer of a signal is in
+ * __source of its siginfo_t.
  */
 
 // alarm() of libc.
@@ -136,7 +139,7 @@
  * 5. Set @p{timer->notify} to @p{SIGEV_SIGNAL}.
  *    @llrref{LLRQ_LIBC_ALARM_ALARM_03}
  * 6. Set @p{timer->info} to a @p{siginfo_t} whose @p si_signo is @p{SIGALRM},
- *    whose @p si_code is @p{SI_ALARM}, whose @p{__timer} is
+ *    whose @p si_code is @p{SI_ALARM}, whose @p{__source} is
  *    @p{posix_config_alarm + 1U}, and whose other members are 0.
  *    @llrref{LLRQ_LIBC_ALARM_ALARM_03}
  * 7. If @p seconds is not equal to @p{0U}: @llrref{LLRQ_LIBC_ALARM_ALARM_02},
@@ -171,7 +174,7 @@ unsigned int alarm(unsigned int seconds)
     timer->info = (siginfo_t) {
         .si_signo = SIGALRM,
         .si_code = SI_ALARM,
-        .__timer = posix_config_alarm + 1U
+        .__source = posix_config_alarm + 1U
     };
     if (seconds != 0U) {
         expiry = __libc_time_now() + ((int64_t) seconds * TIME_NSECS_PER_SEC);

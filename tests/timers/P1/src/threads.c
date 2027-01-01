@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the calls that wait are in the
+ * notifier of a timer.
  */
 
 // The checks of timers whose functions a thread calls.
@@ -241,10 +244,10 @@ static void test_most_calls(void)
     wait_for_window();
     check("  1 ms", set_timer(timer, 0, MILLISECOND, MILLISECOND), 0);
     compute_until(now() + (2 * MILLISECOND));
-    place->calls = UINT_MAX - 1U;
+    place->notifier.calls = UINT_MAX - 1U;
     compute_until(now() + (2 * MILLISECOND));
     check("SRQ_LIBC_TIMER_006: the most calls that wait",
-          place->calls == UINT_MAX, true);
+          place->notifier.calls == UINT_MAX, true);
     check("  timer_delete()", timer_delete(timer), 0);
     duration = 0;
     sleep_for(20 * MILLISECOND);

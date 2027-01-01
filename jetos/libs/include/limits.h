@@ -49,7 +49,8 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: OPEN_MAX, PAGESIZE,
  * _POSIX_OPEN_MAX and _POSIX_PATH_MAX. HOST_NAME_MAX and _POSIX_HOST_NAME_MAX.
- * The limits of the values that each thread has for itself.
+ * The limits of the values that each thread has for itself. MQ_PRIO_MAX,
+ * _POSIX_MQ_OPEN_MAX and _POSIX_MQ_PRIO_MAX.
  */
 
 /*
@@ -257,6 +258,15 @@
 #define HOST_NAME_MAX _POSIX_HOST_NAME_MAX
 
 /**
+ * @macroname MQ_PRIO_MAX
+ *
+ * @description
+ * The priorities of the messages of a message queue are less than this number:
+ * 32, the least value that the standard allows.
+ */
+#define MQ_PRIO_MAX _POSIX_MQ_PRIO_MAX
+
+/**
  * @macroname NL_ARGMAX
  *
  * @description
@@ -386,6 +396,25 @@
  * The least value that the standard allows for @p{HOST_NAME_MAX}: 255.
  */
 #define _POSIX_HOST_NAME_MAX 255
+
+/**
+ * @macroname _POSIX_MQ_OPEN_MAX
+ *
+ * @description
+ * How many descriptors of message queues an application of the standard can rely
+ * on: 8. Here, they are some of the @p{OPEN_MAX} descriptors of a partition, as
+ * those of its sockets and shared memory objects, so MQ_OPEN_MAX, the number of
+ * the implementation, is not defined.
+ */
+#define _POSIX_MQ_OPEN_MAX 8
+
+/**
+ * @macroname _POSIX_MQ_PRIO_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{MQ_PRIO_MAX}: 32.
+ */
+#define _POSIX_MQ_PRIO_MAX 32
 
 /**
  * @macroname _POSIX_OPEN_MAX

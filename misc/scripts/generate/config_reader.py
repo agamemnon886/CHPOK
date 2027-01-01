@@ -60,7 +60,7 @@
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
 # block has the name IO. The element <Hosts>. The element <Sockets>. The name of
-# a module. The attribute Keys of <Threads>.
+# a module. The attribute Keys of <Threads>. The element <Message_Queues>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -78,6 +78,7 @@
 #       <Threads Count= TimeSlice= Keys= />
 #       <ARINC653_Buffers Count= Data_Size= />, ...
 #       <Named_Semaphores>                            read_named_semaphores()
+#       <Message_Queues>                              read_message_queues()
 #       <Timers Count= />
 #       <ARINC653_Ports>                              read_ports()
 #       <HM_Table>                                    read_partition_errors()
@@ -378,6 +379,10 @@ def read_partition(conf, element, identifier):
     if semaphores is not None:
         read_named_semaphores(partition, semaphores)
 
+    queues = element.find('Message_Queues')
+    if queues is not None:
+        read_message_queues(partition, queues)
+
     read_ports(partition, element.find('ARINC653_Ports'))
 
     errors = element.find('HM_Table')
@@ -414,6 +419,30 @@ def read_named_semaphores(partition, element):
     check_limits('partition %s: the number of <Semaphore> in '
                  '<Named_Semaphores>' % partition.name,
                  len(partition.named_semaphores), 0, config_data.MAX_OBJECTS)
+
+
+# Reads <Message_Queues>: the message queues that a partition may create with
+# mq_open(). The schema has checked that no name is there twice.
+def read_message_queues(partition, element):
+    # An ARINC 653 partition can't use mq_open().
+    if not partition.is_posix:
+        raise ConfigError('partition %s: only a POSIX partition can have '
+                          '<Message_Queues>' % partition.name)
+    for item in element.findall('Message_Queue'):
+        name = item.get('Name')
+        where = ('partition %s: the %%s of the <Message_Queue> %s'
+                 % (partition.name, name))
+        max_message_size = size(item, 'MaxMessageSize')
+        check_limits(where % 'MaxMessageSize', max_message_size, 1,
+                     config_data.MAX_MESSAGE_SIZE)
+        max_nb_message = number(item, 'MaxNbMessage')
+        check_limits(where % 'MaxNbMessage', max_nb_message, 1,
+                     config_data.MAX_NB_MESSAGE)
+        partition.message_queues.append(
+            config_data.MessageQueue(name, max_message_size, max_nb_message))
+    check_limits('partition %s: the number of <Message_Queue> in '
+                 '<Message_Queues>' % partition.name,
+                 len(partition.message_queues), 0, config_data.MAX_OBJECTS)
 
 
 # Reads <IO_Ports>: the ranges of I/O ports that a partition may use.

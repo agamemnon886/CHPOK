@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: DESCRIPTOR_QUEUE.
  */
 
 /*
@@ -60,7 +62,8 @@ typedef enum {
     DESCRIPTOR_FREE = 0, /**< Nothing: no function has opened it. */
     DESCRIPTOR_STREAM, /**< The console: 0, 1 and 2. */
     DESCRIPTOR_SHM, /**< A shared memory object. */
-    DESCRIPTOR_SOCKET /**< A socket. */
+    DESCRIPTOR_SOCKET, /**< A socket. */
+    DESCRIPTOR_QUEUE /**< A message queue. */
 } __libc_descriptor_e;
 
 /**

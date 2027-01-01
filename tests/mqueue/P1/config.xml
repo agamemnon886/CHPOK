@@ -1,0 +1,36 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the message queues of POSIX, partition P1: with message queues.
+-->
+<Partition>
+    <Definition Identifier="1" Name="P1" Environment="POSIX" />
+    <Memory Bytes="560K" />
+    <!-- 4 threads of the test, and those of two message queues, which call a
+         function. None is left for a third one. -->
+    <Threads Count="6" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <!-- For a signal of a timer next to those of message queues. -->
+    <Timers Count="1" />
+    <ARINC653_Ports />
+
+    <!-- The longest messages that are possible are those of /long, and the most
+         ones those of /deep. -->
+    <Message_Queues>
+        <Message_Queue Name="/commands" MaxMessageSize="16" MaxNbMessage="3" />
+        <Message_Queue Name="/single" MaxMessageSize="8" MaxNbMessage="1" />
+        <Message_Queue Name="/events" MaxMessageSize="8" MaxNbMessage="4" />
+        <Message_Queue Name="/long" MaxMessageSize="8K" MaxNbMessage="2" />
+        <Message_Queue Name="/deep" MaxMessageSize="2" MaxNbMessage="512" />
+        <Message_Queue Name="/read" MaxMessageSize="8" MaxNbMessage="2" />
+        <Message_Queue Name="/write" MaxMessageSize="8" MaxNbMessage="2" />
+    </Message_Queues>
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

@@ -68,9 +68,10 @@
 # of libc call the functions of the partition for signals and timers: class
 # FromPartition.
 #
-# Modified by Kirill Brazhnikov, 2027-01-01: handler_entry() of libface calls the
-# function of the fault handler. call_destructors() of libc calls the destructors
-# of the keys.
+# Modified by Kirill Brazhnikov, 2027-01-01: handler_entry() of libface calls
+# the function of the fault handler. call_destructors() of libc calls the
+# destructors of the keys. call_function() is in signal/notifier.c: the message
+# queues use it, too.
 
 import bisect
 import os
@@ -166,14 +167,14 @@ POINTERS = {
         # be NULL, and a partition may have no keys at all.
         'call_destructors': FromPartition(),
     },
+    'jetos/libs/libc/signal/notifier.c': {
+        # The function that the thread of a timer or of a message queue calls: a
+        # member of a struct sigevent.
+        'call_function': FromPartition(),
+    },
     'jetos/libs/libc/signal/sigaction.c': {
         # The function that handles a signal: a member of a struct sigaction.
         'handle_signal': FromPartition(),
-    },
-    'jetos/libs/libc/time/timer_create.c': {
-        # The function that the thread of a timer calls: a member of a struct
-        # sigevent.
-        'call_function': FromPartition(),
     },
     'jetos/libs/libc/stdlib/qsort.c': {
         'compare': Given(['qsort', 'qsort_r']),

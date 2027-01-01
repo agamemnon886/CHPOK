@@ -67,7 +67,7 @@
 # a memory block has a second view of it. The element <Sockets>. An error that
 # the libraries of a partition report is one of the partition, if config.xml
 # doesn't say something else. A module can have a name. The keys of the values
-# that each thread has for itself.
+# that each thread has for itself. The message queues of a POSIX partition.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -174,7 +174,8 @@ MAX_IO_PORTS = 1024
 MAX_MAJOR_FRAME = 365 * 24 * 60 * 60 * 1000 * MILLISECOND
 
 # The most bytes of a message of a port, and the most messages that a queueing
-# port may hold. They are SYSTEM_LIMIT_MESSAGE_SIZE and
+# port may hold; also of a message queue of POSIX, for which the kernel has no
+# limits. They are SYSTEM_LIMIT_MESSAGE_SIZE and
 # SYSTEM_LIMIT_NUMBER_OF_MESSAGES in jetos/kernel/include/system_limits.h.
 MAX_MESSAGE_SIZE = 8192
 MAX_NB_MESSAGE = 512
@@ -454,7 +455,6 @@ class IoRange:
         return self.first <= other.last and other.first <= self.last
 
 
-# A partition.
 # A port at which a partition receives messages with the sockets of POSIX
 # (<Receive>). The kernel has the memory for its messages from the start.
 class SocketPort:
@@ -486,6 +486,16 @@ class SocketReceiver:
         self.group = group
 
 
+# A message queue that a partition may create with mq_open() (<Message_Queue>).
+# libc has the memory for its messages from the start.
+class MessageQueue:
+    def __init__(self, name, max_message_size, max_nb_message):
+        self.name = name
+        self.max_message_size = max_message_size
+        self.max_nb_message = max_nb_message
+
+
+# A partition.
 class Partition:
     def __init__(self, name, identifier, index):
         self.name = name
@@ -527,6 +537,9 @@ class Partition:
         # The names of the semaphores that it may create with sem_open(), if it
         # is a POSIX partition.
         self.named_semaphores = []
+        # The message queues that it may create with mq_open(), each as a
+        # MessageQueue, if it is a POSIX partition.
+        self.message_queues = []
         # The most timers that it creates with timer_create(), if it is a POSIX
         # partition; None if it has no <Timers> and so can't use alarm() either.
         self.num_timers = None

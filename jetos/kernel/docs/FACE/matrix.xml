@@ -1076,13 +1076,12 @@
             <entry>-</entry>
             <entry>partly</entry>
             <entry>
-              <para>The POSIX functions of the sub-profile. Missing: message
-              queues, <function>select()</function>, files and
-              directories.</para>
+              <para>The POSIX functions of the sub-profile. Missing:
+              <function>select()</function>, files and directories.</para>
               <para role="tests">tests/calendar tests/keys tests/libc tests/libm
-              tests/sharedmem tests/signals tests/sockets tests/sync
-              tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 203 of 255
+              tests/mqueue tests/sharedmem tests/signals tests/sockets
+              tests/sync tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 211 of 255
               tests pass</para>
             </entry>
           </row>
@@ -1098,10 +1097,16 @@
           <row>
             <entry>F-231 <phrase role="page">37</phrase></entry>
             <entry>-</entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>
-              <para>Message queues in a partition: JetOS doesn't have them
-              yet.</para>
+              <para>Message queues of POSIX. They are in the memory of their
+              partition, and its configuration lists them: another partition can
+              have one with the same name, but not use this one.</para>
+              <para role="srqs">SRQ_JET_CFG_036 SRQ_LIBC_MQ_002 SRQ_LIBC_MQ_003
+              SRQ_LIBC_MQ_004</para>
+              <para role="config"><literal>&lt;Message_Queues&gt;</literal>
+              </para>
+              <para role="tests">tests/config tests/mqueue</para>
             </entry>
           </row>
           <row>

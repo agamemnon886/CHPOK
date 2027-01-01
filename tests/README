@@ -542,6 +542,20 @@ keys    Two POSIX partitions. P1 may create 3 keys for values that each of its
         destructor may run. P2 has no Keys in its config.xml: it can create no
         key, and its threads have no values.
 
+mqueue  Two POSIX partitions. P1 has message queues, the largest ones that
+        config.xml allows among them. It checks mq_open() with all its errors,
+        the attributes, the permissions and the flags of a descriptor, that
+        messages come by their priorities and then by their age, also 512 of
+        them, and messages of 0 to 8192 bytes. Four threads do the steps of
+        short texts, as in tests/sync: the log shows which one of several that
+        wait gets a message or the room for one, and that nobody can take it in
+        between; also if the time limit of a thread ends its wait before it can
+        run. Signals interrupt such waits at 256 moments, 853 ns apart, as in
+        tests/signals. mq_notify() tells main() with a signal, also when 32
+        others are pending, and lets a thread call a function, which registers
+        the partition again. At the end, main() opens message queues until no
+        descriptor is left. P2 has no message queues in its config.xml.
+
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096
         bytes to the console, reports application messages, and makes wrong

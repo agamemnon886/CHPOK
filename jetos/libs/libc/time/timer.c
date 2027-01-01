@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the calls of the function of a
+ * timer are requested by __libc_notifier_call(), in ../signal/notifier.c.
  */
 
 /*
@@ -220,76 +223,6 @@ static void send_signal(__libc_timer_t *timer, int64_t count)
 }
 
 /**
- * @funcname request_calls
- *
- * @description
- * Lets the thread of a timer that has expired call its function, once for each
- * expiration. If the function still runs, the calls wait.
- *
- * Called in the critical section of the threads.
- *
- * @params
- * @table
- * @row{timer, __libc_timer_t *, [in,out] The timer.}
- * @row{count, int64_t, [in] How often it has expired since the last time, at
- *   least once.}
- * @endtable
- *
- * @globals
- * None.
- *
- * @locals
- * None.
- *
- * @hlr
- * - @hlrid{HLRQ_LIBC_TIMER_REQUEST_CALLS_01}: @p request_calls() shall let the
- *   thread of the timer call its function @p count times more.
- *   @traced_from{SRQ_LIBC_TIMER_006}
- *   @traces_to{LLRQ_LIBC_TIMER_REQUEST_CALLS_01,
- *     LLRQ_LIBC_TIMER_REQUEST_CALLS_03}
- * - @hlrid{HLRQ_LIBC_TIMER_REQUEST_CALLS_02}: If the calls that wait would be
- *   more than the largest @p{unsigned int}, @p request_calls() shall let this
- *   number wait.
- *   @traced_from{SRQ_LIBC_TIMER_006}
- *   @traces_to{LLRQ_LIBC_TIMER_REQUEST_CALLS_02}
- *
- * @llr
- * - @llrid{LLRQ_LIBC_TIMER_REQUEST_CALLS_01}: If @p count is less than
- *   @p{UINT_MAX} minus @p calls of @p timer, @p request_calls() shall add
- *   @p count to @p{calls}.
- *   @traced_from{HLRQ_LIBC_TIMER_REQUEST_CALLS_01}
- * - @llrid{LLRQ_LIBC_TIMER_REQUEST_CALLS_02}: If @p count is not less than
- *   @p{UINT_MAX} minus @p calls of @p timer, @p request_calls() shall set
- *   @p calls to @p{UINT_MAX}.
- *   @traced_from{HLRQ_LIBC_TIMER_REQUEST_CALLS_02}
- * - @llrid{LLRQ_LIBC_TIMER_REQUEST_CALLS_03}: Then @p request_calls() shall
- *   call @p{__libc_wake_first()} once with the address of @p waiting of
- *   @p{timer}.
- *   @traced_from{HLRQ_LIBC_TIMER_REQUEST_CALLS_01}
- *
- * @design
- * 1. If @p count is less than @p{(int64_t) (UINT_MAX - timer->calls)}:
- *    @llrref{LLRQ_LIBC_TIMER_REQUEST_CALLS_01}
- *    1. Set @p{timer->calls} to @p{timer->calls + (unsigned int) count}.
- * 2. Otherwise: @llrref{LLRQ_LIBC_TIMER_REQUEST_CALLS_02}
- *    1. Set @p{timer->calls} to @p{UINT_MAX}.
- * 3. Call @p{__libc_wake_first()} with the address of @p{timer->waiting}, and
- *    discard the result. @llrref{LLRQ_LIBC_TIMER_REQUEST_CALLS_03}
- *
- * @calls
- * - `__libc_wake_first()`
- */
-static void request_calls(__libc_timer_t *timer, int64_t count)
-{
-    if (count < (int64_t) (UINT_MAX - timer->calls)) {
-        timer->calls += (unsigned int) count;
-    } else {
-        timer->calls = UINT_MAX;
-    }
-    (void) __libc_wake_first(&timer->waiting);
-}
-
-/**
  * @funcname expire
  *
  * @description
@@ -353,8 +286,8 @@ static void request_calls(__libc_timer_t *timer, int64_t count)
  *   @p timer and the number of expirations.
  *   @traced_from{HLRQ_LIBC_TIMER_EXPIRE_03}
  * - @llrid{LLRQ_LIBC_TIMER_EXPIRE_04}: If @p notify of @p timer is
- *   @p{SIGEV_THREAD}, @p expire() shall call @p request_calls() once with
- *   @p timer and the number of expirations.
+ *   @p{SIGEV_THREAD}, @p expire() shall call @p{__libc_notifier_call()} once
+ *   with the address of @p notifier of @p timer and the number of expirations.
  *   @traced_from{HLRQ_LIBC_TIMER_EXPIRE_04}
  * - @llrid{LLRQ_LIBC_TIMER_EXPIRE_05}: If @p notify of @p timer is neither of
  *   them, @p expire() shall call neither function.
@@ -378,13 +311,13 @@ static void request_calls(__libc_timer_t *timer, int64_t count)
  *       @llrref{LLRQ_LIBC_TIMER_EXPIRE_03}
  * 5. Otherwise, if @p{timer->notify} is equal to @p{SIGEV_THREAD}:
  *    @llrref{LLRQ_LIBC_TIMER_EXPIRE_04}, @llrref{LLRQ_LIBC_TIMER_EXPIRE_05}
- *    1. Call @p request_calls() with the arguments @p timer and @p count.
- *       @llrref{LLRQ_LIBC_TIMER_EXPIRE_04}
+ *    1. Call @p{__libc_notifier_call()} with the arguments the address of
+ *       @p{timer->notifier} and @p count. @llrref{LLRQ_LIBC_TIMER_EXPIRE_04}
  *
  * @calls
  * - `__libc_time_add()`
  * - send_signal()
- * - request_calls()
+ * - `__libc_notifier_call()`
  */
 static void expire(__libc_timer_t *timer, int64_t now)
 {
@@ -402,7 +335,7 @@ static void expire(__libc_timer_t *timer, int64_t now)
     if (timer->notify == SIGEV_SIGNAL) {
         send_signal(timer, count);
     } else if (timer->notify == SIGEV_THREAD) {
-        request_calls(timer, count);
+        __libc_notifier_call(&timer->notifier, count);
     } else {
         // SIGEV_NONE: only timer_gettime() shows it.
     }

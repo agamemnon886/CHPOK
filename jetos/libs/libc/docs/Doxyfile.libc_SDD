@@ -54,8 +54,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the headers of the semaphores.
 #
-# Modified by Kirill Brazhnikov, 2027-01-01: the headers of files and of the
-# network.
+# Modified by Kirill Brazhnikov, 2027-01-01: the headers of files, of the network
+# and of the message queues.
 
 @INCLUDE               = misc/configs/docs/Doxyfile.sdd
 
@@ -75,6 +75,7 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/inttypes.h \
                          jetos/libs/include/limits.h \
                          jetos/libs/include/locale.h \
+                         jetos/libs/include/mqueue.h \
                          jetos/libs/include/netdb.h \
                          jetos/libs/include/netinet/in.h \
                          jetos/libs/include/posix_config.h \

@@ -297,9 +297,9 @@
       <title>Rationale</title>
       <para>A process is a partition, and the partitions are separated from each
         other: for the library, no other process exists. A thread can tell
-        another one something with a signal. At most 32 signals can be pending
-        (<literal>SIGQUEUE_MAX</literal>), also if the application has not asked
-        for the values of a signal.</para>
+        another one something with a signal. At most 32 signals of this function
+        can be pending (<literal>SIGQUEUE_MAX</literal>), also if the
+        application has not asked for the values of a signal.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -798,7 +798,9 @@
 
   <section xml:id="SRQ_LIBC_SIGNAL_029" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_SIGNAL_029</phrase></title>
-    <para><literal>sem_wait()</literal>, <literal>sem_timedwait()</literal>,
+    <para><literal>mq_receive()</literal>, <literal>mq_send()</literal>,
+      <literal>mq_timedreceive()</literal>, <literal>mq_timedsend()</literal>,
+      <literal>sem_wait()</literal>, <literal>sem_timedwait()</literal>,
       <literal>sem_clockwait()</literal>, <literal>sigwaitinfo()</literal> and
       <literal>sigtimedwait()</literal> shall fail with the error
       <literal>EINTR</literal> if a function handles a signal in the calling
@@ -828,7 +830,16 @@
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_03
         HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WAIT_04
         HLRQ_LIBC_SIGWAIT_SIGWAITINFO_03
-        HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_06</para>
+        HLRQ_LIBC_SIGWAIT_SIGTIMEDWAIT_06
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_08
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_09
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_08
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_09
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_05
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_06
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_05
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_05
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_06</para>
     </formalpara>
   </section>
 

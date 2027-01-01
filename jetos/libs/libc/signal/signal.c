@@ -31,7 +31,7 @@
  * __libc_signal_withdraw().
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: a signal that comes just before a
- * wait ends it, too.
+ * wait ends it, too. A message queue can send a signal: note_delivery().
  */
 
 /*
@@ -77,7 +77,7 @@
 */
 static uint32_t pending_n;
 
-// How many of them aren't from a timer: at most SIGQUEUE_MAX.
+// How many of them are from sigqueue(): at most SIGQUEUE_MAX.
 static uint32_t queued_n;
 
 sigset_t __libc_signals_caught;
@@ -156,9 +156,10 @@ static sigset_t unblocked_signals(void)
  * @funcname note_delivery
  *
  * @description
- * Tells the timer of a signal, if a timer has sent it, that a thread has got
- * it. Then the timer can send its next signal, and timer_getoverrun() gives the
- * overruns of this one. Called in the critical section of the threads.
+ * Tells the timer or the message queue that has sent a signal, if it was one of
+ * them, that a thread has got it. Then it can send its next signal, and
+ * timer_getoverrun() gives the overruns of this one. Called in the critical
+ * section of the threads.
  *
  * @params
  * @table
@@ -168,10 +169,14 @@ static sigset_t unblocked_signals(void)
  * @globals
  * @table
  * @row{posix_config_timers, __libc_timer_t[], The timers of the partition}
+ * @row{posix_config_timers_n, const uint32_t, How many there are}
+ * @row{posix_config_queues, __libc_queue_t[], The message queues of the
+ *   partition}
  * @endtable
  *
  * @locals
  * @table
+ * @row{number, const uint32_t, The index of the message queue plus 1}
  * @row{timer, __libc_timer_t *, The timer}
  * @endtable
  *
@@ -181,26 +186,42 @@ static sigset_t unblocked_signals(void)
  *   let @p timer_getoverrun() give the overruns of this one from now on.
  *   @traced_from{SRQ_LIBC_TIMER_012, SRQ_LIBC_TIMER_017}
  *   @traces_to{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01}
- * - @hlrid{HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02}: If no timer has sent the signal
- *   at @p info, @p note_delivery() shall change nothing.
+ * - @hlrid{HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02}: If @p sigqueue() has sent the
+ *   signal at @p info, @p note_delivery() shall change nothing.
  *   @traced_from{SRQ_LIBC_TIMER_012}
  *   @traces_to{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02}
+ * - @hlrid{HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_03}: If a message queue has sent the
+ *   signal at @p info, @p note_delivery() shall let @p mq_notify() register the
+ *   partition at this queue again.
+ *   @traced_from{SRQ_LIBC_MQ_025}
+ *   @traces_to{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_03}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01}: If @p{__timer} of @p info is not
- *   0, @p note_delivery() shall set @p is_pending of the timer with the index
- *   @p{__timer} minus 1 to false, and its @p delivered to its @p{overruns}.
+ * - @llrid{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01}: If @p{__source} of @p info is
+ *   not 0 and not greater than @p{posix_config_timers_n}, @p note_delivery()
+ *   shall set @p is_pending of the timer with the index @p{__source} minus 1 to
+ *   false, and its @p delivered to its @p{overruns}.
  *   @traced_from{HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01}
- * - @llrid{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02}: If @p{__timer} of @p info is 0,
- *   @p note_delivery() shall change no timer.
+ * - @llrid{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02}: If @p{__source} of @p info is 0,
+ *   @p note_delivery() shall change neither a timer nor a message queue.
  *   @traced_from{HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02}
+ * - @llrid{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_03}: If @p{__source} of @p info is
+ *   greater than @p{posix_config_timers_n}, @p note_delivery() shall set
+ *   @p notice of the message queue with the index @p{__source} minus
+ *   @p{posix_config_timers_n} minus 1 to @p{QUEUE_NOTICE_NONE}.
+ *   @traced_from{HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_03}
  *
  * @design
- * 1. If @p{info->__timer} is not equal to @p{0U}:
+ * 1. If @p{info->__source} is greater than @p{posix_config_timers_n}:
+ *    @llrref{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_03}
+ *    1. Set @p number to @p{info->__source - posix_config_timers_n}.
+ *    2. Set @p{posix_config_queues[number - 1U].notice} to
+ *       @p{QUEUE_NOTICE_NONE}.
+ * 2. Otherwise, if @p{info->__source} is not equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01},
  *    @llrref{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_02}
  *    1. Set @p timer to the address of
- *       @p{posix_config_timers[info->__timer - 1U]}.
+ *       @p{posix_config_timers[info->__source - 1U]}.
  *       @llrref{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01}
  *    2. Set @p{timer->is_pending} to false.
  *       @llrref{LLRQ_LIBC_SIGNAL_NOTE_DELIVERY_01}
@@ -212,11 +233,17 @@ static sigset_t unblocked_signals(void)
  */
 static void note_delivery(const siginfo_t *info)
 {
-    if (info->__timer != 0U) {
-        __libc_timer_t *timer = &posix_config_timers[info->__timer - 1U];
+    if (info->__source > posix_config_timers_n) {
+        const uint32_t number = info->__source - posix_config_timers_n;
+
+        posix_config_queues[number - 1U].notice = QUEUE_NOTICE_NONE;
+    } else if (info->__source != 0U) {
+        __libc_timer_t *timer = &posix_config_timers[info->__source - 1U];
 
         timer->is_pending = false;
         timer->delivered = timer->overruns;
+    } else {
+        // It is from sigqueue().
     }
 }
 
@@ -236,7 +263,7 @@ static void note_delivery(const siginfo_t *info)
  * @table
  * @row{posix_config_signals, siginfo_t[], The pending signals}
  * @row{pending_n, uint32_t, How many signals are pending}
- * @row{queued_n, uint32_t, How many of them are not from a timer}
+ * @row{queued_n, uint32_t, How many of them are from sigqueue()}
  * @endtable
  *
  * @locals
@@ -250,9 +277,9 @@ static void note_delivery(const siginfo_t *info)
  *   @traced_from{SRQ_LIBC_SIGNAL_014, SRQ_LIBC_SIGNAL_019}
  *   @traces_to{LLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_01,
  *     LLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_02}
- * - @hlrid{HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_02}: If the signal at @p place is not
- *   from a timer, @p remove_signal() shall make room for another one of
- *   @p{sigqueue()}.
+ * - @hlrid{HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_02}: If the signal at @p place is
+ *   from @p{sigqueue()}, @p remove_signal() shall make room for another one of
+ *   this function.
  *   @traced_from{SRQ_LIBC_SIGNAL_011, SRQ_LIBC_TIMER_012}
  *   @traces_to{LLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_03}
  *
@@ -264,12 +291,12 @@ static void note_delivery(const siginfo_t *info)
  *   each element of @p{posix_config_signals} behind @p place, up to the last
  *   one, by one place to the front.
  *   @traced_from{HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_01}
- * - @llrid{LLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_03}: If and only if @p{__timer} of
+ * - @llrid{LLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_03}: If and only if @p{__source} of
  *   the element @p place is 0, @p remove_signal() shall decrement @p{queued_n}.
  *   @traced_from{HLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_02}
  *
  * @design
- * 1. If @p{posix_config_signals[place].__timer} is equal to @p{0U}:
+ * 1. If @p{posix_config_signals[place].__source} is equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_03}
  *    1. Decrement @p{queued_n}.
  * 2. Decrement @p{pending_n}. @llrref{LLRQ_LIBC_SIGNAL_REMOVE_SIGNAL_01}
@@ -283,7 +310,7 @@ static void note_delivery(const siginfo_t *info)
  */
 static void remove_signal(uint32_t place)
 {
-    if (posix_config_signals[place].__timer == 0U) {
+    if (posix_config_signals[place].__source == 0U) {
         queued_n--;
     }
     pending_n--;
@@ -881,12 +908,12 @@ bool __libc_signal_take(sigset_t set, siginfo_t *info)
  *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_01}: If @p{__timer} of one
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_01}: If @p{__source} of one
  *   of the first @p pending_n elements of @p{posix_config_signals} is @p timer,
  *   @p{__libc_signal_withdraw()} shall call @p remove_signal() once with the
  *   place of the first of them.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_01}
- * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_02}: If @p{__timer} of none
+ * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_02}: If @p{__source} of none
  *   of them is @p timer, @p{__libc_signal_withdraw()} shall change nothing.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_02}
  *
@@ -894,7 +921,7 @@ bool __libc_signal_take(sigset_t set, siginfo_t *info)
  * 1. Set @p place to @p{0U}.
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_01}
  * 2. While @p place is less than @p{pending_n} and
- *    @p{posix_config_signals[place].__timer} is not equal to @p timer:
+ *    @p{posix_config_signals[place].__source} is not equal to @p timer:
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_01},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_WITHDRAW_02}
  *    1. Increment @p place.
@@ -912,7 +939,7 @@ void __libc_signal_withdraw(unsigned int timer)
     uint32_t place = 0U;
 
     while ((place < pending_n) &&
-           (posix_config_signals[place].__timer != timer)) {
+           (posix_config_signals[place].__source != timer)) {
         place++;
     }
     if (place < pending_n) {
@@ -928,9 +955,9 @@ void __libc_signal_withdraw(unsigned int timer)
  * it. If not, the signal is pending. Called in the critical section of the
  * threads, which the caller then leaves with __libc_signal_leave().
  *
- * There is room for the signals of sigqueue(), and for one signal of each
- * timer. So the signal of a timer, which sends no other one while this is
- * pending, always finds a place.
+ * There is room for the signals of sigqueue(), and for one signal of each timer
+ * and of each message queue. So the signal of one of these, which sends no
+ * other one while this is pending, always finds a place.
  *
  * A signal that stops the partition and the one that lets it go on cancel each
  * other.
@@ -940,7 +967,7 @@ void __libc_signal_withdraw(unsigned int timer)
  * @row{info, const siginfo_t *, [in] The signal.}
  * @endtable
  *
- * @return 0, or EAGAIN if the signal is not from a timer and as many of these
+ * @return 0, or EAGAIN if the signal is from sigqueue() and as many of these
  *         are pending as there is room for.
  *
  * @globals
@@ -948,7 +975,7 @@ void __libc_signal_withdraw(unsigned int timer)
  * @row{posix_config_signals, siginfo_t[], The pending signals, in the order in
  *   which they were sent}
  * @row{pending_n, uint32_t, How many there are}
- * @row{queued_n, uint32_t, How many of them are not from a timer}
+ * @row{queued_n, uint32_t, How many of them are from sigqueue()}
  * @endtable
  *
  * @locals
@@ -964,15 +991,15 @@ void __libc_signal_withdraw(unsigned int timer)
  *   @traced_from{SRQ_LIBC_SIGNAL_012}
  *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_01}
  * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02}: If no thread waits for the
- *   signal at @p info, no timer has sent it, and less than 32 such signals are
- *   pending, @p{__libc_signal_send()} shall make it pending, behind the others,
- *   and return 0.
+ *   signal at @p info, @p sigqueue() has sent it, and less than 32 such signals
+ *   are pending, @p{__libc_signal_send()} shall make it pending, behind the
+ *   others, and return 0.
  *   @traced_from{SRQ_LIBC_SIGNAL_011, SRQ_LIBC_SIGNAL_013, SRQ_LIBC_SIGNAL_014}
  *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02,
  *     LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06}
  * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_03}: If no thread waits for the
- *   signal at @p info, no timer has sent it, and 32 such signals are pending,
- *   @p{__libc_signal_send()} shall return @p{EAGAIN}.
+ *   signal at @p info, @p sigqueue() has sent it, and 32 such signals are
+ *   pending, @p{__libc_signal_send()} shall return @p{EAGAIN}.
  *   @traced_from{SRQ_LIBC_SIGNAL_011}
  *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_03}
  * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04}: If the signal at @p info is
@@ -986,9 +1013,10 @@ void __libc_signal_withdraw(unsigned int timer)
  *   @traced_from{SRQ_LIBC_SIGNAL_018}
  *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_05}
  * - @hlrid{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06}: If no thread waits for the
- *   signal at @p info, and a timer has sent it, @p{__libc_signal_send()} shall
- *   make it pending, behind the others, and return 0.
- *   @traced_from{SRQ_LIBC_TIMER_012}
+ *   signal at @p info, and a timer or a message queue has sent it,
+ *   @p{__libc_signal_send()} shall make it pending, behind the others, and
+ *   return 0.
+ *   @traced_from{SRQ_LIBC_TIMER_012, SRQ_LIBC_MQ_021}
  *   @traces_to{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_07}
  *
  * @llr
@@ -997,13 +1025,13 @@ void __libc_signal_withdraw(unsigned int timer)
  *   is true.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_01}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02}: If the result is false,
- *   @p{__timer} of @p info is 0, and @p queued_n is less than @p{SIGQUEUE_MAX},
- *   @p{__libc_signal_send()} shall copy the signal at @p info to the element
- *   @p pending_n of @p{posix_config_signals}, increment @p pending_n and
- *   @p queued_n and return 0.
+ *   @p{__source} of @p info is 0, and @p queued_n is less than
+ *   @p{SIGQUEUE_MAX}, @p{__libc_signal_send()} shall copy the signal at @p info
+ *   to the element @p pending_n of @p{posix_config_signals}, increment
+ *   @p pending_n and @p queued_n and return 0.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_03}: If the result is false,
- *   @p{__timer} of @p info is 0, and @p queued_n is not less than
+ *   @p{__source} of @p info is 0, and @p queued_n is not less than
  *   @p{SIGQUEUE_MAX}, @p{__libc_signal_send()} shall return @p{EAGAIN}.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_03}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_04}: If @p si_signo of @p info
@@ -1021,7 +1049,7 @@ void __libc_signal_withdraw(unsigned int timer)
  *   @p{__libc_signal_send()} shall not call @p{__libc_signal_discard()}.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02}
  * - @llrid{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_07}: If the result is false and
- *   @p{__timer} of @p info is not 0, @p{__libc_signal_send()} shall copy the
+ *   @p{__source} of @p info is not 0, @p{__libc_signal_send()} shall copy the
  *   signal at @p info to the element @p pending_n of @p{posix_config_signals},
  *   increment @p pending_n and return 0.
  *   @traced_from{HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06}
@@ -1048,7 +1076,7 @@ void __libc_signal_withdraw(unsigned int timer)
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_02},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_03},
  *    @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_07}
- *    1. If @p{info->__timer} is not equal to @p{0U}:
+ *    1. If @p{info->__source} is not equal to @p{0U}:
  *       @llrref{LLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_07}
  *       1. Set @p{posix_config_signals[pending_n]} to @p{*info}.
  *       2. Increment @p{pending_n}.
@@ -1082,8 +1110,8 @@ int __libc_signal_send(const siginfo_t *info)
     }
 
     if (!give_signal(info)) {
-        if (info->__timer != 0U) {
-            // There is room for one signal of each timer.
+        if (info->__source != 0U) {
+            // There is room for one signal of each timer and message queue.
             posix_config_signals[pending_n] = *info;
             pending_n++;
         } else if (queued_n < (uint32_t) SIGQUEUE_MAX) {

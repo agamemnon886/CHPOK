@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: what sigaction(), sigsuspend() and
  * pause() need. __libc_signal_withdraw().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the functions of notifier.c.
  */
 
 // What the files of the signals of libc share.
@@ -40,7 +42,9 @@
 #include <limits.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <time.h>
+#include <posix_config.h>
 #include <uapi/signal_types.h>
 
 /**
@@ -156,14 +160,15 @@ bool __libc_signal_take(sigset_t set, siginfo_t *info);
 // Discards the pending signals of a set. In __libc_thread_section.
 void __libc_signal_discard(sigset_t set);
 
-// Removes the pending signal of a timer, if it has one: info.__timer. In
+// Removes the pending signal of a timer, if it has one: info.__source. In
 // __libc_thread_section.
 void __libc_signal_withdraw(unsigned int timer);
 
 /*
 	Sends a signal to the partition: gives it to a thread that waits for it,
 	or lets it wait until a thread takes it. Returns 0, or EAGAIN if too
-	many signals wait, but never for the only signal of a timer. In
+	many signals wait, but never for the only signal of a timer or of a
+	message queue. In
 	__libc_thread_section, which the caller then leaves with
 	__libc_signal_leave().
 */
@@ -208,6 +213,34 @@ void __libc_signal_entry(void);
 
 // Handles the signals of an interrupted thread. __libc_signal_entry() calls it.
 void __libc_signal_dispatch(const jet_signal_context_t *context);
+
+/*
+	The attributes of the thread that a struct sigevent asks for, copied to
+	attr, or NULL if it doesn't ask for a thread.
+*/
+const pthread_attr_t *__libc_notifier_attr(const struct sigevent *event,
+                                           pthread_attr_t *attr);
+
+/*
+	Whether the library can do what a struct sigevent asks for. attr: what
+	__libc_notifier_attr() has returned for it.
+*/
+bool __libc_notifier_check(const struct sigevent *event,
+                           const pthread_attr_t *attr);
+
+/*
+	Gives a notifier a thread with these attributes, or lets its thread have
+	them. Returns 0, EAGAIN if no thread is left or its own has another
+	stack, or EINVAL. Only one thread may do this for a notifier at a time.
+*/
+int __libc_notifier_provide(__libc_notifier_t *notifier,
+                            const pthread_attr_t *attr);
+
+/*
+	Lets the thread of a notifier call its function count times more. In
+	__libc_thread_section.
+*/
+void __libc_notifier_call(__libc_notifier_t *notifier, int64_t count);
 /** @endprototypes */
 
 #endif /* LIBC_SIGNAL_INTERNAL_H */

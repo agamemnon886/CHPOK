@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+  Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 
   Redistribution and use in source and binary forms, with or without
   modification, are permitted provided that the following conditions
@@ -72,16 +72,18 @@
     <title><phrase role="srq">SRQ_LIBC_SEM_002</phrase></title>
     <para><literal>&lt;fcntl.h&gt;</literal> shall define the type
       <literal>mode_t</literal>, for permissions, and the macros
-      <literal>O_CREAT</literal>, <literal>O_EXCL</literal> and
-      <literal>O_TRUNC</literal>, flags that are different bits,
-      <literal>O_RDONLY</literal> and <literal>O_RDWR</literal>, two access
+      <literal>O_CREAT</literal>, <literal>O_EXCL</literal>,
+      <literal>O_TRUNC</literal> and <literal>O_NONBLOCK</literal>, flags that
+      are different bits, <literal>O_RDONLY</literal>,
+      <literal>O_WRONLY</literal> and <literal>O_RDWR</literal>, three access
       modes, and <literal>O_ACCMODE</literal>, the bits of the access mode, and
       the macros of the types and of the permissions of files of
       <literal>&lt;sys/stat.h&gt;</literal>.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The second and the third argument of <literal>sem_open()</literal>
-        and <literal>shm_open()</literal> take them. The profile doesn't provide
+      <para>The second and the third argument of <literal>sem_open()</literal>,
+        <literal>shm_open()</literal> and <literal>mq_open()</literal> take
+        them. The profile doesn't provide
         the functions for files, for which the standard has the other names of
         this header.</para>
     </formalpara>

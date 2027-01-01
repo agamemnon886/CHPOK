@@ -54,12 +54,12 @@
     (strings, characters, numbers, memory allocation, sorting and searching,
     time, the C locale), its thread-safe variants, the string extensions of
     POSIX, non-local jumps, and the output to the standard streams. For a POSIX
-    partition, it also provides threads with mutexes, semaphores and condition
-    variables, signals, timers, shared memory and sockets for messages between
-    partitions. It is a subprofile of POSIX.1-2024 (XBD 2.1.5.1): it doesn't
-    provide the other interfaces of the standard (files, processes, other means
-    to synchronize threads, wide characters, complex numbers, the environment),
-    and its header
+    partition, it also provides threads with mutexes, semaphores, condition
+    variables and message queues, signals, timers, shared memory and sockets for
+    messages between partitions. It is a subprofile of POSIX.1-2024 (XBD
+    2.1.5.1): it doesn't provide the other interfaces of the standard (files,
+    processes, other means to synchronize threads, wide characters, complex
+    numbers, the environment), and its header
     <literal>&lt;unistd.h&gt;</literal> says so with the macro
     <literal>_POSIX_SUBPROFILE</literal>. The floating-point environment
     (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions are
@@ -324,6 +324,13 @@
           <para>a pointer to a <literal>sigset_t</literal>, a <literal>union
           sigval</literal>, which is a 32-bit signed integer or a pointer, and a
           pointer to a <literal>siginfo_t</literal>.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>the attributes of a message queue, a notification</term>
+        <listitem>
+          <para>a pointer to a <literal>struct mq_attr</literal> and to a
+          <literal>struct sigevent</literal>.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

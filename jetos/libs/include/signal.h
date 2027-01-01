@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -27,6 +27,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: sigaction(), sigsuspend(), and
  * what a function that handles a signal gets. struct sigevent, and which timer
  * has sent a signal.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a message queue can send a signal,
+ * too.
  */
 
 /*
@@ -98,7 +101,9 @@ typedef struct {
     void *si_addr; /**< The address of a fault. */
     int si_status; /**< The exit status of a child process. */
     union sigval si_value; /**< The value that it carries. */
-    unsigned int __timer; /**< Its timer, counted from 1. 0: it has none. */
+    /** Which timer has sent it, counted from 1, or which message queue, counted
+     * on after the timers. 0: none of them. */
+    unsigned int __source;
 } siginfo_t;
 
 /**
@@ -445,9 +450,7 @@ struct sigaction {
 
 /**
  * @name Origins of signals
- * The values of si_code that say how a signal was sent: SI_QUEUE by sigqueue(),
- * SI_USER by abort(). The others belong to functions that the profile doesn't
- * have.
+ * The values of si_code that say how a signal was sent.
  * @{
  */
 
@@ -479,7 +482,7 @@ struct sigaction {
  * @macroname SI_MESGQ
  *
  * @description
- * By a message queue that was empty.
+ * By a message queue that was empty (mq_notify()).
  */
 #define SI_MESGQ (-3)
 
@@ -487,7 +490,7 @@ struct sigaction {
  * @macroname SI_ASYNCIO
  *
  * @description
- * By an asynchronous input or output.
+ * By an asynchronous input or output, which the profile doesn't have.
  */
 #define SI_ASYNCIO (-4)
 

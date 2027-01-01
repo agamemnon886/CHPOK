@@ -26,7 +26,7 @@
  * named semaphores, the timers and the pending signals.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: the hosts of the project. The
- * values that each thread has for itself.
+ * values that each thread has for itself. The message queues.
  */
 
 /* The stack of the main process has {{part.get_start_stack()}} bytes. */
@@ -106,8 +106,37 @@ const uint32_t posix_config_timers_n = {{part.get_needed_timers()}}U;
 const uint32_t posix_config_alarm = 0U;
 {%endif%}
 
-// The pending signals: those of sigqueue(), and one of each timer.
-siginfo_t posix_config_signals[SIGQUEUE_MAX + {{part.get_needed_timers()}}];
+// The message queues that mq_open() may create, and before them the memory for
+// their messages. The source of a signal is the number of its timer or, after
+// the timers, that of its message queue. An array can't be empty: without
+// message queues, it has an element that nobody uses.
+{%for queue in part.message_queues%}
+static char queue_data_{{loop.index}}[
+    {{queue.max_nb_message}} * {{queue.max_message_size}}];
+static __libc_queue_place_t
+    queue_places_{{loop.index}}[{{queue.max_nb_message}}];
+{%endfor%}
+__libc_queue_t posix_config_queues[] = {
+{%for queue in part.message_queues%}
+    {
+        .name = "{{queue.name}}",
+        .size_limit = {{queue.max_message_size}}U,
+        .count_limit = {{queue.max_nb_message}}U,
+        .data = queue_data_{{loop.index}},
+        .places = queue_places_{{loop.index}},
+        .info = { .__source = {{part.get_needed_timers() + loop.index}}U }
+    },
+{%else%}
+    { .name = NULL }
+{%endfor%}
+};
+const uint32_t posix_config_queues_n = {{part.message_queues | length}}U;
+
+// The pending signals: those of sigqueue(), one of each timer, and one of each
+// message queue.
+siginfo_t posix_config_signals[
+    SIGQUEUE_MAX + {{part.get_needed_timers()}}
+    + {{part.message_queues | length}}];
 
 // The hosts of the project. An array can't be empty: without hosts, it has an
 // element that nobody uses.

@@ -1,0 +1,759 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Message queues: <mqueue.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-mqueue">
+  <title>Message queues: <literal>&lt;mqueue.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;mqueue.h&gt;</literal>, and XSH
+    <literal>mq_getattr()</literal>, <literal>mq_notify()</literal>,
+    <literal>mq_open()</literal>, <literal>mq_receive()</literal>,
+    <literal>mq_send()</literal> and <literal>mq_setattr()</literal>.</para>
+  <para>They apply to a POSIX partition, as those of the chapter
+    <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
+    functions can't be linked.</para>
+
+  <section xml:id="SRQ_LIBC_MQ_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_001</phrase></title>
+    <para><literal>&lt;mqueue.h&gt;</literal> shall declare the functions of
+      this chapter, make the names of <literal>&lt;fcntl.h&gt;</literal> and
+      <literal>&lt;time.h&gt;</literal> visible, define the type
+      <literal>mqd_t</literal>, a 32-bit signed integer, and the structure
+      <literal>mq_attr</literal> with the members <literal>mq_flags</literal>,
+      <literal>mq_maxmsg</literal>, <literal>mq_msgsize</literal> and
+      <literal>mq_curmsgs</literal>, 64-bit signed integers, and declare the
+      structure <literal>sigevent</literal> of
+      <literal>&lt;signal.h&gt;</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications use message queues with these names. Of the standard,
+        <literal>mq_close()</literal> and <literal>mq_unlink()</literal> are
+        missing: the profile Safety Base of the FACE Technical Standard has no
+        function that closes or removes a message queue.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;mqueue.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_002</phrase></title>
+    <para><literal>mq_open()</literal> shall open the message queue with the
+      name of its first argument <literal>name</literal>, a string, and create
+      it before that, without messages, if it doesn't exist and its second
+      argument <literal>oflag</literal>, a 32-bit signed integer, contains the
+      flag <literal>O_CREAT</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Parts of an application that know only a name can use the same
+        message queue. It exists until the partition restarts.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_01
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_02
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_04
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_05
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_01
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_02
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_09
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_10</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_003</phrase></title>
+    <para>The library shall create only message queues that the configuration of
+      the partition lists (<literal>Message_Queues</literal>), for no more and
+      no longer messages than it says there.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The integrator of a module sees which message queues its software
+        uses, and the memory for them is there from the start: no message is
+        refused for a lack of memory later.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_FIND_NAME_01
+        HLRQ_LIBC_MQ_OPEN_FIND_NAME_02
+        HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_03
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_01
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_03
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_07
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_01
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_07
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_11</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_004</phrase></title>
+    <para>A message queue shall belong to one partition: two partitions that
+      open the same name have two message queues.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard allows message queues only in a
+        partition. The partitions communicate through the channels of the
+        configuration and through sockets.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Analysis.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: each partition has its own library with its own
+        data; no function implements it.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_005</phrase></title>
+    <para>A message queue that <literal>mq_open()</literal> creates shall hold
+      as many messages of at most the length as the fourth argument
+      <literal>attr</literal>, the attributes of a message queue, says in
+      <literal>mq_maxmsg</literal> and <literal>mq_msgsize</literal>, or, if
+      this is a null pointer, as the configuration says.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves the attributes for a null pointer to the
+        implementation. Those of a message queue that exists don't change any
+        more.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01
+        HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_02
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_01
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_02
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_006</phrase></title>
+    <para><literal>mq_open()</literal> shall refuse an access to a message queue
+      that exists if the permissions of its creation, the third argument
+      <literal>mode</literal>, don't allow it to the owner: to receive needs the
+      right to read, and to send the right to write.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard treats a message queue as a file with these
+        permissions. All partitions are the same user, which owns the queue, so
+        the rights of the others have no effect. Who creates the queue may do
+        everything with it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01
+        HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02
+        HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01
+        HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_02
+        HLRQ_LIBC_MQ_OPEN_OPEN_QUEUE_06
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_01
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_02
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_08</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_007</phrase></title>
+    <para>Each call of <literal>mq_open()</literal> shall return another
+      descriptor of the partition, which is open for receiving
+      (<literal>O_RDONLY</literal>), for sending (<literal>O_WRONLY</literal>)
+      or for both (<literal>O_RDWR</literal>), and has the flag
+      <literal>O_NONBLOCK</literal> if <literal>oflag</literal> contains
+      it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A descriptor for only one direction protects an application from its
+        own mistakes. The flag belongs to the descriptor, not to the queue. The
+        descriptors are numbers, as those of sockets and shared memory objects,
+        of which a partition has 32 in all (<literal>OPEN_MAX</literal>).</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_OPEN___LIBC_QUEUE_FIND_01
+        HLRQ_LIBC_MQ_OPEN___LIBC_QUEUE_FIND_02
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_03
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_04
+        HLRQ_LIBC_MQ_OPEN_MQ_OPEN_06
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_04
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_03
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_03
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_03
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_02
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_008</phrase></title>
+    <para><literal>mq_getattr()</literal> shall store, for the message queue of
+      its first argument <literal>mqdes</literal>, a descriptor, its two
+      attributes, the number of its messages and the flag of the descriptor at
+      its second argument <literal>mqstat</literal>, the attributes of a message
+      queue.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can find out how long its buffer for a message has to
+        be.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_ATTR_READ_ATTRIBUTES_01
+        HLRQ_LIBC_MQ_ATTR_READ_ATTRIBUTES_02
+        HLRQ_LIBC_MQ_ATTR_READ_ATTRIBUTES_03
+        HLRQ_LIBC_MQ_ATTR_MQ_GETATTR_01
+        HLRQ_LIBC_MQ_ATTR_MQ_GETATTR_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_009</phrase></title>
+    <para><literal>mq_setattr()</literal> shall set or clear the flag
+      <literal>O_NONBLOCK</literal> of its first argument
+      <literal>mqdes</literal>, a descriptor of a message queue, as
+      <literal>mq_flags</literal> of its second argument
+      <literal>mqstat</literal>, the attributes of a message queue, says, and
+      store what <literal>mq_getattr()</literal> would have given before at its
+      third argument <literal>omqstat</literal>, the attributes of a message
+      queue, unless this is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard lets this function change nothing else.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_ATTR_MQ_SETATTR_01
+        HLRQ_LIBC_MQ_ATTR_MQ_SETATTR_02
+        HLRQ_LIBC_MQ_ATTR_MQ_SETATTR_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_010</phrase></title>
+    <para><literal>mq_send()</literal> shall add the message at its second
+      argument <literal>msg_ptr</literal>, an area of memory, with the length of
+      its third argument <literal>msg_len</literal>, a size, and the priority of
+      its fourth argument <literal>msg_prio</literal>, a 32-bit unsigned
+      integer, to the message queue of its first argument
+      <literal>mqdes</literal>, a descriptor.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library copies the message, so the thread can use its memory
+        again at once. A priority is less than 32
+        (<literal>MQ_PRIO_MAX</literal>).</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_SEND_TRY_SEND_01
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_03
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_04
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_02
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_03
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_04
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_01
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_02
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_03
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_04
+        HLRQ_LIBC_QUEUE_INSERT_MESSAGE_01
+        HLRQ_LIBC_QUEUE_INSERT_MESSAGE_02
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_011</phrase></title>
+    <para><literal>mq_receive()</literal> shall take the oldest one of the
+      messages with the highest priority out of the message queue of its first
+      argument <literal>mqdes</literal>, a descriptor, store it at its second
+      argument <literal>msg_ptr</literal>, an area of memory whose length is its
+      third argument <literal>msg_len</literal>, a size, and store its priority
+      at its fourth argument <literal>msg_prio</literal>, a pointer to a 32-bit
+      unsigned integer, unless this is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Urgent messages come first, and the others in the order in which
+        they were sent.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_RECEIVE_IS_FIRST_01
+        HLRQ_LIBC_MQ_RECEIVE_IS_FIRST_02
+        HLRQ_LIBC_MQ_RECEIVE_REMOVE_MESSAGE_01
+        HLRQ_LIBC_MQ_RECEIVE_REMOVE_MESSAGE_02
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_01
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_04
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_05
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_02
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_03
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_04
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_01
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_02
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_03
+        HLRQ_LIBC_QUEUE_INSERT_MESSAGE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_012</phrase></title>
+    <para><literal>mq_send()</literal> shall wait as long as the message queue
+      is full.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>No message is lost if the threads that receive are slower for a
+        while.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_SEND_TRY_SEND_02
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_05
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_10
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_01
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_07
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_01
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_013</phrase></title>
+    <para><literal>mq_receive()</literal> shall wait as long as the message
+      queue is empty.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread waits for its next work without using the processor.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_03
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_06
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_10
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_01
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_06
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_01
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_014</phrase></title>
+    <para>The functions that send or receive messages shall not wait if the
+      descriptor has the flag <literal>O_NONBLOCK</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread can do something else as long as there is no message, or no
+        room for one. The error is <literal>EAGAIN</literal> then.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_05
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_05
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_02
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_06
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_04
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_05
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_015</phrase></title>
+    <para>If threads wait for a message when one is sent, the library shall give
+      it to the one with the highest priority, and of several to that which has
+      waited the longest.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The most urgent thread goes on first. A thread that isn't waiting
+        can't take the message before it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01
+        HLRQ_LIBC_MQ_RECEIVE_MQ_RECEIVE_01
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_016</phrase></title>
+    <para>If threads wait for room in a message queue when a message is taken
+      out, the library shall add the message of the one with the highest
+      priority, and of several that of the one which has waited the
+      longest.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>As for the threads that wait for a message: a thread that isn't
+        waiting can't take the room before it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_02
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01
+        HLRQ_LIBC_MQ_SEND_MQ_SEND_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_017</phrase></title>
+    <para><literal>mq_timedsend()</literal> shall send a message as
+      <literal>mq_send()</literal> does, but wait no longer than until the clock
+      <literal>CLOCK_REALTIME</literal> reaches the time of its fifth argument
+      <literal>abstime</literal>, a pointer to a time structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread with a deadline can't wait for others for ever.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_01
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_06
+        HLRQ_LIBC_MQ_SEND_MQ_TIMEDSEND_07
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_03
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_018</phrase></title>
+    <para><literal>mq_timedreceive()</literal> shall receive a message as
+      <literal>mq_receive()</literal> does, but wait no longer than until the
+      clock <literal>CLOCK_REALTIME</literal> reaches the time of its fifth
+      argument <literal>abstime</literal>, a pointer to a time structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread can find out that a message that it expects doesn't
+        come.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_01
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_06
+        HLRQ_LIBC_MQ_RECEIVE_MQ_TIMEDRECEIVE_07
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_03
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_WAIT_04
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_019</phrase></title>
+    <para><literal>mq_notify()</literal> shall register the partition at the
+      message queue of its first argument <literal>mqdes</literal>, a
+      descriptor, so that it is told once, as its second argument
+      <literal>notification</literal>, a notification, says, when a message
+      comes to this queue while it is empty.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application learns of messages without a thread that waits for
+        them. After that, it has to register again. The standard registers a
+        process, which is the partition.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_01
+        HLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_02
+        HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_01
+        HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_02
+        HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_03
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_01
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_03
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_04
+        HLRQ_LIBC_MQ_RECEIVE_TRY_RECEIVE_02
+        HLRQ_LIBC_MQ_SEND_TRY_SEND_01
+        HLRQ_LIBC_QUEUE_NOTIFY_PARTITION_04
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_03
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_04
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_020</phrase></title>
+    <para>If a thread waits for a message of a queue when one comes, the library
+      shall not tell the partition, which stays registered.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The thread gets the message, and the queue is as empty as
+        before.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_021</phrase></title>
+    <para>If the notification asks for a signal
+      (<literal>SIGEV_SIGNAL</literal>), the library shall send it to the
+      partition with the value of the notification and the code
+      <literal>SI_MESGQ</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>There is always room for one signal of each message queue, besides
+        those of <literal>sigqueue()</literal> and of the timers: so it is never
+        lost.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_01
+        HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_02
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_01
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_04
+        HLRQ_LIBC_QUEUE_NOTIFY_PARTITION_01
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_CHECK_01
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_CHECK_02
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_CHECK_06
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_ATTR_03
+        HLRQ_LIBC_SIGNAL___LIBC_SIGNAL_SEND_06
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_022" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_022</phrase></title>
+    <para>If the notification asks for a function
+      (<literal>SIGEV_THREAD</literal>), a thread of the message queue shall
+      call it with the value of the notification, with the floating-point
+      environment and the blocked signals of the thread that has called
+      <literal>mq_notify()</literal>, and with the attributes of the
+      notification.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants a new thread for each call. The configuration has
+        a place for a fixed number of threads, so a message queue has one thread
+        for all its calls, as a timer has: it is created by the first
+        <literal>mq_notify()</literal> that needs it, and can't get another
+        stack later.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_01
+        HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_02
+        HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_04
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_01
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_04
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_06
+        HLRQ_LIBC_QUEUE_NOTIFY_PARTITION_02
+        HLRQ_LIBC_NOTIFIER_TAKE_CALL_01
+        HLRQ_LIBC_NOTIFIER_TAKE_CALL_02
+        HLRQ_LIBC_NOTIFIER_CALL_FUNCTION_01
+        HLRQ_LIBC_NOTIFIER_CALL_FUNCTION_02
+        HLRQ_LIBC_NOTIFIER_CALL_FUNCTION_03
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_PROVIDE_01
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_PROVIDE_02
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_PROVIDE_03
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_PROVIDE_04
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_PROVIDE_05
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_CALL_01
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_CHECK_03
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_CHECK_04
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_ATTR_01
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_ATTR_02
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_023</phrase></title>
+    <para>If the notification asks for nothing (<literal>SIGEV_NONE</literal>),
+      the library shall only end the registration when the message comes.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard has this way. The partition can see it when it
+        registers again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_01
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_01
+        HLRQ_LIBC_QUEUE_NOTIFY_PARTITION_03
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_CHECK_05
+        HLRQ_LIBC_NOTIFIER___LIBC_NOTIFIER_ATTR_03
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_024</phrase></title>
+    <para><literal>mq_notify()</literal> shall end the registration of the
+      partition at the message queue if its second argument
+      <literal>notification</literal> is a null pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application that receives the messages in another way doesn't
+        want to be told any more. The standard allows an error if the partition
+        isn't registered, which helps to find mistakes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_NOTIFY_CANCEL_NOTICE_01
+        HLRQ_LIBC_MQ_NOTIFY_CANCEL_NOTICE_02
+        HLRQ_LIBC_MQ_NOTIFY_CANCEL_NOTICE_03
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_02
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_03
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_07
+        HLRQ_LIBC_QUEUE___LIBC_QUEUE_ADD_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_MQ_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_MQ_025</phrase></title>
+    <para>As long as the partition is registered at a message queue, or no
+      thread has got the last signal of this queue, or the last call of a
+      function for it hasn't begun, <literal>mq_notify()</literal> shall not
+      register it there again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants it for a registration. As the queue has a place
+        for one signal and one call, it also holds for those that are on their
+        way: so each registration leads to exactly one signal or call. A thread
+        that has got the signal, and the function itself, can register the
+        partition again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_01
+        HLRQ_LIBC_MQ_NOTIFY_RESERVE_NOTICE_03
+        HLRQ_LIBC_QUEUE_NOTIFY_PARTITION_04
+        HLRQ_LIBC_SIGNAL_NOTE_DELIVERY_03
+        HLRQ_LIBC_MQ_NOTIFY_REQUEST_NOTICE_05
+        HLRQ_LIBC_MQ_NOTIFY_MQ_NOTIFY_05</para>
+    </formalpara>
+  </section>
+</chapter>

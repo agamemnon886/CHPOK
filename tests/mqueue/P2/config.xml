@@ -1,0 +1,20 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the message queues of POSIX, partition P2: without message queues.
+-->
+<Partition>
+    <Definition Identifier="2" Name="P2" Environment="POSIX" />
+    <Memory Bytes="300K" />
+    <Threads Count="0" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

@@ -48,7 +48,7 @@
   Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
   block has the name IO. The elements <Hosts> and <Sockets>. Who handles an
   error that the libraries of a partition report. The name of a module. The
-  attribute Keys of <Threads>.
+  attribute Keys of <Threads>. The element <Message_Queues>.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -303,6 +303,32 @@
           </xs:complexType>
           <xs:unique name="Semaphore_only_once">
             <xs:selector xpath="Semaphore"/>
+            <xs:field xpath="@Name"/>
+          </xs:unique>
+        </xs:element>
+
+        <!-- Only in a POSIX partition: the message queues that it may create
+             with mq_open(), and how many messages of which size each of them
+             can hold. Another partition can use the same names for message
+             queues of its own. The memory for the messages is a part of the
+             Bytes of <Memory>. -->
+        <xs:element name="Message_Queues" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Message_Queue" minOccurs="0"
+                          maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Name" type="PosixName" use="required"/>
+                  <xs:attribute name="MaxMessageSize" type="Size"
+                                use="required"/>
+                  <xs:attribute name="MaxNbMessage"
+                                type="xs:nonNegativeInteger" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="Message_Queue_only_once">
+            <xs:selector xpath="Message_Queue"/>
             <xs:field xpath="@Name"/>
           </xs:unique>
         </xs:element>

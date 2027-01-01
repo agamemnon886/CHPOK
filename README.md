@@ -402,6 +402,7 @@ There are these limits:
 | `Keys` of `<Threads>` | 128, only in a POSIX partition |
 | `Count` of `<Timers>` | 256, only in a POSIX partition |
 | `<Semaphore>` of `<Named_Semaphores>` | 256, only in a POSIX partition; a name is a slash and up to 254 letters, digits, points, hyphens and underscores |
+| `<Message_Queue>` of `<Message_Queues>` | 256, only in a POSIX partition; the names are like those of semaphores, and the limits of a message are those of a port |
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
 | `MaxMessageSize` and `MaxNbMessage` of a port | 8192 bytes and 512 messages |
 | `MainStack` of `<Memory>` | at least 4 KiB, and not more than `Stacks` (in a POSIX partition, 8 KiB less, and in one with `<Timers>` 16 KiB) |
@@ -444,6 +445,15 @@ of them at condition variables (`pthread_cond_...()`), and use semaphores
 `sem_open()` may create; it refuses every other one with `EACCES`. The
 semaphores of a partition are its own: if two partitions open the same name,
 they have two semaphores.
+
+They send messages to each other with message queues (`<mqueue.h>`): a message
+with a higher priority comes first. `<Message_Queues>` lists the names of those
+that `mq_open()` may create, how many messages each one can hold, and how long
+these can be. Every other name gets `EACCES`, and attributes that ask for more
+`ENOSPC`. The memory for the messages is a part of `Bytes` of `<Memory>`:
+`MaxMessageSize` and 24 bytes for each of `MaxNbMessage` messages.
+`mq_notify()` tells the partition with a signal when a message comes to an empty
+queue, or lets a thread call a function; this thread counts in `<Threads>`.
 
 A thread can also have values of its own, each for a key that all threads know
 (`pthread_key_create()`, `pthread_setspecific()`, `pthread_getspecific()`).
@@ -491,6 +501,9 @@ there are 8 KiB for the error handler and for each place of `<Threads>`.
     <Named_Semaphores>
         <Semaphore Name="/ready"/>
     </Named_Semaphores>
+    <Message_Queues>
+        <Message_Queue Name="/commands" MaxMessageSize="64" MaxNbMessage="8"/>
+    </Message_Queues>
     <Timers Count="2"/>
 
 For a new example, test, benchmark or configuration, a directory with such a
@@ -654,14 +667,15 @@ headers of the profile:
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
-| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_destroy()`, `sem_open()`, `sem_close()`, `sem_unlink()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_clockwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT`, `O_EXCL`, `O_TRUNC`, `O_RDONLY` and `O_RDWR` |
+| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_destroy()`, `sem_open()`, `sem_close()`, `sem_unlink()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_clockwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT`, `O_EXCL`, `O_TRUNC`, `O_NONBLOCK`, `O_RDONLY`, `O_WRONLY` and `O_RDWR` |
 | `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `MQ_PRIO_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
+| `<mqueue.h>` | the message queues of a POSIX partition: `mq_open()`, `mq_send()`, `mq_timedsend()`, `mq_receive()`, `mq_timedreceive()`, `mq_getattr()`, `mq_setattr()` and `mq_notify()` |
 | `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`); their condition variables (`pthread_cond_init()`, `pthread_cond_wait()`, `pthread_cond_timedwait()`, `pthread_cond_signal()`, `pthread_cond_broadcast()`, `pthread_cond_destroy()`) with attributes (`pthread_condattr_...()`); and the values that each thread has for itself (`pthread_key_create()`, `pthread_setspecific()`, `pthread_getspecific()`) |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<signal.h>` | the signals of a POSIX partition: `sigqueue()`, `sigaction()` for functions that handle them, the functions that wait for one (`sigsuspend()`, `sigwait()`, `sigwaitinfo()`, `sigtimedwait()`), `pthread_sigmask()`, `sigpending()`, and sets of signals (`sigemptyset()`, `sigaddset()`, ...) |
@@ -746,6 +760,13 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
 - There is memory for one semaphore of each name in the configuration
   (`<Named_Semaphores>`). `sem_unlink()` removes it, but as long as it is still
   open, `sem_open()` can't create a new one with this name (`ENOMEM`).
+- A message queue belongs to one partition, as the FACE Technical Standard wants
+  it. The standard has a new thread for each call of a function of
+  `mq_notify()`. Here, each message queue has one for all its calls, which can't
+  get another stack later (`EAGAIN`). Until a thread has got the signal of a
+  queue, or the call has begun, `mq_notify()` gives `EBUSY` for this queue: so
+  each registration leads to one signal or call. A message queue stays until the
+  partition restarts: the profile has neither `mq_close()` nor `mq_unlink()`.
 - A signal can only be sent to the own partition: for every other process,
   `sigqueue()` gives `ESRCH`. Of several threads that wait for a signal, the one
   with the highest priority gets it. The values of the signals are also kept if
@@ -790,9 +811,10 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
 - All partitions are the same user, 0, so of the permissions of an object only
   those of the user count (`S_IRUSR`, `S_IWUSR`).
 - A partition can have 32 descriptors (`OPEN_MAX`), of which 0, 1 and 2 are the
-  standard streams. The FACE profile Security has no function that closes a
-  descriptor, ends a mapping or removes an object, and the library doesn't have
-  them yet.
+  standard streams; the others are for shared memory objects, sockets and
+  message queues, so `MQ_OPEN_MAX` isn't defined. The FACE profile Security has
+  no function that closes a descriptor, ends a mapping or removes an object, and
+  the library doesn't have them yet.
 - The addresses for sockets are those of IPv4 (`AF_INET`): the FACE Technical
   Standard leaves the choice between IPv4 and IPv6 to the operating system.
 - `getaddrinfo()` knows the hosts of the configuration, and sends nothing to
@@ -805,9 +827,9 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   priority ceiling, `_POSIX_THREAD_ATTR_STACKADDR` and
   `_POSIX_THREAD_ATTR_STACKSIZE`, the stacks of threads, `_POSIX_SEMAPHORES`,
   `_POSIX_REALTIME_SIGNALS`, `_POSIX_TIMERS` and `_POSIX_CLOCK_SELECTION`, but
-  no other one for threads (`_POSIX_THREADS`, `_POSIX_TIMEOUTS`, ...), and not
-  `_POSIX_SHARED_MEMORY_OBJECTS`, since the profile doesn't have all functions
-  of these options.
+  no other one for threads (`_POSIX_THREADS`, `_POSIX_TIMEOUTS`, ...), and
+  neither `_POSIX_SHARED_MEMORY_OBJECTS` nor `_POSIX_MESSAGE_PASSING`, since the
+  profile doesn't have all functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
@@ -1536,15 +1558,16 @@ between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
 mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
-and its timers (`tests/timers`), the calendar time (`tests/calendar`), its
-shared memory (`tests/sharedmem`), its sockets with their addresses and names
-(`tests/sockets`), the memory blocks (`tests/memblocks`), the isolation of the
-partitions (`tests/isolation`), the start of the slots (`tests/timing`), the
-output of the console in short slots (`tests/console`), the wait queues of
-critical sections (`tests/msections`), the health monitoring (`tests/health`,
-`tests/levels`), the C library (`tests/libc`) and the mathematical library
-(`tests/libm`). They are built like the examples and run in QEMU on the host, so
-`qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
+and its timers (`tests/timers`), its message queues (`tests/mqueue`), the
+calendar time (`tests/calendar`), its shared memory (`tests/sharedmem`), its
+sockets with their addresses and names (`tests/sockets`), the memory blocks
+(`tests/memblocks`), the isolation of the partitions (`tests/isolation`), the
+start of the slots (`tests/timing`), the output of the console in short slots
+(`tests/console`), the wait queues of critical sections (`tests/msections`), the
+health monitoring (`tests/health`, `tests/levels`), the C library (`tests/libc`)
+and the mathematical library (`tests/libm`). They are built like the examples
+and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`
+must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

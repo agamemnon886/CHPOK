@@ -6,6 +6,7 @@
     partition can have.
 
     Modified by Kirill Brazhnikov, 2027-01-01: the attribute Keys of <Threads>.
+    The element <Message_Queues>.
 -->
 <Partition>
     <Definition Name="P1" Identifier="1" Environment="POSIX"
@@ -21,6 +22,10 @@
         <Semaphore Name="/ready"/>
         <Semaphore Name="/Done-2.x"/>
     </Named_Semaphores>
+    <Message_Queues>
+        <Message_Queue Name="/queue" MaxMessageSize="64" MaxNbMessage="8"/>
+        <Message_Queue Name="/Queue-2.x" MaxMessageSize="1K" MaxNbMessage="1"/>
+    </Message_Queues>
     <Timers Count="3"/>
     <ARINC653_Ports>
         <Queueing_Port Name="Q_OUT" Direction="SOURCE" MaxMessageSize="64"
