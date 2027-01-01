@@ -2,7 +2,7 @@
 #
 # Institute for System Programming of the Russian Academy of Sciences
 # Copyright (C) 2016 ISPRAS
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -57,6 +57,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
 # <Threads>; the elements <IO_Ports> and <Named_Semaphores>. The element
 # <Timers>. The attribute SetCalendarTime.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
+# block has the name IO.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -536,9 +539,9 @@ def read_memory_block(conf, element):
     block.virt_addr = address(element, 'VirtualAddress')
     block.phys_addr = address(element, 'PhysicalAddress')
 
-    # DATA, also without the attribute, is normal memory, INPUT_OUTPUT the
-    # memory of a device.
-    block.is_device = element.get('Type') == 'INPUT_OUTPUT'
+    # DATA, also without the attribute, is normal memory, IO the memory of a
+    # device.
+    block.is_device = element.get('Type') == 'IO'
     if block.is_device:
         if block.phys_addr + block.actual_size > DEVICE_MEMORY_END:
             raise ConfigError('memory block %s: the memory of a device has to '

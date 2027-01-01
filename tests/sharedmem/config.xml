@@ -77,7 +77,6 @@
         <Memory_Block Name="Foreign" VirtualAddress="0xe0040000"
             PhysicalAddress="0" Size="0x1000" Type="DATA" />
         <Memory_Block Name="Device" VirtualAddress="0xe0050000"
-            PhysicalAddress="0xfed00000" Size="0x1000"
-            Type="INPUT_OUTPUT" />
+            PhysicalAddress="0xfed00000" Size="0x1000" Type="IO" />
     </Memory_Blocks>
 </chpok-configuration>

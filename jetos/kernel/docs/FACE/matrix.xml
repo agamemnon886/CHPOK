@@ -325,7 +325,7 @@
               <para role="srqs">SRQ_JET_CFG_026 SRQ_JET_CFG_027 SRQ_JET_MEM_004
               SRQ_JET_MEM_021 SRQ_JET_MEM_022 SRQ_JET_MEM_023 SRQ_JET_MEM_024
               SRQ_JET_MEM_026</para>
-              <para role="config"><literal>Type="INPUT_OUTPUT"</literal> of
+              <para role="config"><literal>Type="IO"</literal> of
               <literal>&lt;Memory_Block&gt;</literal>,
               <literal>&lt;IO_Ports&gt;</literal></para>
               <para role="tests">tests/config tests/isolation

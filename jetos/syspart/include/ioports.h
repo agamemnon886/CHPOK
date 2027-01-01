@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -32,6 +32,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-25: ioread8() ... iowrite32() access
  * the memory of a device; they did nothing on x86_64.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the type IO of a memory block.
  */
 
 #ifndef JET_IOPORTS_H
@@ -45,7 +47,7 @@
 
 /*
  * The registers in the memory of a device, which a partition has as a memory
- * block of the type INPUT_OUTPUT. The registers of PCI devices are
+ * block of the type IO. The registers of PCI devices are
  * little-endian, as the processor is.
  */
 

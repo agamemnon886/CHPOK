@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Modified by Kirill Brazhnikov, 2027-01-01: the type IO of a memory block.
+-->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
         <xi:include href="P1/config.xml" parse="xml"/>
@@ -28,14 +31,14 @@
             VirtualAddress ="0x80000000"
             PhysicalAddress="0x80000000"
             Size="0x10000"
-            Type="INPUT_OUTPUT"
+            Type="IO"
             />
         <Memory_Block
             Name="VGA_memory"
             VirtualAddress ="0x81000000"
             PhysicalAddress="0x81000000"
             Size="0x1000000"
-            Type="INPUT_OUTPUT"
+            Type="IO"
             />
     </Memory_Blocks>
 </chpok-configuration>

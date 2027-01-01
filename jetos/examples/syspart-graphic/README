@@ -6,8 +6,8 @@ left corner of the screen to the upper right one. Shows how a partition
 gets the memory of a device and uses a driver of jetos/syspart/:
 
   Memory_Block             a memory block of config.xml with
-                           Type="INPUT_OUTPUT" is the memory of a device at
-                           its physical address, not RAM. The kernel maps it
+                           Type="IO" is the memory of a device at its
+                           physical address, not RAM. The kernel maps it
                            into the partition, doesn't cache it and doesn't
                            clear it (see "Memory blocks" in the top-level
                            README.md).

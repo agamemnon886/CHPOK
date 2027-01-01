@@ -62,6 +62,7 @@
 # SetCalendarTime; the elements IO_Ports, Named_Semaphores and Timers.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
+# Its type IO.
 
 import contextlib
 import copy
@@ -203,6 +204,8 @@ TEXTS = [
     ('SRQ_JET_CFG_018', CONFIG, LAST_SLOT, 'Type',
      ['Spare', 'Monitor', 'GDB'], ['spare', 'Idle'], NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, RAM, 'Type', ['DATA'], ['RAM'], NOT_A),
+    ('SRQ_JET_CFG_018', CONFIG, DEVICE, 'Type', ['IO'], ['INPUT_OUTPUT', 'io'],
+     NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, 'System_HM_Table/*', 'SystemState',
      ['OS_MOD'], ['User'], NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, ERROR_LEVEL, 'ErrorIdentifier',

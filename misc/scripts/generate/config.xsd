@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+  Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 
   Redistribution and use in source and binary forms, with or without
   modification, are permitted provided that the following conditions
@@ -44,6 +44,9 @@
   Modified by Kirill Brazhnikov, 2026-12-31: the attribute TimeSlice of
   <Threads>; the elements <IO_Ports>, <Named_Semaphores> and <Timers>; the
   attribute SetCalendarTime.
+
+  Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
+  block has the name IO.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -494,13 +497,13 @@
                   <!-- The address of a device. Not used for RAM. -->
                   <xs:attribute name="PhysicalAddress" type="Address"
                                 use="required"/>
-                  <!-- DATA, also without the attribute: RAM. INPUT_OUTPUT: the
-                       memory of a device. -->
+                  <!-- DATA, also without the attribute: RAM. IO: the memory
+                       of a device. -->
                   <xs:attribute name="Type">
                     <xs:simpleType>
                       <xs:restriction base="xs:string">
                         <xs:enumeration value="DATA"/>
-                        <xs:enumeration value="INPUT_OUTPUT"/>
+                        <xs:enumeration value="IO"/>
                       </xs:restriction>
                     </xs:simpleType>
                   </xs:attribute>

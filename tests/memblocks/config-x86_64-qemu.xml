@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     Test of memory blocks on x86_64-qemu: two partitions, two blocks of RAM and
@@ -8,6 +8,8 @@
 
     Modified by Kirill Brazhnikov, 2026-12-27: the name of P1's block has 30
     characters; a second device, a flash memory.
+
+    Modified by Kirill Brazhnikov, 2027-01-01: the type IO of a memory block.
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
@@ -30,9 +32,9 @@
             Type="DATA" />
         <!-- The HPET, a timer. -->
         <Memory_Block Name="Device" VirtualAddress="0xe1000000"
-            PhysicalAddress="0xfed00000" Size="0x1000" Type="INPUT_OUTPUT" />
+            PhysicalAddress="0xfed00000" Size="0x1000" Type="IO" />
         <!-- The end of the flash memory with the BIOS, which is read-only. -->
         <Memory_Block Name="Flash" VirtualAddress="0xe3000000"
-            PhysicalAddress="0xffff0000" Size="0x1000" Type="INPUT_OUTPUT" />
+            PhysicalAddress="0xffff0000" Size="0x1000" Type="IO" />
     </Memory_Blocks>
 </chpok-configuration>

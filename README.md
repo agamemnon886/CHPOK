@@ -758,7 +758,7 @@ more partitions in addition to their own (`tests/memblocks`,
     <Memory_Block Name="Shared_RAM" VirtualAddress="0xe0000000"
         PhysicalAddress="0" Size="0x2000" />
     <Memory_Block Name="Device" VirtualAddress="0xe1000000"
-        PhysicalAddress="0xfed00000" Size="0x1000" Type="INPUT_OUTPUT" />
+        PhysicalAddress="0xfed00000" Size="0x1000" Type="IO" />
 
 `VirtualAddress` is its address in the partitions, from 0x80000000 to
 0xffffffff. Each partition that uses the block names it in its own
@@ -767,17 +767,17 @@ configuration, with its access:
     <Memory_Block NameRef="Device" UserAccess="READ_ONLY"/>
 
 `GET_MEMORY_BLOCK_STATUS()` tells a partition the address, the size and its
-access. The code in a block can't be executed. `Type` is one of ARINC 653:
+access. The code in a block can't be executed. There are two types:
 
 - `DATA` (the default): RAM. The kernel takes it from the RAM after the
   partitions and clears it; `PhysicalAddress` isn't used.
-- `INPUT_OUTPUT`: the memory of a device (its registers, or for example the
-  picture memory of a graphics card) at `PhysicalAddress`, which is a multiple
-  of the page size (4 KiB) and below 4 GiB. The kernel maps it without
-  caching it and doesn't write to it. It stops at start-up if a part of the
-  block is in the RAM. It doesn't know the devices: the configuration must not
-  give a partition a device that the kernel uses itself, such as the interrupt
-  controller and the serial ports of arm64.
+- `IO`: the memory of a device (its registers, or for example the picture
+  memory of a graphics card) at `PhysicalAddress`, which is a multiple of the
+  page size (4 KiB) and below 4 GiB. The kernel maps it without caching it and
+  doesn't write to it. It stops at start-up if a part of the block is in the
+  RAM. It doesn't know the devices: the configuration must not give a partition
+  a device that the kernel uses itself, such as the interrupt controller and the
+  serial ports of arm64.
 
 In a POSIX partition, each block of the type `DATA`, also without the attribute
 `Type`, can be a shared memory object. Its name is that of the block with a
