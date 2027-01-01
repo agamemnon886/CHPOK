@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -28,6 +28,9 @@
  * of a time slice, what a thread waits for and owns, the named semaphores, and
  * the signals that a thread blocks, waits for and has handled. The timers, and
  * the pending signals, which were in signal.c.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: __libc_host_t, and the hosts of
+ * the project.
  */
 
 /*
@@ -150,6 +153,18 @@ typedef struct {
     unsigned int calls; /**< How many calls it still has to make. */
 } __libc_timer_t;
 
+/**
+ * @typename __libc_host_t
+ *
+ * @description
+ * A host: a partition or a multicast group, for getaddrinfo() and
+ * getnameinfo().
+ */
+typedef struct {
+    const char *name; /**< Its name. */
+    uint32_t address; /**< Its address, in the byte order of the processor. */
+} __libc_host_t;
+
 /*
 	One for each process of the partition: the kernel gives the processes
 	their IDs from 0 on, and the ID is the index.
@@ -198,5 +213,25 @@ extern const uint32_t posix_config_alarm;
 	the configuration of the partition.
 */
 extern siginfo_t posix_config_signals[];
+
+/*
+	The hosts of the project (Hosts), and how many there are. Without any,
+	the array has one element all the same.
+
+	MISRA C:2025 Rule 8.11 deviation: how many there are depends on the
+	configuration of the project.
+*/
+extern const __libc_host_t posix_config_hosts[];
+extern const uint32_t posix_config_hosts_n;
+
+/*
+	The name of the host that the partition is, or that of the partition if
+	it is none, and its address, in the byte order of the processor, or 0.
+
+	MISRA C:2025 Rule 8.11 deviation: the length of the name depends on the
+	configuration of the project.
+*/
+extern const char posix_config_host_name[];
+extern const uint32_t posix_config_address;
 
 #endif /* LIBJET_POSIX_CONFIG_H */

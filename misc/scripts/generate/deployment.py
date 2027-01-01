@@ -2,7 +2,7 @@
 #
 # Institute for System Programming of the Russian Academy of Sciences
 # Copyright (C) 2016 ISPRAS
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -33,6 +33,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: the command partition also writes
 # the file entry: a POSIX partition starts at another function.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: A partition gets the hosts of the
+# project.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -79,11 +82,12 @@ image. The commands:
              deployment.c of the kernel, from the config.xml of the project; DIR
              are the directories of the partitions, which have to be those of
              config.xml, in the same order
-  partition [--system] CONFIG OUTPUT
+  partition [--system] CONFIG OUTPUT [PROJECT]
              deployment.c of a partition, from its own config.xml, and next to
              it the file entry: the option of the linker with the function at
              which the partition starts; --system: it is a system partition,
-             which config.xml must also say
+             which config.xml must also say; PROJECT is the config.xml of the
+             project, for the hosts (without it, there are none)
   gdb CONFIG OUTPUT PART.elf...
              GDB_commands: how GDB finds the partitions (see "Debugging" in
              README.md); PART.elf are the images of the partitions, in the order
@@ -244,8 +248,9 @@ def make_kernel(config, output, directories):
 # The command "partition": makes the deployment.c of a partition, and the file
 # entry in the same directory, which the linker reads as an option.
 #
-#   system    whether the Makefile says that it is a system partition
-def make_partition(config, output, system):
+#   system     whether the Makefile says that it is a system partition
+#   project    the config.xml of the project, or None
+def make_partition(config, output, system, project):
     root, files = read_config(config, PARTITION)
     partition = config_reader.read_single_partition(root)
     if partition.is_system and not system:
@@ -254,7 +259,16 @@ def make_partition(config, output, system):
     if system and not partition.is_system:
         raise ConfigError('SYSTEM_PARTITIONS in the Makefile names a partition '
                           'that isn\'t one (System="true")')
-    text = template.render('deployment_user', {'part': partition})
+    # The hosts are in the config.xml of the project, as all partitions have the
+    # same ones. The other partitions aren't read.
+    conf = config_data.Configuration()
+    if project is not None:
+        config_reader.read_hosts(conf, read_file(project, PROJECT).getroot())
+        files.append(project)
+    text = template.render('deployment_user', {
+        'part': partition,
+        'hosts': conf.hosts,
+        'own_host': conf.find_host_of(partition)})
     write_files(output, text, files)
 
     entry = ARINC653_ENTRY
@@ -367,7 +381,9 @@ def main(arguments):
         if command == 'kernel' and len(names) >= 3:
             make_kernel(names[0], names[1], names[2:])
         elif command == 'partition' and len(names) == 2:
-            make_partition(names[0], names[1], system)
+            make_partition(names[0], names[1], system, None)
+        elif command == 'partition' and len(names) == 3:
+            make_partition(names[0], names[1], system, names[2])
         elif command == 'gdb' and len(names) >= 3:
             make_gdb_commands(names[0], names[1], names[2:])
         elif command == 'archive' and len(names) >= 4:

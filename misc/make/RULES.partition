@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -36,6 +36,9 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-30: the function at which the partition
 # starts depends on its environment.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: deployment.py gets the
+# configuration of the project, for the hosts.
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -66,11 +69,12 @@ all: $(DIR)/part_stripped.elf
 
 # deployment.c comes first: deployment.py finds what doesn't agree with
 # config.xml. It also writes the file entry, an option of the linker (-e): a
-# POSIX partition starts at another function than the linker script says.
-$(DIR)/deployment.c: $(PARTITION)/config.xml $(DIR)/options
+# POSIX partition starts at another function than the linker script says. The
+# hosts for the sockets are in the configuration of the project.
+$(DIR)/deployment.c: $(PARTITION)/config.xml $(CONFIG) $(DIR)/options
 	$(call say,GEN,$@)
 	$(Q)python3 $(SCRIPTS)/generate/deployment.py partition \
-		$(if $(SYSTEM),--system) $(abspath $<) $@
+		$(if $(SYSTEM),--system) $(abspath $<) $@ $(abspath $(CONFIG))
 $(DIR)/deployment.o: $(DIR)/deployment.c $(DIR)/options
 	$(call say,CC,$<)
 	$(Q)$(CC) $(CFLAGS) -c -o $@ $<
@@ -95,7 +99,7 @@ $(DIR)/part_stripped.elf: $(DIR)/part.elf
 # As in RULES: what is compiled again, and what is linked again. DIRS is there
 # because other directories may have older files with the same names.
 $(DIR)/options: FORCE
-	$(call keep,$(LLVM_VERSION) $(DIRS): $(CFLAGS))
+	$(call keep,$(LLVM_VERSION) $(CONFIG) $(DIRS): $(CFLAGS))
 $(DIR)/link: FORCE
 	$(call keep,$(LDFLAGS) $(OBJECTS) $(LIBRARIES))
 

@@ -141,6 +141,12 @@ BLOCKS_END = 0x100000000
 # jetos/kernel/include/core/memblocks_config.h.
 READ_VIEW = 0x200000000
 
+# The first numbers of the addresses of IPv4 that are for the partition itself
+# (127.0.0.1), and for multicast groups. Those after them aren't used.
+LOOPBACK = 127
+FIRST_MULTICAST = 224
+LAST_MULTICAST = 239
+
 # The most partitions: SYSTEM_LIMIT_NUMBER_OF_PARTITIONS in
 # jetos/kernel/include/system_limits.h.
 MAX_PARTITIONS = 32
@@ -701,6 +707,42 @@ class MemoryBlock:
         return n in self.access and self.access[n] != 'NO_ACCESS'
 
 
+# A host: a name and an address of IPv4 for the sockets of POSIX. It is a
+# partition, or a multicast group, to which several partitions can belong.
+class Host:
+    # address is a text with four numbers, which config.xsd has checked.
+    # partition_name is the name of the partition, or None.
+    def __init__(self, name, address, partition_name):
+        self.name = name
+        self.partition_name = partition_name
+        # The address as a number: the first number of the text is the highest
+        # byte.
+        self.address = 0
+        for number in address.split('.'):
+            # str(int("010")) is "10": another program could take such a number
+            # for an octal one.
+            if int(number) > 255 or str(int(number)) != number:
+                raise ConfigError('host %s: \'%s\' is not an address of IPv4: '
+                                  'its numbers are from 0 to 255, without '
+                                  'zeros before them' % (name, address))
+            self.address = self.address * 256 + int(number)
+
+        # Nobody could tell such a name from an address.
+        if name.replace('.', '').isdigit():
+            raise ConfigError('host %s: the name has only digits' % name)
+        # The first number tells what an address is for.
+        first = self.address // 0x1000000
+        if partition_name is None:
+            if first < FIRST_MULTICAST or first > LAST_MULTICAST:
+                raise ConfigError('host %s: a host without PartitionNameRef is '
+                                  'a multicast group, whose address is from '
+                                  '224.0.0.0 to 239.255.255.255, not %s'
+                                  % (name, address))
+        elif first == 0 or first == LOOPBACK or first >= FIRST_MULTICAST:
+            raise ConfigError('host %s: a partition can\'t have the address %s'
+                              % (name, address))
+
+
 # ----------------------------------------------------------------------------
 # The configuration of a project
 # ----------------------------------------------------------------------------
@@ -721,6 +763,8 @@ class Configuration:
         self.channels_queueing = []
         self.channels_sampling = []
         self.memory_blocks = []
+        # The hosts for the sockets.
+        self.hosts = []
 
         # What the system does after an error that config.xml doesn't name: it
         # stops. But the errors in a process and in an error handler are left to
@@ -805,6 +849,34 @@ class Configuration:
                         and use.access == 'READ_WRITE'):
                     block.views.append(partition.part_index + 1)
         self.memory_blocks.append(block)
+
+    # Adds a host. Each name, each address and each partition is only in one of
+    # them.
+    def add_host(self, host):
+        for other in self.hosts:
+            if name_key(other.name) == name_key(host.name):
+                raise ConfigError('two hosts have the name %s (capital and '
+                                  'small letters are the same)' % host.name)
+            if other.address == host.address:
+                raise ConfigError('the hosts %s and %s have the same address'
+                                  % (other.name, host.name))
+            if (host.partition_name is not None
+                    and other.partition_name is not None
+                    and name_key(other.partition_name)
+                    == name_key(host.partition_name)):
+                raise ConfigError('the hosts %s and %s are the same partition'
+                                  % (other.name, host.name))
+        self.hosts.append(host)
+        check_count('hosts', len(self.hosts), MAX_OBJECTS)
+
+    # Returns the host that a partition is, or None.
+    def find_host_of(self, partition):
+        for host in self.hosts:
+            if (host.partition_name is not None
+                    and name_key(host.partition_name)
+                    == name_key(partition.name)):
+                return host
+        return None
 
     # For the template: how many bytes of RAM the partitions and the memory
     # blocks need. The memory of a device isn't RAM.
@@ -900,6 +972,12 @@ class Configuration:
             if len(block.access) == 0:
                 raise ConfigError('memory block %s: no partition uses it'
                                   % block.name)
+
+        for host in self.hosts:
+            if (host.partition_name is not None
+                    and self.find_partition(host.partition_name) is None):
+                raise ConfigError('host %s: there is no partition "%s"'
+                                  % (host.name, host.partition_name))
 
         # Compare each memory block with all blocks after it.
         for i in range(len(self.memory_blocks)):

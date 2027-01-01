@@ -54,7 +54,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the headers of the semaphores.
 #
-# Modified by Kirill Brazhnikov, 2027-01-01: the headers of files.
+# Modified by Kirill Brazhnikov, 2027-01-01: the headers of files and of the
+# network.
 
 @INCLUDE               = misc/configs/docs/Doxyfile.sdd
 
@@ -66,12 +67,15 @@ WARN_LOGFILE           = build/docs/libc_SDD/warnings.log
 # The C files, the assembly files (.S) and the headers, also those of the
 # library in jetos/libs/include, and the groups of the types and macros.
 INPUT                  = jetos/libs/libc \
+                         jetos/libs/include/arpa/inet.h \
                          jetos/libs/include/assert.h \
                          jetos/libs/include/ctype.h \
                          jetos/libs/include/fcntl.h \
                          jetos/libs/include/inttypes.h \
                          jetos/libs/include/limits.h \
                          jetos/libs/include/locale.h \
+                         jetos/libs/include/netdb.h \
+                         jetos/libs/include/netinet/in.h \
                          jetos/libs/include/posix_config.h \
                          jetos/libs/include/posix_modes.h \
                          jetos/libs/include/pthread.h \
@@ -84,6 +88,7 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/string.h \
                          jetos/libs/include/strings.h \
                          jetos/libs/include/sys/mman.h \
+                         jetos/libs/include/sys/socket.h \
                          jetos/libs/include/sys/stat.h \
                          jetos/libs/include/time.h \
                          jetos/libs/include/unistd.h \

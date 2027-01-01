@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -54,6 +54,9 @@
 # project has in common with other directories (BOARDS, ...) is in RULES. The
 # images of the partitions have to fit into the memory that config.xml has for
 # them: deployment.py also gets the configuration for the archive.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: RULES.partition gets the
+# configuration, CONFIG.
 
 IMAGE := $(OBJ)/pok.elf
 CONFIG ?= config.xml
@@ -69,7 +72,7 @@ export CFLAGS
 $(PARTITIONS):
 	@$(MAKE) -f $(ROOT)/misc/make/RULES.partition PARTITION=$@ \
 		DIRS="$(or $($@_DIRS),$@/src)" \
-		SYSTEM=$(filter $@,$(SYSTEM_PARTITIONS))
+		SYSTEM=$(filter $@,$(SYSTEM_PARTITIONS)) CONFIG=$(CONFIG)
 STRIPPED := $(PARTITIONS:%=$(OBJ)/%/part_stripped.elf)
 $(STRIPPED): $(PARTITIONS)
 	@:

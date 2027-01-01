@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -24,6 +24,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the length of a time slice, the
  * named semaphores, the timers and the pending signals.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the hosts of the project.
  */
 
 /* The stack of the main process has {{part.get_start_stack()}} bytes. */
@@ -97,6 +99,26 @@ const uint32_t posix_config_alarm = 0U;
 
 // The pending signals: those of sigqueue(), and one of each timer.
 siginfo_t posix_config_signals[SIGQUEUE_MAX + {{part.get_needed_timers()}}];
+
+// The hosts of the project. An array can't be empty: without hosts, it has an
+// element that nobody uses.
+const __libc_host_t posix_config_hosts[] = {
+{%for host in hosts%}
+    { .name = "{{host.name}}", .address = 0x{{'%08x' % host.address}}U },
+{%else%}
+    { .name = "", .address = 0U }
+{%endfor%}
+};
+const uint32_t posix_config_hosts_n = {{hosts | length}}U;
+
+// What this partition is itself. If it is no host, it has no address.
+{%if own_host is not none%}
+const char posix_config_host_name[] = "{{own_host.name}}";
+const uint32_t posix_config_address = 0x{{'%08x' % own_host.address}}U;
+{%else%}
+const char posix_config_host_name[] = "{{part.name}}";
+const uint32_t posix_config_address = 0U;
+{%endif%}
 {%endif%}
 
 {%if part.is_system%}

@@ -48,7 +48,7 @@
  * DELAYTIMER_MAX, _POSIX_DELAYTIMER_MAX and _POSIX_TIMER_MAX.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: OPEN_MAX, PAGESIZE,
- * _POSIX_OPEN_MAX and _POSIX_PATH_MAX.
+ * _POSIX_OPEN_MAX and _POSIX_PATH_MAX. HOST_NAME_MAX and _POSIX_HOST_NAME_MAX.
  */
 
 /*
@@ -248,6 +248,14 @@
 #define DELAYTIMER_MAX INT_MAX
 
 /**
+ * @macroname HOST_NAME_MAX
+ *
+ * @description
+ * The length of the longest name of a host, without the 0 at its end: 255.
+ */
+#define HOST_NAME_MAX _POSIX_HOST_NAME_MAX
+
+/**
  * @macroname NL_ARGMAX
  *
  * @description
@@ -360,6 +368,14 @@
  * The least value that the standard allows for @p{DELAYTIMER_MAX}: 32.
  */
 #define _POSIX_DELAYTIMER_MAX 32
+
+/**
+ * @macroname _POSIX_HOST_NAME_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{HOST_NAME_MAX}: 255.
+ */
+#define _POSIX_HOST_NAME_MAX 255
 
 /**
  * @macroname _POSIX_OPEN_MAX

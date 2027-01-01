@@ -698,4 +698,27 @@
         HLRQ_TIME_JET_CLOCK_SETTIME_04</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_031" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_031</phrase></title>
+    <para>JetOS shall be built only from a configuration in which each host for
+      the sockets of POSIX has a name and an address of its own, and is either
+      one partition, which is no other host, or a multicast group, which has an
+      address for that, with at most 256 hosts.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Without that, a message could go to the wrong partition, or nobody
+        would know which address a name has.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

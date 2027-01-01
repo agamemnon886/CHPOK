@@ -59,7 +59,7 @@
 # <Timers>. The attribute SetCalendarTime.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
-# block has the name IO.
+# block has the name IO. The element <Hosts>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -88,6 +88,8 @@
 #     <Channel>
 #   <Memory_Blocks>                                   read_memory_block()
 #     <Memory_Block Name= Size= ... />
+#   <Hosts>                                           read_hosts()
+#     <Host Name= Address= PartitionNameRef= />
 #   <System_HM_Table>                                 read_error_levels()
 #   <Module_HM_Table>                                 read_error_actions()
 #
@@ -601,6 +603,7 @@ def read_project(root):
     if blocks is not None:
         for element in blocks.findall('Memory_Block'):
             read_memory_block(conf, element)
+    read_hosts(conf, root)
 
     levels = root.find('System_HM_Table')
     if levels is not None:
@@ -611,6 +614,20 @@ def read_project(root):
 
     conf.check()
     return conf
+
+
+# Reads the element <Hosts> of a project, if it has one. That the partitions
+# exist is checked later, when all of them are known.
+#
+#   conf    the configuration that gets the hosts
+#   root    the outermost element of the config.xml of the project
+def read_hosts(conf, root):
+    hosts = root.find('Hosts')
+    if hosts is not None:
+        for element in hosts.findall('Host'):
+            conf.add_host(config_data.Host(element.get('Name'),
+                                           element.get('Address'),
+                                           element.get('PartitionNameRef')))
 
 
 # Reads the config.xml of one partition, without those of the other ones.

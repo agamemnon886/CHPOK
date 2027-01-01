@@ -855,7 +855,8 @@
             <entry>
               <para>Messages between partitions through sockets, the options of
               sockets, and <literal>FIONBIO</literal> and
-              <literal>SOCKCLOSE</literal>: JetOS has no sockets yet.</para>
+              <literal>SOCKCLOSE</literal>: JetOS has no sockets yet, only
+              the functions for their addresses and names.</para>
             </entry>
           </row>
         </tbody>
@@ -909,9 +910,9 @@
               <para>The POSIX functions of the profile. Missing:
               sockets.</para>
               <para role="tests">tests/calendar tests/libc tests/libm
-              tests/sharedmem tests/signals tests/sync tests/threads
-              tests/timers</para>
-              <para role="suite"><literal>POSIX/security</literal>: 147 of 171
+              tests/sharedmem tests/signals tests/sockets tests/sync
+              tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/security</literal>: 157 of 171
               tests pass</para>
             </entry>
           </row>
@@ -1057,9 +1058,9 @@
               queues, <function>select()</function>, files and
               directories.</para>
               <para role="tests">tests/calendar tests/libc tests/libm
-              tests/sharedmem tests/signals tests/sync tests/threads
-              tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 163 of 255
+              tests/sharedmem tests/signals tests/sockets tests/sync
+              tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 173 of 255
               tests pass</para>
             </entry>
           </row>

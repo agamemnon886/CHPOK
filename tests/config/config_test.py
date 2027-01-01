@@ -62,7 +62,7 @@
 # SetCalendarTime; the elements IO_Ports, Named_Semaphores and Timers.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
-# Its type IO.
+# Its type IO. The hosts.
 
 import contextlib
 import copy
@@ -131,6 +131,9 @@ USE_OF_RAM = 'Memory_Blocks/Memory_Block[@NameRef="RAM"]'
 USE_OF_DEVICE = 'Memory_Blocks/Memory_Block[@NameRef="Device"]'
 PORT_RANGE = 'IO_Ports/Port_Range'
 SEMAPHORE = 'Named_Semaphores/Semaphore'
+# The host that is P1, and the multicast group.
+HOST = 'Hosts/Host[1]'
+GROUP = 'Hosts/Host[2]'
 
 # How lxml writes xi: and xs: in the name of an element.
 XI = '{http://www.w3.org/2001/XInclude}'
@@ -208,6 +211,28 @@ TEXTS = [
      NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, 'System_HM_Table/*', 'SystemState',
      ['OS_MOD'], ['User'], NOT_A),
+    # The hosts.
+    ('SRQ_JET_CFG_031', CONFIG, HOST, 'Name',
+     ['a', '9a', 'A-1.b', 'n' * 255],
+     ['', '-a', 'a-', '.a', 'a.', 'a_b', 'a b', 'n' * 256], NOT_A),
+    ('SRQ_JET_CFG_031', CONFIG, HOST, 'Name', [], ['10', '10.0.0.2'],
+     'host %s: the name has only digits'),
+    ('SRQ_JET_CFG_031', CONFIG, HOST, 'Name', [], ['GROUP-1.all'],
+     'two hosts have the name group-1.all'),
+    ('SRQ_JET_CFG_031', CONFIG, HOST, 'Address',
+     ['1.0.0.0', '126.255.255.255', '128.0.0.1', '223.255.255.255'],
+     ['', '10.0.0', '10.0.0.0.1', '10.0.0.256', '010.0.0.1', '10.0.0.1 ',
+      '1000.0.0.1'],
+     NOT_A),
+    ('SRQ_JET_CFG_031', CONFIG, HOST, 'Address', [],
+     ['0.0.0.1', '127.0.0.1', '224.0.0.2', '255.255.255.255'],
+     'a partition can\'t have the address %s'),
+    ('SRQ_JET_CFG_031', CONFIG, GROUP, 'Address',
+     ['224.0.0.0', '239.255.255.255'],
+     ['10.0.0.2', '223.255.255.255', '240.0.0.0'],
+     'from 224.0.0.0 to 239.255.255.255, not %s'),
+    ('SRQ_JET_CFG_031', CONFIG, HOST, 'PartitionNameRef', ['p1', 'P2'],
+     ['P3'], 'host first: there is no partition "%s"'),
     ('SRQ_JET_CFG_018', CONFIG, ERROR_LEVEL, 'ErrorIdentifier',
      ['ASSERT'], ['Assert'], NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, ERROR_LEVEL, 'ErrorLevel',
@@ -603,6 +628,8 @@ def test_names():
             # The only attribute that the schema doesn't check.
             unknown = '<Partitions> can only have elements such as'
             missing = unknown
+        elif (name, attribute) == ('Host', 'PartitionNameRef'):
+            missing = 'a host without PartitionNameRef is a multicast group'
         elif attribute in ('PartitionNameRef', 'PeriodicProcessingStart'):
             # Only the slot of a partition needs them.
             missing = '<Slot Type="Partition"> has no attribute ' + attribute
@@ -654,6 +681,7 @@ def test_missing_and_double():
         if inner != '/*/*':
             project.remove(CONFIG, 'Connection_Table' + inner)
             project.remove(CONFIG, 'Memory_Blocks' + inner)
+            project.remove(CONFIG, 'Hosts' + inner)
             project.remove(P1, 'Memory_Blocks' + inner)
             if HAS_IO_PORTS:
                 project.remove(P1, 'IO_Ports' + inner)
@@ -690,6 +718,7 @@ def test_project():
             (P1, 'Definition', 'Name'), (P1, QUEUEING_PORT, 'Name'),
             (P1, USE_OF_RAM, 'NameRef'), (CONFIG, RAM, 'Name'),
             (CONFIG, FIRST_SLOT, 'PartitionNameRef'),
+            (CONFIG, HOST, 'PartitionNameRef'),
             (CONFIG, 'Connection_Table/*/Source/*', 'PartitionName'),
             (CONFIG, SOURCE, 'PortName')):
         project.set(file, place, attribute, 'n' * 30)
@@ -911,9 +940,10 @@ def test_named_semaphores():
     # The array in the deployment.c of the partition. Capital and small letters
     # are different.
     for names, expected in (
-            (['/a', '/A'], ['.name = "/a"', '.name = "/A"', '_n = 2U;']),
-            (['/a'], ['.name = "/a"', '_n = 1U;']),
-            ([], ['.name = NULL', '_n = 0U;'])):
+            (['/a', '/A'],
+             ['.name = "/a"', '.name = "/A"', 'semaphores_n = 2U;']),
+            (['/a'], ['.name = "/a"', 'semaphores_n = 1U;']),
+            ([], ['.name = NULL', 'semaphores_n = 0U;'])):
         project = Project()
         set_semaphores(project, names)
         project.write()
@@ -922,7 +952,8 @@ def test_named_semaphores():
             result = compile_file('partition.c', 'PARTITION_CFLAGS')
         with open('partition.c', encoding='utf-8') as file:
             text = file.read()
-        if text.count('.name = ') != max(len(names), 1):
+        found = text.count('.name = "/') + text.count('.name = NULL')
+        if found != max(len(names), 1):
             result = result + 'the number of the names is wrong '
         for line in expected:
             if text.count(line) != 1:
@@ -1140,6 +1171,65 @@ def test_views():
             result = result + str(found)
         check('SRQ_JET_MEM_031: the view of P1, %s, %s, %s'
               % (environment, block, access), '', result)
+
+
+# Checks the hosts: what deployment.c of a partition has of them, and the
+# mistakes that TEXTS can't have.
+def test_hosts():
+    # P1 is a host, and P2, a system partition, is none. Without the config.xml
+    # of the project, or without <Hosts>, there are no hosts.
+    first = '"first", .address = 0x0a000001U'
+    group = '"group-1.all", .address = 0xe0000001U'
+    for name, file, hosts, last, lines in (
+            ('P1', [P1], True, [CONFIG],
+             [first, group, 'hosts_n = 2U;', 'host_name[] = "first";',
+              'posix_config_address = 0x0a000001U;']),
+            ('P2', ['--system', P2], True, [CONFIG],
+             [first, group, 'hosts_n = 2U;', 'host_name[] = "P2";',
+              'posix_config_address = 0U;']),
+            ('P1 without hosts', [P1], False, [CONFIG],
+             ['hosts_n = 0U;', 'host_name[] = "P1";',
+              'posix_config_address = 0U;']),
+            ('P1 without its project', [P1], True, [],
+             ['hosts_n = 0U;', 'host_name[] = "P1";',
+              'posix_config_address = 0U;'])):
+        project = Project()
+        project.set(P2, 'Definition', 'Environment', 'POSIX')
+        if not hosts:
+            project.remove(CONFIG, 'Hosts')
+        project.write()
+        result = run_deployment(['partition'] + file + ['partition.c'] + last)
+        if result == '':
+            result = compile_file('partition.c', 'PARTITION_CFLAGS')
+        with open('partition.c', encoding='utf-8') as partition:
+            text = partition.read()
+        for line in lines:
+            if text.count(line) != 1:
+                result = result + 'partition.c has not once: ' + line
+        check('SRQ_LIBC_NET_007: the hosts of ' + name, '', result)
+
+    # A second host with the same address, or for the same partition.
+    for address, partition, message in (
+            ('10.0.0.1', 'P2', 'the hosts first and second have the same '
+                               'address'),
+            ('10.0.0.2', 'p1', 'the hosts first and second are the same '
+                               'partition'),
+            ('10.0.0.2', 'P2', '')):
+        project = Project()
+        etree.SubElement(project.find(CONFIG, 'Hosts')[0], 'Host',
+                         Name='second', Address=address,
+                         PartitionNameRef=partition)
+        project.check('SRQ_JET_CFG_031: a second host, %s, %s'
+                      % (address, partition), message)
+
+    # As many hosts as possible, and one more.
+    for count, message in ((256, ''), (257, 'there can be 256 hosts, not')):
+        project = Project()
+        for i in range(2, count):
+            etree.SubElement(project.find(CONFIG, 'Hosts')[0], 'Host',
+                             Name='g%d' % i,
+                             Address='224.0.%d.%d' % (i // 256, i % 256))
+        project.check('SRQ_JET_CFG_031: %d hosts' % count, message)
 
 
 # Checks what the kernel takes from its own memory for the configuration.
@@ -1407,6 +1497,7 @@ def main(directory):
     test_io_ports()
     test_entry()
     test_views()
+    test_hosts()
     test_kernel_memory()
     test_images()
     test_lists()

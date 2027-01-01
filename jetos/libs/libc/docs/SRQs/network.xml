@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Network: <arpa/inet.h>, <netdb.h>,
+  <netinet/in.h>, <sys/socket.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-network">
+  <title>Network: <literal>&lt;arpa/inet.h&gt;</literal>,
+    <literal>&lt;netdb.h&gt;</literal>,
+    <literal>&lt;netinet/in.h&gt;</literal>,
+    <literal>&lt;sys/socket.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;arpa/inet.h&gt;</literal>, XBD
+    <literal>&lt;netdb.h&gt;</literal>, XBD
+    <literal>&lt;netinet/in.h&gt;</literal>, XBD
+    <literal>&lt;sys/socket.h&gt;</literal>, and XSH
+    <literal>freeaddrinfo()</literal>, <literal>gethostname()</literal>,
+    <literal>getnameinfo()</literal>, <literal>htonl()</literal> and
+    <literal>inet_ntop()</literal>.</para>
+  <para>The addresses are those of IPv4. Those of IPv6 are an option of the
+    standard, and the FACE Technical Standard leaves the choice between them to
+    the operating system.</para>
+  <para>The hosts of a module are its partitions, and multicast groups. The
+    configuration of the project lists them with their names and their addresses
+    (<literal>Hosts</literal>). The functions that use this list apply to a
+    POSIX partition: an image of an ARINC 653 partition that uses them can't be
+    linked.</para>
+
+  <section xml:id="SRQ_LIBC_NET_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_001</phrase></title>
+    <para><literal>htonl()</literal> and <literal>htons()</literal> shall change
+      a number from the byte order of the processor into that of the network,
+      the highest byte first, and <literal>ntohl()</literal> and
+      <literal>ntohs()</literal> back.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The addresses and ports in the structures for sockets, and the
+        numbers in messages between different computers, have the byte order of
+        the network.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_BYTEORDER_HTONL_01
+        HLRQ_LIBC_BYTEORDER_HTONS_01
+        HLRQ_LIBC_BYTEORDER_NTOHL_01
+        HLRQ_LIBC_BYTEORDER_NTOHS_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_002</phrase></title>
+    <para><literal>inet_ntop()</literal> shall write the address at its second
+      argument <literal>src</literal>, in network byte order, as a text into its
+      third argument <literal>dst</literal>, a buffer with the size of its
+      fourth argument <literal>size</literal>, a 32-bit unsigned integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>People read addresses as texts.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_INET_NTOP___LIBC_WRITE_NUMBER_01
+        HLRQ_LIBC_INET_NTOP_INET_NTOP_01
+        HLRQ_LIBC_INET_NTOP_INET_NTOP_02
+        HLRQ_LIBC_INET_NTOP_INET_NTOP_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_003</phrase></title>
+    <para><literal>inet_pton()</literal> shall store the address that its second
+      argument <literal>src</literal>, a string, shows at its third argument
+      <literal>dst</literal>, in network byte order.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications get addresses as texts, from a configuration for
+        example.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_INET_PTON_READ_NUMBER_01
+        HLRQ_LIBC_INET_PTON_READ_NUMBER_02
+        HLRQ_LIBC_INET_PTON_READ_ADDRESS_01
+        HLRQ_LIBC_INET_PTON_READ_ADDRESS_02
+        HLRQ_LIBC_INET_PTON_INET_PTON_01
+        HLRQ_LIBC_INET_PTON_INET_PTON_02
+        HLRQ_LIBC_INET_PTON_INET_PTON_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_007</phrase></title>
+    <para><literal>getaddrinfo()</literal> shall store a list with the address
+      of the host that its first argument <literal>nodename</literal>, a string,
+      names, and with the port that its second argument
+      <literal>servname</literal>, a string, shows, as its third argument
+      <literal>hints</literal>, a pointer to a
+      <literal>struct addrinfo</literal>, wants them, at its fourth argument
+      <literal>res</literal>, a pointer to a pointer to such a structure.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application names its partners and doesn't have to know their
+        addresses. The profile has no list of the names of services, so a
+        service is a port.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_GETADDRINFO_CHECK_HINTS_01
+        HLRQ_LIBC_GETADDRINFO_CHECK_HINTS_02
+        HLRQ_LIBC_GETADDRINFO_CHECK_HINTS_03
+        HLRQ_LIBC_GETADDRINFO_CHECK_HINTS_04
+        HLRQ_LIBC_GETADDRINFO_CHECK_HINTS_05
+        HLRQ_LIBC_GETADDRINFO_FIND_PORT_01
+        HLRQ_LIBC_GETADDRINFO_FIND_PORT_02
+        HLRQ_LIBC_GETADDRINFO_FIND_PORT_03
+        HLRQ_LIBC_GETADDRINFO_FIND_ADDRESS_01
+        HLRQ_LIBC_GETADDRINFO_FIND_ADDRESS_02
+        HLRQ_LIBC_GETADDRINFO_FIND_ADDRESS_03
+        HLRQ_LIBC_GETADDRINFO_FIND_ADDRESS_04
+        HLRQ_LIBC_GETADDRINFO_GETADDRINFO_01
+        HLRQ_LIBC_GETADDRINFO_GETADDRINFO_02
+        HLRQ_LIBC_GETADDRINFO_GETADDRINFO_03
+        HLRQ_LIBC_GETADDRINFO_GETADDRINFO_04
+        HLRQ_LIBC_GETADDRINFO_GETADDRINFO_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_008</phrase></title>
+    <para><literal>freeaddrinfo()</literal> shall free the memory of its
+      argument <literal>ai</literal>, a list that
+      <literal>getaddrinfo()</literal> has made, or a part of one.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Only the library knows how it has allocated the list.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_GETADDRINFO_FREEADDRINFO_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_009</phrase></title>
+    <para><literal>getnameinfo()</literal> shall write the name of the host with
+      the address at its first argument <literal>sa</literal>, a pointer to a
+      <literal>struct sockaddr</literal> with the length of its second argument
+      <literal>salen</literal>, into its third argument <literal>node</literal>,
+      and its port as a text into its fifth argument <literal>service</literal>,
+      buffers with the sizes of the fourth and the sixth argument, in the way
+      that its last argument <literal>flags</literal>, a 32-bit signed integer
+      with flags, wants.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can tell who has sent a message.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_GETNAMEINFO_COPY_TEXT_01
+        HLRQ_LIBC_GETNAMEINFO_COPY_TEXT_02
+        HLRQ_LIBC_GETNAMEINFO_FIND_NAME_01
+        HLRQ_LIBC_GETNAMEINFO_FIND_NAME_02
+        HLRQ_LIBC_GETNAMEINFO_WRITE_HOST_01
+        HLRQ_LIBC_GETNAMEINFO_WRITE_HOST_02
+        HLRQ_LIBC_GETNAMEINFO_WRITE_HOST_03
+        HLRQ_LIBC_GETNAMEINFO_WRITE_HOST_04
+        HLRQ_LIBC_GETNAMEINFO_GETNAMEINFO_01
+        HLRQ_LIBC_GETNAMEINFO_GETNAMEINFO_02
+        HLRQ_LIBC_GETNAMEINFO_GETNAMEINFO_03
+        HLRQ_LIBC_GETNAMEINFO_GETNAMEINFO_04
+        HLRQ_LIBC_GETNAMEINFO_GETNAMEINFO_05
+        HLRQ_LIBC_GETNAMEINFO_GETNAMEINFO_06
+        HLRQ_LIBC_GETNAMEINFO_GETNAMEINFO_07
+        HLRQ_LIBC_INET_NTOP___LIBC_WRITE_NUMBER_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_010</phrase></title>
+    <para><literal>gethostname()</literal> shall store the name of the host that
+      the partition is, or the name of the partition if the configuration has no
+      host for it, in its first argument <literal>name</literal>, a buffer with
+      the size of its second argument <literal>namelen</literal>, an object
+      size.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application can tell others where it runs.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_GETHOSTNAME_GETHOSTNAME_01
+        HLRQ_LIBC_GETHOSTNAME_GETHOSTNAME_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_004</phrase></title>
+    <para><literal>&lt;sys/socket.h&gt;</literal> shall define the types
+      <literal>socklen_t</literal>, a 32-bit unsigned integer for the length of
+      an address, and <literal>sa_family_t</literal>, a 16-bit unsigned integer
+      that names an address family, the structure <literal>sockaddr</literal>
+      with the members of the standard, and the macros
+      <literal>AF_INET</literal> and <literal>AF_UNSPEC</literal> for the
+      address families and <literal>SOCK_DGRAM</literal> and
+      <literal>SOCK_STREAM</literal> for the types of sockets.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The functions for addresses and names use them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;sys/socket.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_005</phrase></title>
+    <para><literal>&lt;netinet/in.h&gt;</literal> shall declare
+      <literal>htonl()</literal>, <literal>htons()</literal>,
+      <literal>ntohl()</literal> and <literal>ntohs()</literal>, and define the
+      types <literal>in_port_t</literal>, a 16-bit unsigned integer, and
+      <literal>in_addr_t</literal>, a 32-bit unsigned integer, the structures
+      <literal>in_addr</literal> and <literal>sockaddr_in</literal> with the
+      members of the standard, and the macros <literal>INADDR_ANY</literal> and
+      <literal>INADDR_BROADCAST</literal> for special addresses,
+      <literal>INET_ADDRSTRLEN</literal>, 16, the length of an address as a
+      text, and <literal>IPPROTO_ICMP</literal>, <literal>IPPROTO_IP</literal>,
+      <literal>IPPROTO_TCP</literal> and <literal>IPPROTO_UDP</literal> for the
+      protocols.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application fills in these structures for the functions of
+        sockets.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;netinet/in.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_006</phrase></title>
+    <para><literal>&lt;arpa/inet.h&gt;</literal> shall declare
+      <literal>inet_ntop()</literal> and <literal>inet_pton()</literal>, and
+      make the names of <literal>&lt;netinet/in.h&gt;</literal> visible.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard has these functions in this header.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;arpa/inet.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_NET_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_NET_011</phrase></title>
+    <para><literal>&lt;netdb.h&gt;</literal> shall declare
+      <literal>freeaddrinfo()</literal>, <literal>getaddrinfo()</literal> and
+      <literal>getnameinfo()</literal>, make the names of
+      <literal>&lt;netinet/in.h&gt;</literal> visible, and define the structure
+      <literal>addrinfo</literal> with the members of the standard, the flags
+      with <literal>AI_</literal> and <literal>NI_</literal>, which are
+      different bits, the errors with <literal>EAI_</literal>, which are
+      different numbers other than 0, and the macro
+      <literal>IPPORT_RESERVED</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The profile doesn't provide the other functions for which the
+        standard has names in this header.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;netdb.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

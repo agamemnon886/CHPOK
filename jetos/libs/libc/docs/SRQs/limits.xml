@@ -40,11 +40,13 @@
       limits of the integer types of C17 (<literal>CHAR_BIT</literal>,
       <literal>INT_MAX</literal>, <literal>LONG_MAX</literal>, ...) and of the
       limits that the interfaces of the profile use, among them
-      <literal>NL_ARGMAX</literal>, <literal>OPEN_MAX</literal>,
+      <literal>HOST_NAME_MAX</literal>, <literal>NL_ARGMAX</literal>,
+      <literal>OPEN_MAX</literal>,
       <literal>PAGESIZE</literal>, <literal>PTHREAD_STACK_MIN</literal>,
       <literal>SEM_VALUE_MAX</literal>, <literal>SSIZE_MAX</literal> and
       <literal>TZNAME_MAX</literal>, and the least values that the standard
       allows for these limits (<literal>_POSIX_CLOCKRES_MIN</literal>,
+      <literal>_POSIX_HOST_NAME_MAX</literal>,
       <literal>_POSIX_OPEN_MAX</literal>, <literal>_POSIX_PATH_MAX</literal>,
       <literal>_POSIX_SEM_NSEMS_MAX</literal>,
       <literal>_POSIX_SEM_VALUE_MAX</literal>,

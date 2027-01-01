@@ -14,12 +14,14 @@
 # unistd/, the ID of the process and pause().
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: file/, the descriptors and the
-# shared memory objects.
+# shared memory objects. network/, the addresses of sockets. unistd/ has
+# gethostname().
 
 LIBRARY := c
 CFLAGS := $(COMMON_CFLAGS) $(LIBS_CFLAGS)
 SOURCES = $(foreach d,stdio string stdlib ctype time errno locale assert \
-	pthread semaphore signal unistd file,$(sort $(wildcard $(d)/*.c))) \
+	pthread semaphore signal unistd file network, \
+	$(sort $(wildcard $(d)/*.c))) \
 	$(sort $(wildcard string/$(ARCH)/*.S)) setjmp/$(ARCH).S \
 	signal/entry_$(ARCH).S
 

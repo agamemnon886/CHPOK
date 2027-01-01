@@ -8,6 +8,7 @@
     needs only what the build makes of its configuration.
 
     Modified by Kirill Brazhnikov, 2027-01-01: the type IO of a memory block.
+    The element <Hosts>.
 -->
 <chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
     <Partitions>
@@ -51,6 +52,11 @@
         <Memory_Block Name="Device" Type="IO" Size="0x1000"
             VirtualAddress="0xe1000000" PhysicalAddress="0xfed00000"/>
     </Memory_Blocks>
+
+    <Hosts>
+        <Host Name="first" Address="10.0.0.1" PartitionNameRef="P1"/>
+        <Host Name="group-1.all" Address="224.0.0.1"/>
+    </Hosts>
 
     <System_HM_Table>
         <System_State_Entry SystemState="USER">

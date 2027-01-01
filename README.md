@@ -376,6 +376,7 @@ There are these limits:
 | `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, the stacks (`Stacks`, or 8 KiB for each process), and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
 | The image of a partition, with its variables | `Bytes` of its `<Memory>` |
 | The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, and 4 KiB for the console of each partition | 15 MiB, which are in front of the memory of the partitions on both boards |
+| `<Host>` | 256; a name has up to 255 letters, digits, points and hyphens; see "Hosts" |
 | `<Memory_Block>` | the addresses from 0x80000000 to 0xffffffff, from a multiple of 4096 on (see "Memory blocks") |
 
 A partition has one of two environments, the attribute `Environment` of its
@@ -606,6 +607,7 @@ headers of the profile:
 
 | Header | Contents |
 |--------|----------|
+| `<arpa/inet.h>`, `<netdb.h>`, `<netinet/in.h>`, `<sys/socket.h>` | `htonl()`, `htons()`, `ntohl()`, `ntohs()`, `inet_ntop()` and `inet_pton()` for addresses of IPv4, and in a POSIX partition `getaddrinfo()`, `freeaddrinfo()` and `getnameinfo()` for the names of hosts (see "Hosts"); there are no sockets yet |
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
@@ -614,7 +616,7 @@ headers of the profile:
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`) |
@@ -625,7 +627,7 @@ headers of the profile:
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
 | `<sys/mman.h>`, `<sys/stat.h>` | the shared memory objects of a POSIX partition: `shm_open()`, `mmap()` and `stat()`, and the permissions of an object (see "Memory blocks") |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `dev_t`, `gid_t`, `ino_t`, `mode_t`, `nlink_t`, `off_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `ftruncate()`, `getpid()` and `pause()` |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `dev_t`, `gid_t`, `ino_t`, `mode_t`, `nlink_t`, `off_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `ftruncate()`, `gethostname()`, `getpid()` and `pause()` |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), `clock_settime()` for the partitions that may use it, the calendar time in UTC, `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
 
@@ -732,6 +734,13 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   standard streams. The FACE profile Security has no function that closes a
   descriptor, ends a mapping or removes an object, and the library doesn't have
   them yet.
+- The addresses for sockets are those of IPv4 (`AF_INET`): the FACE Technical
+  Standard leaves the choice between IPv4 and IPv6 to the operating system.
+- `getaddrinfo()` knows the hosts of the configuration, and sends nothing to
+  find one. Its result is always one address for messages (`SOCK_DGRAM`,
+  `IPPROTO_UDP`). A service has no name, it is a port. Without `<Hosts>`, and
+  for a partition that is no host, `gethostname()` gives the name of the
+  partition.
 - `<unistd.h>` defines the options `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
   scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
   priority ceiling, `_POSIX_SEMAPHORES`, `_POSIX_REALTIME_SIGNALS` and
@@ -801,6 +810,23 @@ object, but the whole block (`tests/sharedmem`).
 
 `jetos/examples/syspart-graphic` draws into the memory of a graphics card with
 two such blocks. It needs `-vga std` instead of `-vga none` (see its `README`).
+
+## Hosts
+
+For the sockets of POSIX, a partition has a name and an address of IPv4. The
+`config.xml` of the project lists them (`tests/sockets`):
+
+    <Hosts>
+        <Host Name="nav" Address="10.0.0.1" PartitionNameRef="P1"/>
+        <Host Name="display" Address="10.0.0.2" PartitionNameRef="P2"/>
+        <Host Name="all-displays" Address="239.1.1.1"/>
+    </Hosts>
+
+A host without a partition is a multicast group, whose address is from 224.0.0.0
+to 239.255.255.255. Each name, each address and each partition is in only one
+host, and capital and small letters of a name are the same. The address of a
+partition can't begin with 0 or 127. All POSIX partitions know all hosts
+(`getaddrinfo()`, `getnameinfo()`), also one that is none itself.
 
 ## I/O ports
 
@@ -1340,13 +1366,14 @@ possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
 mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
 and its timers (`tests/timers`), the calendar time (`tests/calendar`), its
-shared memory (`tests/sharedmem`), the memory blocks (`tests/memblocks`), the
-isolation of the partitions (`tests/isolation`), the start of the slots
-(`tests/timing`), the output of the console in short slots (`tests/console`),
-the wait queues of critical sections (`tests/msections`), the C library
-(`tests/libc`) and the mathematical library (`tests/libm`). They are built like
-the examples and run in QEMU on the host, so `qemu-system-x86_64` /
-`qemu-system-aarch64` must be installed:
+shared memory (`tests/sharedmem`), the addresses and names for its sockets
+(`tests/sockets`), the memory blocks (`tests/memblocks`), the isolation of the
+partitions (`tests/isolation`), the start of the slots (`tests/timing`), the
+output of the console in short slots (`tests/console`), the wait queues of
+critical sections (`tests/msections`), the C library (`tests/libc`) and the
+mathematical library (`tests/libm`). They are built like the examples and run in
+QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be
+installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

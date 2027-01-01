@@ -36,7 +36,7 @@
  * _POSIX_TIMERS.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: ftruncate(), and the descriptors
- * of the standard streams.
+ * of the standard streams. gethostname().
  */
 
 /*
@@ -163,6 +163,7 @@ unsigned int alarm(unsigned int seconds);
 pid_t getpid(void);
 int pause(void);
 int ftruncate(int fildes, off_t length);
+int gethostname(char *name, size_t namelen);
 /** @endprototypes */
 
 #endif /* _LIBJET_UNISTD_H */

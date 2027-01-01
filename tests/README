@@ -443,6 +443,14 @@ sharedmem Three partitions and the shared memory objects of POSIX. P1 may write
         objects are still there, and an object that only P1 had mapped can
         become smaller. It opens all 32 descriptors.
 
+sockets Three POSIX partitions, and the addresses and names for the sockets of
+        POSIX. P1 checks the order of the bytes; addresses as texts, in both
+        directions, and texts that are none; and the names of the hosts of
+        config.xml with each flag and each mistake. It takes all of its heap
+        with results of getaddrinfo(), and frees them as one list. P2 is another
+        host and looks for P1. P3 is no host: it has no address, but knows the
+        others.
+
 calendar Three partitions and clock_settime(). P1, a POSIX partition, sets the
         calendar time forward, back, to the Epoch and to the last time that is
         possible, with threads that wait: those for a time of this clock go on
