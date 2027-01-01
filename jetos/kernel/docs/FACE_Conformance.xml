@@ -41,11 +41,12 @@
       <personname>Kirill Brazhnikov</personname>
     </author>
     <copyright>
-      <year>2026</year>
+      <year>2026-2027</year>
       <holder>Kirill Brazhnikov</holder>
     </copyright>
   </info>
   <xi:include href="FACE/intro.xml"/>
   <xi:include href="FACE/matrix.xml"/>
+  <xi:include href="FACE/statement.xml"/>
   <xi:include href="FACE/questions.xml"/>
 </book>

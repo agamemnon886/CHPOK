@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+
+<!--
+  FACE Conformance of JetOS, chapter "Draft of the Statement of Conformance":
+  what JetOS has to say in the form of The Open Group with which a supplier asks
+  for a certificate.
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="face-statement">
+  <title>Draft of the Statement of Conformance</title>
+  <para>A supplier who wants a certificate fills in a form, the Software
+  Supplier's Statement of Conformance (X1611US, version 2.0). This chapter has
+  the contents for JetOS, by the numbers of the form. It is a draft: nobody has
+  handed it in, and the product isn't complete for the Safety Base
+  Sub-profile.</para>
+
+  <section xml:id="face-statement-supplier">
+    <title>Supplier (1)</title>
+    <para>The name of the organization, the person to ask and the address: the
+    supplier fills them in.</para>
+  </section>
+
+  <section xml:id="face-statement-product">
+    <title>Product (2)</title>
+    <itemizedlist>
+      <listitem>
+        <para>Name: JetOS.</para>
+      </listitem>
+      <listitem>
+        <para>Version: the commit in the repository from which the product is
+        built. Each change of the source code is a new version, which needs a
+        new certificate.</para>
+      </listitem>
+      <listitem>
+        <para>Variants: two boards with the same features,
+        <literal>x86_64-qemu</literal> (x86-64) and
+        <literal>arm64-qemu</literal> (ARMv8-A, Cortex-A53).</para>
+      </listitem>
+    </itemizedlist>
+  </section>
+
+  <section xml:id="face-statement-scope">
+    <title>Scope (3)</title>
+    <itemizedlist>
+      <listitem>
+        <para>Edition of the Technical Standard: 3.2. A data model is not
+        applicable to an operating system.</para>
+      </listitem>
+      <listitem>
+        <para>Segment: Operating System Segment.</para>
+      </listitem>
+      <listitem>
+        <para>Profiles: the Security Profile, and later the Safety Profile with
+        the Safety Base Sub-profile. <xref linkend="face-matrix"/> says which
+        rows are still open.</para>
+      </listitem>
+    </itemizedlist>
+  </section>
+
+  <section xml:id="face-statement-tests">
+    <title>Test environment (4)</title>
+    <itemizedlist>
+      <listitem>
+        <para>Conformance Test Suite: 3.2.3.</para>
+      </listitem>
+      <listitem>
+        <para>Conformance Verification Matrix: 3.2c.</para>
+      </listitem>
+    </itemizedlist>
+  </section>
+
+  <section xml:id="face-statement-conditions">
+    <title>Conditional requirements (5)</title>
+    <para>These rows of the matrix depend on a choice of the supplier. Those
+    that depend only on the profile aren't here: the choice of the profiles
+    answers them.</para>
+    <informaltable>
+      <tgroup cols="3" align="left">
+        <colspec colwidth="40*"/>
+        <colspec colwidth="45*"/>
+        <colspec colwidth="65*"/>
+        <thead valign="top">
+          <row>
+            <entry>Condition</entry>
+            <entry>Rows</entry>
+            <entry>Implemented</entry>
+          </row>
+        </thead>
+        <tbody valign="top">
+          <row>
+            <entry>Time partitioning</entry>
+            <entry>F-34, F-59</entry>
+            <entry>Yes. Each partition has its own windows in the
+            schedule.</entry>
+          </row>
+          <row>
+            <entry>Health monitoring (HMFM)</entry>
+            <entry>F-38, F-148 to F-151, F-155 to F-159, the rows from F-252 to
+            F-273</entry>
+            <entry>Yes. The services of ARINC 653 in ARINC 653 partitions and
+            the functions of FACE in POSIX partitions, with one health monitor
+            for both.</entry>
+          </row>
+          <row>
+            <entry>ARINC 653</entry>
+            <entry>F-155, F-186, F-187, F-188, F-190, F-303</entry>
+            <entry>Yes. The ports and the C library of ARINC 653
+            partitions.</entry>
+          </row>
+          <row>
+            <entry>Run-time of a programming language, C</entry>
+            <entry>F-39, F-302, F-303</entry>
+            <entry>Yes. The C library and the mathematical library, in both
+            environments.</entry>
+          </row>
+          <row>
+            <entry>Other programming languages: C++, Ada, Java</entry>
+            <entry>F-424, F-425, F-426, F-433, F-441, F-652, F-659,
+            F-684</entry>
+            <entry>No</entry>
+          </row>
+          <row>
+            <entry>File system</entry>
+            <entry>F-73, F-74, F-75, F-80, F-81, F-82, F-87, F-88, F-97</entry>
+            <entry>Not yet. Planned for the Safety Base Sub-profile, with
+            volumes in RAM.</entry>
+          </row>
+          <row>
+            <entry>Portable media</entry>
+            <entry>F-94</entry>
+            <entry>No</entry>
+          </row>
+          <row>
+            <entry>IP network stack (IPv4, IPv6, transition)</entry>
+            <entry>F-113, F-114, F-116, F-117</entry>
+            <entry>No. Sockets carry messages between the partitions of a
+            module, and the kernel copies them.</entry>
+          </row>
+          <row>
+            <entry>Several POSIX processes in a partition</entry>
+            <entry>F-235, F-239</entry>
+            <entry>No. A POSIX process is a partition.</entry>
+          </row>
+          <row>
+            <entry>Component framework</entry>
+            <entry>F-40, F-697, F-698</entry>
+            <entry>No</entry>
+          </row>
+          <row>
+            <entry>Configuration Services</entry>
+            <entry>F-41, F-707, F-709</entry>
+            <entry>No</entry>
+          </row>
+          <row>
+            <entry>Logging services, provided or used</entry>
+            <entry>AC748A, AC748H, AC748I, AC748J, AC748L, AC748M</entry>
+            <entry>No</entry>
+          </row>
+          <row>
+            <entry>Graphics and video (OpenGL, EGL, Vulkan, H.264,
+            H.265)</entry>
+            <entry>F-1527, F-1528, F-1529, F-1531, F-1532, F-1533, F-1535 to
+            F-1540</entry>
+            <entry>No</entry>
+          </row>
+          <row>
+            <entry>Life Cycle Management Services</entry>
+            <entry>F-1676</entry>
+            <entry>No</entry>
+          </row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+  </section>
+</chapter>
