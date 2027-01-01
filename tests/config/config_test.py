@@ -62,7 +62,7 @@
 # SetCalendarTime; the elements IO_Ports, Named_Semaphores and Timers.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
-# Its type IO. The hosts.
+# Its type IO. The hosts. The element Sockets.
 
 import contextlib
 import copy
@@ -131,6 +131,9 @@ USE_OF_RAM = 'Memory_Blocks/Memory_Block[@NameRef="RAM"]'
 USE_OF_DEVICE = 'Memory_Blocks/Memory_Block[@NameRef="Device"]'
 PORT_RANGE = 'IO_Ports/Port_Range'
 SEMAPHORE = 'Named_Semaphores/Semaphore'
+RECEIVE = 'Sockets/Receive'
+JOIN = 'Sockets/Join'
+SEND = 'Sockets/Send'
 # The host that is P1, and the multicast group.
 HOST = 'Hosts/Host[1]'
 GROUP = 'Hosts/Host[2]'
@@ -231,8 +234,21 @@ TEXTS = [
      ['224.0.0.0', '239.255.255.255'],
      ['10.0.0.2', '223.255.255.255', '240.0.0.0'],
      'from 224.0.0.0 to 239.255.255.255, not %s'),
-    ('SRQ_JET_CFG_031', CONFIG, HOST, 'PartitionNameRef', ['p1', 'P2'],
+    ('SRQ_JET_CFG_031', CONFIG, HOST, 'PartitionNameRef', ['p1'],
      ['P3'], 'host first: there is no partition "%s"'),
+    ('SRQ_JET_CFG_032', CONFIG, HOST, 'PartitionNameRef', [],
+     ['P2'], 'partition P1: it has <Sockets>, but no <Host>'),
+    # The sockets. The names of hosts are checked where the hosts are.
+    ('SRQ_JET_CFG_032', P1, JOIN, 'HostNameRef', ['GROUP-1.all'], ['a_b'],
+     NOT_A),
+    ('SRQ_JET_CFG_032', P1, JOIN, 'HostNameRef', [], ['group'],
+     'partition P1: <Join>: there is no host "%s"'),
+    ('SRQ_JET_CFG_032', P1, JOIN, 'HostNameRef', [], ['first'],
+     '<Join>: the host %s is a partition, not a multicast group'),
+    ('SRQ_JET_CFG_032', P1, SEND, 'HostNameRef', ['Group-1.all', 'first'],
+     ['a_b'], NOT_A),
+    ('SRQ_JET_CFG_032', P1, SEND, 'HostNameRef', [], ['group'],
+     '<Send> to the port 5000 of the host %s: there is no such host'),
     ('SRQ_JET_CFG_018', CONFIG, ERROR_LEVEL, 'ErrorIdentifier',
      ['ASSERT'], ['Assert'], NOT_A),
     ('SRQ_JET_CFG_018', CONFIG, ERROR_LEVEL, 'ErrorLevel',
@@ -319,6 +335,18 @@ TEXTS = [
      ['8192'], ['63'], 'port S_IN receives only up to %s'),
     ('SRQ_JET_CFG_003', P1, QUEUEING_PORT, 'MaxNbMessage',
      ['1', '512'], ['0', '513'], 'is from 1 to 512, not %s'),
+    # The sockets. Nobody receives what P1 sends to another port.
+    ('SRQ_JET_CFG_032', P1, RECEIVE, 'MaxMessageSize',
+     ['1', '8192', '8K'], ['0', '8193'], 'is from 1 to 8192, not %s'),
+    ('SRQ_JET_CFG_032', P1, RECEIVE, 'MaxNbMessage',
+     ['1', '512'], ['0', '513'], 'is from 1 to 512, not %s'),
+    ('SRQ_JET_CFG_032', P1, RECEIVE, 'Port', [], ['0', '65536'],
+     'the Port of <Receive> is from 1 to 65535, not %s'),
+    ('SRQ_JET_CFG_032', P1, SEND, 'Port', [], ['0', '65536'],
+     'the Port of <Send> is from 1 to 65535, not %s'),
+    ('SRQ_JET_CFG_032', P1, SEND, 'Port', ['5000'], ['4999', '5001', '65535'],
+     'to the port %s of the host group-1.all: no partition receives messages '
+     'there'),
     ('', P1, SAMPLING_PORT, 'Refresh',
      ['1000000ns'], ['999999ns'], 'port S_OUT: Refresh is at least 1 ms'),
     ('', P1, QUEUEING_PORT, 'Direction', [], ['DESTINATION'],
@@ -515,6 +543,7 @@ class Project:
         del self.find(P1, 'Threads')[0].attrib['TimeSlice']
         self.remove(P1, 'Named_Semaphores')
         self.remove(P1, 'Timers')
+        self.remove(P1, 'Sockets')
 
     # Puts a copy of the first element at a place behind it, and returns it.
     def double(self, file, place):
@@ -682,6 +711,10 @@ def test_missing_and_double():
             project.remove(CONFIG, 'Connection_Table' + inner)
             project.remove(CONFIG, 'Memory_Blocks' + inner)
             project.remove(CONFIG, 'Hosts' + inner)
+            # A partition with sockets has to be a host.
+            project.remove(P1, 'Sockets/*')
+            if inner == '':
+                project.remove(P1, 'Sockets')
             project.remove(P1, 'Memory_Blocks' + inner)
             if HAS_IO_PORTS:
                 project.remove(P1, 'IO_Ports' + inner)
@@ -791,6 +824,107 @@ def test_numbers():
                     item.set('PortName', name)
             project.check('SRQ_JET_CFG_013: %d channels, %s' % (number, kind),
                           message)
+
+
+# Checks the sockets: who may receive, join and send. Here P2 is a host, too,
+# which receives messages at the port 6000.
+def test_sockets():
+    def new_project():
+        project = Project()
+        project.set(P2, 'Definition', 'Environment', 'POSIX')
+        etree.SubElement(project.find(CONFIG, 'Hosts')[0], 'Host',
+                         Name='second', Address='10.0.0.2',
+                         PartitionNameRef='P2')
+        sockets = etree.SubElement(project.trees[P2].getroot(), 'Sockets')
+        etree.SubElement(sockets, 'Receive', Port='6000', MaxMessageSize='3',
+                         MaxNbMessage='2')
+        return project
+
+    def send(project, name, port):
+        etree.SubElement(project.find(P1, 'Sockets')[0], 'Send',
+                         HostNameRef=name, Port=port)
+
+    # What the kernel gets to know of them.
+    project = new_project()
+    send(project, 'SECOND', '6000')
+    project.check('SRQ_JET_CFG_032: P1 may send to P2', '')
+    with open('deployment.c', encoding='utf-8') as file:
+        text = ' '.join(file.read().split())
+    for line in (
+            '{ .number = 5000U, .max_message_size = 64U, .max_nb_message = 4U, '
+            '}', '{ .number = 6000U, .max_message_size = 3U, .max_nb_message = '
+            '2U, }',
+            '{ .port = &socket_ports_0[ 0], .group = 1U << 0, }',
+            '{ .port = &socket_ports_1[ 0], .group = 0U, }',
+            '.address = 0xe0000001U, .port = 5000U, .receivers = '
+            'socket_receivers_0_0, .nreceivers = 1U,',
+            '.address = 0x0a000002U, .port = 6000U, .receivers = '
+            'socket_receivers_0_1, .nreceivers = 1U,',
+            '.socket_address = 0x0a000001U, .socket_ports = socket_ports_0, '
+            '.nsocket_ports = 1U, .socket_targets = socket_targets_0, '
+            '.nsocket_targets = 2U, .socket_groups = socket_groups_0, '
+            '.nsocket_groups = 1U,',
+            '.socket_address = 0x0a000002U, .socket_ports = socket_ports_1, '
+            '.nsocket_ports = 1U,',
+            'JET_SOCKET_PORT_MEMORY(64U, 4U)',
+            'JET_SOCKET_PORT_MEMORY(3U, 2U)',
+            # A queuing port, a port of a socket, and two for the timer.
+            '.partition_event_max = 4,'):
+        result = ''
+        if line not in text:
+            result = 'deployment.c has not ' + line
+        check('SRQ_JET_CFG_032: ' + line, '', result)
+
+    # Mistakes that TEXTS can't have.
+    for name, port, message in (
+            ('first', '6000', 'port 6000 of the host first: no partition'),
+            ('second', '5000', 'port 5000 of the host second: no partition'),
+            ('group-1.all', '6000', 'host group-1.all: no partition'),
+            ('Group-1.ALL', '5000', 'P1 has two <Send> with the host '
+                                    'Group-1.ALL and the port 5000')):
+        project = new_project()
+        send(project, name, port)
+        project.check('SRQ_JET_CFG_032: P1 may send to %s, %s' % (name, port),
+                      message)
+    for place, message in (
+            (RECEIVE, 'P1 has two <Receive> with the port 5000'),
+            (JOIN, 'P1 has two <Join> with the host group-1.all')):
+        project = new_project()
+        project.double(P1, place)
+        project.check('SRQ_JET_CFG_032: twice ' + place, message)
+    for size, message in (('64', ''), ('65', 'different values of '
+                                             'MaxMessageSize')):
+        project = new_project()
+        sockets = project.find(P2, 'Sockets')[0]
+        etree.SubElement(sockets, 'Receive', Port='5000', MaxMessageSize=size,
+                         MaxNbMessage='1')
+        etree.SubElement(sockets, 'Join', HostNameRef='group-1.all')
+        project.check('SRQ_JET_CFG_032: two members with 64 and %s bytes'
+                      % size, message)
+    project = new_project()
+    project.remove(CONFIG, 'Hosts/Host[last()]')
+    project.check('SRQ_JET_CFG_032: P2 is no host',
+                  'P2: it has <Sockets>, but no <Host> gives it an address')
+    project = new_project()
+    del project.find(P2, 'Definition')[0].attrib['Environment']
+    project.check('SRQ_JET_CFG_032: P2 is no POSIX partition',
+                  'only a POSIX partition can have <Sockets>')
+
+    # As many as possible, and one more.
+    for count, message in ((32, ''), (33, 'there can be 32 <Receive> in the '
+                                          'partition P1, not 33')):
+        project = new_project()
+        for i in range(1, count):
+            project.double(P1, RECEIVE).set('Port', str(5000 + i))
+        project.check('SRQ_JET_CFG_032: %d ports' % count, message)
+    for count, message in ((32, ''), (33, 'there can be 32 <Join> in the '
+                                          'partition P1, not 33')):
+        project = new_project()
+        for i in range(1, count):
+            etree.SubElement(project.find(CONFIG, 'Hosts')[0], 'Host',
+                             Name='g%d' % i, Address='224.0.1.%d' % i)
+            project.double(P1, JOIN).set('HostNameRef', 'g%d' % i)
+        project.check('SRQ_JET_CFG_032: %d groups' % count, message)
 
 
 # Checks that the memory fits into the RAM of the board, to the byte.
@@ -1156,9 +1290,7 @@ def test_views():
         project = Project()
         if environment == 'ARINC653':
             # Such a partition can't have what is only for POSIX.
-            project.remove(P1, 'Named_Semaphores')
-            project.remove(P1, 'Timers')
-            del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+            project.remove_posix()
         project.set(P1, 'Definition', 'Environment', environment)
         project.set(P1, block, 'UserAccess', access)
         project.write()
@@ -1400,6 +1532,7 @@ def test_lists():
         (largest % 'pok_channels_sampling_n', config_data.MAX_CHANNELS),
         ('SYSTEM_LIMIT_MESSAGE_SIZE', config_data.MAX_MESSAGE_SIZE),
         ('SYSTEM_LIMIT_NUMBER_OF_MESSAGES', config_data.MAX_NB_MESSAGE),
+        ('JET_SOCKET_PORTS_MAX', config_data.MAX_SOCKET_PORTS),
         ('POK_PARTITION_MEMORY_MAX_SIZE', config_data.MAX_PARTITION_MEMORY),
         ('PAGE_SIZE', config_data.PAGE_SIZE),
     ]
@@ -1410,7 +1543,8 @@ def test_lists():
         numbers.append(('POK_ERROR_ID_' + config_data.ERROR_IDS[i], i))
     compare_numbers('the kernel', 'JETOS_CFLAGS',
                     ['config.h', 'types.h', 'system_limits.h', 'core/error.h',
-                     'core/port.h', 'core/sched.h', 'asp/space.h'], numbers)
+                     'core/port.h', 'core/sched.h', 'core/socket.h',
+                     'asp/space.h'], numbers)
 
     numbers = [('SYSTEM_LIMIT_NUMBER_OF_PROCESSES', config_data.MAX_PROCESSES)]
     for name in ('BUFFERS', 'BLACKBOARDS', 'SEMAPHORES', 'EVENTS', 'MUTEXES'):
@@ -1498,6 +1632,7 @@ def main(directory):
     test_entry()
     test_views()
     test_hosts()
+    test_sockets()
     test_kernel_memory()
     test_images()
     test_lists()

@@ -628,4 +628,224 @@
         HLRQ_PORT_POK_PORT_QUEUING_CLEAR_04</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_IPC_024" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_024</phrase></title>
+    <para>JetOS shall let a partition open only those ports for the sockets of
+      POSIX that the configuration gives it, and each of them only once until it
+      is closed.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The memory for the messages of a port is reserved when the module is
+        built. So no partition can use up the memory of another one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SOCKET_FIND_NUMBER_01
+        HLRQ_SOCKET_FIND_NUMBER_02
+        HLRQ_SOCKET_FIND_NUMBER_03
+        HLRQ_SOCKET_JET_SOCKET_OPEN_01
+        HLRQ_SOCKET_JET_SOCKET_OPEN_02
+        HLRQ_SOCKET_JET_SOCKET_OPEN_04
+        HLRQ_SOCKET_JET_SOCKET_OPEN_05
+        HLRQ_SOCKET_JET_SOCKET_CLOSE_01
+        HLRQ_SOCKET_JET_SOCKET_CLOSE_02
+        HLRQ_SOCKET_JET_SOCKET_JOIN_03
+        HLRQ_SOCKET_JET_SOCKET_RECEIVE_05
+        HLRQ_SOCKET_FIND_OPEN_PORT_01
+        HLRQ_SOCKET_FIND_OPEN_PORT_02</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_JET_IPC_025" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_025</phrase></title>
+    <para>JetOS shall carry a message that a partition sends to an open port of
+      the sockets as a whole, behind all messages that are in this port, with
+      the address of the sending partition and the port that it names as its
+      own.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A receiver never sees a part of a message. It can rely on the
+        address of the sender: the partition can't give another one.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SOCKET_JET_SOCKETS_INIT_01
+        HLRQ_SOCKET_PUT_MESSAGE_01
+        HLRQ_SOCKET_SEND_TO_TARGET_01
+        HLRQ_SOCKET_SEND_TO_SELF_01
+        HLRQ_SOCKET_IS_OWN_PORT_01
+        HLRQ_SOCKET_IS_OWN_PORT_02
+        HLRQ_SOCKET_JET_SOCKET_SEND_01
+        HLRQ_SOCKET_JET_SOCKET_SEND_02
+        HLRQ_SOCKET_JET_SOCKET_SEND_03
+        HLRQ_SOCKET_JET_SOCKET_SEND_06
+        HLRQ_SOCKET_JET_SOCKET_RECEIVE_01
+        HLRQ_SOCKET_JET_SOCKET_RECEIVE_02
+        HLRQ_SOCKET_JET_SOCKET_RECEIVE_03</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_JET_IPC_026" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_026</phrase></title>
+    <para>If a message has more bytes than the configuration allows for a port
+      of the sockets, or this port has as many messages as the configuration
+      allows, JetOS shall refuse the message without a wait and tell its sender
+      why.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>If the sender waited for room, a partition that no longer receives
+        its messages would stop the one that sends them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SOCKET_JET_SOCKETS_INIT_01
+        HLRQ_SOCKET_PUT_MESSAGE_02
+        HLRQ_SOCKET_PUT_MESSAGE_04
+        HLRQ_SOCKET_SEND_TO_TARGET_01
+        HLRQ_SOCKET_SEND_TO_TARGET_03
+        HLRQ_SOCKET_JET_SOCKET_SEND_01
+        HLRQ_SOCKET_JET_SOCKET_SEND_04</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_JET_IPC_027" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_027</phrase></title>
+    <para>JetOS shall refuse a message of the sockets to a port of another
+      partition, or of a multicast group, that the configuration does not name
+      for the sending partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The configuration shows all flows of information between the
+        partitions, and nothing else is possible.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SOCKET_FIND_NUMBER_01
+        HLRQ_SOCKET_FIND_NUMBER_03
+        HLRQ_SOCKET_SEND_TO_SELF_01
+        HLRQ_SOCKET_SEND_TO_SELF_02
+        HLRQ_SOCKET_FIND_TARGET_01
+        HLRQ_SOCKET_FIND_TARGET_02
+        HLRQ_SOCKET_JET_SOCKET_SEND_02
+        HLRQ_SOCKET_JET_SOCKET_SEND_03
+        HLRQ_SOCKET_JET_SOCKET_SEND_07</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_JET_IPC_028" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_028</phrase></title>
+    <para>When a partition closes a port of the sockets or starts again, JetOS
+      shall discard the messages in the port, and those that are sent to it
+      until it is open again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition that starts again doesn't find messages that were for
+        its former self. To its sender, such a message is sent: on a network, it
+        couldn't know it either.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SOCKET_IS_OPEN_01
+        HLRQ_SOCKET_IS_OPEN_02
+        HLRQ_SOCKET_JET_SOCKET_OPEN_01
+        HLRQ_SOCKET_JET_SOCKET_CLOSE_01
+        HLRQ_SOCKET_PUT_MESSAGE_03
+        HLRQ_SOCKET_SEND_TO_TARGET_01
+        HLRQ_SOCKET_JET_SOCKET_SEND_01
+        HLRQ_SOCKET_FIND_OPEN_PORT_01
+        HLRQ_SOCKET_FIND_OPEN_PORT_02</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_JET_IPC_029" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_029</phrase></title>
+    <para>JetOS shall give a message to a multicast group to each open port that
+      has joined the group, if the configuration lets its partition do so,
+      except to those that the sender excludes and those that have no
+      room.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>One member that no longer receives its messages doesn't keep them
+        from the others.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SOCKET_GROUP_BIT_01
+        HLRQ_SOCKET_GROUP_BIT_02
+        HLRQ_SOCKET_JET_SOCKET_JOIN_01
+        HLRQ_SOCKET_JET_SOCKET_JOIN_02
+        HLRQ_SOCKET_JET_SOCKET_JOIN_04
+        HLRQ_SOCKET_JET_SOCKET_JOIN_05
+        HLRQ_SOCKET_JET_SOCKET_JOIN_06
+        HLRQ_SOCKET_PUT_MESSAGE_03
+        HLRQ_SOCKET_IS_WANTED_01
+        HLRQ_SOCKET_IS_WANTED_02
+        HLRQ_SOCKET_SEND_TO_TARGET_02
+        HLRQ_SOCKET_SEND_TO_TARGET_03
+        HLRQ_SOCKET_JET_SOCKET_SEND_01</para>
+    </formalpara>
+  </section>
+
+
+  <section xml:id="SRQ_JET_IPC_030" role="requirement">
+    <title><phrase role="srq">SRQ_JET_IPC_030</phrase></title>
+    <para>JetOS shall let a process wait, also up to a time limit, until a
+      message is in one of several ports of the sockets of its partition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A process that looked for messages again and again would use up the
+        time of the others. Functions such as recv() of POSIX are built on
+        it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SCHED_ARINC_SOCKET_FIRED_01
+        HLRQ_SCHED_ARINC_SOCKET_FIRED_02
+        HLRQ_SOCKET_PUT_MESSAGE_01
+        HLRQ_SOCKET_JET_SOCKET_ARE_OPEN_01
+        HLRQ_SOCKET_JET_SOCKET_ARE_OPEN_02
+        HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_01
+        HLRQ_SOCKET_JET_SOCKET_SUBSCRIBE_02
+        HLRQ_THREAD_WAIT_IN_MSECTION_12
+        HLRQ_THREAD_WAIT_IN_MSECTION_13
+        HLRQ_THREAD_JET_SOCKET_WAIT_01
+        HLRQ_THREAD_JET_SOCKET_WAIT_02
+        HLRQ_THREAD_JET_SOCKET_WAIT_03
+        HLRQ_THREAD_JET_SOCKET_WAIT_05</para>
+    </formalpara>
+  </section>
 </chapter>

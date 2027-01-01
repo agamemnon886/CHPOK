@@ -55,6 +55,7 @@ int main(void)
     check("SRQ_LIBC_NET_007: P1", getaddrinfo("nav", NULL, NULL, &info), 0);
     check("  the address", address_of(info), ADDRESS_P1);
     freeaddrinfo(info);
+    fails += serve_messages();
     (void) printf("P2 DONE: %d failure(s)\n", (int) fails);
     return 0;
 }

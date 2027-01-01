@@ -38,4 +38,9 @@
     <IO_Ports>
         <Port_Range First="0x3c0" Last="0x3cf"/>
     </IO_Ports>
+    <Sockets>
+        <Receive Port="5000" MaxMessageSize="64" MaxNbMessage="4"/>
+        <Join HostNameRef="group-1.all"/>
+        <Send HostNameRef="group-1.all" Port="5000"/>
+    </Sockets>
 </Partition>

@@ -390,7 +390,9 @@ There are these limits:
 | `Bytes` and `Heap` of `<Memory>`, `Data_Size` of the buffers and blackboards, the stacks (`Stacks`, or 8 KiB for each process), and the memory blocks of the type `DATA`, all together | the RAM that the board has behind the kernel: 1008 MiB on both boards |
 | The image of a partition, with its variables | `Bytes` of its `<Memory>` |
 | The kernel itself: its image with those of all partitions, 8 KiB of stack for each process, the messages of the ports, the page tables, and 4 KiB for the console of each partition | 15 MiB, which are in front of the memory of the partitions on both boards |
-| `<Host>` | 256; a name has up to 255 letters, digits, points and hyphens; see "Hosts" |
+| `<Host>` | 256; a name has up to 255 letters, digits, points and hyphens; see "Hosts and sockets" |
+| `<Receive>` and `<Join>` of `<Sockets>` | 32 each, only in a POSIX partition; the limits of a message are those of a port |
+| `<Send>` of `<Sockets>` | 256, only in a POSIX partition |
 | `<Memory_Block>` | the addresses from 0x80000000 to 0xffffffff, from a multiple of 4096 on (see "Memory blocks") |
 
 A partition has one of two environments, the attribute `Environment` of its
@@ -825,7 +827,7 @@ object, but the whole block (`tests/sharedmem`).
 `jetos/examples/syspart-graphic` draws into the memory of a graphics card with
 two such blocks. It needs `-vga std` instead of `-vga none` (see its `README`).
 
-## Hosts
+## Hosts and sockets
 
 For the sockets of POSIX, a partition has a name and an address of IPv4. The
 `config.xml` of the project lists them (`tests/sockets`):
@@ -841,6 +843,34 @@ to 239.255.255.255. Each name, each address and each partition is in only one
 host, and capital and small letters of a name are the same. The address of a
 partition can't begin with 0 or 127. All POSIX partitions know all hosts
 (`getaddrinfo()`, `getnameinfo()`), also one that is none itself.
+
+What a partition may do with sockets is in its own `config.xml`. Everything else
+is refused:
+
+    <Sockets>
+        <Receive Port="5000" MaxMessageSize="256" MaxNbMessage="8"/>
+        <Join HostNameRef="all-displays"/>
+        <Send HostNameRef="display" Port="6000"/>
+    </Sockets>
+
+- `<Receive>`: the partition receives messages at this port. The kernel has the
+  memory for them from the start, so no partition can use up that of another.
+- `<Join>`: the partition may join this multicast group. Then its ports also get
+  the messages to the group.
+- `<Send>`: the partition may send to this port of a host, a partition or a
+  group. The build stops if no partition receives messages there, and if the
+  members of a group have different values of `MaxMessageSize`. A partition may
+  always send to its own ports, at its address or at 127.0.0.1.
+
+There is no network: the kernel (`jetos/kernel/core/socket.c`) copies each
+message into the port that gets it, as a whole and behind those that are there.
+Its receiver gets the address of the sender from the kernel, so it can rely on
+it. A sender never waits: if the port is full or the message too long, it gets
+an error, and if nobody has opened the port, the message is lost, as on a
+network. A message to a group is lost only for the members that have no room.
+When a partition starts again, its ports are closed and empty. So far, there are
+only the system calls (`jet_socket_open()`, ... in `syscall_map_arinc.h`), which
+`tests/sockets` uses; `<sys/socket.h>` has no functions yet.
 
 ## I/O ports
 

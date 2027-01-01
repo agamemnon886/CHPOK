@@ -385,10 +385,12 @@
             <entry>partly</entry>
             <entry>
               <para>The configuration of the communication between partitions:
-              the queuing and sampling ports of each partition, and the channels
-              between them. Missing: the endpoints of sockets.</para>
+              the queuing and sampling ports of each partition, the channels
+              between them, and the ports of the sockets. Missing: the functions
+              of sockets.</para>
               <para role="srqs">SRQ_JET_CFG_003 SRQ_JET_CFG_013 SRQ_JET_CFG_019
-              SRQ_JET_IPC_001 SRQ_JET_IPC_002 SRQ_JET_IPC_017</para>
+              SRQ_JET_CFG_032 SRQ_JET_IPC_001 SRQ_JET_IPC_002
+              SRQ_JET_IPC_017</para>
               <para role="config"><literal>&lt;ARINC653_Ports&gt;</literal>,
               <literal>&lt;Connection_Table&gt;</literal></para>
               <para role="tests">tests/config tests/ports</para>
@@ -405,11 +407,18 @@
           </row>
           <row>
             <entry>F-64, F-65, F-66 <phrase role="page">26</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>partly</entry>
+            <entry>partly</entry>
             <entry>
               <para>Which partitions may connect to a network endpoint, receive
-              from it and send to it: JetOS has no sockets yet.</para>
+              from it and send to it: the configuration says it, and the kernel
+              refuses everything else. Missing: the functions of
+              sockets.</para>
+              <para role="srqs">SRQ_JET_CFG_031 SRQ_JET_CFG_032 SRQ_JET_IPC_024
+              SRQ_JET_IPC_027 SRQ_JET_IPC_029</para>
+              <para role="config"><literal>&lt;Hosts&gt;</literal>,
+              <literal>&lt;Sockets&gt;</literal></para>
+              <para role="tests">tests/config tests/sockets</para>
             </entry>
           </row>
         </tbody>
@@ -855,8 +864,9 @@
             <entry>
               <para>Messages between partitions through sockets, the options of
               sockets, and <literal>FIONBIO</literal> and
-              <literal>SOCKCLOSE</literal>: JetOS has no sockets yet, only
-              the functions for their addresses and names.</para>
+              <literal>SOCKCLOSE</literal>: so far, the kernel carries the
+              messages, and libc has the functions for the addresses and names,
+              but not those of sockets.</para>
             </entry>
           </row>
         </tbody>

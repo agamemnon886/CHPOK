@@ -721,4 +721,27 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_032" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_032</phrase></title>
+    <para>JetOS shall be built only from a configuration in which each partition
+      with ports for the sockets of POSIX is a host and has at most 32 of these
+      ports and 32 multicast groups, and in which each port to which a partition
+      may send is one at which a partition receives messages.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Without that, a message could never arrive, or its receiver couldn't
+        know who has sent it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

@@ -63,7 +63,8 @@
  * jet_clock_settime().
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: jet_shm_open(),
- * jet_shm_truncate(), jet_shm_map() and jet_shm_get_status().
+ * jet_shm_truncate(), jet_shm_map() and jet_shm_get_status(). The system calls
+ * for the sockets.
  */
 
 /*
@@ -104,6 +105,7 @@
 #include <uapi/memblock_types.h>
 #include <uapi/msection.h>
 #include <uapi/shm_types.h>
+#include <uapi/socket_types.h>
 
 #if defined (POK_NEEDS_CONSOLE) || defined (POK_NEEDS_DEBUG)
 /* POK_SYSCALL_CONSWRITE: jet_console_write_user() */
@@ -1164,6 +1166,129 @@ static inline int32_t jet_shm_get_status(const char* name,
     return pok_syscall2(POK_SYSCALL_SHM_GET_STATUS,
         (uintptr_t)name,
         (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_SOCKET_OPEN: jet_socket_open() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_OPEN(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_open(
+        (uint32_t)args->arg1,
+        (jet_socket_status_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_socket_open(uint32_t number, jet_socket_status_t*
+    status)
+{
+    return pok_syscall2(POK_SYSCALL_SOCKET_OPEN,
+        (uintptr_t)number,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_SOCKET_CLOSE: jet_socket_close() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_CLOSE(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_close(
+        (uint32_t)args->arg1);
+}
+#else
+static inline int32_t jet_socket_close(uint32_t id)
+{
+    return pok_syscall1(POK_SYSCALL_SOCKET_CLOSE,
+        (uintptr_t)id);
+}
+#endif
+
+/* POK_SYSCALL_SOCKET_JOIN: jet_socket_join() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_JOIN(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_join(
+        (uint32_t)args->arg1,
+        (uint32_t)args->arg2,
+        (pok_bool_t)args->arg3);
+}
+#else
+static inline int32_t jet_socket_join(uint32_t id, uint32_t group, pok_bool_t
+    is_member)
+{
+    return pok_syscall3(POK_SYSCALL_SOCKET_JOIN,
+        (uintptr_t)id,
+        (uintptr_t)group,
+        (uintptr_t)is_member);
+}
+#endif
+
+/* POK_SYSCALL_SOCKET_SEND: jet_socket_send() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_SEND(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_send(
+        (const void* JET_USER)args->arg1,
+        (size_t)args->arg2,
+        (const jet_socket_route_t* JET_USER)args->arg3);
+}
+#else
+static inline int32_t jet_socket_send(const void* data, size_t size,
+    const jet_socket_route_t* route)
+{
+    return pok_syscall3(POK_SYSCALL_SOCKET_SEND,
+        (uintptr_t)data,
+        (uintptr_t)size,
+        (uintptr_t)route);
+}
+#endif
+
+/* POK_SYSCALL_SOCKET_RECEIVE: jet_socket_receive() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_RECEIVE(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_receive(
+        (uint32_t)args->arg1,
+        (void* JET_USER)args->arg2,
+        (size_t)args->arg3,
+        (uint32_t)args->arg4,
+        (jet_socket_message_t* JET_USER)args->arg5);
+}
+#else
+static inline int32_t jet_socket_receive(uint32_t id, void* data, size_t size,
+    uint32_t flags, jet_socket_message_t* message)
+{
+    return pok_syscall5(POK_SYSCALL_SOCKET_RECEIVE,
+        (uintptr_t)id,
+        (uintptr_t)data,
+        (uintptr_t)size,
+        (uintptr_t)flags,
+        (uintptr_t)message);
+}
+#endif
+
+/* POK_SYSCALL_SOCKET_WAIT: jet_socket_wait() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SOCKET_WAIT(
+    const pok_syscall_args_t* args)
+{
+    return jet_socket_wait(
+        (msection_t* JET_USER)args->arg1,
+        (uint32_t)args->arg2,
+        (const pok_time_t* JET_USER)args->arg3);
+}
+#else
+static inline int32_t jet_socket_wait(msection_t* section, uint32_t ports,
+    const pok_time_t* limit)
+{
+    return pok_syscall3(POK_SYSCALL_SOCKET_WAIT,
+        (uintptr_t)section,
+        (uintptr_t)ports,
+        (uintptr_t)limit);
 }
 #endif
 

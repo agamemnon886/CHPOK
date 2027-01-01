@@ -43,6 +43,10 @@
 #include <netinet/in.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <errno.h>
+#include <core/syscall.h>
+#include <kernel_shared_data.h>
+#include <msection.h>
 
 // The hosts, as in config.xml, in the byte order of the processor.
 #define ADDRESS_P1 0x0a000001U
@@ -50,7 +54,26 @@
 #define ADDRESS_GROUP 0xef010203U
 #define ADDRESS_SELF 0x7f000001U
 
+// The ports of P1 and P2, as in their config.xml, and the sizes of two.
+#define PORT_NAV 5000U
+#define PORT_SMALL 5001U
+#define PORT_DISPLAY 6000U
+#define PORT_GROUP 7000U
+#define PORT_NONE 4999U
+#define SMALL_SIZE 16U
+#define SMALL_COUNT 2U
+#define DISPLAY_SIZE 32U
+
+// The longest message that a system call takes, and one byte more.
+#define SIZE_TOO_LARGE 65536U
+
 static int32_t fails;
+
+// P1/src/messages.c: the messages of the kernel. Returns its failures.
+int32_t test_messages(void);
+
+// P2/src/messages.c: does what P1 asks for. Returns its failures.
+int32_t serve_messages(void);
 
 static inline void check(const char *name, int64_t got, int64_t want)
 {
@@ -73,6 +96,42 @@ static inline uint32_t address_of(const struct addrinfo *info)
 static inline uint16_t port_of(const struct addrinfo *info)
 {
     return ntohs(((const struct sockaddr_in *) info->ai_addr)->sin_port);
+}
+
+// Sends a message with the system call. Returns its result.
+static inline int32_t send_message(uint32_t address, uint32_t port,
+                                   uint32_t own_port, const void *data,
+                                   size_t size)
+{
+    const jet_socket_route_t route = { .address = address,
+                                       .port = (uint16_t) port,
+                                       .own_port = (uint16_t) own_port,
+                                       .flags = 0U };
+
+    return jet_socket_send(data, size, &route);
+}
+
+/*
+	Takes a message out of an open port, and waits for it until a limit.
+	Returns EOK or the result of the wait.
+*/
+static inline int32_t receive_message(msection_t *lock, uint32_t id,
+                                      void *data, size_t size,
+                                      jet_socket_message_t *message,
+                                      pok_time_t limit)
+{
+    int32_t ret;
+
+    msection_enter(lock);
+    ret = jet_socket_receive(id, data, size, 0U, message);
+    while (ret == EAGAIN) {
+        ret = jet_socket_wait(lock, 1U << id, &limit);
+        if (ret == EOK) {
+            ret = jet_socket_receive(id, data, size, 0U, message);
+        }
+    }
+    msection_leave(lock);
+    return ret;
 }
 
 #endif // SOCKETS_H

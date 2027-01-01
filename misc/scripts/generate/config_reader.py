@@ -59,7 +59,7 @@
 # <Timers>. The attribute SetCalendarTime.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
-# block has the name IO. The element <Hosts>.
+# block has the name IO. The element <Hosts>. The element <Sockets>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -82,6 +82,7 @@
 #       <HM_Table>                                    read_partition_errors()
 #       <Memory_Blocks>
 #       <IO_Ports>                                    read_io_ports()
+#       <Sockets>                                     read_sockets()
 #   <Schedule>                                        read_schedule()
 #     <Slot Type= Duration= ... />
 #   <Connection_Table>                                read_channels()
@@ -385,6 +386,10 @@ def read_partition(conf, element, identifier):
     ports = element.find('IO_Ports')
     if ports is not None:
         read_io_ports(partition, ports)
+
+    sockets = element.find('Sockets')
+    if sockets is not None:
+        read_sockets(partition, sockets)
     return partition
 
 
@@ -412,6 +417,47 @@ def read_io_ports(partition, element):
         check_limits('partition %s: the Last of <Port_Range>' % partition.name,
                      last, first, config_data.LAST_IO_PORT)
         partition.io_ranges.append(config_data.IoRange(first, last))
+
+
+# Reads the attribute Port of an element in <Sockets>: a port of a host.
+def read_port_number(partition, item):
+    value = number(item, 'Port')
+    check_limits('partition %s: the Port of <%s>' % (partition.name, item.tag),
+                 value, 1, config_data.LAST_PORT)
+    return value
+
+
+# Checks that a number of a <Receive> is from 1 to a largest one: see
+# check_port().
+def check_receive(port, name, value, largest):
+    check_limits('partition %s: the %s of the <Receive> with the port %d'
+                 % (port.partition.name, name, port.number), value, 1, largest)
+
+
+# Reads <Sockets>: the ports at which a partition receives messages, those to
+# which it may send, and the multicast groups that it may join. config_data.py
+# looks for the hosts when all partitions are known.
+def read_sockets(partition, element):
+    # An ARINC 653 partition can't use sockets.
+    if not partition.is_posix:
+        raise ConfigError('partition %s: only a POSIX partition can have '
+                          '<Sockets>' % partition.name)
+    for item in element.findall('Receive'):
+        port = config_data.SocketPort(partition,
+                                      read_port_number(partition, item))
+        port.max_message_size = size(item, 'MaxMessageSize')
+        check_receive(port, 'MaxMessageSize', port.max_message_size,
+                      config_data.MAX_MESSAGE_SIZE)
+        port.max_nb_message = number(item, 'MaxNbMessage')
+        check_receive(port, 'MaxNbMessage', port.max_nb_message,
+                      config_data.MAX_NB_MESSAGE)
+        partition.add_socket_port(port)
+    for item in element.findall('Join'):
+        partition.add_socket_group(item.get('HostNameRef'))
+    for item in element.findall('Send'):
+        partition.add_socket_target(
+            config_data.SocketTarget(item.get('HostNameRef'),
+                                     read_port_number(partition, item)))
 
 
 # Checks that a number of a port is from 1 to a largest one. The kernel relies

@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2014, 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -93,6 +93,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: is_round_robin and slice_end: the
  * time slices of a thread. jet_thread_set_schedparam(),
  * jet_thread_set_schedprio() and jet_msection_wait_until(). calendar_limit.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: socket_ports and
+ * jet_socket_wait().
  */
 
 #ifndef POK_THREAD_H
@@ -266,6 +269,12 @@ typedef struct pok_thread {
      * changes when a partition sets this clock. Infinite for a system time.
      */
     pok_time_t calendar_limit;
+
+    /**
+     * A bit for each port of the sockets whose next message ends the wait of
+     * the thread (jet_socket_wait()). 0 if it doesn't wait for a message.
+     */
+    uint32_t socket_ports;
 
     /** When process is started in INIT_* mode, it sets this field
      * to the delay.
@@ -710,6 +719,8 @@ int32_t jet_msection_enter_helper(msection_t* JET_USER section);
 int32_t jet_msection_wait(msection_t* JET_USER section,
     const pok_time_t* JET_USER timeout);
 int32_t jet_msection_wait_until(msection_t* JET_USER section, clockid_t clk_id,
+    const pok_time_t* JET_USER limit);
+int32_t jet_socket_wait(msection_t* JET_USER section, uint32_t ports,
     const pok_time_t* JET_USER limit);
 int32_t jet_msection_notify(msection_t* JET_USER section,
     pok_thread_id_t thread_id);

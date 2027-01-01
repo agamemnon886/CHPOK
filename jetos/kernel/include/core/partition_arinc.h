@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -73,6 +73,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: used_time: the processor time that
  * the partition has used. time_slice and slice_event: the time slices of its
  * threads. sets_calendar_time and calendar_start.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: what the partition may do with
+ * sockets.
  */
 
 #ifndef POK_PARTITION_ARINC_H
@@ -81,6 +84,7 @@
 #include <core/partition.h>
 #include <core/error_arinc.h>
 #include <core/port.h>
+#include <core/socket.h>
 
 #include <uapi/partition_arinc_types.h>
 
@@ -222,6 +226,22 @@ struct pok_partition_arinc
      * The number of sampling ports.
      */
     size_t                 nports_sampling;
+
+    /**
+     * The address of the partition for the sockets of POSIX, or 0 if its
+     * configuration has no @p{<Sockets>}.
+     *
+     * Set in deployment.c, as the next members are.
+     */
+    uint32_t               socket_address;
+    jet_socket_port_t*     socket_ports; /**< Where it receives messages. */
+    uint32_t               nsocket_ports; /**< How many ports these are. */
+    /** The ports to which it may send. */
+    const jet_socket_target_t* socket_targets;
+    uint32_t               nsocket_targets; /**< How many these are. */
+    /** The addresses of the multicast groups that it may join. */
+    const uint32_t*        socket_groups;
+    uint32_t               nsocket_groups; /**< How many these are. */
 
 /* Error and main threads are special in sence that they cannot be reffered by ID.*/
 

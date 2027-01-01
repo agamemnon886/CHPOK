@@ -92,7 +92,9 @@
  * and thread_move_last(). A new thread has no time slices, and no signal
  * interrupts it.
  *
- * Modified by Kirill Brazhnikov, 2027-01-01: thread_calendar_changed().
+ * Modified by Kirill Brazhnikov, 2027-01-01: thread_calendar_changed(). A
+ * process that is woken or stopped no longer waits for a message
+ * (socket_ports).
  */
 
 /**
@@ -196,11 +198,11 @@
  *   thread (@p{kshd->tshd} plus its index), set @p sp, @p entry_sp_user (with
  *   @p{POK_NEEDS_GDB}), @p donate_target, @p first_donator and @p next_donator
  *   of @p relations_stop, and @p msection_entering of @p t to NULL, its
- *   @p priority to its @p base_priority, its @p state to @p{POK_STATE_STOPPED}
- *   and @p suspended to @p{FALSE}, call @p delayed_event_init() for
- *   @p{thread_deadline_event} and @p{thread_delayed_event} and
- *   @p INIT_LIST_HEAD() for @p{wait_elem}, @p eligible_elem and @p error_elem,
- *   and return @p{TRUE}.
+ *   @p socket_ports to 0, its @p priority to its @p base_priority, its @p state
+ *   to @p{POK_STATE_STOPPED} and @p suspended to @p{FALSE}, call
+ *   @p delayed_event_init() for @p{thread_deadline_event} and
+ *   @p{thread_delayed_event} and @p INIT_LIST_HEAD() for @p{wait_elem},
+ *   @p eligible_elem and @p error_elem, and return @p{TRUE}.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_CREATE_01,
  *     HLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_CREATE_04}: If @p user_stack_addr of
@@ -275,19 +277,21 @@
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 22. Set @p{t->msection_entering} to @p NULL.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 23. Call @p delayed_event_init() with the address of
- *     @p{t->thread_deadline_event}.
+ * 23. Set @p{t->socket_ports} to @p{0U}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  * 24. Call @p delayed_event_init() with the address of
+ *     @p{t->thread_deadline_event}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 25. Call @p delayed_event_init() with the address of
  *     @p{t->thread_delayed_event}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 25. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
+ * 26. Call @p INIT_LIST_HEAD() with the address of @p{t->wait_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 26. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
+ * 27. Call @p INIT_LIST_HEAD() with the address of @p{t->eligible_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 27. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
+ * 28. Call @p INIT_LIST_HEAD() with the address of @p{t->error_elem}.
  *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
- * 28. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
+ * 29. Return @p{TRUE}. @llrref{LLRQ_THREAD_INTERNAL_THREAD_CREATE_03}
  *
  * @calls
  * - ja_ustack_alloc()
@@ -350,6 +354,7 @@ pok_bool_t thread_create(pok_thread_t* t)
     t->relations_stop.next_donator = NULL;
 
     t->msection_entering = NULL;
+    t->socket_ports = 0U;
 
     delayed_event_init(&t->thread_deadline_event);
     delayed_event_init(&t->thread_delayed_event);
@@ -1311,7 +1316,7 @@ void thread_delay_event_cancel(pok_thread_t* t)
  *   @p{FALSE} and decrement @p nthreads_unrecoverable of the partition.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}: @p thread_stop() shall set
- *   @p msection_entering of @p t to NULL.
+ *   @p msection_entering of @p t to NULL and its @p socket_ports to 0.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_STOP_01}
  *
  * @design
@@ -1340,6 +1345,8 @@ void thread_delay_event_cancel(pok_thread_t* t)
  *    2. Decrement @p{part->nthreads_unrecoverable}.
  * 9. Set @p{t->msection_entering} to @p NULL.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}
+ * 10. Set @p{t->socket_ports} to @p{0U}.
+ *     @llrref{LLRQ_THREAD_INTERNAL_THREAD_STOP_04}
  *
  * @calls
  * - thread_set_uneligible()
@@ -1378,6 +1385,7 @@ void thread_stop(pok_thread_t* t)
     }
 
     t->msection_entering = NULL;
+    t->socket_ports = 0U;
 }
 
 /**
@@ -1664,8 +1672,8 @@ void thread_wait(pok_thread_t* t)
  *
  * @llr
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}: @p thread_wake_up() shall
- *   set @p state of @p t to @p{POK_STATE_RUNNABLE} and call
- *   @p thread_delay_event_cancel() with @p t.
+ *   set @p state of @p t to @p{POK_STATE_RUNNABLE} and its @p socket_ports to
+ *   0, and call @p thread_delay_event_cancel() with @p t.
  *   @traced_from{HLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
  * - @llrid{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}: If @p list_empty() returns
  *   false for @p{wait_elem} of @p t, @p thread_wake_up() shall call
@@ -1689,17 +1697,19 @@ void thread_wait(pok_thread_t* t)
  * @design
  * 1. Set @p{t->state} to @p{POK_STATE_RUNNABLE}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
- * 2. Call @p thread_delay_event_cancel() with the argument @p t.
+ * 2. Set @p{t->socket_ports} to @p{0U}.
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
- * 3. If @p{list_empty(&t->wait_elem)} is false:
+ * 3. Call @p thread_delay_event_cancel() with the argument @p t.
+ *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_01}
+ * 4. If @p{list_empty(&t->wait_elem)} is false:
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_02}
  *    1. Call @p list_del_init() with the address of @p{t->wait_elem}.
  *    2. Set @p{t->wait_result} to @p{ETIMEDOUT}.
- * 4. Otherwise, if @p{t->msection_entering} is not NULL:
+ * 5. Otherwise, if @p{t->msection_entering} is not NULL:
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_03},
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_04}
  *    1. Set @p{t->wait_result} to @p{ETIMEDOUT}.
- * 5. If @p{t->suspended} is false:
+ * 6. If @p{t->suspended} is false:
  *    @llrref{LLRQ_THREAD_INTERNAL_THREAD_WAKE_UP_05}
  *    1. Call @p thread_set_eligible() with the argument @p t.
  *
@@ -1714,6 +1724,7 @@ void thread_wake_up(pok_thread_t* t)
     assert(t->state == POK_STATE_WAITING);
 
     t->state = POK_STATE_RUNNABLE;
+    t->socket_ports = 0U;
 
     // For the case 3. Cancel possible timeout.
     thread_delay_event_cancel(t);

@@ -60,7 +60,7 @@
  * set the calendar time.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: which partitions have a second
- * view of a memory block.
+ * view of a memory block. The ports of the sockets.
  */
 
 #include <config.h>
@@ -243,6 +243,64 @@ static pok_port_sampling_t partition_ports_sampling_{{loop.index0}}[{{part.ports
 
 {%endfor%}{#partitions loop#}
 
+/************************* Setup sockets ******************************/
+// The ports at which the partitions receive messages.
+{%for part in conf.partitions%}
+{%if part.socket_ports%}
+static jet_socket_port_t socket_ports_{{loop.index0}}[] = {
+{%for port in part.socket_ports%}
+    {
+        .number = {{port.number}}U,
+        .max_message_size = {{port.max_message_size}}U,
+        .max_nb_message = {{port.max_nb_message}}U,
+    },
+{%endfor%}
+};
+{%endif%}
+{%endfor%}
+_Static_assert(({{conf.get_most_socket_ports()}}U <= JET_SOCKET_PORTS_MAX),
+    "the kernel has a bit for each port of a partition");
+// The ports to which they may send, with those that get the messages, and the
+// multicast groups that they may join.
+{%for part in conf.partitions%}
+{%set part_index = loop.index0%}
+{%for target in part.socket_targets%}
+static const jet_socket_receiver_t
+    socket_receivers_{{part_index}}_{{loop.index0}}[] = {
+{%for receiver in target.receivers%}
+    {
+        .port = &socket_ports_{{receiver.port.partition.part_index}}[
+            {{receiver.port.index}}],
+{%if receiver.group is none%}
+        .group = 0U,
+{%else%}
+        .group = 1U << {{receiver.group}},
+{%endif%}
+    },
+{%endfor%}
+};
+{%endfor%}
+{%if part.socket_targets%}
+static const jet_socket_target_t socket_targets_{{part_index}}[] = {
+{%for target in part.socket_targets%}
+    {   // {{target.host.name}}
+        .address = 0x{{'%08x' % target.host.address}}U,
+        .port = {{target.number}}U,
+        .receivers = socket_receivers_{{part_index}}_{{loop.index0}},
+        .nreceivers = {{target.receivers | length}}U,
+    },
+{%endfor%}
+};
+{%endif%}
+{%if part.socket_groups%}
+static const uint32_t socket_groups_{{part_index}}[] = {
+{%for group in part.socket_groups%}
+    0x{{'%08x' % group.address}}U, // {{group.name}}
+{%endfor%}
+};
+{%endif%}
+{%endfor%}{#partitions loop#}
+
 /*************** Setup partitions array *******************************/
 pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
 {%for part in conf.partitions%}
@@ -250,8 +308,9 @@ pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
         .base_part = {
             .name = "{{part.name}}",
 
-            // Allocate 1 event slot per queuing port plus 2 slots for timer.
-            .partition_event_max = {{(part.ports_queueing | length) + 2}},
+            // One for each queuing port and each port of a socket, two for the
+            // timer.
+            .partition_event_max = {{part.get_event_slots()}},
 
             .period = {%if part.period is not none%}{{part.period}}{%else%}{{conf.major_frame}}{%endif%},
             .duration = {%if part.duration is not none%}{{part.duration}}{%else%}{{part.total_time}}{%endif%},
@@ -285,6 +344,22 @@ pok_partition_arinc_t pok_partitions_arinc[{{conf.partitions | length}}] = {
 
         .ports_sampling = partition_ports_sampling_{{loop.index0}},
         .nports_sampling = {{part.ports_sampling | length}}, {#TODO: ports#}
+
+{%if part.has_sockets()%}
+        .socket_address = 0x{{'%08x' % conf.find_host_of(part).address}}U,
+{%endif%}
+{%if part.socket_ports%}
+        .socket_ports = socket_ports_{{loop.index0}},
+        .nsocket_ports = {{part.socket_ports | length}}U,
+{%endif%}
+{%if part.socket_targets%}
+        .socket_targets = socket_targets_{{loop.index0}},
+        .nsocket_targets = {{part.socket_targets | length}}U,
+{%endif%}
+{%if part.socket_groups%}
+        .socket_groups = socket_groups_{{loop.index0}},
+        .nsocket_groups = {{part.socket_groups | length}}U,
+{%endif%}
 
         .partition_hm_selector = &partition_hm_selector_{{loop.index0}},
 
@@ -458,7 +533,7 @@ const jet_kernel_memory_t jet_kernel_memory = {
     .stacks = (JET_KERNEL_STACKS * JA_STACK_MEMORY(KERNEL_STACK_SIZE_DEFAULT))
 {%for part in conf.partitions%}
         + JET_PARTITION_ARINC_MEMORY({{part.get_needed_threads()}}U,
-            {{(part.ports_queueing | length) + 2}}U)
+            {{part.get_event_slots()}}U)
 {%endfor%}
         ,
     .messages = JET_ROUND_UP(0U
@@ -469,6 +544,12 @@ const jet_kernel_memory_t jet_kernel_memory = {
 {%endfor%}
 {%for channel in conf.channels_sampling%}
         + JET_CHANNEL_SAMPLING_MEMORY({{channel.max_message_size}}U)
+{%endfor%}
+{%for part in conf.partitions%}
+{%for port in part.socket_ports%}
+        + JET_SOCKET_PORT_MEMORY({{port.max_message_size}}U,
+            {{port.max_nb_message}}U)
+{%endfor%}
 {%endfor%}
         , JA_STACK_ALIGN),
     .console = JET_CONSOLE_MEMORY({{conf.partitions | length}}U),

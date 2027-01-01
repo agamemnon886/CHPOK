@@ -64,7 +64,7 @@
 # partition may set the calendar time.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: A POSIX partition that may write to
-# a memory block has a second view of it.
+# a memory block has a second view of it. The element <Sockets>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -175,6 +175,12 @@ MAX_MAJOR_FRAME = 365 * 24 * 60 * 60 * 1000 * MILLISECOND
 # SYSTEM_LIMIT_NUMBER_OF_MESSAGES in jetos/kernel/include/system_limits.h.
 MAX_MESSAGE_SIZE = 8192
 MAX_NB_MESSAGE = 512
+
+# The most <Receive> and the most <Join> of a partition: the kernel has a bit
+# for each of them in a number of 32 bits (JET_SOCKET_PORTS_MAX in
+# jetos/kernel/include/uapi/socket_types.h). The last port of a host.
+MAX_SOCKET_PORTS = 32
+LAST_PORT = 65535
 
 # The most processes of a partition, without its main process and its error
 # handler: SYSTEM_LIMIT_NUMBER_OF_PROCESSES in
@@ -441,6 +447,37 @@ class IoRange:
 
 
 # A partition.
+# A port at which a partition receives messages with the sockets of POSIX
+# (<Receive>). The kernel has the memory for its messages from the start.
+class SocketPort:
+    def __init__(self, partition, number):
+        self.partition = partition
+        self.number = number
+        self.max_message_size = 0
+        self.max_nb_message = 0
+        # Its place in the list of its partition.
+        self.index = 0
+
+
+# A port of a host to which a partition may send (<Send>).
+class SocketTarget:
+    def __init__(self, host_name, number):
+        self.host_name = host_name
+        self.number = number
+        # check_sockets() finds these two: the Host, and the SocketReceivers.
+        self.host = None
+        self.receivers = []
+
+
+# A port that gets the messages for a SocketTarget.
+class SocketReceiver:
+    # port is a SocketPort. group is the place of the multicast group in the
+    # list of its partition, or None if the target is the partition itself.
+    def __init__(self, port, group):
+        self.port = port
+        self.group = group
+
+
 class Partition:
     def __init__(self, name, identifier, index):
         self.name = name
@@ -496,6 +533,14 @@ class Partition:
         # The I/O ports that it may use, each range as an IoRange.
         self.io_ranges = []
 
+        # The sockets of POSIX: the ports at which it receives messages, those
+        # to which it may send, and the names of the multicast groups that it
+        # may join. check_sockets() finds the hosts with these names.
+        self.socket_ports = []
+        self.socket_targets = []
+        self.socket_group_names = []
+        self.socket_groups = []
+
         # What it does after an error that config.xml doesn't name: it stops
         # (goes into the mode IDLE).
         self.hm_table = ErrorTable('IDLE')
@@ -528,6 +573,56 @@ class Partition:
             self.ports_queueing.append(port)
         else:
             self.ports_sampling.append(port)
+
+    # Returns its SocketPort with a number, or None if there is none.
+    def find_socket_port(self, number):
+        for port in self.socket_ports:
+            if port.number == number:
+                return port
+        return None
+
+    # Adds a port at which it receives messages.
+    def add_socket_port(self, port):
+        if self.find_socket_port(port.number) is not None:
+            raise ConfigError('partition %s has two <Receive> with the port %d'
+                              % (self.name, port.number))
+        port.index = len(self.socket_ports)
+        self.socket_ports.append(port)
+        check_count('<Receive> in the partition ' + self.name,
+                    len(self.socket_ports), MAX_SOCKET_PORTS)
+
+    # Adds a port of a host to which it may send.
+    def add_socket_target(self, target):
+        for other in self.socket_targets:
+            if (name_key(other.host_name) == name_key(target.host_name)
+                    and other.number == target.number):
+                raise ConfigError('partition %s has two <Send> with the host '
+                                  '%s and the port %d'
+                                  % (self.name, target.host_name,
+                                     target.number))
+        self.socket_targets.append(target)
+        check_count('<Send> in the partition ' + self.name,
+                    len(self.socket_targets), MAX_OBJECTS)
+
+    # Adds the name of a multicast group that it may join.
+    def add_socket_group(self, name):
+        for other in self.socket_group_names:
+            if name_key(other) == name_key(name):
+                raise ConfigError('partition %s has two <Join> with the host %s'
+                                  % (self.name, name))
+        self.socket_group_names.append(name)
+        check_count('<Join> in the partition ' + self.name,
+                    len(self.socket_group_names), MAX_SOCKET_PORTS)
+
+    # Whether its config.xml has something in <Sockets>.
+    def has_sockets(self):
+        return (len(self.socket_ports) > 0 or len(self.socket_targets) > 0
+                or len(self.socket_group_names) > 0)
+
+    # For the template: how many events of other partitions can wait for it. One
+    # for each port at which a process can wait, and two for its timer.
+    def get_event_slots(self):
+        return len(self.ports_queueing) + len(self.socket_ports) + 2
 
     # Returns the BlockUse with a name, or None if it doesn't use this block.
     def find_block_use(self, name):
@@ -878,6 +973,13 @@ class Configuration:
                 return host
         return None
 
+    # Returns the host with a name, or None if there is none.
+    def find_host(self, name):
+        for host in self.hosts:
+            if name_key(host.name) == name_key(name):
+                return host
+        return None
+
     # For the template: how many bytes of RAM the partitions and the memory
     # blocks need. The memory of a device isn't RAM.
     def get_needed_ram(self):
@@ -916,6 +1018,15 @@ class Configuration:
                         tables.add(number)
                 count = count + len(tables)
         return count
+
+    # For the template: the most ports of the sockets, or multicast groups, that
+    # a partition has.
+    def get_most_socket_ports(self):
+        most = 0
+        for partition in self.partitions:
+            most = max(most, len(partition.socket_ports),
+                       len(partition.socket_groups))
+        return most
 
     # For the template: whether a partition may use I/O ports.
     def has_io_ports(self):
@@ -979,6 +1090,13 @@ class Configuration:
                 raise ConfigError('host %s: there is no partition "%s"'
                                   % (host.name, host.partition_name))
 
+        for partition in self.partitions:
+            if partition.has_sockets():
+                self.check_groups(partition)
+        for partition in self.partitions:
+            for target in partition.socket_targets:
+                self.find_receivers(partition, target)
+
         # Compare each memory block with all blocks after it.
         for i in range(len(self.memory_blocks)):
             for j in range(i + 1, len(self.memory_blocks)):
@@ -986,6 +1104,51 @@ class Configuration:
                                       self.memory_blocks[j])
 
         self.check_io_ports()
+
+    # Checks that a partition with <Sockets> has an address, and finds the
+    # multicast groups that it may join.
+    def check_groups(self, partition):
+        if self.find_host_of(partition) is None:
+            raise ConfigError('partition %s: it has <Sockets>, but no <Host> '
+                              'gives it an address' % partition.name)
+        for name in partition.socket_group_names:
+            host = self.find_host(name)
+            if host is None:
+                raise ConfigError('partition %s: <Join>: there is no host "%s"'
+                                  % (partition.name, name))
+            if host.partition_name is not None:
+                raise ConfigError('partition %s: <Join>: the host %s is a '
+                                  'partition, not a multicast group'
+                                  % (partition.name, host.name))
+            partition.socket_groups.append(host)
+
+    # Finds the ports that get what a partition sends to a target. A message
+    # that nobody could ever get is a mistake in the configuration.
+    def find_receivers(self, partition, target):
+        where = ('partition %s: <Send> to the port %d of the host %s'
+                 % (partition.name, target.number, target.host_name))
+        target.host = self.find_host(target.host_name)
+        if target.host is None:
+            raise ConfigError(where + ': there is no such host')
+
+        for other in self.partitions:
+            port = other.find_socket_port(target.number)
+            if port is None:
+                continue
+            if target.host in other.socket_groups:
+                group = other.socket_groups.index(target.host)
+                target.receivers.append(SocketReceiver(port, group))
+            elif self.find_host_of(other) is target.host:
+                target.receivers.append(SocketReceiver(port, None))
+
+        if len(target.receivers) == 0:
+            raise ConfigError(where + ': no partition receives messages there')
+        # The sender gets one answer, whether its message is too long.
+        for receiver in target.receivers:
+            if (receiver.port.max_message_size
+                    != target.receivers[0].port.max_message_size):
+                raise ConfigError(where + ': the members of the group have '
+                                  'different values of MaxMessageSize')
 
     # Checks the I/O ports of the partitions: that none has too many, and that
     # each port is in one range only. A device has several ports that belong

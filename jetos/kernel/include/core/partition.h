@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2013-2014, 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -86,6 +86,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: cpu_time and cpu_start: the
  * processor time.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: JET_PARTITION_EVENT_TYPE_SOCKET.
  */
 
 
@@ -311,6 +313,10 @@ typedef enum {
      * Message is available for receive it from the queuing port.
      */
     JET_PARTITION_EVENT_TYPE_PORT_RECEIVE_AVAILABLE,
+    /**
+     * A message is in a port of the sockets (@p{socket_ports}).
+     */
+    JET_PARTITION_EVENT_TYPE_SOCKET,
 } jet_partition_event_type_e;
 
 /**

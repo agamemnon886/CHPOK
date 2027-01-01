@@ -8,7 +8,7 @@
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
     <Memory Bytes="300K" Heap="2K" MainStack="16K" />
-    <Threads Count="1" />
+    <Threads Count="5" />
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />
     <ARINC653_Events Count="0" />
@@ -25,4 +25,12 @@
         <Error Code="POK_ERROR_KIND_HARDWARE_FAULT" Level="PROCESS" ErrorCode="HARDWARE_FAULT" Action="IDLE" />
         <Error Code="POK_ERROR_KIND_POWER_FAIL" Level="PROCESS" ErrorCode="POWER_FAIL" Action="IDLE" />
     </HM_Table>
+    <Sockets>
+        <Receive Port="5000" MaxMessageSize="256" MaxNbMessage="8" />
+        <Receive Port="5001" MaxMessageSize="16" MaxNbMessage="2" />
+        <Receive Port="7000" MaxMessageSize="64" MaxNbMessage="4" />
+        <Join HostNameRef="all-displays" />
+        <Send HostNameRef="Display-1.cabin" Port="6000" />
+        <Send HostNameRef="all-displays" Port="7000" />
+    </Sockets>
 </Partition>

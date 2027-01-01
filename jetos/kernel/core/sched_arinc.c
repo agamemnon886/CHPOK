@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -90,6 +90,9 @@
  * partition has used: jet_partition_used_time(). The time slices of SCHED_RR:
  * jet_sched_new_slice(), set_slice() and slice_over(). A partition can set the
  * calendar time.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a message in a port of the sockets
+ * wakes the processes that wait for it (socket_fired()).
  */
 
 /**
@@ -647,6 +650,88 @@ static void port_queuing_fired(pok_port_queuing_t* port_queuing)
 }
 
 /**
+ * @funcname socket_fired
+ *
+ * @description
+ * Wakes the processes of the current partition that wait for a message at a
+ * port of the sockets, when one has come.
+ *
+ * @params
+ * @table
+ * @row{port, uint16_t, [in] The id of the port.}
+ * @endtable
+ *
+ * @globals
+ * @table
+ * @row{current_partition, pok_partition_t *, The running partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{i, uint32_t, The index of the process}
+ * @row{part, pok_partition_arinc_t *, The partition}
+ * @row{t, pok_thread_t *, The process}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SCHED_ARINC_SOCKET_FIRED_01}: @p socket_fired() shall end the
+ *   wait of each process of the partition that waits for a message at @p{port},
+ *   with the result @p{EOK}.
+ *   @traced_from{SRQ_JET_IPC_030}
+ *   @traces_to{LLRQ_SCHED_ARINC_SOCKET_FIRED_01}
+ * - @hlrid{HLRQ_SCHED_ARINC_SOCKET_FIRED_02}: @p socket_fired() shall let all
+ *   other processes wait on.
+ *   @traced_from{SRQ_JET_IPC_030}
+ *   @traces_to{LLRQ_SCHED_ARINC_SOCKET_FIRED_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SCHED_ARINC_SOCKET_FIRED_01}: For each of the first
+ *   @p nthreads_used elements of @p threads of the partition whose @p state is
+ *   @p{POK_STATE_WAITING} and whose @p socket_ports has the bit @p{port},
+ *   @p socket_fired() shall call @p thread_wake_up() once and then set its
+ *   @p wait_result to @p{EOK}.
+ *   @traced_from{HLRQ_SCHED_ARINC_SOCKET_FIRED_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SOCKET_FIRED_02}: For an element whose @p state is
+ *   not @p{POK_STATE_WAITING}, or whose @p socket_ports has not the bit
+ *   @p{port}, @p socket_fired() shall do nothing.
+ *   @traced_from{HLRQ_SCHED_ARINC_SOCKET_FIRED_02}
+ *
+ * @design
+ * 1. Set @p part to @p{current_partition_arinc}.
+ *    @llrref{LLRQ_SCHED_ARINC_SOCKET_FIRED_01}
+ * 2. Set @p i to @p{0U}; then while @p i is less than @p{part->nthreads_used},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_SCHED_ARINC_SOCKET_FIRED_01},
+ *    @llrref{LLRQ_SCHED_ARINC_SOCKET_FIRED_02}
+ *    1. Set @p t to the address of @p{part->threads[i]}.
+ *    2. If @p{t->state} is equal to @p{POK_STATE_WAITING} and
+ *       @p{(t->socket_ports & (1U << port))} is not equal to @p{0U}:
+ *       1. Call @p thread_wake_up() with the argument @p t.
+ *          @llrref{LLRQ_SCHED_ARINC_SOCKET_FIRED_01}
+ *       2. Set @p{t->wait_result} to @p{EOK}.
+ *          @llrref{LLRQ_SCHED_ARINC_SOCKET_FIRED_01}
+ *
+ * @calls
+ * - thread_wake_up()
+ */
+static void socket_fired(uint16_t port)
+{
+    pok_partition_arinc_t* part = current_partition_arinc;
+
+    for(uint32_t i = 0U; i < part->nthreads_used; i++)
+    {
+        pok_thread_t* t = &part->threads[i];
+
+        if((t->state == POK_STATE_WAITING)
+            && ((t->socket_ports & (1U << port)) != 0U))
+        {
+            thread_wake_up(t);
+            t->wait_result = EOK;
+        }
+    }
+}
+
+/**
  * @funcname do_nothing_func
  *
  * @description
@@ -1192,7 +1277,7 @@ static void slice_over(uint16_t handler_id)
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_02, LLRQ_SCHED_ARINC_SCHED_ARINC_03,
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_04, LLRQ_SCHED_ARINC_SCHED_ARINC_05,
  *     LLRQ_SCHED_ARINC_SCHED_ARINC_06, LLRQ_SCHED_ARINC_SCHED_ARINC_07,
- *     LLRQ_SCHED_ARINC_SCHED_ARINC_08}
+ *     LLRQ_SCHED_ARINC_SCHED_ARINC_08, LLRQ_SCHED_ARINC_SCHED_ARINC_34}
  * - @hlrid{HLRQ_SCHED_ARINC_SCHED_ARINC_02}: @p sched_arinc() shall, when asked
  *   to choose again, run the first eligible process (the highest priority, the
  *   longest ready) of the partition in @p{NORMAL} mode, the process that holds
@@ -1258,6 +1343,10 @@ static void slice_over(uint16_t handler_id)
  *   @p{JET_PARTITION_EVENT_TYPE_PORT_RECEIVE_AVAILABLE}, @p sched_arinc() shall
  *   call @p port_queuing_fired() with the element @p handler_id of the event of
  *   @p ports_queuing of the partition.
+ *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
+ * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_34}: For an event of the type
+ *   @p{JET_PARTITION_EVENT_TYPE_SOCKET}, @p sched_arinc() shall call
+ *   @p socket_fired() with @p handler_id of the event.
  *   @traced_from{HLRQ_SCHED_ARINC_SCHED_ARINC_01}
  * - @llrid{LLRQ_SCHED_ARINC_SCHED_ARINC_04}: For an event of another type,
  *   @p sched_arinc() shall call @p pok_assertion_fail() (@p unreachable()).
@@ -1452,7 +1541,12 @@ static void slice_over(uint16_t handler_id)
  *                1. Call @p port_queuing_fired() with the address of
  *                   @p{part->ports_queuing[event.handler_id]}.
  *                2. Leave the switch.
- *             3. Otherwise (default): @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
+ *             3. Case @p{JET_PARTITION_EVENT_TYPE_SOCKET}:
+ *                @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_34}
+ *                1. Call @p socket_fired() with the argument
+ *                   @p{event.handler_id}.
+ *                2. Leave the switch.
+ *             4. Otherwise (default): @llrref{LLRQ_SCHED_ARINC_SCHED_ARINC_04}
  *                1. Use the macro @p unreachable().
  *                2. Leave the switch.
  *    5. Call @p delayed_event_queue_get_check_time() with the address of
@@ -1580,6 +1674,7 @@ static void slice_over(uint16_t handler_id)
  * - delayed_event_queue_check()
  * - ja_system_time()
  * - port_queuing_fired()
+ * - socket_fired()
  * - pok_assertion_fail()
  * - delayed_event_queue_get_check_time()
  * - pok_partition_set_timer()
@@ -1625,6 +1720,9 @@ static void sched_arinc(void)
                     case JET_PARTITION_EVENT_TYPE_PORT_RECEIVE_AVAILABLE:
                         port_queuing_fired(
                             &part->ports_queuing[event.handler_id]);
+                        break;
+                    case JET_PARTITION_EVENT_TYPE_SOCKET:
+                        socket_fired(event.handler_id);
                         break;
                     default:
                         unreachable();

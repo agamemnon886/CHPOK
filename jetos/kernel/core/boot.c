@@ -13,7 +13,7 @@
  *
  * Created by julien on Thu Jan 15 23:34:13 2009
  *
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-11-02: MISRA C:2025: discarded
  * results are cast to void.
  * Modified by Kirill Brazhnikov, 2026-11-04: MISRA C:2025: discarded
@@ -53,6 +53,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: jet_boot() creates the output
  * buffer of the main console before it starts the schedule.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the ports of the sockets get their
+ * memory.
  */
 
 /**
@@ -71,6 +74,7 @@
 #include <core/partition.h>
 #include <core/partition_arinc.h>
 #include <core/channel.h>
+#include <core/socket.h>
 #include <asp/entries.h>
 #include <libc.h>
 
@@ -115,8 +119,9 @@
  * - @llrid{LLRQ_BOOT_JET_BOOT_01}: @p jet_boot() shall set @p kernel_state to
  *   @p{POK_SYSTEM_STATE_OS_MOD} and then call, in this order,
  *   @p pok_partition_arinc_init_all(), @p pok_monitor_thread_init(),
- *   @p pok_gdb_thread_init(), @p pok_sched_init(), @p pok_channels_init_all()
- *   and @p pok_cons_write() with @p{"JET OS kernel initialized\n"} and 26.
+ *   @p pok_gdb_thread_init(), @p pok_sched_init(), @p{pok_channels_init_all()},
+ *   @p jet_sockets_init() and @p pok_cons_write() with
+ *   @p{"JET OS kernel initialized\n"} and 26.
  *   @traced_from{HLRQ_BOOT_JET_BOOT_01}
  * - @llrid{LLRQ_BOOT_JET_BOOT_03}: @p jet_boot() shall call
  *   @p jet_console_start() once after that.
@@ -133,11 +138,12 @@
  * 4. Call @p pok_gdb_thread_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
  * 5. Call @p pok_sched_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
  * 6. Call @p pok_channels_init_all(). @llrref{LLRQ_BOOT_JET_BOOT_01}
- * 7. Call @p pok_cons_write() with the arguments
+ * 7. Call @p jet_sockets_init(). @llrref{LLRQ_BOOT_JET_BOOT_01}
+ * 8. Call @p pok_cons_write() with the arguments
  *    @p{"JET OS kernel initialized\n"} and @p 26.
  *    @llrref{LLRQ_BOOT_JET_BOOT_01}
- * 8. Call @p jet_console_start(). @llrref{LLRQ_BOOT_JET_BOOT_03}
- * 9. Call @p pok_sched_start(). @llrref{LLRQ_BOOT_JET_BOOT_02}
+ * 9. Call @p jet_console_start(). @llrref{LLRQ_BOOT_JET_BOOT_03}
+ * 10. Call @p pok_sched_start(). @llrref{LLRQ_BOOT_JET_BOOT_02}
  *
  * @calls
  * - pok_partition_arinc_init_all()
@@ -145,6 +151,7 @@
  * - pok_gdb_thread_init()
  * - pok_sched_init()
  * - pok_channels_init_all()
+ * - jet_sockets_init()
  * - pok_cons_write()
  * - jet_console_start()
  * - pok_sched_start()
@@ -173,6 +180,7 @@ void jet_boot (void)
 #if defined (POK_NEEDS_PORTS_QUEUEING) || defined (POK_NEEDS_PORTS_SAMPLING)
    pok_channels_init_all ();
 #endif
+   jet_sockets_init();
 
 #if defined (POK_NEEDS_DEBUG) || defined (POK_NEEDS_CONSOLE)
   (void) pok_cons_write ("JET OS kernel initialized\n", 26);

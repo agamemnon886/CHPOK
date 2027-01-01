@@ -46,7 +46,7 @@
   attribute SetCalendarTime.
 
   Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
-  block has the name IO. The element <Hosts>.
+  block has the name IO. The elements <Hosts> and <Sockets>.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -423,6 +423,45 @@
                 <xs:complexType>
                   <xs:attribute name="First" type="Address" use="required"/>
                   <xs:attribute name="Last" type="Address" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- Only a POSIX partition: what it may do with sockets. It has to be a
+             host of the project (<Hosts>). Everything else is refused. -->
+        <xs:element name="Sockets" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <!-- A port of this partition, and how many messages of which
+                   size can wait there. -->
+              <xs:element name="Receive" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="Port" type="xs:nonNegativeInteger"
+                                use="required"/>
+                  <xs:attribute name="MaxMessageSize" type="Size"
+                                use="required"/>
+                  <xs:attribute name="MaxNbMessage"
+                                type="xs:nonNegativeInteger" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <!-- A multicast group that the partition may join: then it gets
+                   the messages to this host at its ports, too. -->
+              <xs:element name="Join" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="HostNameRef" type="HostName"
+                                use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <!-- A port of a host, a partition or a multicast group, to which
+                   the partition may send. -->
+              <xs:element name="Send" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="HostNameRef" type="HostName"
+                                use="required"/>
+                  <xs:attribute name="Port" type="xs:nonNegativeInteger"
+                                use="required"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>

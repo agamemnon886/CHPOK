@@ -40,6 +40,37 @@
 #include <unistd.h>
 #include "../../sockets.h"
 
+// P3 has no <Sockets>: it may do nothing with them.
+static void test_no_sockets(void)
+{
+    const pok_time_t limit = 0;
+    jet_socket_status_t status;
+    jet_socket_message_t message;
+    msection_t section;
+    char letter = 'a';
+
+    check("SRQ_JET_IPC_024: P3 has no ports",
+          jet_socket_open(PORT_NAV, &status), EACCES);
+    check("  not any port", jet_socket_open(0U, &status), EADDRINUSE);
+    check("  none to close", jet_socket_close(0U), EBADF);
+    check("SRQ_JET_IPC_029: P3 may not join a group",
+          jet_socket_join(0U, ADDRESS_GROUP, TRUE), EBADF);
+    check("SRQ_JET_IPC_027: P3 may not send to P1",
+          send_message(ADDRESS_P1, PORT_NAV, 0U, &letter, 1U), EACCES);
+    check("  to itself", send_message(ADDRESS_SELF, PORT_NAV, 0U, &letter, 1U),
+          EACCES);
+    check("  to the address 0", send_message(0U, 0U, 0U, &letter, 1U), EACCES);
+    check("  to the group",
+          send_message(ADDRESS_GROUP, PORT_GROUP, 0U, &letter, 1U), EACCES);
+    check("SRQ_JET_IPC_025: P3 can't receive",
+          jet_socket_receive(0U, &letter, 1U, 0U, &message), EBADF);
+    msection_init(&section);
+    msection_enter(&section);
+    check("SRQ_JET_IPC_030: P3 can't wait",
+          jet_socket_wait(&section, 1U, &limit), EBADF);
+    msection_leave(&section);
+}
+
 int main(void)
 {
     const struct addrinfo hints = { .ai_flags = AI_ADDRCONFIG };
@@ -56,6 +87,7 @@ int main(void)
     freeaddrinfo(info);
     check("SRQ_LIBC_NET_007: P3 has no address itself",
           getaddrinfo("nav", NULL, &hints, &info), EAI_NONAME);
+    test_no_sockets();
     (void) printf("P3 DONE: %d failure(s)\n", (int) fails);
     return 0;
 }
