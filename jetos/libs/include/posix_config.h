@@ -30,7 +30,7 @@
  * the pending signals, which were in signal.c.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: __libc_host_t, and the hosts of
- * the project.
+ * the project. The values that each thread has for itself.
  */
 
 /*
@@ -154,6 +154,15 @@ typedef struct {
 } __libc_timer_t;
 
 /**
+ * @typename __libc_destructor_fn_t
+ *
+ * @description
+ * The destructor of a key: a function that gets the value of a thread that
+ * ends, and returns nothing.
+ */
+typedef void (*__libc_destructor_fn_t)(void *value);
+
+/**
  * @typename __libc_host_t
  *
  * @description
@@ -233,5 +242,25 @@ extern const uint32_t posix_config_hosts_n;
 */
 extern const char posix_config_host_name[];
 extern const uint32_t posix_config_address;
+
+/*
+	The destructors of the keys for which each thread has a value of its own
+	(NULL: the key has none), and how many keys there can be (Keys). Without
+	any, the array has one element all the same.
+
+	MISRA C:2025 Rule 8.11 deviation: how many there are depends on the
+	configuration of the partition.
+*/
+extern __libc_destructor_fn_t posix_config_destructors[];
+extern const uint32_t posix_config_keys_n;
+
+/*
+	The values: first those of the process with the ID 0, one for each key,
+	then those of the next one, and so on.
+
+	MISRA C:2025 Rule 8.11 deviation: how many there are depends on the
+	configuration of the partition.
+*/
+extern void *posix_config_values[];
 
 #endif /* LIBJET_POSIX_CONFIG_H */

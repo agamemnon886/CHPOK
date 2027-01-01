@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: after each call of a function, the
+ * values that it has set for its thread go to their destructors.
  */
 
 /*
@@ -189,7 +192,8 @@ static bool take_call(__libc_timer_t *timer, __libc_notify_fn_t *function,
  * The thread of a timer. It calls the function of the timer for each
  * expiration, one call after the other, and never ends. Each call starts with
  * the floating-point environment of a new thread, whatever the last one has
- * left.
+ * left, and without the values that the last one has set for the keys: they go
+ * to their destructors when the function returns.
  *
  * @params
  * @table
@@ -223,6 +227,12 @@ static bool take_call(__libc_timer_t *timer, __libc_notify_fn_t *function,
  *   created.
  *   @traced_from{SRQ_LIBC_TIMER_006}
  *   @traces_to{LLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_02}
+ * - @hlrid{HLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_03}: After each call,
+ *   @p call_function() shall give each value that the thread has for a key with
+ *   a destructor to this destructor, and let the next call begin without
+ *   values.
+ *   @traced_from{SRQ_LIBC_TIMER_006, SRQ_LIBC_PTHREAD_059}
+ *   @traces_to{LLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_03}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_01}: If @p take_call() returns
@@ -233,6 +243,9 @@ static bool take_call(__libc_timer_t *timer, __libc_notify_fn_t *function,
  *   @p call_function() shall call @p fesetenv() once with the address of
  *   @p environment of the calling thread.
  *   @traced_from{HLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_02}
+ * - @llrid{LLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_03}: After each call,
+ *   @p call_function() shall call @p{__libc_values_end()} once.
+ *   @traced_from{HLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_03}
  *
  * @design
  * 1. Set @p self to the address of
@@ -245,11 +258,14 @@ static bool take_call(__libc_timer_t *timer, __libc_notify_fn_t *function,
  *          discard the result. @llrref{LLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_02}
  *       2. Call the function @p function with the argument @p value.
  *          @llrref{LLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_01}
+ *       3. Call @p{__libc_values_end()}.
+ *          @llrref{LLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_03}
  *
  * @calls
  * - take_call()
  * - fesetenv()
  * - `function()` (indirect)
+ * - `__libc_values_end()`
  */
 static void *call_function(void *arg)
 {
@@ -265,6 +281,7 @@ static void *call_function(void *arg)
         if (take_call(timer, &function, &value)) {
             (void) fesetenv(&self->environment);
             function(value);
+            __libc_values_end();
         }
     }
 }

@@ -69,7 +69,8 @@
 # FromPartition.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: handler_entry() of libface calls the
-# function of the fault handler.
+# function of the fault handler. call_destructors() of libc calls the destructors
+# of the keys.
 
 import bisect
 import os
@@ -159,6 +160,11 @@ POINTERS = {
     'jetos/libs/libc/pthread/pthread_create.c': {
         # The function of a thread.
         'thread_entry': Given(['pthread_create']),
+    },
+    'jetos/libs/libc/pthread/pthread_key.c': {
+        # The destructor of a key, which pthread_key_create() has stored. It can
+        # be NULL, and a partition may have no keys at all.
+        'call_destructors': FromPartition(),
     },
     'jetos/libs/libc/signal/sigaction.c': {
         # The function that handles a signal: a member of a struct sigaction.

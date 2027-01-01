@@ -85,7 +85,8 @@
     <formalpara>
       <title>Rationale</title>
       <para>An application may then use every other name for its own objects
-        and functions, also the names that POSIX.1-2024 has removed, such as
+        and functions, also the names that POSIX.1-2024 has removed:
+        <literal>asctime_r()</literal>, <literal>ctime_r()</literal> and
         <literal>rand_r()</literal>.</para>
     </formalpara>
     <formalpara>

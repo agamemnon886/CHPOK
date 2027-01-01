@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: sem_clockwait(),
  * sem_destroy() and sem_unlink().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: in_monotonic() is in worker.c now,
+ * for the condition variables, too.
  */
 
 // The checks of the semaphores: without a name, and those of config.xml.
@@ -144,20 +147,6 @@ static void test_values(void)
     check_value("  sem_getvalue()", &sem, 1);
     check("SRQ_LIBC_SEM_003: without sem_destroy()", sem_init(&sem, 0, 2U), 0);
     check_value("  sem_getvalue()", &sem, 2);
-}
-
-// Returns a time of CLOCK_MONOTONIC in some nanoseconds.
-static struct timespec in_monotonic(int64_t delay)
-{
-    struct timespec limit = { .tv_sec = 0, .tv_nsec = 0 };
-    int64_t value;
-
-    (void) clock_gettime(CLOCK_MONOTONIC, &limit);
-    value = ((int64_t) limit.tv_sec * SECOND) + limit.tv_nsec + delay;
-    limit.tv_sec = value / SECOND;
-    limit.tv_nsec = (long) (value % SECOND);
-
-    return limit;
 }
 
 /*

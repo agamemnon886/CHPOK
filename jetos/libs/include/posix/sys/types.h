@@ -41,7 +41,8 @@
  * types of mutexes: pthread_mutex_t and pthread_mutexattr_t. timer_t.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: the types of files: dev_t, gid_t,
- * ino_t, nlink_t and off_t.
+ * ino_t, nlink_t and off_t. pthread_cond_t, pthread_condattr_t and
+ * pthread_key_t.
  */
 
 /*
@@ -251,6 +252,37 @@ typedef struct __libc_mutex {
     /** The next one of the mutexes with a ceiling that its owner has. */
     struct __libc_mutex *__next;
 } pthread_mutex_t;
+
+/**
+ * @typename pthread_condattr_t
+ *
+ * @description
+ * The attributes of a POSIX condition variable.
+ */
+typedef struct {
+    unsigned int __state; /**< Whether pthread_condattr_init() has filled it. */
+    clockid_t __clock; /**< The clock of the time limits. */
+} pthread_condattr_t;
+
+/**
+ * @typename pthread_cond_t
+ *
+ * @description
+ * A POSIX condition variable.
+ */
+typedef struct {
+    unsigned int __state; /**< Whether it is initialized. */
+    unsigned int __waiting; /**< How many threads wait at it. */
+    clockid_t __clock; /**< The clock of the time limits. */
+} pthread_cond_t;
+
+/**
+ * @typename pthread_key_t
+ *
+ * @description
+ * A key, for which each thread has a value of its own (POSIX). 0 is no key.
+ */
+typedef unsigned int pthread_key_t;
 #endif
 
 #endif /* _JETOS_SYS_TYPES_H */

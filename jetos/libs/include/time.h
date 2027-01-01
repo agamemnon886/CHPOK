@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -48,6 +48,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the functions that sleep, the
  * timers of POSIX, struct itimerspec and TIMER_ABSTIME. clock_settime().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: asctime_r() and ctime_r() are
+ * declared, unless the application asks for the edition of 2024 of POSIX.1,
+ * which has removed them.
  */
 
 /*
@@ -166,5 +170,18 @@ int timer_settime(timer_t timerid, int flags, const struct itimerspec *value,
 
 extern char *tzname[2];
 /** @endprototypes */
+
+/*
+ * POSIX.1-2008 has asctime_r() and ctime_r(), and POSIX.1-2024 has removed
+ * them: an application that asks for the edition of 2024 (_POSIX_C_SOURCE from
+ * 202405L or _XOPEN_SOURCE from 800 on) may use the names for something else.
+ */
+#if !(defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE >= 202405L)) && \
+    !(defined(_XOPEN_SOURCE) && (_XOPEN_SOURCE >= 800))
+/** @prototypes */
+char *asctime_r(const struct tm *tm, char *buf);
+char *ctime_r(const time_t *timer, char *buf);
+/** @endprototypes */
+#endif
 
 #endif /* _LIBJET_TIME_H */

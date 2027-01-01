@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,6 +25,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the policy SCHED_RR is supported.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: pthread_attr_getstacksize() and
+ * pthread_attr_setstacksize().
  */
 
 /*
@@ -1123,6 +1126,178 @@ int pthread_attr_setstack(pthread_attr_t *attr, void *stackaddr,
         (stacksize >= (size_t) PTHREAD_STACK_MIN) &&
         (stacksize <= PTHREAD_STACK_MAX)) {
         attr->__stackaddr = stackaddr;
+        attr->__stacksize = stacksize;
+        result = 0;
+    }
+
+    return result;
+}
+
+/**
+ * @funcname pthread_attr_getstacksize
+ *
+ * @description
+ * Gives the size of the stack of the attributes of a thread (POSIX.1-2024).
+ *
+ * @params
+ * @table
+ * @row{attr, const pthread_attr_t *, [in] The attributes.}
+ * @row{stacksize, size_t *, [out] The size of the stack, in bytes.}
+ * @endtable
+ *
+ * @return 0; EINVAL if the attributes aren't initialized.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{result, int, The number to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01}: If the
+ *   attributes at @p attr are initialized, @p pthread_attr_getstacksize() shall
+ *   store the size of the stack at @p stacksize, 8192 if none has been set, and
+ *   return 0.
+ *   @traced_from{SRQ_LIBC_PTHREAD_061}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02}: If the
+ *   attributes at @p attr are not initialized, @p pthread_attr_getstacksize()
+ *   shall return @p{EINVAL} without storing anything.
+ *   @traced_from{SRQ_LIBC_PTHREAD_061, SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01}: If
+ *   @p is_valid() returns true for @p attr, @p pthread_attr_getstacksize()
+ *   shall store @p{__stacksize} of @p attr at @p stacksize and return 0.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02}: If
+ *   @p is_valid() returns false for @p attr, @p pthread_attr_getstacksize()
+ *   shall return @p{EINVAL} and store nothing.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02}
+ *
+ * @design
+ * 1. Set @p result to @p{EINVAL}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02}
+ * 2. If @p{is_valid(attr)} is true:
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02}
+ *    1. Set @p{*stacksize} to @p{attr->__stacksize}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01}
+ *    2. Set @p result to @p 0.
+ *       @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01}
+ * 3. Return @p result.
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02}
+ *
+ * @calls
+ * - is_valid()
+ */
+int pthread_attr_getstacksize(const pthread_attr_t *attr, size_t *stacksize)
+{
+    int result = EINVAL;
+
+    if (is_valid(attr)) {
+        *stacksize = attr->__stacksize;
+        result = 0;
+    }
+
+    return result;
+}
+
+/**
+ * @funcname pthread_attr_setstacksize
+ *
+ * @description
+ * Sets the size of the stack of the attributes of a thread (POSIX.1-2024). The
+ * stack comes from the memory for the stacks of the partition, which the kernel
+ * hands out in multiples of 16 bytes, unless pthread_attr_setstack() has given
+ * memory of the application: then this has to have the new size.
+ *
+ * @params
+ * @table
+ * @row{attr, pthread_attr_t *, [in,out] The attributes.}
+ * @row{stacksize, size_t, [in] The size in bytes, at least PTHREAD_STACK_MIN.}
+ * @endtable
+ *
+ * @return 0; EINVAL if the attributes aren't initialized or a stack can't have
+ *         this size.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{result, int, The number to return}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01}: If the
+ *   attributes at @p attr are initialized and @p stacksize is from 4096 to
+ *   1073741824, @p pthread_attr_setstacksize() shall set the size of the stack
+ *   of the attributes to @p stacksize, leave its address as it is, and return
+ *   0.
+ *   @traced_from{SRQ_LIBC_PTHREAD_061}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02}: If the
+ *   attributes at @p attr are not initialized, @p pthread_attr_setstacksize()
+ *   shall return @p{EINVAL}.
+ *   @traced_from{SRQ_LIBC_PTHREAD_061, SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03}: If
+ *   @p stacksize is less than 4096 or greater than 1073741824,
+ *   @p pthread_attr_setstacksize() shall return @p{EINVAL} and leave the
+ *   attributes as they are.
+ *   @traced_from{SRQ_LIBC_PTHREAD_061, SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01}: If
+ *   @p is_valid() returns true for @p attr and @p stacksize is from
+ *   @p{PTHREAD_STACK_MIN} to @p{PTHREAD_STACK_MAX},
+ *   @p pthread_attr_setstacksize() shall set @p{__stacksize} of @p attr to
+ *   @p stacksize and return 0.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01}
+ * - @llrid{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02}: If
+ *   @p is_valid() returns false for @p attr, @p pthread_attr_setstacksize()
+ *   shall return @p{EINVAL} and leave @p attr as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02}
+ * - @llrid{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03}: If
+ *   @p stacksize is less than @p{PTHREAD_STACK_MIN} or greater than
+ *   @p{PTHREAD_STACK_MAX}, @p pthread_attr_setstacksize() shall return
+ *   @p{EINVAL} and leave @p attr as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03}
+ *
+ * @design
+ * 1. Set @p result to @p{EINVAL}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03}
+ * 2. If @p{is_valid(attr)} is true, @p stacksize is greater than or equal to
+ *    @p{(size_t) PTHREAD_STACK_MIN} and @p stacksize is less than or equal to
+ *    @p{PTHREAD_STACK_MAX}:
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03}
+ *    1. Set @p{attr->__stacksize} to @p stacksize.
+ *       @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01}
+ *    2. Set @p result to @p 0.
+ *       @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01}
+ * 3. Return @p result.
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03}
+ *
+ * @calls
+ * - is_valid()
+ */
+int pthread_attr_setstacksize(pthread_attr_t *attr, size_t stacksize)
+{
+    int result = EINVAL;
+
+    if (is_valid(attr) && (stacksize >= (size_t) PTHREAD_STACK_MIN) &&
+        (stacksize <= PTHREAD_STACK_MAX)) {
         attr->__stacksize = stacksize;
         result = 0;
     }

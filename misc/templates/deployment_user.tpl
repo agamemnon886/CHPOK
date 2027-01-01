@@ -25,7 +25,8 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: the length of a time slice, the
  * named semaphores, the timers and the pending signals.
  *
- * Modified by Kirill Brazhnikov, 2027-01-01: the hosts of the project.
+ * Modified by Kirill Brazhnikov, 2027-01-01: the hosts of the project. The
+ * values that each thread has for itself.
  */
 
 /* The stack of the main process has {{part.get_start_stack()}} bytes. */
@@ -77,6 +78,14 @@ const struct timespec posix_config_time_slice = {
 
 // What libc keeps for each thread. The ID of a thread is its place here.
 __libc_thread_t posix_config_threads[{{part.get_needed_threads()}}];
+
+// The destructors of the keys for which each thread has a value of its own
+// (Keys), and the values. An array can't be empty: without keys, each thread
+// has a value that nobody uses.
+__libc_destructor_fn_t posix_config_destructors[{{[part.num_keys, 1] | max}}];
+const uint32_t posix_config_keys_n = {{part.num_keys}}U;
+void *posix_config_values[
+    {{part.get_needed_threads()}} * {{[part.num_keys, 1] | max}}];
 
 // The semaphores that sem_open() may create. An array can't be empty: without
 // semaphores, it has an element that nobody uses.

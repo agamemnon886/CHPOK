@@ -94,7 +94,9 @@
       or a place in a file, <literal>pid_t</literal>, a 32-bit signed integer
       that names a process, <literal>uid_t</literal>, a 32-bit unsigned integer
       that names a user,
-      <literal>pthread_attr_t</literal>, <literal>pthread_mutex_t</literal>,
+      <literal>pthread_attr_t</literal>, <literal>pthread_cond_t</literal>,
+      <literal>pthread_condattr_t</literal>, <literal>pthread_key_t</literal>,
+      <literal>pthread_mutex_t</literal>,
       <literal>pthread_mutexattr_t</literal>, <literal>pthread_once_t</literal>,
       <literal>pthread_t</literal>, <literal>size_t</literal>,
       <literal>ssize_t</literal>, a 64-bit signed integer that counts bytes or
@@ -260,6 +262,32 @@
     <formalpara>
       <title>Verification</title>
       <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_011</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_CLOCK_SELECTION</literal>,
+      <literal>_POSIX_THREAD_ATTR_STACKADDR</literal> and
+      <literal>_POSIX_THREAD_ATTR_STACKSIZE</literal> as
+      <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides these options with all their functions: the
+        choice of the clock for <literal>clock_nanosleep()</literal> and for
+        condition variables, and the address and the size of the stack of a
+        thread.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
     </formalpara>
     <formalpara>
       <title>Traces To:</title>

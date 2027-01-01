@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,10 +23,13 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the condition variables.
  */
 
 /*
-	Test of the mutexes and semaphores of POSIX, in a POSIX partition.
+	Test of the mutexes, semaphores and condition variables of POSIX, in a
+	POSIX partition.
 
 	main() has the priority 119. The threads A to F do what it tells them
 	(sync.h), and write what they have done into a log. Those with a lower
@@ -47,6 +50,7 @@ int main(void)
     test_mutexes();
     test_ceilings();
     test_semaphores();
+    test_conditions();
     (void) printf("P1 DONE: %d failure(s)\n", (int) fails);
     return 0;
 }

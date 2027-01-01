@@ -63,7 +63,7 @@
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
 # Its type IO. The hosts. The element Sockets. Who handles an error by default.
-# The name of the module.
+# The name of the module. The attribute Keys.
 
 import contextlib
 import copy
@@ -156,6 +156,7 @@ OPTIONAL = [
     ('Memory', 'MainStack'),
     ('Memory', 'Stacks'),
     ('Threads', 'TimeSlice'),
+    ('Threads', 'Keys'),
     ('Memory_Block', 'Type'),
     ('Memory_Block', 'UserAccess'),
     ('Queueing_Port', 'Protocol'),
@@ -383,6 +384,12 @@ TEXTS = [
     ('SRQ_JET_CFG_018', P1, 'Threads', 'TimeSlice',
      ['1ms'], ['', '-1ms', '200us', '1 ms', '0.5s'], NOT_A),
 
+    # The keys of the values that each thread of P1 has for itself.
+    ('SRQ_JET_CFG_035', P1, 'Threads', 'Keys', ['0', '128'], ['129'],
+     'is from 0 to 128, not %s'),
+    ('SRQ_JET_CFG_018', P1, 'Threads', 'Keys', ['1'], ['', '-1', '1K', 'one'],
+     NOT_A),
+
     # The named semaphores of P1. test_named_semaphores() checks how many there
     # can be. The second one has another name than all these.
     ('SRQ_JET_CFG_028', P1, SEMAPHORE + '[1]', 'Name',
@@ -549,6 +556,7 @@ class Project:
     # have. The attribute Environment is up to the caller.
     def remove_posix(self):
         del self.find(P1, 'Threads')[0].attrib['TimeSlice']
+        del self.find(P1, 'Threads')[0].attrib['Keys']
         self.remove(P1, 'Named_Semaphores')
         self.remove(P1, 'Timers')
         self.remove(P1, 'Sockets')
@@ -1103,6 +1111,40 @@ def test_time_slice():
                   'only a POSIX partition can have the TimeSlice of <Threads>')
 
 
+# Checks the memory for the values that each thread of P1 has for itself. P1 has
+# 6 processes: its 2 threads, main(), the one of the timers, the main process
+# and the error handler.
+def test_keys():
+    for keys, elements in ((None, 1), ('0', 1), ('1', 1), ('7', 7)):
+        project = Project()
+        number = '0'
+        if keys is None:
+            del project.find(P1, 'Threads')[0].attrib['Keys']
+        else:
+            project.set(P1, 'Threads', 'Keys', keys)
+            number = keys
+        project.write()
+        result = run_deployment(['partition', P1, 'partition.c'])
+        if result == '':
+            result = compile_file('partition.c', 'PARTITION_CFLAGS')
+        with open('partition.c', encoding='utf-8') as file:
+            # The array of the values has two lines.
+            text = ' '.join(file.read().split())
+        for line in ('posix_config_destructors[%d];' % elements,
+                     'posix_config_keys_n = %sU;' % number,
+                     'void *posix_config_values[ 6 * %d];' % elements):
+            if text.count(line) != 1:
+                result = result + 'partition.c has not once: ' + line
+        check('SRQ_LIBC_PTHREAD_060: Keys %s' % keys, '', result)
+
+    project = Project()
+    project.set(P1, 'Definition', 'Environment', 'ARINC653')
+    del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+    project.remove(P1, 'Timers')
+    project.check('SRQ_JET_CFG_035: Keys in an ARINC 653 partition',
+                  'only a POSIX partition can have the Keys of <Threads>')
+
+
 # Gives P1 other named semaphores.
 def set_semaphores(project, names):
     element = project.find(P1, 'Named_Semaphores')[0]
@@ -1129,6 +1171,7 @@ def test_named_semaphores():
     project = Project()
     project.set(P1, 'Definition', 'Environment', 'ARINC653')
     del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+    del project.find(P1, 'Threads')[0].attrib['Keys']
     project.remove(P1, 'Timers')
     project.check('SRQ_JET_CFG_028: named semaphores in an ARINC 653 partition',
                   'only a POSIX partition can have <Named_Semaphores>')
@@ -1655,13 +1698,13 @@ def test_files():
             result = compile_file('partition.c', 'PARTITION_CFLAGS')
         check('partition ' + ' '.join(arguments), message, result)
 
-    # A mistake in line 11 of the file of P1, and the file without all lines
+    # A mistake in line 13 of the file of P1, and the file without all lines
     # from line 21 on.
     with open(os.path.join(HERE, P1), encoding='utf-8') as file:
         text = file.read()
     for name, changed, message in (
-            ('a mistake in line 11', text.replace('Heap=', 'Hepa='),
-             P1 + ':11: Element \'Memory\', attribute \'Hepa\': The attribute'),
+            ('a mistake in line 13', text.replace('Heap=', 'Hepa='),
+             P1 + ':13: Element \'Memory\', attribute \'Hepa\': The attribute'),
             ('a file that breaks off', '\n'.join(text.split('\n')[:20]),
              'this isn\'t XML:\n%s:20: ' % P1)):
         with open(P1, 'w', encoding='utf-8') as file:
@@ -1690,6 +1733,7 @@ def main(directory):
     test_module_name()
     test_error_levels()
     test_time_slice()
+    test_keys()
     test_named_semaphores()
     test_timers()
     test_io_ports()

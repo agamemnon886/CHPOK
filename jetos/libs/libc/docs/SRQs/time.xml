@@ -33,7 +33,9 @@
   <title>Time: <literal>&lt;time.h&gt;</literal></title>
   <para>The requirements of this chapter follow XBD
     <literal>&lt;time.h&gt;</literal> and the pages of its functions in
-    XSH.</para>
+    XSH. <literal>asctime_r()</literal> and <literal>ctime_r()</literal> follow
+    their pages in the edition of 2008 of the standard, since that of 2024 has
+    removed them.</para>
   <para>JetOS gives the partitions two clocks: the real-time clock, which
     gives the calendar time, and the monotonic clock, which counts the time
     since JetOS started. Each partition and each thread has a clock of its own,
@@ -250,7 +252,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_ASCTIME_ASCTIME_01</para>
+      <para>HLRQ_LIBC_ASCTIME_ASCTIME_01
+        HLRQ_LIBC_ASCTIME___LIBC_ASCTIME_01</para>
     </formalpara>
   </section>
 
@@ -273,6 +276,52 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_CTIME_CTIME_01
         HLRQ_LIBC_CTIME_CTIME_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_026</phrase></title>
+    <para><literal>asctime_r()</literal> shall convert its first argument
+      <literal>tm</literal>, a pointer to a broken-down time, into the string of
+      <literal>asctime()</literal>, or give its error, but in its second
+      argument <literal>buf</literal>, an array of at least 26
+      characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Each thread can have an array of its own. The FACE Technical
+        Standard requires it of the library.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_ASCTIME___LIBC_ASCTIME_01
+        HLRQ_LIBC_ASCTIME_R_ASCTIME_R_01
+        HLRQ_LIBC_ASCTIME_R_ASCTIME_R_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_TIME_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_TIME_027</phrase></title>
+    <para><literal>ctime_r()</literal> shall convert the calendar time that its
+      first argument <literal>timer</literal>, a pointer to a calendar time,
+      points to into the string of <literal>ctime()</literal>, or give its
+      error, but in its second argument <literal>buf</literal>, an array of at
+      least 26 characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>As for <literal>asctime_r()</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CTIME_R_CTIME_R_01
+        HLRQ_LIBC_CTIME_R_CTIME_R_02</para>
     </formalpara>
   </section>
 
@@ -623,7 +672,8 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_ASCTIME_ASCTIME_02</para>
+      <para>HLRQ_LIBC_ASCTIME_ASCTIME_02
+        HLRQ_LIBC_ASCTIME___LIBC_ASCTIME_02</para>
     </formalpara>
   </section>
 </chapter>

@@ -1,15 +1,19 @@
 <!--
-    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
-    Test of the mutexes and semaphores of POSIX: a POSIX partition.
+    Test of the mutexes, semaphores and condition variables of POSIX: a POSIX
+    partition.
+
+    Modified by Kirill Brazhnikov, 2027-01-01: more memory, for the condition
+    variables in the build with SANITIZE=1 for arm64.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
     <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), and
          8 KiB for the error handler, for each of 7 threads and for a process
          of ARINC 653. -->
-    <Memory Bytes="300K" MainStack="16K" Stacks="96K" />
+    <Memory Bytes="500K" MainStack="16K" Stacks="96K" />
     <!-- 7 threads and a process. The thread that runs main() doesn't
          count. -->
     <Threads Count="8" TimeSlice="5ms" />

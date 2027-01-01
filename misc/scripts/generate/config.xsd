@@ -47,7 +47,8 @@
 
   Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
   block has the name IO. The elements <Hosts> and <Sockets>. Who handles an
-  error that the libraries of a partition report. The name of a module.
+  error that the libraries of a partition report. The name of a module. The
+  attribute Keys of <Threads>.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -205,10 +206,12 @@
   <!-- How many processes or threads a partition creates at most. TimeSlice is
        only for a POSIX partition: how long a thread with the policy SCHED_RR
        runs before the others of its priority get their turn. It is 1 ms
-       without the attribute. -->
+       without the attribute. Keys is, too: how many keys it creates at most
+       with pthread_key_create(). Without the attribute, it can create none. -->
   <xs:complexType name="Threads">
     <xs:attribute name="Count" type="xs:nonNegativeInteger" use="required"/>
     <xs:attribute name="TimeSlice" type="Time"/>
+    <xs:attribute name="Keys" type="xs:nonNegativeInteger"/>
   </xs:complexType>
 
   <!-- The same for objects with messages. Data_Size is the memory for the

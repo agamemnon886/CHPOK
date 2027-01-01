@@ -1,15 +1,17 @@
 <!--
-    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     The partition P1 of the test config_test.py: it has all elements that a
     partition can have.
+
+    Modified by Kirill Brazhnikov, 2027-01-01: the attribute Keys of <Threads>.
 -->
 <Partition>
     <Definition Name="P1" Identifier="1" Environment="POSIX"
         SetCalendarTime="true"/>
     <Memory Bytes="300K" Heap="64K" MainStack="8K" Stacks="40K"/>
-    <Threads Count="2" TimeSlice="2ms"/>
+    <Threads Count="2" TimeSlice="2ms" Keys="5"/>
     <ARINC653_Buffers Count="2" Data_Size="1K"/>
     <ARINC653_Blackboards Count="2" Data_Size="512"/>
     <ARINC653_Events Count="2"/>

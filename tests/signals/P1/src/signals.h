@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,6 +25,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the functions that handle signals.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a condition variable, for which a
+ * thread waits with the steps c and C.
  */
 
 /*
@@ -96,6 +99,8 @@
 	  m  pthread_mutex_lock() for the mutex of the test
 	  M  pthread_mutex_timedlock() with its time-out from now on
 	  o  pthread_mutex_unlock()
+	  c  pthread_cond_wait() with the mutex and the condition variable
+	  C  pthread_cond_timedwait() with its time-out from now on
 	  a  abort()
 	  f  a function of the test (worker_t); not in the log
 	  d  waits as a service of ARINC 653 for its time-out; not in the log
@@ -134,6 +139,7 @@ extern seen_t seen;
 // What the threads wait for.
 extern sem_t shared_semaphore;
 extern pthread_mutex_t shared_mutex;
+extern pthread_cond_t shared_cond;
 
 // Checks a number, and prints the result.
 void check(const char *name, int64_t got, int64_t want);

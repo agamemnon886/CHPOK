@@ -1,12 +1,15 @@
 <!--
-    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     Test of the signals of POSIX, partition P2: what they do by default.
+
+    Modified by Kirill Brazhnikov, 2027-01-01: more memory, for the build with
+    COVERAGE=1 for arm64.
 -->
 <Partition>
     <Definition Identifier="0" Name="P2" Environment="POSIX" />
-    <Memory Bytes="240K" MainStack="16K" Stacks="40K" />
+    <Memory Bytes="280K" MainStack="16K" Stacks="40K" />
     <Threads Count="1" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />

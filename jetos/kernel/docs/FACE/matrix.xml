@@ -1076,14 +1076,13 @@
             <entry>-</entry>
             <entry>partly</entry>
             <entry>
-              <para>The POSIX functions of the sub-profile. Missing: those of
-              F-212, and condition variables, the values of a thread, message
+              <para>The POSIX functions of the sub-profile. Missing: message
               queues, <function>select()</function>, files and
               directories.</para>
-              <para role="tests">tests/calendar tests/libc tests/libm
+              <para role="tests">tests/calendar tests/keys tests/libc tests/libm
               tests/sharedmem tests/signals tests/sockets tests/sync
               tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 187 of 255
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 203 of 255
               tests pass</para>
             </entry>
           </row>
@@ -1263,12 +1262,11 @@
             <entry>partly</entry>
             <entry>
               <para>The C library of POSIX partitions. Missing for Safety Base:
-              ten functions of <literal>&lt;stdio.h&gt;</literal> for files,
-              <function>asctime_r()</function> and
-              <function>ctime_r()</function>.</para>
+              ten functions of <literal>&lt;stdio.h&gt;</literal> for
+              files.</para>
               <para role="tests">tests/libc tests/libm tests/threads</para>
               <para role="suite"><literal>libc/security</literal>: 77 of 77
-              tests pass; <literal>libc/safetyBase</literal>: 91 of 103</para>
+              tests pass; <literal>libc/safetyBase</literal>: 93 of 103</para>
               <para role="documents"><filename>Libc_SRQs.pdf</filename>,
               <filename>Libm_SRQs.pdf</filename></para>
             </entry>
@@ -1276,14 +1274,12 @@
           <row>
             <entry>F-303 <phrase role="page">42</phrase></entry>
             <entry>met</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>
-              <para>The C library of ARINC 653 partitions. Missing for Safety
-              Base: <function>asctime_r()</function> and
-              <function>ctime_r()</function>.</para>
+              <para>The C library of ARINC 653 partitions.</para>
               <para role="tests">tests/libc tests/libm</para>
               <para role="suite"><literal>libc_ARINC653/security</literal>: 77
-              of 77 tests pass; <literal>libc_ARINC653/safetyBase</literal>: 83
+              of 77 tests pass; <literal>libc_ARINC653/safetyBase</literal>: 85
               of 85</para>
               <para role="documents"><filename>Libc_SRQs.pdf</filename>,
               <filename>Libm_SRQs.pdf</filename></para>

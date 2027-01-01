@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: a thread has a scheduling policy,
  * time slices with SCHED_RR, and signals that it blocks or that interrupt it.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: when a thread ends, its values go
+ * to their destructors.
  */
 
 /*
@@ -153,7 +156,8 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  * @description
  * The entry point of each thread that pthread_create() makes: takes over the
  * floating-point environment of the creating thread, calls the function of the
- * thread, and ends the thread when this function returns. It never returns.
+ * thread, and, when this function returns, gives the values of the thread to
+ * their destructors and ends it. It never returns.
  *
  * A thread that has ended keeps its element of posix_config_threads. It blocks
  * all signals, so that none is given to it.
@@ -196,6 +200,11 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *   let signals interrupt the thread before its function starts.
  *   @traced_from{SRQ_LIBC_SIGNAL_024}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_06}: When the function of the
+ *   thread returns, @p thread_entry() shall give each value that the thread has
+ *   for a key with a destructor to this destructor, before the thread ends.
+ *   @traced_from{SRQ_LIBC_PTHREAD_059}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_01}: @p thread_entry() shall
@@ -218,6 +227,10 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *   function of the thread, @p thread_entry() shall call
  *   @p{__libc_signals_on()} once.
  *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}
+ * - @llrid{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_06}: After the function of the
+ *   thread, and before it sets @p blocked, @p thread_entry() shall call
+ *   @p{__libc_values_end()} once.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_06}
  *
  * @design
  * 1. Set @p self to the address of
@@ -230,19 +243,22 @@ static size_t put_number(char *name, size_t length, uint32_t number)
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_05}
  * 4. Call the function @p{self->start} with the argument @p{self->arg}, and
  *    discard the result. @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_02}
- * 5. Call @p msection_enter() with the address of @p{__libc_thread_section}.
+ * 5. Call @p{__libc_values_end()}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_06}
+ * 6. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
- * 6. Set @p{self->blocked} to @p{SIGNALS_ALL}.
+ * 7. Set @p{self->blocked} to @p{SIGNALS_ALL}.
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
- * 7. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ * 8. Call @p msection_leave() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_04}
- * 8. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
+ * 9. Repeat forever: @llrref{LLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_03}
  *    1. Call @p pok_thread_stop(), and discard the result.
  *
  * @calls
  * - fesetenv()
  * - `__libc_signals_on()`
  * - `self->start()` (indirect)
+ * - `__libc_values_end()`
  * - msection_enter()
  * - msection_leave()
  * - pok_thread_stop()
@@ -254,6 +270,7 @@ static void thread_entry(void)
     (void) fesetenv(&self->environment);
     __libc_signals_on();
     (void) self->start(self->arg);
+    __libc_values_end();
     msection_enter(&__libc_thread_section);
     self->blocked = SIGNALS_ALL;
     msection_leave(&__libc_thread_section);
@@ -334,10 +351,11 @@ static void thread_entry(void)
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}
  * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04}: The thread that
  *   @p pthread_create() creates shall have the stack of the attributes: the
- *   memory that @p pthread_attr_setstack() has set, or, without that, 8192
- *   bytes of the memory for the stacks of the partition.
+ *   memory that @p pthread_attr_setstack() has set, or, without that, as many
+ *   bytes of the memory for the stacks of the partition as their size says:
+ *   8192 if @p pthread_attr_setstacksize() has set none.
  *   @traced_from{SRQ_LIBC_PTHREAD_005, SRQ_LIBC_PTHREAD_011,
- *     SRQ_LIBC_PTHREAD_017}
+ *     SRQ_LIBC_PTHREAD_017, SRQ_LIBC_PTHREAD_061}
  *   @traces_to{LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_01,
  *     LLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_03}
  * - @hlrid{HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_05}: If the partition has as

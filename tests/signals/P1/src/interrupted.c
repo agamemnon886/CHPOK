@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: sigwait() waits again after a
- * signal that it doesn't take.
+ * signal that it doesn't take. The waits at a condition variable.
  */
 
 // The checks of functions that a signal interrupts.
@@ -182,6 +182,54 @@ static void test_mutex(void)
     check("  pthread_mutex_unlock()", pthread_mutex_unlock(&shared_mutex), 0);
 }
 
+/*
+	Another thread can wake the threads while the function runs, and A
+	doesn't wait then. So its wait has to end.
+*/
+static void test_condition(void)
+{
+    worker_t *a = worker_of('A');
+
+    a->timeout = interval_of(3 * MAJOR_FRAME);
+    start('A', LOW, "mco");
+    settle();
+    check_log("  A waits at the condition variable", "Am");
+    interrupt(FAILS);
+    check_log("SRQ_LIBC_PTHREAD_055: pthread_cond_wait() returns 0",
+              "Ah:10 Ac Ao");
+    start('A', LOW, "mco");
+    settle();
+    interrupt(RESTARTS);
+    check_log("SRQ_LIBC_PTHREAD_055: also with SA_RESTART", "Am Ah:12 Ac Ao");
+    start('A', LOW, "mCo");
+    settle();
+    interrupt(FAILS);
+    check_log("SRQ_LIBC_PTHREAD_055: pthread_cond_timedwait() returns 0",
+              "Am Ah:10 AC Ao");
+
+    // The function runs without the mutex, which A then has to lock again.
+    start('A', LOW, "mco");
+    settle();
+    check("  pthread_mutex_lock()", pthread_mutex_lock(&shared_mutex), 0);
+    interrupt(FAILS);
+    check_log("SRQ_LIBC_PTHREAD_055: A has to lock the mutex again",
+              "Am Ah:10");
+    check("  pthread_mutex_unlock()", pthread_mutex_unlock(&shared_mutex), 0);
+    settle();
+    check_log("  now it can", "Ac Ao");
+
+    // The signal of POSIX comes first: B gets the one for a thread.
+    start('A', LOW, "mco");
+    settle();
+    start('B', LOWER, "mco");
+    settle();
+    (void) send(FAILS, 0);
+    check("  pthread_cond_signal()", pthread_cond_signal(&shared_cond), 0);
+    settle();
+    check_log("SRQ_LIBC_PTHREAD_055: A doesn't take it from B",
+              "Am Bm Ah:10 Ac Ao Bc Bo");
+}
+
 static void test_sigwait(void)
 {
     worker_t *a = worker_of('A');
@@ -317,6 +365,7 @@ void test_interrupted(void)
     a->set = set_of_two(FAILS, RESTARTS);
     test_semaphore();
     test_mutex();
+    test_condition();
     test_sigwait();
     test_pause();
     test_arinc();

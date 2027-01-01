@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: more steps, which wait for
  * something else than a signal, and larger stacks.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a condition variable, for which a
+ * thread waits with the steps c and C.
  */
 
 // The threads of the test of signals, its error handler, and its helpers.
@@ -80,6 +83,7 @@ int32_t fails;
 seen_t seen;
 sem_t shared_semaphore;
 pthread_mutex_t shared_mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t shared_cond = PTHREAD_COND_INITIALIZER;
 
 static worker_t workers[WORKERS] = {
     { .letter = 'A' }, { .letter = 'B' }, { .letter = 'C' },
@@ -318,6 +322,12 @@ static void wait_otherwise(const worker_t *me, char step)
     case 'm':
         error = pthread_mutex_lock(&shared_mutex);
         break;
+    case 'c':
+        error = pthread_cond_wait(&shared_cond, &shared_mutex);
+        break;
+    case 'C':
+        error = pthread_cond_timedwait(&shared_cond, &shared_mutex, &limit);
+        break;
     default:
         error = pthread_mutex_timedlock(&shared_mutex, &limit);
         break;
@@ -407,6 +417,8 @@ static bool follow(worker_t *me)
         case 'L':
         case 'm':
         case 'M':
+        case 'c':
+        case 'C':
             wait_otherwise(me, step);
             break;
         case 'o':

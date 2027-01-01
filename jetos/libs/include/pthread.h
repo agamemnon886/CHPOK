@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: pthread_getschedparam(),
  * pthread_setschedparam() and pthread_setschedprio(). The mutexes.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the condition variables, the
+ * values that each thread has for itself, and the size of the stack of a
+ * thread.
  */
 
 /*
@@ -144,6 +148,25 @@
     { .__state = __PTHREAD_MUTEX_VALID, .__protocol = PTHREAD_PRIO_NONE }
 
 /**
+ * @macroname __PTHREAD_COND_VALID
+ *
+ * @description
+ * The state of an initialized condition variable: the letters "cond" as a
+ * number, which an object that nobody has initialized hardly ever has.
+ */
+#define __PTHREAD_COND_VALID 0x636f6e64U
+
+/**
+ * @macroname PTHREAD_COND_INITIALIZER
+ *
+ * @description
+ * The first value of an object of type pthread_cond_t: a condition variable
+ * with the default attributes, at which no thread waits.
+ */
+#define PTHREAD_COND_INITIALIZER \
+    { .__state = __PTHREAD_COND_VALID, .__clock = CLOCK_REALTIME }
+
+/**
  * @macroname PTHREAD_NULL
  *
  * @description
@@ -170,6 +193,8 @@ int pthread_attr_getschedpolicy(const pthread_attr_t *attr, int *policy);
 int pthread_attr_getscope(const pthread_attr_t *attr, int *contentionscope);
 int pthread_attr_getstack(const pthread_attr_t *attr, void **stackaddr,
                           size_t *stacksize);
+int pthread_attr_getstacksize(const pthread_attr_t *attr,
+                              size_t *stacksize);
 int pthread_attr_init(pthread_attr_t *attr);
 int pthread_attr_setinheritsched(pthread_attr_t *attr, int inheritsched);
 int pthread_attr_setschedparam(pthread_attr_t *attr,
@@ -178,12 +203,27 @@ int pthread_attr_setschedpolicy(pthread_attr_t *attr, int policy);
 int pthread_attr_setscope(pthread_attr_t *attr, int contentionscope);
 int pthread_attr_setstack(pthread_attr_t *attr, void *stackaddr,
                           size_t stacksize);
+int pthread_attr_setstacksize(pthread_attr_t *attr, size_t stacksize);
+int pthread_cond_broadcast(pthread_cond_t *cond);
+int pthread_cond_destroy(pthread_cond_t *cond);
+int pthread_cond_init(pthread_cond_t *cond, const pthread_condattr_t *attr);
+int pthread_cond_signal(pthread_cond_t *cond);
+int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex,
+                           const struct timespec *abstime);
+int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex);
+int pthread_condattr_destroy(pthread_condattr_t *attr);
+int pthread_condattr_getclock(const pthread_condattr_t *attr,
+                              clockid_t *clock_id);
+int pthread_condattr_init(pthread_condattr_t *attr);
+int pthread_condattr_setclock(pthread_condattr_t *attr, clockid_t clock_id);
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
                    void *(*start_routine)(void *), void *arg);
 int pthread_equal(pthread_t t1, pthread_t t2);
 int pthread_getcpuclockid(pthread_t thread_id, clockid_t *clock_id);
 int pthread_getschedparam(pthread_t thread, int *policy,
                           struct sched_param *param);
+void *pthread_getspecific(pthread_key_t key);
+int pthread_key_create(pthread_key_t *key, void (*destructor)(void *value));
 int pthread_mutex_getprioceiling(const pthread_mutex_t *mutex,
                                  int *prioceiling);
 int pthread_mutex_init(pthread_mutex_t *mutex,
@@ -209,6 +249,7 @@ pthread_t pthread_self(void);
 int pthread_setschedparam(pthread_t thread, int policy,
                           const struct sched_param *param);
 int pthread_setschedprio(pthread_t thread, int prio);
+int pthread_setspecific(pthread_key_t key, const void *value);
 /** @endprototypes */
 
 #endif /* _LIBJET_PTHREAD_H */

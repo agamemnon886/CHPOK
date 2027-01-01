@@ -60,7 +60,7 @@
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
 # block has the name IO. The element <Hosts>. The element <Sockets>. The name of
-# a module.
+# a module. The attribute Keys of <Threads>.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -75,7 +75,7 @@
 #     <Partition>                                     read_partition()
 #       <Definition Name= Identifier= System= Environment= />
 #       <Memory Bytes= Heap= MainStack= Stacks= />
-#       <Threads Count= TimeSlice= />
+#       <Threads Count= TimeSlice= Keys= />
 #       <ARINC653_Buffers Count= Data_Size= />, ...
 #       <Named_Semaphores>                            read_named_semaphores()
 #       <Timers Count= />
@@ -345,6 +345,14 @@ def read_partition(conf, element, identifier):
         check_limits('partition %s: the TimeSlice of <Threads>' % name,
                      partition.time_slice, config_data.MIN_TIME_SLICE,
                      config_data.MAX_TIME_SLICE)
+    if threads.get('Keys') is not None:
+        # Only the library of a POSIX partition has such keys.
+        if not partition.is_posix:
+            raise ConfigError('partition %s: only a POSIX partition can have '
+                              'the Keys of <Threads>' % name)
+        partition.num_keys = number(threads, 'Keys')
+        check_limits('partition %s: the Keys of <Threads>' % name,
+                     partition.num_keys, 0, config_data.MAX_KEYS)
 
     # The objects of ARINC 653.
     buffers = element.find('ARINC653_Buffers')

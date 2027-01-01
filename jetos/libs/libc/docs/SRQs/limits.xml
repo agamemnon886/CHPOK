@@ -42,7 +42,9 @@
       limits that the interfaces of the profile use, among them
       <literal>HOST_NAME_MAX</literal>, <literal>NL_ARGMAX</literal>,
       <literal>OPEN_MAX</literal>,
-      <literal>PAGESIZE</literal>, <literal>PTHREAD_STACK_MIN</literal>,
+      <literal>PAGESIZE</literal>,
+      <literal>PTHREAD_DESTRUCTOR_ITERATIONS</literal>,
+      <literal>PTHREAD_STACK_MIN</literal>,
       <literal>SEM_VALUE_MAX</literal>, <literal>SSIZE_MAX</literal> and
       <literal>TZNAME_MAX</literal>, and the least values that the standard
       allows for these limits (<literal>_POSIX_CLOCKRES_MIN</literal>,
@@ -51,17 +53,21 @@
       <literal>_POSIX_SEM_NSEMS_MAX</literal>,
       <literal>_POSIX_SEM_VALUE_MAX</literal>,
       <literal>_POSIX_SSIZE_MAX</literal>,
+      <literal>_POSIX_THREAD_DESTRUCTOR_ITERATIONS</literal>,
+      <literal>_POSIX_THREAD_KEYS_MAX</literal>,
       <literal>_POSIX_THREAD_THREADS_MAX</literal> and
       <literal>_POSIX_TZNAME_MAX</literal>), as integer constant
       expressions.</para>
     <formalpara>
       <title>Rationale</title>
       <para>Applications size their objects by these limits.
+        <literal>PTHREAD_KEYS_MAX</literal>,
         <literal>PTHREAD_THREADS_MAX</literal> and
         <literal>SEM_NSEMS_MAX</literal> are not defined, because the
-        configuration of a partition decides how many threads it can create, and
-        its memory how many semaphores it can have: the standard has a limit
-        left out that is not known when an application is compiled.</para>
+        configuration of a partition decides how many keys and threads it can
+        create, and its memory how many semaphores it can have: the standard has
+        a limit left out that is not known when an application is
+        compiled.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -220,6 +226,28 @@
     <formalpara>
       <title>Verification</title>
       <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_009</phrase></title>
+    <para><literal>PTHREAD_DESTRUCTOR_ITERATIONS</literal>, how often a thread
+      that ends calls the destructors of its values at most, shall be
+      4.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>This is the least value that the standard allows. More would only
+        matter for destructors that set new values again and again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
     </formalpara>
     <formalpara>
       <title>Traces To:</title>

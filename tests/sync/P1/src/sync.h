@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,10 +26,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the steps y and c of a
  * thread.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the condition variables, with the
+ * steps a, h, g and b.
  */
 
 /*
-	What the files of the test of mutexes and semaphores share.
+	What the files of the test of mutexes, semaphores and condition
+	variables share.
 
 	MISRA C:2025 Rule 21.10 deviation (this header): the time limits are
 	those of <time.h>.
@@ -109,6 +113,10 @@
 	  x       sem_timedwait(), with the time limit
 	  y       sem_clockwait() with CLOCK_MONOTONIC, with the time limit
 	  p       sem_post()
+	  a       pthread_cond_wait(), with the mutex
+	  h       pthread_cond_timedwait(), with the mutex and the time limit
+	  g       pthread_cond_signal()
+	  b       pthread_cond_broadcast()
 	  n       only shows that the thread runs
 	  s       suspends itself until main() resumes it; not in the log
 	  r       runs until main() sets run_stop; not in the log
@@ -119,8 +127,9 @@ typedef struct {
     char letter;
     char steps[STEPS_BYTES];
     /*
-	The time limit, of CLOCK_REALTIME but for the step y, and when the last
-	step was done (CLOCK_REALTIME).
+	The time limit, of CLOCK_REALTIME but for the step y and for a condition
+	variable with another clock, and when the last step was done
+	(CLOCK_REALTIME).
     */
     struct timespec limit;
     volatile int64_t done_at;
@@ -131,6 +140,8 @@ typedef struct {
 
 extern pthread_mutex_t mutexes[MUTEXES];
 extern sem_t semaphores[SEMAPHORES];
+// The condition variable for each mutex.
+extern pthread_cond_t conditions[MUTEXES];
 extern volatile bool run_stop;
 extern int32_t fails;
 
@@ -170,6 +181,9 @@ int64_t now(void);
 // Returns a time of CLOCK_REALTIME in some nanoseconds.
 struct timespec in(int64_t delay);
 
+// Returns a time of CLOCK_MONOTONIC in some nanoseconds.
+struct timespec in_monotonic(int64_t delay);
+
 // Runs, without waiting, until a time of CLOCK_REALTIME has passed.
 void run_until(const struct timespec *limit);
 
@@ -184,5 +198,8 @@ void test_ceilings(void);
 
 // The checks of the semaphores, without and with a name.
 void test_semaphores(void);
+
+// The checks of the condition variables.
+void test_conditions(void);
 
 #endif // SYNC_H

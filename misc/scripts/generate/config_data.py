@@ -66,7 +66,8 @@
 # Modified by Kirill Brazhnikov, 2027-01-01: A POSIX partition that may write to
 # a memory block has a second view of it. The element <Sockets>. An error that
 # the libraries of a partition report is one of the partition, if config.xml
-# doesn't say something else. A module can have a name.
+# doesn't say something else. A module can have a name. The keys of the values
+# that each thread has for itself.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -211,6 +212,11 @@ TIME_SLICE = MILLISECOND
 # from SCHED_FIFO.
 MIN_TIME_SLICE = 100 * 1000
 MAX_TIME_SLICE = 1000 * MILLISECOND
+
+# The most keys for which each thread of a POSIX partition can have a value of
+# its own: as many as POSIX guarantees an application (_POSIX_THREAD_KEYS_MAX).
+# The values need 8 bytes for each thread and each key.
+MAX_KEYS = 128
 
 # How many bytes a partition has for the stack of each process, if its
 # config.xml doesn't say anything else.
@@ -501,6 +507,9 @@ class Partition:
         # How long a time slice of its threads is, in nanoseconds, if it is a
         # POSIX partition.
         self.time_slice = TIME_SLICE
+        # The most keys that it creates with pthread_key_create(), if it is a
+        # POSIX partition.
+        self.num_keys = 0
         # The size of the heap that it asks for, in bytes.
         self.heap = 0
         # The size of the stack on which its main() runs, in bytes.

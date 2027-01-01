@@ -54,12 +54,12 @@
     (strings, characters, numbers, memory allocation, sorting and searching,
     time, the C locale), its thread-safe variants, the string extensions of
     POSIX, non-local jumps, and the output to the standard streams. For a POSIX
-    partition, it also provides threads, mutexes and semaphores, and signals for
-    which a thread waits. It is a
-    subprofile of POSIX.1-2024 (XBD 2.1.5.1): it doesn't provide the other
-    interfaces of the standard (files, processes, functions that catch a signal,
-    condition variables and other means to synchronize threads, wide characters,
-    complex numbers, the environment), and its header
+    partition, it also provides threads with mutexes, semaphores and condition
+    variables, signals, timers, shared memory and sockets for messages between
+    partitions. It is a subprofile of POSIX.1-2024 (XBD 2.1.5.1): it doesn't
+    provide the other interfaces of the standard (files, processes, other means
+    to synchronize threads, wide characters, complex numbers, the environment),
+    and its header
     <literal>&lt;unistd.h&gt;</literal> says so with the macro
     <literal>_POSIX_SUBPROFILE</literal>. The floating-point environment
     (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions are
@@ -68,8 +68,9 @@
     <para>The FACE Technical Standard, Edition 3.2, lists the interfaces that an
     operating system provides to its partitions, by profile. It refers to the
     edition of 2008 of POSIX.1. The library also provides the interfaces of the
-    profile Security for ARINC 653 partitions that the edition of 2024 has
-    removed: <literal>rand_r()</literal>.</para>
+    profiles Security and Safety Base that the edition of 2024 has removed:
+    <literal>asctime_r()</literal>, <literal>ctime_r()</literal> and
+    <literal>rand_r()</literal>.</para>
     <para>A process of POSIX.1-2024 is a partition of JetOS, and a thread
     is a process of the partition, whether <literal>pthread_create()</literal>
     or a service of ARINC 653 has created it: what the standard says of

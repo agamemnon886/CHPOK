@@ -49,6 +49,7 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: OPEN_MAX, PAGESIZE,
  * _POSIX_OPEN_MAX and _POSIX_PATH_MAX. HOST_NAME_MAX and _POSIX_HOST_NAME_MAX.
+ * The limits of the values that each thread has for itself.
  */
 
 /*
@@ -292,6 +293,15 @@
 #define PAGESIZE 4096
 
 /**
+ * @macroname PTHREAD_DESTRUCTOR_ITERATIONS
+ *
+ * @description
+ * How often a thread that ends calls the destructors of its values, as long as
+ * they set new ones: 4, the least value that the standard allows.
+ */
+#define PTHREAD_DESTRUCTOR_ITERATIONS _POSIX_THREAD_DESTRUCTOR_ITERATIONS
+
+/**
  * @macroname PTHREAD_STACK_MIN
  *
  * @description
@@ -435,6 +445,25 @@
  * The least value that the standard allows for @p{SSIZE_MAX}: 32,767.
  */
 #define _POSIX_SSIZE_MAX 32767
+
+/**
+ * @macroname _POSIX_THREAD_DESTRUCTOR_ITERATIONS
+ *
+ * @description
+ * The least value that the standard allows for
+ * @p{PTHREAD_DESTRUCTOR_ITERATIONS}: 4.
+ */
+#define _POSIX_THREAD_DESTRUCTOR_ITERATIONS 4
+
+/**
+ * @macroname _POSIX_THREAD_KEYS_MAX
+ *
+ * @description
+ * How many keys an application of the standard can rely on: 128. A POSIX
+ * partition can create as many as its configuration says (Keys in config.xml),
+ * so PTHREAD_KEYS_MAX, the number of the implementation, is not defined.
+ */
+#define _POSIX_THREAD_KEYS_MAX 128
 
 /**
  * @macroname _POSIX_THREAD_THREADS_MAX

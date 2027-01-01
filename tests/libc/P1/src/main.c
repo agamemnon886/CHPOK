@@ -95,6 +95,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: clock() is checked against the
  * clock of the processor time. A check of _POSIX_THREAD_PRIORITY_SCHEDULING.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: asctime_r() and ctime_r(), the
+ * limits of the values of threads, and more options of <unistd.h>.
  */
 
 /*
@@ -2651,7 +2654,50 @@ static void test_time_broken_down(void)
                && (tm.tm_year == INT_MAX));
 }
 
-/* asctime(), ctime() and difftime(). */
+// The length of the string of asctime(), with its null byte.
+#define TIME_STRING_BYTES 26
+
+// Checks that asctime() refuses a value of a member of a time, which is right
+// otherwise.
+static void check_wrong_time(const char *name, struct tm *tm, int *member,
+                             int value)
+{
+    const int before = *member;
+
+    *member = value;
+    errno = 0;
+    check_true(name, (asctime(tm) == NULL) && (errno == EOVERFLOW));
+    *member = before;
+}
+
+/* The limits of each member of a time for asctime(). */
+static void test_time_limits(void)
+{
+    struct tm tm;
+
+    tm_set(&tm, 100, 1, 29, 12, 34, 56);
+    tm.tm_wday = 2;
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the day -1",
+                     &tm, &tm.tm_wday, -1);
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the month -1",
+                     &tm, &tm.tm_mon, -1);
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the 32nd",
+                     &tm, &tm.tm_mday, 32);
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the hour -1",
+                     &tm, &tm.tm_hour, -1);
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the hour 24",
+                     &tm, &tm.tm_hour, 24);
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the minute "
+                     "-1", &tm, &tm.tm_min, -1);
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the minute "
+                     "60", &tm, &tm.tm_min, 60);
+    check_wrong_time("HLRQ_LIBC_ASCTIME_ASCTIME_02: asctime() of the second "
+                     "-1", &tm, &tm.tm_sec, -1);
+    check_str("  asctime() of the time without a wrong member",
+              asctime(&tm), "Tue Feb 29 12:34:56 2000\n");
+}
+
+/* asctime(), ctime(), asctime_r(), ctime_r() and difftime(). */
 static void test_time_strings(void)
 {
     time_t leap = 951827696;                    /* 2000-02-29 12:34:56 UTC */
@@ -2709,6 +2755,40 @@ static void test_time_strings(void)
     errno = 0;
     check_true("HLRQ_LIBC_CTIME_CTIME_02: ctime() of INT64_MAX",
                (ctime(&t) == NULL) && (errno == EOVERFLOW));
+
+    // The array of the caller is the only one that they use.
+    char own[TIME_STRING_BYTES + 1] = "";
+    const char *library;
+
+    own[TIME_STRING_BYTES] = '#';
+    library = ctime(&leap);
+    tm_set(&tm, 73, 8, 16, 1, 3, 52);
+    tm.tm_wday = 0;
+    check_true("HLRQ_LIBC_ASCTIME_R_ASCTIME_R_01: asctime_r() returns buf",
+               asctime_r(&tm, own) == own);
+    check_str("HLRQ_LIBC_ASCTIME_R_ASCTIME_R_01: asctime_r()", own,
+              "Sun Sep 16 01:03:52 1973\n");
+    check_str("HLRQ_LIBC_ASCTIME_R_ASCTIME_R_01: not in the array of ctime()",
+              library, "Tue Feb 29 12:34:56 2000\n");
+    check_int("HLRQ_LIBC_ASCTIME_R_ASCTIME_R_01: 26 bytes",
+              own[TIME_STRING_BYTES], '#');
+    tm.tm_hour = 24;
+    errno = 0;
+    check_true("HLRQ_LIBC_ASCTIME_R_ASCTIME_R_02: asctime_r() of the hour 24",
+               (asctime_r(&tm, own) == NULL) && (errno == EOVERFLOW));
+    check_str("  the array is as before", own, "Sun Sep 16 01:03:52 1973\n");
+    check_true("HLRQ_LIBC_CTIME_R_CTIME_R_01: ctime_r() returns buf",
+               ctime_r(&leap, own) == own);
+    check_str("HLRQ_LIBC_CTIME_R_CTIME_R_01: ctime_r()", own,
+              "Tue Feb 29 12:34:56 2000\n");
+    t = 253402300800;                           /* 10000-01-01 */
+    errno = 0;
+    check_true("HLRQ_LIBC_CTIME_R_CTIME_R_02: ctime_r() of the year 10000",
+               (ctime_r(&t, own) == NULL) && (errno == EOVERFLOW));
+    t = INT64_MAX;
+    errno = 0;
+    check_true("HLRQ_LIBC_CTIME_R_CTIME_R_02: ctime_r() of INT64_MAX",
+               (ctime_r(&t, own) == NULL) && (errno == EOVERFLOW));
 
     check_int("HLRQ_LIBC_DIFFTIME_DIFFTIME_01: difftime(10, 4)",
               (int64_t) difftime(10, 4), 6);
@@ -3011,6 +3091,7 @@ static void test_time(void)
 {
     test_time_broken_down();
     test_time_strings();
+    test_time_limits();
     test_time_clocks();
     test_strftime();
     /* The process ERRNO checks the errno of main, ERANGE. */
@@ -3266,6 +3347,12 @@ static void test_profile(void)
               _POSIX_MONOTONIC_CLOCK, 202405L);
     check_int("SRQ_LIBC_UNISTD_004: _POSIX_THREAD_PRIORITY_SCHEDULING",
               _POSIX_THREAD_PRIORITY_SCHEDULING, 202405L);
+    check_int("SRQ_LIBC_UNISTD_011: _POSIX_CLOCK_SELECTION",
+              _POSIX_CLOCK_SELECTION, 202405L);
+    check_int("SRQ_LIBC_UNISTD_011: _POSIX_THREAD_ATTR_STACKADDR",
+              _POSIX_THREAD_ATTR_STACKADDR, 202405L);
+    check_int("SRQ_LIBC_UNISTD_011: _POSIX_THREAD_ATTR_STACKSIZE",
+              _POSIX_THREAD_ATTR_STACKSIZE, 202405L);
     check_true("SRQ_LIBC_UNISTD_003: ssize_t is a 64-bit signed integer",
                (sizeof(ssize_t) == sizeof(int64_t)) && ((ssize_t) -1 < 0));
     check_true("SRQ_LIBC_UNISTD_003: time_t and clock_t have 64 bits",
@@ -3284,6 +3371,10 @@ static void test_profile(void)
               _POSIX_SSIZE_MAX, 32767);
     check_int("SRQ_LIBC_LIMITS_001: _POSIX_THREAD_THREADS_MAX is 64",
               _POSIX_THREAD_THREADS_MAX, 64);
+    check_int("SRQ_LIBC_LIMITS_001: _POSIX_THREAD_KEYS_MAX is 128",
+              _POSIX_THREAD_KEYS_MAX, 128);
+    check_int("SRQ_LIBC_LIMITS_001: _POSIX_THREAD_DESTRUCTOR_ITERATIONS is 4",
+              _POSIX_THREAD_DESTRUCTOR_ITERATIONS, 4);
     check_int("SRQ_LIBC_LIMITS_001: _POSIX_TZNAME_MAX is 6",
               _POSIX_TZNAME_MAX, 6);
     check_int("SRQ_LIBC_LIMITS_002: NL_ARGMAX is 32", NL_ARGMAX, 32);

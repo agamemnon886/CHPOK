@@ -30,7 +30,8 @@
  * PTHREAD_PRIORITY_SERVICE.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: __libc_wait_begin() and
- * __libc_wait_end().
+ * __libc_wait_end(). PTHREAD_CONDATTR_VALID, __libc_mutex_release() and
+ * __libc_values_end().
  */
 
 /*
@@ -153,6 +154,16 @@
  * as a number, which an object that nobody has initialized hardly ever has.
  */
 #define PTHREAD_MUTEXATTR_VALID 0x6d617472U
+
+/**
+ * @macroname PTHREAD_CONDATTR_VALID
+ *
+ * @description
+ * The state of an object of type pthread_condattr_t between
+ * pthread_condattr_init() and pthread_condattr_destroy(): the letters "catr" as
+ * a number, which an object that nobody has initialized hardly ever has.
+ */
+#define PTHREAD_CONDATTR_VALID 0x63617472U
 
 /**
  * @macroname PTHREAD_ID_NONE
@@ -343,6 +354,19 @@ bool __libc_wake(unsigned int *waiting, uint32_t id);
 	__libc_thread_section.
 */
 uint32_t __libc_wake_first(unsigned int *waiting);
+
+/*
+	Unlocks a mutex, which gets the first waiting thread as its owner.
+	Returns 0, EINVAL if it isn't a mutex, or EPERM if the calling thread
+	doesn't own it. In __libc_thread_section.
+*/
+int __libc_mutex_release(pthread_mutex_t *mutex);
+
+/*
+	Gives the values that the calling thread has for the keys to their
+	destructors, as at the end of a thread. After that, it has none.
+*/
+void __libc_values_end(void);
 
 /*
 	The entry of a POSIX partition (the file entry in its directory of the

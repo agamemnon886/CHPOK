@@ -41,9 +41,17 @@
     <literal>pthread_attr_getschedpolicy()</literal>,
     <literal>pthread_attr_getscope()</literal>,
     <literal>pthread_attr_getstack()</literal>,
+    <literal>pthread_attr_getstacksize()</literal>,
+    <literal>pthread_cond_broadcast()</literal>,
+    <literal>pthread_cond_clockwait()</literal>,
+    <literal>pthread_cond_destroy()</literal>,
+    <literal>pthread_condattr_destroy()</literal>,
+    <literal>pthread_condattr_getclock()</literal>,
     <literal>pthread_create()</literal>, <literal>pthread_equal()</literal>,
     <literal>pthread_getcpuclockid()</literal>,
     <literal>pthread_getschedparam()</literal>,
+    <literal>pthread_getspecific()</literal>,
+    <literal>pthread_key_create()</literal>,
     <literal>pthread_mutex_clocklock()</literal>,
     <literal>pthread_mutex_destroy()</literal>,
     <literal>pthread_mutex_getprioceiling()</literal>,
@@ -68,16 +76,19 @@
     linked.</para>
   <para>The profile has no function that ends the use of a mutex either. When no
     thread owns a mutex or waits for it, its memory can be used for something
-    else, or initialized again.</para>
+    else, or initialized again. Nor has it one that removes a key.</para>
 
   <section xml:id="SRQ_LIBC_PTHREAD_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_PTHREAD_001</phrase></title>
     <para><literal>&lt;pthread.h&gt;</literal> shall declare the functions of
       this chapter, make the names of <literal>&lt;sched.h&gt;</literal> and
       <literal>&lt;time.h&gt;</literal> visible, and define the types
-      <literal>pthread_attr_t</literal>, <literal>pthread_mutex_t</literal>,
+      <literal>pthread_attr_t</literal>, <literal>pthread_cond_t</literal>,
+      <literal>pthread_condattr_t</literal>, <literal>pthread_key_t</literal>,
+      <literal>pthread_mutex_t</literal>,
       <literal>pthread_mutexattr_t</literal>, <literal>pthread_once_t</literal>
       and <literal>pthread_t</literal> and the macros
+      <literal>PTHREAD_COND_INITIALIZER</literal>,
       <literal>PTHREAD_EXPLICIT_SCHED</literal>,
       <literal>PTHREAD_INHERIT_SCHED</literal>,
       <literal>PTHREAD_MUTEX_INITIALIZER</literal>,
@@ -574,7 +585,39 @@
         HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_08
         HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_09
         HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_10
-        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_END_01</para>
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAIT_END_01
+        HLRQ_LIBC_CONDATTR_IS_VALID_01
+        HLRQ_LIBC_CONDATTR_IS_VALID_02
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_DESTROY_02
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_GETCLOCK_02
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_SETCLOCK_02
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_SETCLOCK_03
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_05
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_06
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_07
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_08
+        HLRQ_LIBC_PTHREAD_COND_WAKE_THREADS_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_INIT_03
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_INIT_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_DESTROY_02
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_DESTROY_03
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_03
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_05
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_02
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_05
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_06
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_SIGNAL_03
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_BROADCAST_02
+        HLRQ_LIBC_PTHREAD_KEY_IS_KEY_02
+        HLRQ_LIBC_PTHREAD_KEY_PTHREAD_KEY_CREATE_02
+        HLRQ_LIBC_PTHREAD_KEY_PTHREAD_SETSPECIFIC_02
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05</para>
     </formalpara>
   </section>
 
@@ -1064,7 +1107,10 @@
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_BEFORE_01
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_IS_BEFORE_02
         HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_01
-        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_02</para>
+        HLRQ_LIBC_PTHREAD_WAIT___LIBC_WAKE_02
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05</para>
     </formalpara>
   </section>
 
@@ -1089,7 +1135,8 @@
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_TIMEDLOCK_06
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04
-        HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07</para>
+        HLRQ_LIBC_PTHREAD_MUTEX_TRY_MUTEX_07
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04</para>
     </formalpara>
   </section>
 
@@ -1117,7 +1164,8 @@
         HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_CEILING_02
         HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_01
         HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPARAM_05
-        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_04</para>
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM_PTHREAD_SETSCHEDPRIO_04
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03</para>
     </formalpara>
   </section>
 
@@ -1137,7 +1185,8 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03
-        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_02</para>
+        HLRQ_LIBC_PTHREAD_SCHEDPARAM___LIBC_THREAD_UPDATE_PRIORITY_02
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03</para>
     </formalpara>
   </section>
 
@@ -1235,6 +1284,432 @@
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_02
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_03
         HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_SETPRIOCEILING_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_045" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_045</phrase></title>
+    <para><literal>pthread_condattr_init()</literal> shall fill in its argument
+      <literal>attr</literal>, the attributes of a condition variable, with
+      their default value: the time limits are times of the clock
+      <literal>CLOCK_REALTIME</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard requires this clock as the default.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_INIT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_046" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_046</phrase></title>
+    <para><literal>pthread_condattr_destroy()</literal> shall end the use of its
+      argument <literal>attr</literal>, the attributes of a condition variable,
+      until <literal>pthread_condattr_init()</literal> fills them in
+      again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The condition variables that were made with the attributes stay as
+        they are.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_DESTROY_01
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_DESTROY_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_047" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_047</phrase></title>
+    <para><literal>pthread_condattr_getclock()</literal> and
+      <literal>pthread_condattr_setclock()</literal> shall read and set the
+      clock in their first argument <literal>attr</literal>, the attributes of a
+      condition variable: <literal>CLOCK_REALTIME</literal> or
+      <literal>CLOCK_MONOTONIC</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>With the monotonic clock, a time limit does not change when a
+        partition sets the calendar time.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_GETCLOCK_01
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_GETCLOCK_02
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_SETCLOCK_01
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_SETCLOCK_02
+        HLRQ_LIBC_CONDATTR_PTHREAD_CONDATTR_SETCLOCK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_048" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_048</phrase></title>
+    <para><literal>pthread_cond_init()</literal> shall make its first argument
+      <literal>cond</literal>, a condition variable, one at which no thread
+      waits, with its second argument <literal>attr</literal>, the attributes of
+      a condition variable, or the default ones if this is a null
+      pointer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread waits at a condition variable until the data that a mutex
+        protects are as it needs them. Its memory may contain anything
+        before.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_INIT_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_INIT_02
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_INIT_03
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_INIT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_049" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_049</phrase></title>
+    <para>An object of the type <literal>pthread_cond_t</literal> with the first
+      value <literal>PTHREAD_COND_INITIALIZER</literal> shall be a condition
+      variable with the default attributes at which no thread waits.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Such a condition variable is ready before the first thread
+        runs.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;pthread.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_050" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_050</phrase></title>
+    <para><literal>pthread_cond_wait()</literal> shall unlock its second
+      argument <literal>mutex</literal>, a mutex that the calling thread owns,
+      let the thread wait at its first argument <literal>cond</literal>, a
+      condition variable, until another thread wakes it, and then make it the
+      owner of the mutex again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>While the thread waits, others can change the data that the mutex
+        protects. A thread that does not own the mutex, and an object that is
+        not initialized, give an error: the standard leaves it open what happens
+        then.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_WAIT_AT_01
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_02
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_05
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_06
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_07
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_08
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_03
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_05
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01
+        HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_051" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_051</phrase></title>
+    <para>A thread that begins to wait at a condition variable shall be one of
+      the waiting threads for every thread that locks the mutex after it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Otherwise, a thread could change the data and wake the others in
+        between, and the first thread would wait for something that has already
+        happened.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_WAIT_AT_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_052" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_052</phrase></title>
+    <para><literal>pthread_cond_timedwait()</literal> shall wait as
+      <literal>pthread_cond_wait()</literal> does, but at most until the time of
+      its third argument <literal>abstime</literal>, a time of the clock of the
+      condition variable.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread can react when something does not happen in time. It owns
+        the mutex after that, too.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_WAIT_AT_03
+        HLRQ_LIBC_PTHREAD_COND_WAIT_AT_05
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_02
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_05
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_053" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_053</phrase></title>
+    <para><literal>pthread_cond_signal()</literal> shall wake, of the threads
+      that wait at its argument <literal>cond</literal>, a condition variable,
+      the one with the highest priority, and of several that which has waited
+      the longest.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The scheduling policies of the standard decide about the order.
+        Without a waiting thread, the call has no effect, also not for a later
+        wait.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_WAKE_THREADS_01
+        HLRQ_LIBC_PTHREAD_COND_WAKE_THREADS_03
+        HLRQ_LIBC_PTHREAD_COND_WAKE_THREADS_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_SIGNAL_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_SIGNAL_02
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_SIGNAL_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_054" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_054</phrase></title>
+    <para><literal>pthread_cond_broadcast()</literal> shall wake all threads
+      that wait at its argument <literal>cond</literal>, a condition
+      variable.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A change of the data can concern several threads. They get the mutex
+        one after the other.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_WAKE_THREADS_02
+        HLRQ_LIBC_PTHREAD_COND_WAKE_THREADS_03
+        HLRQ_LIBC_PTHREAD_COND_WAKE_THREADS_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_BROADCAST_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_BROADCAST_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_055" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_055</phrase></title>
+    <para>When a function has handled a signal in a thread that waits at a
+      condition variable, the wait shall end as if another thread had woken this
+      one.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard allows this or that the thread goes on waiting. But
+        while the function runs, the thread does not wait, and would miss it if
+        another thread woke it then. Each caller looks at its data again after a
+        wait anyway.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_WAIT_AT_04
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_WAIT_02
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_TIMEDWAIT_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_056" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_056</phrase></title>
+    <para><literal>pthread_cond_destroy()</literal> shall end the use of its
+      argument <literal>cond</literal>, a condition variable at which no thread
+      waits, until <literal>pthread_cond_init()</literal> makes it one
+      again.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The memory of the object can be used for something else, also
+        directly after <literal>pthread_cond_broadcast()</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_DESTROY_01
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_DESTROY_02
+        HLRQ_LIBC_PTHREAD_COND_PTHREAD_COND_DESTROY_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_057" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_057</phrase></title>
+    <para><literal>pthread_key_create()</literal> shall create a key, for which
+      each thread has a value of its own, a null pointer at first, and store it
+      where its first argument <literal>key</literal>, a pointer to a key,
+      points.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A library can keep data for each thread without knowing the
+        threads.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_KEY_PTHREAD_KEY_CREATE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_058" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_058</phrase></title>
+    <para><literal>pthread_getspecific()</literal> and
+      <literal>pthread_setspecific()</literal> shall read and set the value that
+      the calling thread has for their first argument <literal>key</literal>, a
+      key.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The value is usually the address of memory that belongs to the
+        thread. A number that is no key gives an error, or a null pointer: the
+        standard leaves it open what happens then.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_KEY_OWN_VALUES_01
+        HLRQ_LIBC_PTHREAD_KEY_IS_KEY_01
+        HLRQ_LIBC_PTHREAD_KEY_IS_KEY_02
+        HLRQ_LIBC_PTHREAD_KEY_PTHREAD_GETSPECIFIC_01
+        HLRQ_LIBC_PTHREAD_KEY_PTHREAD_GETSPECIFIC_02
+        HLRQ_LIBC_PTHREAD_KEY_PTHREAD_SETSPECIFIC_01
+        HLRQ_LIBC_PTHREAD_KEY_PTHREAD_SETSPECIFIC_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_059" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_059</phrase></title>
+    <para>When the function of a thread returns, each value of this thread that
+      is not a null pointer shall be set to a null pointer and passed to the
+      destructor of its key, the second argument <literal>destructor</literal>
+      of <literal>pthread_key_create()</literal>, unless this is a null pointer,
+      and again if destructors set new values, at most 4 times in all.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The destructor frees what belongs to the thread.
+        <literal>PTHREAD_DESTRUCTOR_ITERATIONS</literal> is this limit, without
+        which a thread might never end.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_CREATE_THREAD_ENTRY_06
+        HLRQ_LIBC_PTHREAD_KEY_CALL_DESTRUCTORS_01
+        HLRQ_LIBC_PTHREAD_KEY_CALL_DESTRUCTORS_02
+        HLRQ_LIBC_PTHREAD_KEY_CALL_DESTRUCTORS_03
+        HLRQ_LIBC_PTHREAD_KEY_CALL_DESTRUCTORS_04
+        HLRQ_LIBC_PTHREAD_KEY___LIBC_VALUES_END_01
+        HLRQ_LIBC_PTHREAD_KEY___LIBC_VALUES_END_02
+        HLRQ_LIBC_PTHREAD_KEY___LIBC_VALUES_END_03
+        HLRQ_LIBC_TIMER_CREATE_CALL_FUNCTION_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_060" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_060</phrase></title>
+    <para>A POSIX partition shall have as many keys as its configuration says
+      (<literal>Keys</literal>), or none if it does not say it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library has the memory for all values from the start: no thread
+        can fail to set one. The standard guarantees an application 128 keys
+        (<literal>_POSIX_THREAD_KEYS_MAX</literal>): if it relies on them, the
+        configuration has to give them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_KEY_PTHREAD_KEY_CREATE_01
+        HLRQ_LIBC_PTHREAD_KEY_PTHREAD_KEY_CREATE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_PTHREAD_061" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_PTHREAD_061</phrase></title>
+    <para><literal>pthread_attr_getstacksize()</literal> and
+      <literal>pthread_attr_setstacksize()</literal> shall read and set the size
+      of the stack, in bytes, in their first argument <literal>attr</literal>,
+      the attributes of a thread.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A thread can get a larger stack than the others, or a smaller one,
+        without memory of the application.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_GETSTACKSIZE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_01
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_02
+        HLRQ_LIBC_PTHREAD_ATTR_PTHREAD_ATTR_SETSTACKSIZE_03
+        HLRQ_LIBC_PTHREAD_CREATE_PTHREAD_CREATE_04</para>
     </formalpara>
   </section>
 </chapter>

@@ -399,6 +399,7 @@ There are these limits:
 | `<Port_Range>` | I/O ports from 0 to 0xffff, at most 1024 of them for each partition; see "I/O ports" |
 | `Count` of `<Threads>` | 128 processes and threads, without the one that runs `main()` and the error handler |
 | `TimeSlice` of `<Threads>` | from 100 µs to 1 s, only in a POSIX partition |
+| `Keys` of `<Threads>` | 128, only in a POSIX partition |
 | `Count` of `<Timers>` | 256, only in a POSIX partition |
 | `<Semaphore>` of `<Named_Semaphores>` | 256, only in a POSIX partition; a name is a slash and up to 254 letters, digits, points, hyphens and underscores |
 | `Count` of `<ARINC653_Buffers>`, `<ARINC653_Blackboards>`, `<ARINC653_Semaphores>`, `<ARINC653_Events>`, `<ARINC653_Mutexes>` | 256 each |
@@ -437,11 +438,18 @@ partition interrupts it, it gets the rest of its time slice afterwards. So a
 time slice may be longer than the window of the partition (`Duration` of
 `<Slot>`): then the threads take turns only after several windows.
 
-The threads share data with mutexes (`pthread_mutex_...()`) and semaphores
+The threads share data with mutexes (`pthread_mutex_...()`), wait for a change
+of them at condition variables (`pthread_cond_...()`), and use semaphores
 (`<semaphore.h>`). `<Named_Semaphores>` lists the names of the semaphores that
 `sem_open()` may create; it refuses every other one with `EACCES`. The
 semaphores of a partition are its own: if two partitions open the same name,
 they have two semaphores.
+
+A thread can also have values of its own, each for a key that all threads know
+(`pthread_key_create()`, `pthread_setspecific()`, `pthread_getspecific()`).
+`Keys` of `<Threads>` says how many keys a partition can create; without it,
+there are none, and `pthread_key_create()` gives `EAGAIN`. The values need 8
+bytes for each key in each process of the partition.
 
 A thread can send a signal with a value to its own partition (`sigqueue()` with
 the ID of `getpid()`, the `Identifier` of the partition plus 1). The threads
@@ -471,15 +479,15 @@ of the board keeps its time, so the old one is back after a reset of the module.
 The stack on which `main()` runs has 8 KiB, or what `MainStack` of `<Memory>`
 says. `Stacks` is the memory for all stacks of a partition: that of `main()`,
 those of the processes (`STACK_SIZE` in `CREATE_PROCESS()`), those of the
-threads (8 KiB, if the application doesn't give the memory with
-`pthread_attr_setstack()`), that of the error handler and, in a POSIX partition,
-8 KiB on which it starts, and 8 KiB for the thread of the timers if there are
-some. Without `Stacks`, there are 8 KiB for the error handler and for each place
-of `<Threads>`.
+threads (8 KiB, if the application doesn't give another size with
+`pthread_attr_setstacksize()` or the memory with `pthread_attr_setstack()`),
+that of the error handler and, in a POSIX partition, 8 KiB on which it starts,
+and 8 KiB for the thread of the timers if there are some. Without `Stacks`,
+there are 8 KiB for the error handler and for each place of `<Threads>`.
 
     <Definition Name="P1" Environment="POSIX"/>
     <Memory Bytes="300K" MainStack="16K" Stacks="256K"/>
-    <Threads Count="20" TimeSlice="2ms"/>
+    <Threads Count="20" TimeSlice="2ms" Keys="4"/>
     <Named_Semaphores>
         <Semaphore Name="/ready"/>
     </Named_Semaphores>
@@ -651,10 +659,10 @@ headers of the profile:
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
-| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`) |
+| `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`); their condition variables (`pthread_cond_init()`, `pthread_cond_wait()`, `pthread_cond_timedwait()`, `pthread_cond_signal()`, `pthread_cond_broadcast()`, `pthread_cond_destroy()`) with attributes (`pthread_condattr_...()`); and the values that each thread has for itself (`pthread_key_create()`, `pthread_setspecific()`, `pthread_getspecific()`) |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<signal.h>` | the signals of a POSIX partition: `sigqueue()`, `sigaction()` for functions that handle them, the functions that wait for one (`sigsuspend()`, `sigwait()`, `sigwaitinfo()`, `sigtimedwait()`), `pthread_sigmask()`, `sigpending()`, and sets of signals (`sigemptyset()`, `sigaddset()`, ...) |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
@@ -662,9 +670,9 @@ headers of the profile:
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
 | `<sys/mman.h>`, `<sys/stat.h>` | the shared memory objects of a POSIX partition: `shm_open()`, `mmap()` and `stat()`, and the permissions of an object (see "Memory blocks") |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `dev_t`, `gid_t`, `ino_t`, `mode_t`, `nlink_t`, `off_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `ftruncate()`, `gethostname()`, `getpid()` and `pause()` |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `dev_t`, `gid_t`, `ino_t`, `mode_t`, `nlink_t`, `off_t`, `pid_t`, `pthread_attr_t`, `pthread_cond_t`, `pthread_condattr_t`, `pthread_key_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `ftruncate()`, `gethostname()`, `getpid()` and `pause()` |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
-| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), `clock_settime()` for the partitions that may use it, the calendar time in UTC, `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
+| `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), `clock_settime()` for the partitions that may use it, the calendar time in UTC (with `asctime_r()` and `ctime_r()`, see below), `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The
@@ -695,11 +703,12 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   adds the XSI names of `<math.h>`. The configuration header
   `jetos/libs/include/config.h`, which the build includes in every file of a
   partition, and the APEX interface (`libarinc653`) are extensions.
-- `rand_r()` is a function of the edition of 2008 that POSIX.1-2024 has
-  removed; the FACE Technical Standard, which refers to that edition, requires
-  it for the profile Security. It is declared unless the application asks for
-  the edition of 2024 (`_POSIX_C_SOURCE` from `202405L` or `_XOPEN_SOURCE` from
-  800 on): then its name is free for the application.
+- `asctime_r()`, `ctime_r()` and `rand_r()` are functions of the edition of 2008
+  that POSIX.1-2024 has removed; the FACE Technical Standard, which refers to
+  that edition, requires them (`rand_r()` for the profile Security, the others
+  for Safety Base). They are declared unless the application asks for the
+  edition of 2024 (`_POSIX_C_SOURCE` from `202405L` or `_XOPEN_SOURCE` from 800
+  on): then their names are free for the application.
 - The standard guarantees an application 64 threads
   (`_POSIX_THREAD_THREADS_MAX`). A POSIX partition can create as many as its
   configuration says (`<Threads>`), so an application that relies on the 64
@@ -718,6 +727,20 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   `CREATE_PROCESS()` has created, and the error handler, get `EINVAL`. So does a
   thread whose own priority is higher than the ceiling, also from
   `pthread_mutex_setprioceiling()`.
+- A wait at a condition variable ends with 0 when a function has handled a
+  signal in the thread: the standard allows it, and the thread would miss it if
+  another one woke it while the function runs. So a thread has to look again
+  after each wait whether it still has to wait, as the standard wants it
+  anyway. `pthread_cond_wait()` checks its mutex: `EPERM` if the thread doesn't
+  own it. If the thread can't lock it again after the wait, since its priority
+  is higher than the ceiling by then, it gets the error of
+  `pthread_mutex_lock()` and doesn't own the mutex.
+- The configuration decides how many keys there are for the values of the
+  threads (`Keys` of `<Threads>`), not the 128 of the standard
+  (`_POSIX_THREAD_KEYS_MAX`), so `PTHREAD_KEYS_MAX` isn't defined. A number that
+  is no key gives `EINVAL`, or NULL. The destructors run when the function of a
+  thread returns, but not at the end of `main()`, which ends the partition, nor
+  for a process that `CREATE_PROCESS()` has created.
 - `sem_init()` gives `ENOTSUP` for a semaphore that is shared between processes,
   that is partitions: the library of a partition knows only its own threads.
 - There is memory for one semaphore of each name in the configuration
@@ -755,8 +778,9 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   isn't defined.
 - A timer with `SIGEV_THREAD` has one thread for all its expirations, not a new
   one for each. It calls the function once for each expiration, one after the
-  other, each time with the environment of a new thread. When the timer is
-  deleted, the thread waits for the next timer that needs the same stack.
+  other, each time with the environment of a new thread, and the values that the
+  function sets for keys go to their destructors when it returns. When the timer
+  is deleted, the thread waits for the next timer that needs the same stack.
 - `mmap()` supports only shared mappings (`MAP_SHARED`) of shared memory objects
   at an address that the kernel chooses, and no code; everything else gives
   `ENOTSUP`. `ftruncate()` gives `EBUSY` if an object would become smaller while
@@ -778,10 +802,12 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   partition.
 - `<unistd.h>` defines the options `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
   scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
-  priority ceiling, `_POSIX_SEMAPHORES`, `_POSIX_REALTIME_SIGNALS` and
-  `_POSIX_TIMERS`, but no other one for threads (`_POSIX_THREADS`,
-  `_POSIX_TIMEOUTS`, ...), and not `_POSIX_SHARED_MEMORY_OBJECTS`, since the
-  profile doesn't have all functions of these options.
+  priority ceiling, `_POSIX_THREAD_ATTR_STACKADDR` and
+  `_POSIX_THREAD_ATTR_STACKSIZE`, the stacks of threads, `_POSIX_SEMAPHORES`,
+  `_POSIX_REALTIME_SIGNALS`, `_POSIX_TIMERS` and `_POSIX_CLOCK_SELECTION`, but
+  no other one for threads (`_POSIX_THREADS`, `_POSIX_TIMEOUTS`, ...), and not
+  `_POSIX_SHARED_MEMORY_OBJECTS`, since the profile doesn't have all functions
+  of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which

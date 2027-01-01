@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -28,6 +28,10 @@
  * argument of __libc_wait(). pthread_mutex_getprioceiling() and
  * pthread_mutex_setprioceiling() are new. A signal can interrupt a thread that
  * waits: try_mutex().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: __libc_mutex_release(), which was
+ * a part of pthread_mutex_unlock(): a thread also unlocks a mutex when it
+ * begins to wait at a condition variable.
  */
 
 /*
@@ -1040,6 +1044,161 @@ int pthread_mutex_timedlock(pthread_mutex_t *mutex,
 }
 
 /**
+ * @funcname __libc_mutex_release
+ *
+ * @description
+ * Unlocks a mutex in the critical section of the threads: the common part of
+ * pthread_mutex_unlock() and of the waits at a condition variable. If threads
+ * wait for the mutex, the one with the highest priority is its owner from now
+ * on, and of several that which has waited the longest. If the mutex has a
+ * priority ceiling, the calling thread goes back to the priority that it has
+ * without it, and keeps its place before the other threads of this priority.
+ *
+ * @params
+ * @table
+ * @row{mutex, pthread_mutex_t *, [in,out] The mutex.}
+ * @endtable
+ *
+ * @return 0; EINVAL if the mutex isn't initialized; EPERM if the calling thread
+ *         doesn't own it.
+ *
+ * @globals
+ * @table
+ * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
+ *   partition}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{result, int, The number to return}
+ * @row{self, const uint32_t, The ID of the calling thread}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01}: If the calling
+ *   thread owns the mutex at @p mutex and no thread waits for it,
+ *   @p{__libc_mutex_release()} shall leave the mutex without an owner and
+ *   return 0.
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_PTHREAD_050}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03,
+ *     LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02}: If the calling
+ *   thread owns the mutex and threads wait for it, @p{__libc_mutex_release()}
+ *   shall make the one with the highest priority its owner, and of several that
+ *   which has waited the longest, let it go on, and return 0.
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_PTHREAD_050}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03,
+ *     LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03}: If the mutex has a
+ *   priority ceiling, @p{__libc_mutex_release()} shall let the calling thread
+ *   run with the highest priority of its own one and of the ceilings of the
+ *   mutexes that it still owns.
+ *   @traced_from{SRQ_LIBC_PTHREAD_039, SRQ_LIBC_PTHREAD_040}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04}: If the calling
+ *   thread does not own the mutex, @p{__libc_mutex_release()} shall return
+ *   @p{EPERM} without changing the mutex.
+ *   @traced_from{SRQ_LIBC_PTHREAD_038, SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02}
+ * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}: If the object at
+ *   @p mutex is not an initialized mutex, @p{__libc_mutex_release()} shall
+ *   return @p{EINVAL}.
+ *   @traced_from{SRQ_LIBC_PTHREAD_037, SRQ_LIBC_PTHREAD_018}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01}: If @p{__state} of
+ *   @p mutex is not @p{__PTHREAD_MUTEX_VALID}, @p{__libc_mutex_release()} shall
+ *   return @p{EINVAL} and leave the mutex as it is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02}: If @p mutex is
+ *   initialized and its @p{__owner} is not the calling thread,
+ *   @p{__libc_mutex_release()} shall return @p{EPERM} and leave the mutex as it
+ *   is.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03}: If @p mutex is
+ *   initialized and its @p{__owner} is the calling thread,
+ *   @p{__libc_mutex_release()} shall call @p{__libc_wake_first()} once with the
+ *   address of its @p{__waiting}, and then @p give_mutex() once with @p mutex
+ *   and the result, and return 0.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01,
+ *     HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04}: If in this case
+ *   @p{__protocol} of @p mutex is @p{PTHREAD_PRIO_PROTECT},
+ *   @p{__libc_mutex_release()} shall call @p remove_ceiling() once with
+ *   @p mutex before that, and @p{__libc_thread_update_priority()} once with the
+ *   calling thread after it.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03}
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}: If in this case
+ *   @p{__protocol} of @p mutex is not @p{PTHREAD_PRIO_PROTECT},
+ *   @p{__libc_mutex_release()} shall call neither @p remove_ceiling() nor
+ *   @p{__libc_thread_update_priority()}.
+ *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01,
+ *     HLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02}
+ *
+ * @design
+ * 1. Set @p self to @p{kshd.current_thread_id}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04}
+ * 2. Set @p result to @p 0.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03}
+ * 3. If @p{mutex->__state} is not equal to @p{__PTHREAD_MUTEX_VALID}:
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01}
+ *    1. Set @p result to @p{EINVAL}.
+ * 4. Otherwise, if @p{mutex->__owner} is not equal to @p self:
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02}
+ *    1. Set @p result to @p{EPERM}.
+ * 5. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}
+ *    1. If @p{mutex->__protocol} is equal to @p{PTHREAD_PRIO_PROTECT}:
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04},
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}
+ *       1. Call @p remove_ceiling() with the argument @p mutex.
+ *          @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04}
+ *    2. Call @p give_mutex() with the arguments @p mutex and
+ *       @p{__libc_wake_first(&mutex->__waiting)}.
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03}
+ *    3. If @p{mutex->__protocol} is equal to @p{PTHREAD_PRIO_PROTECT}:
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04},
+ *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_05}
+ *       1. Call @p{__libc_thread_update_priority()} with the argument @p self.
+ *          @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_04}
+ * 6. Return @p result.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_01},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_02},
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX___LIBC_MUTEX_RELEASE_03}
+ *
+ * @calls
+ * - remove_ceiling()
+ * - `__libc_wake_first()`
+ * - give_mutex()
+ * - `__libc_thread_update_priority()`
+ */
+int __libc_mutex_release(pthread_mutex_t *mutex)
+{
+    const uint32_t self = kshd.current_thread_id;
+    int result = 0;
+
+    if (mutex->__state != __PTHREAD_MUTEX_VALID) {
+        result = EINVAL;
+    } else if (mutex->__owner != self) {
+        result = EPERM;
+    } else {
+        if (mutex->__protocol == PTHREAD_PRIO_PROTECT) {
+            remove_ceiling(mutex);
+        }
+        give_mutex(mutex, __libc_wake_first(&mutex->__waiting));
+        if (mutex->__protocol == PTHREAD_PRIO_PROTECT) {
+            // Last: another thread may run at once.
+            __libc_thread_update_priority(self);
+        }
+    }
+
+    return result;
+}
+
+/**
  * @funcname pthread_mutex_unlock
  *
  * @description
@@ -1059,8 +1218,6 @@ int pthread_mutex_timedlock(pthread_mutex_t *mutex,
  *
  * @globals
  * @table
- * @row{kshd, jet_kernel_shared_t, The data that the kernel shares with the
- *   partition}
  * @row{__libc_thread_section, msection_t, The critical section of the threads
  *   and of what they wait for}
  * @endtable
@@ -1068,7 +1225,6 @@ int pthread_mutex_timedlock(pthread_mutex_t *mutex,
  * @locals
  * @table
  * @row{result, int, The number to return}
- * @row{self, const uint32_t, The ID of the calling thread}
  * @endtable
  *
  * @hlr
@@ -1077,28 +1233,24 @@ int pthread_mutex_timedlock(pthread_mutex_t *mutex,
  *   @p pthread_mutex_unlock() shall leave the mutex without an owner and return
  *   0.
  *   @traced_from{SRQ_LIBC_PTHREAD_037}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03,
- *     LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05,
- *     LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_06}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02}: If the calling
  *   thread owns the mutex and threads wait for it, @p pthread_mutex_unlock()
  *   shall make the one with the highest priority its owner, and of several that
  *   which has waited the longest, let it go on, and return 0.
  *   @traced_from{SRQ_LIBC_PTHREAD_037}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03,
- *     LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05,
- *     LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_06}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03}: If the mutex has a
  *   priority ceiling, @p pthread_mutex_unlock() shall let the calling thread
  *   run with the highest priority of its own one and of the ceilings of the
  *   mutexes that it still owns.
  *   @traced_from{SRQ_LIBC_PTHREAD_039, SRQ_LIBC_PTHREAD_040}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04}: If the calling
  *   thread does not own the mutex, @p pthread_mutex_unlock() shall return
  *   @p{EPERM} without changing the mutex.
  *   @traced_from{SRQ_LIBC_PTHREAD_038, SRQ_LIBC_PTHREAD_018}
- *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02}
+ *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05}: If the object at
  *   @p mutex is not an initialized mutex, @p pthread_mutex_unlock() shall
  *   return @p{EINVAL}.
@@ -1106,106 +1258,37 @@ int pthread_mutex_timedlock(pthread_mutex_t *mutex,
  *   @traces_to{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}: If @p{__state} of
- *   @p mutex is not @p{__PTHREAD_MUTEX_VALID}, @p pthread_mutex_unlock() shall
- *   return @p{EINVAL} and leave the mutex as it is.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02}: If @p mutex is
- *   initialized and its @p{__owner} is not the calling thread,
- *   @p pthread_mutex_unlock() shall return @p{EPERM} and leave the mutex as it
- *   is.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03}: If @p mutex is
- *   initialized and its @p{__owner} is the calling thread,
- *   @p pthread_mutex_unlock() shall call @p{__libc_wake_first()} once with the
- *   address of its @p{__waiting}, and then @p give_mutex() once with @p mutex
- *   and the result, and return 0.
+ * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}:
+ *   @p pthread_mutex_unlock() shall call @p{__libc_mutex_release()} once with
+ *   @p mutex, between one call of @p msection_enter() and one of
+ *   @p msection_leave() with @p{__libc_thread_section}, and return its result.
  *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01,
- *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04}: If in this case
- *   @p{__protocol} of @p mutex is @p{PTHREAD_PRIO_PROTECT},
- *   @p pthread_mutex_unlock() shall call @p remove_ceiling() once with @p mutex
- *   before that, and @p{__libc_thread_update_priority()} once with the calling
- *   thread after it.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05}: If in this case
- *   @p{__protocol} of @p mutex is not @p{PTHREAD_PRIO_PROTECT},
- *   @p pthread_mutex_unlock() shall call neither @p remove_ceiling() nor
- *   @p{__libc_thread_update_priority()}.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01,
- *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02}
- * - @llrid{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_06}:
- *   @p pthread_mutex_unlock() shall do all this between one call of
- *   @p msection_enter() and one of @p msection_leave() with
- *   @p{__libc_thread_section}.
- *   @traced_from{HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01,
- *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02}
+ *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04,
+ *     HLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05}
  *
  * @design
- * 1. Set @p self to @p{kshd.current_thread_id}.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04}
- * 2. Set @p result to @p 0.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03}
- * 3. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_06}
- * 4. If @p{mutex->__state} is not equal to @p{__PTHREAD_MUTEX_VALID}:
+ * 1. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
- *    1. Set @p result to @p{EINVAL}.
- * 5. Otherwise, if @p{mutex->__owner} is not equal to @p self:
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02}
- *    1. Set @p result to @p{EPERM}.
- * 6. Otherwise: @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05}
- *    1. If @p{mutex->__protocol} is equal to @p{PTHREAD_PRIO_PROTECT}:
- *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04},
- *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05}
- *       1. Call @p remove_ceiling() with the argument @p mutex.
- *          @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04}
- *    2. Call @p give_mutex() with the arguments @p mutex and
- *       @p{__libc_wake_first(&mutex->__waiting)}.
- *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03}
- *    3. If @p{mutex->__protocol} is equal to @p{PTHREAD_PRIO_PROTECT}:
- *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04},
- *       @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_05}
- *       1. Call @p{__libc_thread_update_priority()} with the argument @p self.
- *          @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_04}
- * 7. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_06}
- * 8. Return @p result.
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_02},
- *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_03}
+ * 2. Call @p{__libc_mutex_release()} with the argument @p mutex, and store the
+ *    result in @p result.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
+ * 3. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
+ * 4. Return @p result. @llrref{LLRQ_LIBC_PTHREAD_MUTEX_PTHREAD_MUTEX_UNLOCK_01}
  *
  * @calls
  * - msection_enter()
- * - remove_ceiling()
- * - `__libc_wake_first()`
- * - give_mutex()
- * - `__libc_thread_update_priority()`
+ * - `__libc_mutex_release()`
  * - msection_leave()
  */
 int pthread_mutex_unlock(pthread_mutex_t *mutex)
 {
-    const uint32_t self = kshd.current_thread_id;
-    int result = 0;
+    int result;
 
     msection_enter(&__libc_thread_section);
-    if (mutex->__state != __PTHREAD_MUTEX_VALID) {
-        result = EINVAL;
-    } else if (mutex->__owner != self) {
-        result = EPERM;
-    } else {
-        if (mutex->__protocol == PTHREAD_PRIO_PROTECT) {
-            remove_ceiling(mutex);
-        }
-        give_mutex(mutex, __libc_wake_first(&mutex->__waiting));
-        if (mutex->__protocol == PTHREAD_PRIO_PROTECT) {
-            // Last: another thread may run at once.
-            __libc_thread_update_priority(self);
-        }
-    }
+    result = __libc_mutex_release(mutex);
     msection_leave(&__libc_thread_section);
 
     return result;

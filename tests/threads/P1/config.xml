@@ -6,19 +6,19 @@
     main() is a thread (see src/main.c).
 
     Modified by Kirill Brazhnikov, 2027-01-01: more memory, for the build with
-    COVERAGE=1 for arm64.
+    COVERAGE=1 for arm64. Two more threads, one with a larger stack.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
     <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), 8 KiB
-         for the error handler, for each of 5 processes and for each of 15
-         threads, 32 KiB for BIG, and 16 bytes for each of 60 processes that
-         never start: 230336 bytes, rounded up to 225 KiB. The others have
-         stacks in the memory for the variables. -->
-    <Memory Bytes="330K" MainStack="16K" Stacks="225K" />
-    <!-- 60 processes that never start, 7 others, and 17 threads. The thread
+         for the error handler, for each of 5 processes and for each of 16
+         threads, 32 KiB for BIG, 32 KiB and 16 bytes for a thread, and 16 bytes
+         for each of 60 processes that never start: 271312 bytes, rounded up to
+         265 KiB. The others have stacks in the memory for the variables. -->
+    <Memory Bytes="400K" MainStack="16K" Stacks="265K" />
+    <!-- 60 processes that never start, 7 others, and 19 threads. The thread
          that runs main() doesn't count. -->
-    <Threads Count="84" TimeSlice="30ms" />
+    <Threads Count="86" TimeSlice="30ms" />
 
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />

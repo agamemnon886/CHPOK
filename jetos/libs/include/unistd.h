@@ -36,7 +36,8 @@
  * _POSIX_TIMERS.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: ftruncate(), and the descriptors
- * of the standard streams. gethostname().
+ * of the standard streams. gethostname(). _POSIX_CLOCK_SELECTION,
+ * _POSIX_THREAD_ATTR_STACKADDR and _POSIX_THREAD_ATTR_STACKSIZE.
  */
 
 /*
@@ -79,6 +80,15 @@
 #define _POSIX_SUBPROFILE 1
 
 /**
+ * @macroname _POSIX_CLOCK_SELECTION
+ *
+ * @description
+ * The functions that wait for a time of a clock that the application selects
+ * are provided: 202405L.
+ */
+#define _POSIX_CLOCK_SELECTION 202405L
+
+/**
  * @macroname _POSIX_MONOTONIC_CLOCK
  *
  * @description
@@ -101,6 +111,22 @@
  * Semaphores are provided: 202405L.
  */
 #define _POSIX_SEMAPHORES 202405L
+
+/**
+ * @macroname _POSIX_THREAD_ATTR_STACKADDR
+ *
+ * @description
+ * The option for the address of the stack of a thread is provided: 202405L.
+ */
+#define _POSIX_THREAD_ATTR_STACKADDR 202405L
+
+/**
+ * @macroname _POSIX_THREAD_ATTR_STACKSIZE
+ *
+ * @description
+ * The option for the size of the stack of a thread is provided: 202405L.
+ */
+#define _POSIX_THREAD_ATTR_STACKSIZE 202405L
 
 /**
  * @macroname _POSIX_THREAD_PRIO_PROTECT

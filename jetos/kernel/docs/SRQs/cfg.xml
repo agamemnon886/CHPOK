@@ -784,4 +784,27 @@
       the kernel implements it.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_JET_CFG_035" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_035</phrase></title>
+    <para>JetOS shall be built only from a configuration in which a POSIX
+      partition has at most 128 keys for the values that each of its threads has
+      for itself, and an ARINC 653 partition none.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library has the memory for the values of all threads from the
+        start. The standard guarantees an application 128 keys. An ARINC 653
+        partition can't use them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: a constraint on the configuration, which the
+      configuration tool checks when the module is built; no function of
+      the kernel implements it.</para>
+    </formalpara>
+  </section>
 </chapter>

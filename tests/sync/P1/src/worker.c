@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,9 +26,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: sem_clockwait() and
  * pthread_mutex_setprioceiling().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the functions of the condition
+ * variables. in_monotonic(), which was in semaphore.c.
  */
 
-// The threads of the test of mutexes and semaphores, and its helpers.
+// The threads of the test of mutexes, semaphores and condition variables, and
+// its helpers.
 
 /*
 	MISRA C:2025 Rule 21.10 deviation (this file): the time limits are those
@@ -54,6 +58,7 @@
 
 pthread_mutex_t mutexes[MUTEXES];
 sem_t semaphores[SEMAPHORES];
+pthread_cond_t conditions[MUTEXES];
 volatile bool run_stop;
 int32_t fails;
 
@@ -217,6 +222,24 @@ static void use_semaphore(const worker_t *me, char step, sem_t *sem)
     note(me, step, error_of(result));
 }
 
+// Does a step with a condition variable, and writes it into the log.
+static void use_condition(const worker_t *me, char step, int32_t number)
+{
+    pthread_cond_t *cond = &conditions[number];
+    int error;
+
+    if (step == 'a') {
+        error = pthread_cond_wait(cond, &mutexes[number]);
+    } else if (step == 'h') {
+        error = pthread_cond_timedwait(cond, &mutexes[number], &me->limit);
+    } else if (step == 'g') {
+        error = pthread_cond_signal(cond);
+    } else {
+        error = pthread_cond_broadcast(cond);
+    }
+    note(me, step, error);
+}
+
 void follow(worker_t *me)
 {
     int32_t number = 0;
@@ -250,6 +273,12 @@ void follow(worker_t *me)
         case 'y':
         case 'p':
             use_semaphore(me, step, &semaphores[number]);
+            break;
+        case 'a':
+        case 'h':
+        case 'g':
+        case 'b':
+            use_condition(me, step, number);
             break;
         case 'n':
             note(me, step, 0);
@@ -360,6 +389,19 @@ struct timespec in(int64_t delay)
         .tv_sec = value / SECOND,
         .tv_nsec = (long) (value % SECOND)
     };
+
+    return limit;
+}
+
+struct timespec in_monotonic(int64_t delay)
+{
+    struct timespec limit = { .tv_sec = 0, .tv_nsec = 0 };
+    int64_t value;
+
+    (void) clock_gettime(CLOCK_MONOTONIC, &limit);
+    value = ((int64_t) limit.tv_sec * SECOND) + limit.tv_nsec + delay;
+    limit.tv_sec = value / SECOND;
+    limit.tv_nsec = (long) (value % SECOND);
 
     return limit;
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: the checks of the scheduling
  * policies, and of clock().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the size of the stack of a thread.
  */
 
 /*
@@ -114,7 +116,7 @@
 // The stacks, in bytes. The two sizes with KIB are those of config.xml.
 #define KIB 1024U
 #define MAIN_STACK_BYTES (16U * KIB)
-#define ALL_STACKS_BYTES (225U * KIB)
+#define ALL_STACKS_BYTES (265U * KIB)
 #define STACK_BYTES (8U * KIB)
 #define BIG_STACK_BYTES (32U * KIB)
 // The stack of OWN: its last bytes aren't used, since a stack begins at a
@@ -157,7 +159,7 @@
 
 // How many functions pthread_attr_...() get attributes of the application,
 // without pthread_attr_init().
-#define ATTR_FUNCTIONS 11
+#define ATTR_FUNCTIONS 13
 // The largest stack: 1 GiB.
 #define LARGEST_STACK_BYTES 0x40000000U
 // The threads that call pthread_once() for the function that waits.
@@ -699,6 +701,8 @@ static void check_not_initialized(pthread_attr_t *attr, const char *name)
     refused += is_refused(pthread_attr_getschedpolicy(attr, &number));
     refused += is_refused(pthread_attr_getscope(attr, &number));
     refused += is_refused(pthread_attr_getstack(attr, &address, &size));
+    refused += is_refused(pthread_attr_getstacksize(attr, &size));
+    refused += is_refused(pthread_attr_setstacksize(attr, STACK_BYTES));
     refused += is_refused(
         pthread_attr_setinheritsched(attr, PTHREAD_INHERIT_SCHED));
     refused += is_refused(pthread_attr_setschedparam(attr, &param));
@@ -733,6 +737,24 @@ static void check_stack(pthread_attr_t *attr, const char *name, void *address,
     (void) pthread_attr_getstack(attr, &found_address, &found_size);
     check("  pthread_attr_getstack()",
           (found_address == address) && (found_size == size), result == 0);
+}
+
+// Checks that the attributes refuse a size, or take it.
+static void check_size(pthread_attr_t *attr, const char *name, size_t size,
+                       int result)
+{
+    size_t before = 0U;
+    size_t want = size;
+    size_t found = 0U;
+
+    (void) pthread_attr_getstacksize(attr, &before);
+    if (result != 0) {
+        want = before;
+    }
+    check(name, pthread_attr_setstacksize(attr, size), result);
+    check("  pthread_attr_getstacksize()",
+          pthread_attr_getstacksize(attr, &found), 0);
+    check("  the size", (int64_t) found, (int64_t) want);
 }
 
 static void test_attributes(void)
@@ -808,8 +830,23 @@ static void test_attributes(void)
     (void) pthread_attr_getscope(&attr, &number);
     check("  pthread_attr_getscope()", number, PTHREAD_SCOPE_PROCESS);
 
+    check_size(&attr, "SRQ_LIBC_PTHREAD_061: a size", BIG_STACK_BYTES, 0);
+    check_size(&attr, "SRQ_LIBC_PTHREAD_061: the smallest one",
+               PTHREAD_STACK_MIN, 0);
+    check_size(&attr, "SRQ_LIBC_PTHREAD_061: a smaller one",
+               (size_t) PTHREAD_STACK_MIN - 1U, EINVAL);
+    check_size(&attr, "SRQ_LIBC_PTHREAD_061: 1 GiB", LARGEST_STACK_BYTES, 0);
+    check_size(&attr, "SRQ_LIBC_PTHREAD_061: more", LARGEST_STACK_BYTES + 1U,
+               EINVAL);
+    check_size(&attr, "SRQ_LIBC_PTHREAD_061: a size that isn't a multiple",
+               STACK_BYTES + 1U, 0);
+
     check_stack(&attr, "SRQ_LIBC_PTHREAD_017: a stack", own_stack,
                 sizeof(own_stack), 0);
+    check_size(&attr, "SRQ_LIBC_PTHREAD_061: another size of this stack",
+               PTHREAD_STACK_MIN, 0);
+    (void) pthread_attr_getstack(&attr, &address, &size);
+    check("  its address is the same", address == own_stack, true);
     check_stack(&attr, "SRQ_LIBC_PTHREAD_017: the smallest stack", own_stack,
                 PTHREAD_STACK_MIN, 0);
     check_stack(&attr, "SRQ_LIBC_PTHREAD_017: a stack that is too small",
@@ -876,6 +913,7 @@ static void test_threads(void)
     pthread_t id = PTHREAD_NULL;
     // MISRA C:2025 Rule 11.4 deviation: see has_size().
     const uintptr_t start = (uintptr_t) own_stack;
+    uintptr_t large_variable;
 
     check_thread("SRQ_LIBC_PTHREAD_005: pthread_create()", NULL,
                  MAIN_PRIORITY);
@@ -899,6 +937,19 @@ static void test_threads(void)
                  "application", &attr, HIGH_PRIORITY);
     check("  the thread has run there", (noted_variable > start) &&
           (noted_variable < (start + STACK_BYTES)), true);
+    // The next stack begins below this one, which the kernel rounds up to a
+    // multiple of 16 bytes.
+    (void) pthread_attr_init(&attr);
+    (void) pthread_attr_setstacksize(&attr, BIG_STACK_BYTES + 1U);
+    check_thread("SRQ_LIBC_PTHREAD_061: a stack of 32 KiB and a byte", &attr,
+                 MAIN_PRIORITY);
+    GET_PROCESS_STATUS(process_of(noted_id), &status, &ret);
+    check("  the size of its stack", (int64_t) status.ATTRIBUTES.STACK_SIZE,
+          (int64_t) BIG_STACK_BYTES + 1);
+    large_variable = noted_variable;
+    check_thread("  the next thread", NULL, MAIN_PRIORITY);
+    check("SRQ_LIBC_PTHREAD_061: its stack is behind these bytes",
+          has_size(large_variable, noted_variable, BIG_STACK_BYTES), true);
     /*
 	MISRA C:2025 Rule 11.6 deviation: an address that the partition may not
 	write to.

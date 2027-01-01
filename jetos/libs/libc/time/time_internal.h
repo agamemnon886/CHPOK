@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -54,6 +54,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: __libc_time_start is removed. What
  * the timers and the functions that sleep need.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: __libc_asctime().
  */
 
 #ifndef LIBJET_TIME_TIME_INTERNAL_H
@@ -634,6 +636,12 @@ int64_t __libc_time_days_from_civil(int64_t year, int64_t month, int64_t day);
 void __libc_time_civil_from_days(int64_t days, int64_t *year,
                                  int32_t *month, int32_t *day);
 int64_t __libc_time_seconds(const struct tm *timeptr);
+
+/*
+	Writes the string of asctime() into an array of TIME_ASCTIME_SIZE bytes.
+	Returns the array, or NULL with an error in errno.
+*/
+char *__libc_asctime(const struct tm *timeptr, char *buf);
 
 /*
 	The nanoseconds of a time whose member tv_nsec is right: 0 if it is

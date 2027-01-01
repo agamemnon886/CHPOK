@@ -402,8 +402,9 @@ threads Two partitions, one for each environment of config.xml. P1 is a POSIX
         partition (Environment="POSIX"), whose main() is a thread. It checks
         its arguments, its priority and its stack; the attributes of threads,
         with wrong values and without pthread_attr_init(); threads with the
-        default attributes, with other priorities and on a stack of the
-        application, their IDs, names and floating-point environment;
+        default attributes, with other priorities, with a larger stack and on
+        a stack of the application, their IDs, names and floating-point
+        environment;
         pthread_once(), also while other threads wait in it and one of them is
         stopped; the clocks of the processor time of threads and clock(),
         while main() runs, while it waits and a thread runs, and while no
@@ -442,16 +443,17 @@ signals Two POSIX partitions, with the signals of POSIX. The main() of P1 blocks
         one; what it blocks, with each flag of sigaction(); that the thread then
         goes on with the same registers, errno and floating-point environment,
         also if it was in malloc(); which services of POSIX fail with EINTR and
-        which go on; sigsuspend() and pause(). It lets a signal be handled at
-        256 moments, 853 ns apart, while such a function begins to wait again:
-        none may overlook it. It makes mistakes that become signals: a division
-        by zero (x86_64), a wrong instruction, and wrong addresses; without a
-        function that handles them the health monitor gets them. It checks the
-        part of the kernel, too, also with wrong stack pointers and contexts. An
-        error handler stops a thread that a signal wants to end: so the test
-        tries all signals that end a partition. P2 has none: SIGTERM starts it
-        again, and SIGSTOP then stops it for good. It tells P1 before that,
-        which must not happen a second time.
+        which go on; that a wait at a condition variable ends, and doesn't take
+        the signal of another thread for it; sigsuspend() and pause(). It lets a
+        signal be handled at 256 moments, 853 ns apart, while such a function
+        begins to wait again: none may overlook it. It makes mistakes that
+        become signals: a division by zero (x86_64), a wrong instruction, and
+        wrong addresses; without a function that handles them the health monitor
+        gets them. It checks the part of the kernel, too, also with wrong stack
+        pointers and contexts. An error handler stops a thread that a signal
+        wants to end: so the test tries all signals that end a partition. P2 has
+        none: SIGTERM starts it again, and SIGSTOP then stops it for good. It
+        tells P1 before that, which must not happen a second time.
 
 timers  Three POSIX partitions, with the sleeping functions and the timers of
         POSIX. P1 sleeps for intervals and until times of both clocks, also
@@ -506,25 +508,39 @@ calendar Three partitions and clock_settime(). P1, a POSIX partition, sets the
         else that could wake P2. P3, a partition of ARINC 653, may set the time,
         for which P1 then waits; its GET_TIME() goes on as before.
 
-sync    One POSIX partition, with the mutexes and semaphores of POSIX. main()
-        lets six threads do the steps of short texts, such as "0lu": lock and
-        unlock the mutex 0. Each thread writes what it has done into a log,
-        which shows which thread gets a mutex or a semaphore, and when: by its
-        priority, also if this has changed while it waited, then by the time
-        that it has waited, and never a thread that comes in between. The test
-        checks all errors; the time limits, in the window of the partition and
-        outside it, also one that ends while a thread of a higher priority
-        runs; the priority ceilings of mutexes: which threads can run then, the
-        place of a thread after the unlock, changes of its priority and its
-        policy in the meantime, and that a thread with time slices that locks a
-        mutex all the time lets the others run. main() suspends and interrupts
-        such a thread some hundred times, also in the middle of
-        pthread_mutex_lock(). The ceiling of a mutex changes, also while another
-        thread owns the mutex. The error handler and a process of ARINC 653 use
-        mutexes, too. The time limits of sem_clockwait() are measured with both
-        clocks. The named semaphores are those of config.xml: how they are
-        created, opened several times and closed, that they keep their values,
-        and what sem_unlink() does with one that is still open.
+sync    One POSIX partition, with the mutexes, semaphores and condition
+        variables of POSIX. main() lets six threads do the steps of short texts,
+        such as "0lu": lock and unlock the mutex 0. Each thread writes what it
+        has done into a log, which shows which thread gets a mutex or a
+        semaphore, and when: by its priority, also if this has changed while it
+        waited, then by the time that it has waited, and never a thread that
+        comes in between. The test checks all errors; the time limits, in the
+        window of the partition and outside it, also one that ends while a
+        thread of a higher priority runs; the priority ceilings of mutexes:
+        which threads can run then, the place of a thread after the unlock,
+        changes of its priority and its policy in the meantime, and that a
+        thread with time slices that locks a mutex all the time lets the others
+        run. main() suspends and interrupts such a thread some hundred times,
+        also in the middle of pthread_mutex_lock(). The ceiling of a mutex
+        changes, also while another thread owns the mutex. The error handler and
+        a process of ARINC 653 use mutexes, too. The time limits of
+        sem_clockwait() are measured with both clocks. The named semaphores are
+        those of config.xml: how they are created, opened several times and
+        closed, that they keep their values, and what sem_unlink() does with one
+        that is still open. Of the condition variables it checks which thread a
+        signal wakes, and that a broadcast wakes all, that a thread which gets
+        the mutex always finds the one waiting that has just unlocked it, the
+        time limits with both clocks, and the priority of a thread that waits
+        with a mutex that has a ceiling.
+
+keys    Two POSIX partitions. P1 may create 3 keys for values that each of its
+        threads has for itself. Threads and a process of ARINC 653 set values
+        and look at them after others have set theirs. The destructors count
+        their calls: each value of a thread that ends, but not NULL, and a
+        destructor that always sets a new value is called 4 times. Each call of
+        the function of a timer begins without values. When main() returns, no
+        destructor may run. P2 has no Keys in its config.xml: it can create no
+        key, and its threads have no values.
 
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096
