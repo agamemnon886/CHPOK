@@ -1,0 +1,53 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the health monitoring, partition P1: the functions of FACE.
+-->
+<Partition>
+    <Definition Identifier="1" Name="P1" Environment="POSIX" />
+    <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), and
+         8 KiB for the fault handler and for each of the threads. -->
+    <Memory Bytes="300K" MainStack="16K" Stacks="112K" />
+    <!-- The threads of the test, and two processes of ARINC 653. -->
+    <Threads Count="10" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="NOTES" UserAccess="READ_WRITE"/>
+    </Memory_Blocks>
+
+    <!-- The fault handler gets all faults. Before P1 has one, a fault of the
+         application starts it again. -->
+    <HM_Table>
+        <Error ErrorCode="DEADLINE_MISSED"
+               Code="POK_ERROR_KIND_DEADLINE_MISSED"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="APPLICATION_ERROR"
+               Code="POK_ERROR_KIND_APPLICATION_ERROR"
+               Level="PROCESS" Action="COLD_START" />
+        <Error ErrorCode="NUMERIC_ERROR"
+               Code="POK_ERROR_KIND_NUMERIC_ERROR"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="ILLEGAL_REQUEST"
+               Code="POK_ERROR_KIND_ILLEGAL_REQUEST"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="STACK_OVERFLOW"
+               Code="POK_ERROR_KIND_STACK_OVERFLOW"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="MEMORY_VIOLATION"
+               Code="POK_ERROR_KIND_MEMORY_VIOLATION"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="HARDWARE_FAULT"
+               Code="POK_ERROR_KIND_HARDWARE_FAULT"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="POWER_FAIL"
+               Code="POK_ERROR_KIND_POWER_FAIL"
+               Level="PROCESS" Action="IDLE" />
+    </HM_Table>
+</Partition>

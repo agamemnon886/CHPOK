@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -49,6 +49,9 @@
 # POSIX partition: the one that runs main(), and those of pthread_create().
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: signal_stacks().
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: the stack of the fault handler of
+# FACE.
 
 import os
 import re
@@ -219,6 +222,11 @@ MAIN_THREAD_SIZE = (r'The stack of the thread that runs main\(\) has (\d+) '
 MAIN_THREAD = ('jetos/libs/libc/pthread/pthread_main.c', 'main_thread')
 THREAD_ENTRY = ('jetos/libs/libc/pthread/pthread_create.c', 'thread_entry')
 
+# The function of libface at which the fault handler of a partition starts. It
+# calls the function that the partition has given for it
+# (FACE_HMFM_Create_Fault_Handler()).
+FAULT_ENTRY = ('jetos/libs/libface/hmfm.c', 'handler_entry')
+
 # What the kernel puts on the stack of a thread that it interrupts for a signal:
 # it leaves the bytes of the macro free, in which the thread may have data, and
 # stores a jet_signal_context_t, 36 numbers of 8 bytes, at a multiple of 16.
@@ -355,7 +363,7 @@ def hypervisor_stacks(program, analysis):
 # Returns a static function of a library, or None if the image doesn't have it.
 # The partition may have a function with the same name.
 #
-#   place    its source and its name: MAIN_THREAD or THREAD_ENTRY
+#   place    its source and its name, such as MAIN_THREAD
 def library_function(program, place):
     source, name = place
     for function in program.names.get(name, []):
@@ -364,10 +372,14 @@ def library_function(program, place):
     return None
 
 
-# Returns the stacks of the threads that pthread_create() makes, one for each
-# function that the partition gives to it.
-def thread_stacks(program, analysis):
-    entry = library_function(program, THREAD_ENTRY)
+# Returns the stacks of the threads that start at a function of a library, one
+# for each function of the partition that it calls.
+#
+#   place    the function of the library: THREAD_ENTRY or FAULT_ENTRY
+#   use      what the report says about such a stack, with %s for the name of
+#            the function of the partition
+def thread_stacks(program, analysis, place, use):
+    entry = library_function(program, place)
     if entry is None:
         return []
     stacks = []
@@ -379,8 +391,7 @@ def thread_stacks(program, analysis):
         used = (frame.return_address_size(program.image)
                 + program.frames[entry].calls[n])
         for function in sorted(call.targets, key=start_of):
-            stacks.append(Stack('a thread, if it starts in %s()'
-                                % function.name, None,
+            stacks.append(Stack(use % function.name, None,
                                 analysis.start(function, ANYTHING, used)))
     return stacks
 
@@ -426,7 +437,10 @@ def partition_stacks(path, program, analysis):
                             size_in(deployment, MAIN_THREAD_SIZE),
                             analysis.start(main_thread, ANYTHING,
                                            return_address)))
-    stacks.extend(thread_stacks(program, analysis))
+    stacks.extend(thread_stacks(program, analysis, THREAD_ENTRY,
+                                'a thread, if it starts in %s()'))
+    stacks.extend(thread_stacks(program, analysis, FAULT_ENTRY,
+                                'the fault handler, if it starts in %s()'))
     stacks.extend(signal_stacks(program, analysis))
 
     known = []

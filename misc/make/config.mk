@@ -43,7 +43,8 @@
 # Makefile; csps/common and the parts of the hypervisor are libraries of their
 # own. The directories of the libraries are named by the Makefiles above them.
 #
-# Modified by Kirill Brazhnikov, 2027-01-01: FORBIDDEN_BUILTINS and COMPILER.
+# Modified by Kirill Brazhnikov, 2027-01-01: FORBIDDEN_BUILTINS and COMPILER. The
+# library libface.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -85,7 +86,7 @@ OBJ := $(OUT)/$(HERE)
 # x86_64, is left out if the partition doesn't use it) and those of the
 # hypervisor.
 KERNEL_LIBS := kernel csp_$(ARCH) csp_common bsp_$(BSP)
-USER_LIBS := $(if $(filter x86_64,$(ARCH)),syspart) arinc653 core c m
+USER_LIBS := $(if $(filter x86_64,$(ARCH)),syspart) face arinc653 core c m
 HV_LIBS := hv_core hv_csp_$(ARCH) hv_csp_common hv_bsp_$(BSP)
 
 # The scripts of the build. constructs.py checks the C files of each library and

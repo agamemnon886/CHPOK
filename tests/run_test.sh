@@ -60,6 +60,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-31: a test may have a partition that is
 # only built for one board (tests/isolation). The last line of a partition
 # counts once, also if the partition starts again and prints it again.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: a test can end with a message of the
+# kernel, last_message: it shuts down the module.
 
 set -u
 
@@ -107,6 +110,20 @@ count_done() {
 # With COVERAGE=1: whether the kernel has printed all counters.
 has_counters() {
     [ "$coverage" != 1 ] || grep -aq '@cov end' "$log"
+}
+
+# The last line of the test, if the kernel prints it after those of the
+# partitions. With COVERAGE=1, the test ends before: the kernel prints its
+# counters as long as it still runs.
+last_message=
+if [ -f "$dir/last_message" ] && [ "$coverage" != 1 ]; then
+    last_message=$(grep -v '^#' "$dir/last_message")
+fi
+
+# Whether nothing follows the last message, if the test has one.
+has_ended() {
+    [ -z "$last_message" ] \
+        || [ "$(tail -n 1 "$log" | tr -d '\r')" = "$last_message" ]
 }
 
 # In verbose mode, print the complete lines added to the log since the
@@ -157,12 +174,17 @@ qemu_pid=$!
 # second.
 ticks=0
 while { [ "$(count_done "$last_line")" -lt "$expected" ] \
-        || ! has_counters; } \
+        || ! has_counters || ! has_ended; } \
     && [ "$ticks" -lt $((timeout * 5)) ] && kill -0 $qemu_pid 2> /dev/null; do
     sleep 0.2
     ticks=$((ticks + 1))
     show_new_lines
 done
+# What still runs after the last message has half a second to show it. QEMU
+# writes a line, too, when it is stopped.
+[ -z "$last_message" ] || sleep 0.5
+ended=0
+has_ended || ended=1
 kill $qemu_pid 2> /dev/null
 wait $qemu_pid 2> /dev/null
 if [ -n "$console_pid" ]; then
@@ -179,7 +201,8 @@ done_all=$(count_done "$last_line")
 done_ok=$(count_done 'DONE: 0 failure(s)')
 result="tests/$name on $bsp"
 
-if [ "$failed" -eq 0 ] && [ "$done_ok" -ge "$expected" ] && has_counters; then
+if [ "$failed" -eq 0 ] && [ "$done_ok" -ge "$expected" ] && has_counters \
+    && [ "$ended" -eq 0 ]; then
     echo "PASS $result: $passed checks"
     exit 0
 fi
@@ -190,5 +213,6 @@ if [ "$done_all" -lt "$expected" ]; then
     echo "    only $done_all of $expected partition(s) finished within ${timeout} s"
 fi
 has_counters || echo "    the kernel hasn't printed the counters (COVERAGE=1)"
+[ "$ended" -eq 0 ] || echo "    the last line isn't \"$last_message\""
 echo "    full output: $log"
 exit 1

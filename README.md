@@ -22,6 +22,7 @@ JetOS supports x86_64 and arm64 (AArch64).
       csps/common/        their code that is the same on both
       bsps/<board>/       board support packages: x86_64-qemu, arm64-qemu
       libs/               the libraries of the partitions
+        libface/          the health monitoring of FACE
         libarinc653/      the ARINC 653 APEX
         libcore/          the system calls, the start of a partition
         libc/, libm/      the C library and the mathematical library
@@ -573,10 +574,11 @@ the stack of a process is that of `STACK_SIZE` in `CREATE_PROCESS()`, which the
 report doesn't know: it gives the need for each function that a process may
 start in. The same goes for the threads of a POSIX partition: the report finds
 their functions in the calls of `pthread_create()`, so each call has to name its
-function itself. A signal needs its bytes on top of those of the thread that it
-interrupts: the report has a line for that, with the deepest of the functions
-that can handle one. A signal that interrupts such a function needs the same
-again.
+function itself, and that of the fault handler in those of
+`FACE_HMFM_Create_Fault_Handler()`. A signal needs its bytes on top of those of
+the thread that it interrupts: the report has a line for that, with the deepest
+of the functions that can handle one. A signal that interrupts such a function
+needs the same again.
 
 `misc/scripts/stack_usage/stack_usage.py` reads the machine code of the image,
 not the source:
@@ -889,6 +891,68 @@ The functions of `<sys/socket.h>` follow the standard and FACE. What is special:
 - A port can join a multicast group after `bind()`, not before.
 - A message that is longer than the buffer of `recv()` loses its end, as the
   standard says. A buffer with the `MaxMessageSize` of the port is long enough.
+
+## Health monitoring
+
+The health monitor of the kernel finds errors (memory violations, wrong
+instructions and system calls, arithmetic errors, missed deadlines, ...), and an
+application can raise one. The configuration says who handles an error and how:
+`<System_HM_Table>` and `<Module_HM_Table>` in the `config.xml` of the project
+for the errors of the module, and `<HM_Table>` in that of a partition:
+
+    <HM_Table>
+        <Error ErrorCode="MEMORY_VIOLATION"
+               Code="POK_ERROR_KIND_MEMORY_VIOLATION"
+               Level="PROCESS" Action="COLD_START"/>
+    </HM_Table>
+
+With `Level="PARTITION"`, the partition does what `Action` says: `IGNORE`,
+`IDLE` (it stops), `COLD_START` or `WARM_START`. With `Level="PROCESS"`, its
+error handler gets the error, and `Action` counts only if it has none, or as
+long as the partition isn't in the mode `NORMAL` (`tests/health`).
+
+An ARINC 653 partition creates the error handler with `CREATE_ERROR_HANDLER()`.
+For a POSIX partition, FACE has functions of its own, in `<FACE/HMFM.h>`
+(`jetos/libs/libface`): `FACE_HMFM_Initialize()`,
+`FACE_HMFM_Create_Fault_Handler()`, `FACE_HMFM_Get_Fault_Status()`,
+`FACE_HMFM_Raise_Application_Fault()` and
+`FACE_HMFM_Report_Application_Message()`.
+
+    static void handle_fault(void)
+    {
+        FACE_HMFM_FAULT_STATUS_TYPE fault;
+        FACE_HMFM_RETURN_CODE_TYPE ret;
+        pthread_t thread;
+
+        FACE_HMFM_Get_Fault_Status(&fault, &ret);
+        if (ret == FACE_HMFM_NO_ERROR) {
+            (void) memcpy(&thread, &fault.FAILED_THREAD_ID, sizeof(thread));
+        }
+    }
+
+    FACE_HMFM_Create_Fault_Handler(handle_fault, 8192U, &ret);
+
+What is special:
+
+- The fault handler is a thread that runs before all others. It works as soon as
+  it is created, also if the partition is in the mode `NORMAL`. It is the same
+  as the error handler of ARINC 653, so a partition can have only one of them.
+  Its stack has at least `PTHREAD_STACK_MIN` bytes (4096), from the memory for
+  the stacks (`Stacks`). It doesn't count in `<Threads>`.
+- The fault handler ends when its function returns, and starts again for the next
+  fault. It can't wait for another thread: `pthread_mutex_lock()` gives
+  `EDEADLK` if another one has the mutex.
+- `FAILED_THREAD_ID` has the bytes of the `pthread_t`, as in the example.
+  `FAILED_ADDRESS` is the address of the instruction. `MESSAGE` has the name of
+  the error, or what the application has given.
+- After the fault handler, the thread with the fault goes on. One that has made
+  a mistake makes it again. FACE has no function that ends a thread, so the
+  fault handler can only raise a fault itself: this stops the partition
+  (`IDLE`).
+- For `SIGFPE`, `SIGILL`, `SIGSEGV` and `SIGBUS`, a function of the application
+  that handles the signal comes before the fault handler.
+- `FACE_HMFM_Report_Application_Message()` writes the message to the console,
+  with the name of the partition. It is no fault.
 
 ## I/O ports
 
@@ -1432,10 +1496,10 @@ shared memory (`tests/sharedmem`), its sockets with their addresses and names
 (`tests/sockets`), the memory blocks (`tests/memblocks`), the isolation of the
 partitions (`tests/isolation`), the start of the slots (`tests/timing`), the
 output of the console in short slots (`tests/console`), the wait queues of
-critical sections (`tests/msections`), the C library (`tests/libc`) and the
-mathematical library (`tests/libm`). They are built like the examples and run in
-QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64` must be
-installed:
+critical sections (`tests/msections`), the health monitoring (`tests/health`),
+the C library (`tests/libc`) and the mathematical library (`tests/libm`). They
+are built like the examples and run in QEMU on the host, so
+`qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64
@@ -1631,8 +1695,8 @@ leaves to the implementation. The standard may be read and kept only for
 personal use: the documents, the requirements and the comments are written in
 our own words and refer to it by volume and name (`XSH strlen()`, `XBD
 <string.h>`), and no text of it goes into the repository. The other libraries
-(`libarinc653`, the ARINC 653 APEX interface, and `libcore`) and the system
-partitions (`jetos/syspart`) are not covered by these documents.
+(`libarinc653`, the ARINC 653 APEX interface, `libface` and `libcore`) and the
+system partitions (`jetos/syspart`) are not covered by these documents.
 
     make docs                    # these documents, then the function
                                  # documentation
@@ -1906,7 +1970,7 @@ release). All documents are in `build/docs`:
 | `kernel` | `kernel_SRD.pdf`, `kernel_SDD.pdf` | the kernel proper (`jetos/kernel`) |
 | `csp_x86_64`, `csp_arm64`, `csp_common` | `csp_x86_64_SRD.pdf`, ... | its CPU support packages (`jetos/csps`) |
 | `bsp_x86_64-qemu`, `bsp_arm64-qemu` | `bsp_x86_64-qemu_SRD.pdf`, ... | its board support packages (`jetos/bsps`) |
-| `libarinc653`, `libcore`, `libc`, `libm` | `libarinc653_SRD.pdf`, ... | the libraries of the partitions (`jetos/libs`), each with its headers in `jetos/libs/include` |
+| `libface`, `libarinc653`, `libcore`, `libc`, `libm` | `libface_SRD.pdf`, ... | the libraries of the partitions (`jetos/libs`), each with its headers in `jetos/libs/include` |
 | `syspart` | `syspart_SRD.pdf`, `syspart_SDD.pdf` | the drivers and network components (`jetos/syspart`) |
 | `hypervisor` | `hypervisor_SRD.pdf`, `hypervisor_SDD.pdf` | the hypervisor proper (`hypervisor/core`, `hypervisor/include`) |
 | `hv_csp_x86_64`, `hv_csp_arm64`, `hv_csp_common` | `hv_csp_x86_64_SRD.pdf`, ... | its CPU support packages (`hypervisor/csps`) |
@@ -1947,22 +2011,22 @@ Requirements:" fields, whose requirements have no bullets and start
 where the text of the other fields does, with their "Traced From:" and
 "Traces To:" and the lists of these shifted right, under the requirement
 they belong to, and an empty line before "Traced From:". The functions of
-`jetos/syspart`, and those of `libarinc653` and `libcore`, have no high level
-requirements (the field shows "None."): their SRDs give the description and the
-parameters of each function. The SDD is the whole documentation without the high
-level requirements, with the low level requirements set as the SRD sets its high
-level ones. The configurations of a component, `Doxyfile.<component>_SRD` and
-`Doxyfile.<component>_SDD` in its directory `docs/`, include
-`misc/configs/docs/Doxyfile.srd` or `Doxyfile.sdd`, which redefine some fields
-with Doxygen's `\internal`, whose text Doxygen leaves out up to `\endinternal`
-or up to the end of the comment (an `\internal` in that text is left out with
-it). In the SRD, `@return`, `@globals` and `@locals` start the text left out,
-`@hlr` ends it, and `@llr` leaves out the rest of the header; in the SDD, `@hlr`
-starts the text left out and `@llr` ends it. So the fields of a header are in
-their order (below), with `@description`, `@hlr` and `@llr`, which `make
-docs-trace` checks. The SRD reads only the C files, so it has no types and no
-macros (they are defined in headers). An HLR links its LLRs to the SDD and an
-LLR its HLRs to the SRD (see "Requirements traceability").
+`jetos/syspart`, and those of `libface`, `libarinc653` and `libcore`, have no
+high level requirements (the field shows "None."): their SRDs give the
+description and the parameters of each function. The SDD is the whole
+documentation without the high level requirements, with the low level
+requirements set as the SRD sets its high level ones. The configurations of a
+component, `Doxyfile.<component>_SRD` and `Doxyfile.<component>_SDD` in its
+directory `docs/`, include `misc/configs/docs/Doxyfile.srd` or `Doxyfile.sdd`,
+which redefine some fields with Doxygen's `\internal`, whose text Doxygen leaves
+out up to `\endinternal` or up to the end of the comment (an `\internal` in that
+text is left out with it). In the SRD, `@return`, `@globals` and `@locals` start
+the text left out, `@hlr` ends it, and `@llr` leaves out the rest of the header;
+in the SDD, `@hlr` starts the text left out and `@llr` ends it. So the fields of
+a header are in their order (below), with `@description`, `@hlr` and `@llr`,
+which `make docs-trace` checks. The SRD reads only the C files, so it has no
+types and no macros (they are defined in headers). An HLR links its LLRs to the
+SDD and an LLR its HLRs to the SRD (see "Requirements traceability").
 
     make docs                    # build all documents
     make docs-<name>             # build build/docs/<name>.pdf only

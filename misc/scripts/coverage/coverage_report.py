@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -51,6 +51,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-27: the libraries are called by their
 # present names. A comment has another example, because memcpy() is in assembly.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: libface.a is in the report, too.
 
 import glob
 import json
@@ -108,7 +110,7 @@ TOOLS = ['ld.lld', 'llvm-cov', 'llvm-profdata', 'llvm-symbolizer']
 # The two reports, and the libraries that the second one is about.
 KERNEL = 'kernel'
 LIBS = 'libs'
-LIBRARIES = ['libarinc653.a', 'libcore.a', 'libc.a', 'libm.a']
+LIBRARIES = ['libface.a', 'libarinc653.a', 'libcore.a', 'libc.a', 'libm.a']
 
 # What is counted: its name in the output of llvm-cov, and the title of its
 # column in the summary.

@@ -76,12 +76,11 @@
         <tbody valign="top">
           <row>
             <entry>F-22 <phrase role="page">24</phrase></entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
               <para>The two environments of the profile: each partition is an
-              ARINC 653 partition or a POSIX partition. The first one is
-              complete, the second one isn't: see
+              ARINC 653 partition or a POSIX partition. Both are complete: see
               <xref linkend="face-4-2-1-3"/>.</para>
               <para role="srqs">SRQ_JET_PART_020</para>
               <para role="config"><literal>Environment</literal> of
@@ -94,7 +93,8 @@
             <entry>-</entry>
             <entry>partly</entry>
             <entry>
-              <para>As F-22: see <xref linkend="face-4-2-1-4"/>.</para>
+              <para>As F-22, but not complete for this profile yet: see
+              <xref linkend="face-4-2-1-4"/>.</para>
             </entry>
           </row>
           <row>
@@ -179,8 +179,8 @@
           </row>
           <row>
             <entry>F-38 <phrase role="page">25</phrase></entry>
-            <entry>partly</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
               <para>See <xref linkend="face-4-1-3-2"/>.</para>
             </entry>
@@ -397,11 +397,15 @@
           </row>
           <row>
             <entry>F-61 <phrase role="page">26</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
               <para>The permission to set the calendar time for all partitions:
-              no partition can set it yet.</para>
+              without it, a partition gets an error.</para>
+              <para role="srqs">SRQ_JET_CFG_030 SRQ_JET_TIME_014</para>
+              <para role="config"><literal>SetCalendarTime</literal> of
+              <literal>&lt;Definition&gt;</literal></para>
+              <para role="tests">tests/calendar tests/config</para>
             </entry>
           </row>
           <row>
@@ -623,18 +627,17 @@
         <tbody valign="top">
           <row>
             <entry>F-144 <phrase role="page">30</phrase></entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
-              <para>Health monitoring for the profile: ARINC 653 partitions have
-              it (F-155), POSIX partitions don't have its functions yet
-              (F-156).</para>
+              <para>Health monitoring for the profile, in ARINC 653 partitions
+              (F-155) and in POSIX partitions (F-156).</para>
             </entry>
           </row>
           <row>
             <entry>F-145 <phrase role="page">30</phrase></entry>
             <entry>-</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>
               <para>As F-144.</para>
             </entry>
@@ -653,14 +656,11 @@
             <entry>met</entry>
             <entry>
               <para>Idling the module: the kernel writes a message and stops the
-              processor, so that no partition runs any more. No test runs this
-              action.</para>
+              processor, so that no partition runs any more.</para>
               <para role="srqs">SRQ_JET_CFG_012 SRQ_JET_HM_003</para>
               <para role="config"><literal>Action="SHUTDOWN"</literal> in
               <literal>&lt;Module_HM_Table&gt;</literal></para>
-              <para
-              role="documents"><function>perform_module_action()</function> in
-              <filename>kernel_SDD.pdf</filename></para>
+              <para role="tests">tests/health</para>
             </entry>
           </row>
           <row>
@@ -682,12 +682,11 @@
             <entry>met</entry>
             <entry>
               <para>Idling a partition: it keeps its slots, but none of its
-              processes runs. No test runs this action of the table.</para>
+              processes runs.</para>
               <para role="srqs">SRQ_JET_HM_004 SRQ_JET_PART_007</para>
               <para role="config"><literal>Action="IDLE"</literal> in
               <literal>&lt;HM_Table&gt;</literal></para>
-              <para role="documents"><function>take_fixed_action()</function> in
-              <filename>kernel_SDD.pdf</filename></para>
+              <para role="tests">tests/health</para>
             </entry>
           </row>
           <row>
@@ -696,14 +695,13 @@
             <entry>met</entry>
             <entry>
               <para>Restarting a partition: it is loaded again, and its stacks
-              and ports are free. Of the two actions of the table, the test
-              runs only <literal>COLD_START</literal>.</para>
+              and ports are free.</para>
               <para role="srqs">SRQ_JET_HM_004 SRQ_JET_HM_011 SRQ_JET_IPC_004
               SRQ_JET_MEM_018 SRQ_JET_PART_004</para>
               <para role="config"><literal>Action="COLD_START"</literal> and
               <literal>Action="WARM_START"</literal> in
               <literal>&lt;HM_Table&gt;</literal></para>
-              <para role="tests">tests/apex</para>
+              <para role="tests">tests/apex tests/health</para>
             </entry>
           </row>
           <row>
@@ -723,11 +721,11 @@
           </row>
           <row>
             <entry>F-156 <phrase role="page">31</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
-              <para>The FACE functions with which a POSIX partition uses the
-              health monitor: JetOS doesn't have them yet.</para>
+              <para>The FACE types and functions with which a POSIX partition
+              uses the health monitor: see <xref linkend="face-4-2-2"/>.</para>
             </entry>
           </row>
           <row>
@@ -752,12 +750,13 @@
               <para>Detecting errors: memory violations, arithmetic errors,
               illegal instructions and requests, missed deadlines, partitions
               that can't be loaded, unexpected interrupts, and errors that an
-              application reports. The tests provoke memory violations, illegal
-              requests and errors of an application only.</para>
+              application reports. No test provokes a partition that can't be
+              loaded or an unexpected interrupt, and on arm64 there is no
+              exception for a division by zero.</para>
               <para role="srqs">SRQ_JET_HM_001 SRQ_JET_HM_008 SRQ_JET_MEM_013
               SRQ_JET_PART_003 SRQ_JET_SYS_004 SRQ_JET_THR_012</para>
-              <para role="tests">tests/apex tests/isolation tests/memblocks
-              tests/msections</para>
+              <para role="tests">tests/apex tests/health tests/isolation
+              tests/memblocks tests/msections</para>
             </entry>
           </row>
           <row>
@@ -765,15 +764,16 @@
             <entry>met</entry>
             <entry>met</entry>
             <entry>
-              <para>The response to an error, as the configuration says. The
-              tests run the error handler of a partition, the restart of a
-              partition and that of the module.</para>
+              <para>The response to an error, as the configuration says: each
+              action of a partition and of the module, and the error
+              handler.</para>
               <para role="srqs">SRQ_JET_HM_002 SRQ_JET_HM_003 SRQ_JET_HM_004
               SRQ_JET_HM_005 SRQ_JET_HM_009 SRQ_JET_HM_012</para>
               <para role="config"><literal>&lt;System_HM_Table&gt;</literal>,
               <literal>&lt;Module_HM_Table&gt;</literal>,
               <literal>&lt;HM_Table&gt;</literal></para>
-              <para role="tests">tests/apex tests/memblocks</para>
+              <para role="tests">tests/apex tests/health
+              tests/memblocks</para>
             </entry>
           </row>
         </tbody>
@@ -900,7 +900,7 @@
         <tbody valign="top">
           <row>
             <entry>F-208 <phrase role="page">35</phrase></entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
               <para>Both environments: see F-22, F-209 and F-212.</para>
@@ -982,7 +982,7 @@
           </row>
           <row>
             <entry>F-217 <phrase role="page">36</phrase></entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
               <para>The health monitoring functions for a POSIX partition: see
@@ -1059,7 +1059,7 @@
           <row>
             <entry>F-227 <phrase role="page">37</phrase></entry>
             <entry>-</entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>
               <para>As F-217.</para>
             </entry>
@@ -1160,15 +1160,72 @@
         </thead>
         <tbody valign="top">
           <row>
-            <entry>F-252, F-253, F-255, F-257, F-259, F-260, F-261, F-262,
-              F-265, F-266, F-267, F-268, F-270 <phrase role="page">39</phrase>,
-              F-271, F-272, F-273 <phrase role="page">40</phrase></entry>
-            <entry>open</entry>
-            <entry>open</entry>
+            <entry>F-252, F-253 <phrase role="page">39</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
             <entry>
-              <para>The FACE functions with which a POSIX partition starts the
-              health monitoring, reports a message, has a fault handler, asks
-              for a fault and raises one: JetOS doesn't have them yet.</para>
+              <para><function>FACE_HMFM_Initialize()</function>. There is
+              nothing to prepare: the health monitor of the kernel works from
+              the start.</para>
+              <para role="documents"><filename>hmfm.c</filename> in
+              <filename>libface_SDD.pdf</filename>, also for the rows
+              below</para>
+              <para role="suite">the 5 tests of <literal>HMFM</literal>, one for
+              each function, pass</para>
+              <para role="tests">tests/health</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-255, F-257 <phrase role="page">39</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para><function>FACE_HMFM_Report_Application_Message()</function>:
+              the health monitor writes the message to the console, with the
+              name of the partition.</para>
+              <para role="srqs">SRQ_JET_HM_008</para>
+              <para role="tests">tests/health</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-259, F-260, F-261,
+              F-262 <phrase role="page">39</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para><function>FACE_HMFM_Create_Fault_Handler()</function>: the
+              fault handler is the error handler of ARINC 653. In a POSIX
+              partition it works as soon as it is created.</para>
+              <para role="srqs">SRQ_JET_HM_005 SRQ_JET_HM_006</para>
+              <para role="tests">tests/health</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-265, F-266, F-267,
+              F-268 <phrase role="page">39</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para><function>FACE_HMFM_Get_Fault_Status()</function>: the kind
+              of the fault, its thread as a <type>pthread_t</type>, its address
+              and its message.</para>
+              <para role="srqs">SRQ_JET_HM_001 SRQ_JET_HM_007</para>
+              <para role="tests">tests/health</para>
+            </entry>
+          </row>
+          <row>
+            <entry>F-270 <phrase role="page">39</phrase>,
+              F-271, F-272, F-273 <phrase role="page">40</phrase></entry>
+            <entry>met</entry>
+            <entry>met</entry>
+            <entry>
+              <para><function>FACE_HMFM_Raise_Application_Fault()</function>:
+              the fault handler runs at once. Without one, or if it raises the
+              fault itself, the partition does what its table says.</para>
+              <para role="srqs">SRQ_JET_HM_004 SRQ_JET_HM_005 SRQ_JET_HM_008
+              SRQ_JET_HM_012</para>
+              <para role="config"><literal>&lt;HM_Table&gt;</literal></para>
+              <para role="tests">tests/health</para>
             </entry>
           </row>
         </tbody>

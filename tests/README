@@ -40,9 +40,10 @@ It prints one result line per test, for example
 
 or FAIL followed by the failed checks. A test with a script console.py has a
 console of its own, which that script reads, and one with a file qemu_options
-gives QEMU the options in it. The full QEMU output is in
-build/<board>/tests/<name>/test.log. make run runs all tests and fails if
-any of them failed.
+gives QEMU the options in it. A test that stops the module has a file
+last_message: the line that the kernel writes then, after which nothing may
+follow. The full QEMU output is in build/<board>/tests/<name>/test.log. make run
+runs all tests and fails if any of them failed.
 
 Tests
 -----
@@ -321,6 +322,24 @@ msections
         blackboards, events and mutexes): the time-out of a process ends, and
         another one asks for the status before it runs; the processes that
         still wait must be counted, and released.
+
+health  Three partitions. P1, a POSIX partition, checks the functions of FACE
+        for the health monitoring (<FACE/HMFM.h>) with each of their return
+        codes: a fault that it raises without a fault handler starts it again;
+        with one, the fault handler gets each fault with its kind, its thread,
+        its address and its message: those that main() and a thread with the
+        highest priority raise, also while the preemption is locked, and a
+        memory violation, a wrong system call, a division by zero (x86_64)
+        and two missed deadlines. At the end, its fault handler raises a fault
+        itself, which stops the partition. P2, an ARINC 653 partition, checks
+        each action of <HM_Table>: IGNORE, WARM_START, which is a cold start
+        as long as the partition hasn't completed one, COLD_START and IDLE,
+        and that it can create a fault handler only before the mode NORMAL.
+        P3, a POSIX partition, checks the kinds of faults that no test can
+        cause (its <HM_Table> gives other errors these codes), a mistake of
+        the fault handler that the module ignores, that P1 and P2 have
+        stopped, and then shuts down the module by another one
+        (last_message).
 
 processes
         One partition with 128 processes, as many as a partition may have

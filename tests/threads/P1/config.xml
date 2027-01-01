@@ -1,9 +1,12 @@
 <!--
-    Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
     Distributed under the 2-clause BSD license (see the top-level Makefile).
 
     Test of the two environments, partition P1: a POSIX partition, whose
     main() is a thread (see src/main.c).
+
+    Modified by Kirill Brazhnikov, 2027-01-01: more memory, for the build with
+    COVERAGE=1 for arm64.
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
@@ -12,7 +15,7 @@
          threads, 32 KiB for BIG, and 16 bytes for each of 60 processes that
          never start: 230336 bytes, rounded up to 225 KiB. The others have
          stacks in the memory for the variables. -->
-    <Memory Bytes="308K" MainStack="16K" Stacks="225K" />
+    <Memory Bytes="330K" MainStack="16K" Stacks="225K" />
     <!-- 60 processes that never start, 7 others, and 17 threads. The thread
          that runs main() doesn't count. -->
     <Threads Count="84" TimeSlice="30ms" />

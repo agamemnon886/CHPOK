@@ -1,0 +1,50 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the health monitoring, partition P2, a partition of ARINC 653: what
+    a partition does after an error.
+-->
+<Partition>
+    <Definition Identifier="2" Name="P2" />
+    <Memory Bytes="240K" />
+    <Threads Count="4" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="NOTES" UserAccess="READ_WRITE"/>
+    </Memory_Blocks>
+
+    <!-- Each action. A missed deadline has a code that FACE doesn't have. -->
+    <HM_Table>
+        <Error ErrorCode="DEADLINE_MISSED"
+               Code="POK_ERROR_KIND_PARTITION_CONFIGURATION"
+               Level="PROCESS" Action="COLD_START" />
+        <Error ErrorCode="APPLICATION_ERROR"
+               Code="POK_ERROR_KIND_APPLICATION_ERROR"
+               Level="PARTITION" Action="IGNORE" />
+        <Error ErrorCode="NUMERIC_ERROR"
+               Code="POK_ERROR_KIND_NUMERIC_ERROR"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="ILLEGAL_REQUEST"
+               Code="POK_ERROR_KIND_ILLEGAL_REQUEST"
+               Level="PROCESS" Action="WARM_START" />
+        <Error ErrorCode="STACK_OVERFLOW"
+               Code="POK_ERROR_KIND_STACK_OVERFLOW"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="MEMORY_VIOLATION"
+               Code="POK_ERROR_KIND_MEMORY_VIOLATION"
+               Level="PARTITION" Action="IDLE" />
+        <Error ErrorCode="HARDWARE_FAULT"
+               Code="POK_ERROR_KIND_HARDWARE_FAULT"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="POWER_FAIL"
+               Code="POK_ERROR_KIND_POWER_FAIL"
+               Level="PROCESS" Action="IDLE" />
+    </HM_Table>
+</Partition>

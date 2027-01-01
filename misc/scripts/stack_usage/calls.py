@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -67,6 +67,9 @@
 # Modified by Kirill Brazhnikov, 2026-12-31: handle_signal() and call_function()
 # of libc call the functions of the partition for signals and timers: class
 # FromPartition.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: handler_entry() of libface calls the
+# function of the fault handler.
 
 import bisect
 import os
@@ -145,6 +148,10 @@ POINTERS = {
     'jetos/kernel/core/format.c': {
         # The function that writes the output, and its argument.
         'put': Given(['jet_format']),
+    },
+    'jetos/libs/libface/hmfm.c': {
+        # The function of the fault handler.
+        'handler_entry': Given(['FACE_HMFM_Create_Fault_Handler']),
     },
     'jetos/libs/libc/stdio/format.c': {
         '__libc_format_put': Given(['__libc_format']),

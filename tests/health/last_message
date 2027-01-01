@@ -1,0 +1,4 @@
+# What the kernel writes at the end of the test, after the last lines of the
+# partitions: P3 makes a mistake that shuts down the module. See
+# tests/run_test.sh.
+[KERNEL] Module HM: shutting down module
