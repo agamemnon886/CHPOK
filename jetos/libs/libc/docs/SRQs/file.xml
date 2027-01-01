@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+  A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+  HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+  SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+  THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+<!--
+  libc System Requirements, chapter "Files: <sys/mman.h>, <sys/stat.h>".
+-->
+<chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
+         xml:id="libc-file">
+  <title>Files: <literal>&lt;sys/mman.h&gt;</literal>,
+    <literal>&lt;sys/stat.h&gt;</literal></title>
+  <para>The requirements of this chapter follow XBD
+    <literal>&lt;fcntl.h&gt;</literal>, XBD
+    <literal>&lt;sys/mman.h&gt;</literal>, XBD
+    <literal>&lt;sys/stat.h&gt;</literal>, and XSH
+    <literal>ftruncate()</literal>, <literal>mmap()</literal>,
+    <literal>shm_open()</literal> and <literal>stat()</literal>.</para>
+  <para>The only files that a partition has yet are the shared memory objects.
+    Each one is a memory block of the configuration of the type
+    <literal>DATA</literal>: its name is that of the block with a slash before
+    it.</para>
+  <para>They apply to a POSIX partition, as those of the chapter
+    <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
+    functions can't be linked.</para>
+
+  <section xml:id="SRQ_LIBC_FILE_001" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_001</phrase></title>
+    <para><literal>shm_open()</literal> shall open the shared memory object that
+      its first argument <literal>name</literal>, a string, names, as its second
+      argument <literal>oflag</literal>, a 32-bit signed integer with flags,
+      says, or create it with the permissions of its third argument
+      <literal>mode</literal>, and return a descriptor for it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The partitions exchange data in such an object. The configuration
+        decides which objects there can be, and which partitions may read them
+        or write to them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_01
+        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_02
+        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_03
+        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_04
+        HLRQ_LIBC_SHM_OPEN_FLAGS_OF_01
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_01
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_02
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_03
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_002" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_002</phrase></title>
+    <para><literal>ftruncate()</literal> shall set the size of the shared memory
+      object of its first argument <literal>fildes</literal>, a descriptor, to
+      its second argument <literal>length</literal>, a 64-bit signed integer,
+      unless a partition that has it mapped would lose memory.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A new object has the size 0. The memory of an object that has become
+        smaller can't be taken away from the partitions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FTRUNCATE_FTRUNCATE_01
+        HLRQ_LIBC_FTRUNCATE_FTRUNCATE_02
+        HLRQ_LIBC_FTRUNCATE_FTRUNCATE_03
+        HLRQ_LIBC_FTRUNCATE_FTRUNCATE_04
+        HLRQ_LIBC_FTRUNCATE_FTRUNCATE_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_003" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_003</phrase></title>
+    <para><literal>mmap()</literal> shall return an address at which the
+      partition can access the part of the shared memory object of its fifth
+      argument <literal>fildes</literal>, a descriptor, that begins at its sixth
+      argument <literal>off</literal>, a 64-bit signed integer, and has as many
+      bytes as its second argument <literal>len</literal>, an object size, says,
+      in the way that its third argument <literal>prot</literal>, a 32-bit
+      signed integer with flags, allows.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>That is how a partition uses the object. The profiles of the FACE
+        Technical Standard that JetOS claims need only shared mappings of shared
+        memory objects: the fourth argument <literal>flags</literal> has to say
+        that, and the wish of the first argument <literal>addr</literal> for an
+        address isn't used.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MMAP_CHECK_KIND_01
+        HLRQ_LIBC_MMAP_CHECK_KIND_02
+        HLRQ_LIBC_MMAP_CHECK_KIND_03
+        HLRQ_LIBC_MMAP_CHECK_DESCRIPTOR_01
+        HLRQ_LIBC_MMAP_CHECK_DESCRIPTOR_02
+        HLRQ_LIBC_MMAP_CHECK_DESCRIPTOR_03
+        HLRQ_LIBC_MMAP_CHECK_DESCRIPTOR_04
+        HLRQ_LIBC_MMAP_MMAP_01
+        HLRQ_LIBC_MMAP_MMAP_02
+        HLRQ_LIBC_MMAP_MMAP_03
+        HLRQ_LIBC_MMAP_MMAP_04
+        HLRQ_LIBC_MMAP_MMAP_05
+        HLRQ_LIBC_MMAP_MMAP_06
+        HLRQ_LIBC_MMAP_MMAP_07</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_004" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_004</phrase></title>
+    <para><literal>stat()</literal> shall store what is known about the shared
+      memory object that its first argument <literal>path</literal>, a string,
+      names, at its second argument <literal>buf</literal>, a pointer to a
+      <literal>struct stat</literal>: its size and its permissions.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves it open whether such an object is a file for
+        this function. Without that, the function would have no use in a
+        partition without files.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_01
+        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_02
+        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_03
+        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_04
+        HLRQ_LIBC_STAT_MISSING_01
+        HLRQ_LIBC_STAT_MISSING_02
+        HLRQ_LIBC_STAT_STAT_01
+        HLRQ_LIBC_STAT_STAT_02
+        HLRQ_LIBC_STAT_STAT_03
+        HLRQ_LIBC_STAT_STAT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_005" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_005</phrase></title>
+    <para>The library shall give each object that a function opens the lowest
+      descriptor that is free, from 0 to 31, of which 0, 1 and 2 belong to the
+      standard streams.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants the lowest one. A partition has a table with a
+        fixed size for them, so that it needs no more memory while it runs. The
+        Security profile has no function that closes a descriptor.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_FIND_01
+        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_FIND_02
+        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_SET_01
+        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_01
+        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_GET_02
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_01
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_006" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_006</phrase></title>
+    <para><literal>&lt;sys/mman.h&gt;</literal> shall declare
+      <literal>mmap()</literal> and <literal>shm_open()</literal>, make the
+      names of <literal>&lt;fcntl.h&gt;</literal> visible, and define the types
+      <literal>mode_t</literal>, <literal>off_t</literal> and
+      <literal>size_t</literal>, the flags <literal>PROT_EXEC</literal>,
+      <literal>PROT_NONE</literal>, <literal>PROT_READ</literal> and
+      <literal>PROT_WRITE</literal> for the access, the flags
+      <literal>MAP_ANON</literal>, <literal>MAP_ANONYMOUS</literal>,
+      <literal>MAP_FIXED</literal>, <literal>MAP_PRIVATE</literal> and
+      <literal>MAP_SHARED</literal> for the kind of a mapping, and
+      <literal>MAP_FAILED</literal>, a pointer to void that no mapping
+      has.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Also the flags that <literal>mmap()</literal> refuses are there: so
+        an application can be compiled, and gets an error.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;sys/mman.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_007" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_007</phrase></title>
+    <para><literal>&lt;sys/stat.h&gt;</literal> shall declare
+      <literal>stat()</literal>, make the names of
+      <literal>&lt;time.h&gt;</literal> visible, and define the
+      <literal>struct stat</literal> with the members of the standard, the
+      macros of the types of files (<literal>S_IFMT</literal>,
+      <literal>S_IFREG</literal>, ...) and of the permissions
+      (<literal>S_IRWXU</literal>, <literal>S_IRUSR</literal>, ...) with the
+      values of the standard, those that test the type of a file
+      (<literal>S_ISREG()</literal>, ..., <literal>S_TYPEISSHM()</literal>), and
+      <literal>st_atime</literal>, <literal>st_ctime</literal> and
+      <literal>st_mtime</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application takes the permissions of an object from here, and
+        understands with these names what <literal>stat()</literal>
+        tells.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;sys/stat.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+</chapter>

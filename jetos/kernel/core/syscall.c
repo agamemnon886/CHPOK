@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2013-2014, 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -104,6 +104,9 @@
  * one of the clock of the partition. The system calls
  * POK_SYSCALL_THREAD_SET_SCHEDPARAM, POK_SYSCALL_THREAD_SET_SCHEDPRIO and
  * POK_SYSCALL_MSECTION_WAIT_UNTIL. POK_SYSCALL_CLOCK_SETTIME.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the system calls for shared memory
+ * objects.
  */
 
 #include <config.h>
@@ -305,9 +308,11 @@ static int32_t unprotected_syscall(
  *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_RECEIVE},
  *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_ID},
  *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_STATUS},
- *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR} or
- *   @p{POK_SYSCALL_MEMORY_BLOCK_GET_STATUS} (each built in as the configuration
- *   enables it), @p pok_core_syscall_internal() shall return the result of
+ *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR},
+ *   @p{POK_SYSCALL_MEMORY_BLOCK_GET_STATUS}, @p{POK_SYSCALL_SHM_OPEN},
+ *   @p{POK_SYSCALL_SHM_TRUNCATE}, @p{POK_SYSCALL_SHM_MAP} or
+ *   @p{POK_SYSCALL_SHM_GET_STATUS} (each built in as the configuration enables
+ *   it), @p pok_core_syscall_internal() shall return the result of
  *   @p unprotected_syscall() for the wrapper of that identifier
  *   (@p{pok_syscall_wrapper_<id>}) and @p args.
  *   @traced_from{HLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_01}
@@ -593,7 +598,27 @@ static int32_t unprotected_syscall(
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_MEMORY_BLOCK_GET_STATUS}.
  *        2. Leave the switch.
- *    53. Otherwise (default):
+ *    53. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SHM_OPEN)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_SHM_OPEN}.
+ *        2. Leave the switch.
+ *    54. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SHM_TRUNCATE)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_SHM_TRUNCATE}.
+ *        2. Leave the switch.
+ *    55. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SHM_MAP)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_SHM_MAP}.
+ *        2. Leave the switch.
+ *    56. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SHM_GET_STATUS)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_SHM_GET_STATUS}.
+ *        2. Leave the switch.
+ *    57. Otherwise (default):
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *        1. Call @p printf() with the arguments
  *           @p{"Tried to use syscall %%d\n"} and @p syscall_id.
@@ -752,6 +777,10 @@ static inline int32_t pok_core_syscall_internal (
          break;
 
       SYSCALL_ENTRY(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS)
+     SYSCALL_ENTRY(POK_SYSCALL_SHM_OPEN)
+     SYSCALL_ENTRY(POK_SYSCALL_SHM_TRUNCATE)
+     SYSCALL_ENTRY(POK_SYSCALL_SHM_MAP)
+     SYSCALL_ENTRY(POK_SYSCALL_SHM_GET_STATUS)
 
       default:
        /*

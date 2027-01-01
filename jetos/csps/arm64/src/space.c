@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -112,6 +112,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: mmu_enable() keeps user mode from
  * the interrupt mask, whatever the firmware has left in SCTLR_EL1.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a memory block may have a second
+ * view, which can only be read (pid_to_view).
  */
 
 /**
@@ -537,6 +540,13 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *   the partitions' area.
  *   @traced_from{SRQ_JET_BOOT_005, SRQ_JET_BOOT_008}
  *   @traces_to{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}
+ * - @hlrid{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}: @p memory_blocks_init()
+ *   shall map a memory block a second time, 8 GiB behind its virtual address,
+ *   read-only and not executable, into each space for which the configuration
+ *   has such a view.
+ *   @traced_from{SRQ_JET_MEM_031}
+ *   @traces_to{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05,
+ *     LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_06}
  *
  * @llr
  * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}: If @p virt_addr of a memory
@@ -569,6 +579,18 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *   the block is @p{MB_CONFIG_NO_ACCESS}, @p memory_blocks_init() shall not
  *   call @p map_user_page().
  *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01}
+ * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05}: If the right of a space is
+ *   not @p{MB_CONFIG_NO_ACCESS} and the element @p space_id of @p pid_to_view
+ *   of the block is true, @p memory_blocks_init() shall also call
+ *   @p map_user_page(), for each page of the block, with the top table of the
+ *   space, @p virt_addr plus @p{JET_MEMORY_BLOCK_READ_VIEW} plus the offset of
+ *   the page, the result of @p ja_memory_block_place() plus the offset,
+ *   @p{FALSE}, @p{FALSE} and @p{FALSE}.
+ *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
+ * - @llrid{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_06}: If the element @p space_id
+ *   of @p pid_to_view of the block is false, @p memory_blocks_init() shall map
+ *   the block into the space only once.
+ *   @traced_from{HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03}
  *
  * @design
  * 1. Set @p phys_start to @p phys_first.
@@ -578,7 +600,9 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01},
  *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
  *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
+ *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04},
+ *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05},
+ *    @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_06}
  *    1. Set @p mblock to the address of @p{jet_memory_blocks[i]}.
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_01},
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_02},
@@ -611,7 +635,9 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *       to @p ja_spaces_n and @p space_id is less than @p{MAX_PID}, repeat
  *       (after each pass: increment @p space_id):
  *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03},
- *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04},
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05},
+ *       @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_06}
  *       1. Set @p rights to @p{mblock->pid_to_rights[space_id]}.
  *       2. If @p rights is equal to @p{MB_CONFIG_NO_ACCESS}:
  *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_04}
@@ -626,6 +652,15 @@ static void map_user_page(uint64_t* l1, uint64_t va, uint64_t pa,
  *             @p{virt + offset}, @p{phys + offset},
  *             @p{rights == MB_CONFIG_READ_WRITE}, @p{FALSE} and
  *             @p{mblock->is_device}.
+ *       5. If @p{mblock->pid_to_view[space_id]} is true:
+ *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05},
+ *          @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_06}
+ *          1. Set @p offset to @p{0U}; then while @p offset is less than
+ *             @p size, repeat (after each pass: add @p{PAGE_SIZE} to
+ *             @p offset): @llrref{LLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_05}
+ *             1. Call @p map_user_page() with the arguments @p l1,
+ *                @p{virt + JET_MEMORY_BLOCK_READ_VIEW + offset},
+ *                @p{phys + offset}, @p{FALSE}, @p{FALSE} and @p{FALSE}.
  *
  * @calls
  * - ALIGN_VAL()
@@ -674,6 +709,15 @@ static void memory_blocks_init(uintptr_t phys_first)
             {
                 map_user_page(l1, virt + offset, phys + offset,
                     rights == MB_CONFIG_READ_WRITE, FALSE, mblock->is_device);
+            }
+            if (mblock->pid_to_view[space_id])
+            {
+                for (size_t offset = 0U; offset < size; offset += PAGE_SIZE)
+                {
+                    map_user_page(l1,
+                        virt + JET_MEMORY_BLOCK_READ_VIEW + offset,
+                        phys + offset, FALSE, FALSE, FALSE);
+                }
             }
         }
     }

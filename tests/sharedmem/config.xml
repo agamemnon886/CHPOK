@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the shared memory objects of POSIX, which are memory blocks: P1 may
+    write to them, P2 may only read one, and P3 is an ARINC 653 partition. See
+    tests/README and the main.c of each one.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+        <xi:include href="P3/config.xml" parse="xml"/>
+    </Partitions>
+
+    <!-- With these messages, the partitions wait for each other. -->
+    <Connection_Table>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="TO_P2" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P2" PortName="FROM_P1" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P2" PortName="TO_P1" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="FROM_P2" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P1" PortName="TO_P3" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P3" PortName="FROM_P1" />
+            </Destination>
+        </Channel>
+        <Channel>
+            <Source>
+                <Standard_Partition PartitionName="P3" PortName="TO_P1" />
+            </Source>
+            <Destination>
+                <Standard_Partition PartitionName="P1" PortName="FROM_P3" />
+            </Destination>
+        </Channel>
+    </Connection_Table>
+
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="20ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P3" Duration="10ms"
+              PeriodicProcessingStart="true" />
+    </Schedule>
+
+    <!-- Only the blocks of the type DATA, which is also the type of a block
+         without this attribute, can be shared memory objects. Nobody uses the
+         memory of Device: P1 only checks that it is none. The size of
+         Shared_RAM isn't a multiple of the page size. -->
+    <Memory_Blocks>
+        <Memory_Block Name="Shared_RAM" VirtualAddress="0xe0000000"
+            PhysicalAddress="0" Size="0x2800" Type="DATA" />
+        <Memory_Block Name="Read_Only" VirtualAddress="0xe0010000"
+            PhysicalAddress="0" Size="0x1000" Type="DATA" />
+        <Memory_Block Name="Locked" VirtualAddress="0xe0020000"
+            PhysicalAddress="0" Size="0x1000" Type="DATA" />
+        <Memory_Block Name="Restart" VirtualAddress="0xe0030000"
+            PhysicalAddress="0" Size="0x1000" Type="DATA" />
+        <Memory_Block Name="Unused" VirtualAddress="0xe0060000"
+            PhysicalAddress="0" Size="0x1000" Type="DATA" />
+        <Memory_Block Name="Foreign" VirtualAddress="0xe0040000"
+            PhysicalAddress="0" Size="0x1000" Type="DATA" />
+        <Memory_Block Name="Device" VirtualAddress="0xe0050000"
+            PhysicalAddress="0xfed00000" Size="0x1000"
+            Type="INPUT_OUTPUT" />
+    </Memory_Blocks>
+</chpok-configuration>

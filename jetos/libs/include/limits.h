@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -46,6 +46,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: SEM_VALUE_MAX,
  * _POSIX_SEM_NSEMS_MAX and _POSIX_SEM_VALUE_MAX; the limits of the signals.
  * DELAYTIMER_MAX, _POSIX_DELAYTIMER_MAX and _POSIX_TIMER_MAX.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: OPEN_MAX, PAGESIZE,
+ * _POSIX_OPEN_MAX and _POSIX_PATH_MAX.
  */
 
 /*
@@ -263,6 +266,24 @@
 #define NSIG_MAX 64
 
 /**
+ * @macroname OPEN_MAX
+ *
+ * @description
+ * How many descriptors a partition can have: 32, with 0, 1 and 2, which are
+ * those of the standard streams.
+ */
+#define OPEN_MAX 32
+
+/**
+ * @macroname PAGESIZE
+ *
+ * @description
+ * The size of a page of the memory, in bytes: the offset of mmap() is a
+ * multiple of it.
+ */
+#define PAGESIZE 4096
+
+/**
  * @macroname PTHREAD_STACK_MIN
  *
  * @description
@@ -339,6 +360,23 @@
  * The least value that the standard allows for @p{DELAYTIMER_MAX}: 32.
  */
 #define _POSIX_DELAYTIMER_MAX 32
+
+/**
+ * @macroname _POSIX_OPEN_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{OPEN_MAX}: 20.
+ */
+#define _POSIX_OPEN_MAX 20
+
+/**
+ * @macroname _POSIX_PATH_MAX
+ *
+ * @description
+ * The length of a name, with the 0 at its end, that every implementation takes:
+ * 256.
+ */
+#define _POSIX_PATH_MAX 256
 
 /**
  * @macroname _POSIX_RTSIG_MAX

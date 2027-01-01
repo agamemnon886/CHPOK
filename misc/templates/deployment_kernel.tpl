@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -58,6 +58,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: the time slices of a POSIX
  * partition; the I/O ports that the partitions may use; whether a partition may
  * set the calendar time.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: which partitions have a second
+ * view of a memory block.
  */
 
 #include <config.h>
@@ -381,7 +384,14 @@ memory_block_t jet_memory_blocks[] = {
             {%for pid, access_right in mblock.access.items() %}
                 [{{pid}}] = MB_CONFIG_{{access_right}},
             {%endfor%}
+        },
+        {%if mblock.views%}
+        .pid_to_view = {
+            {%for pid in mblock.views %}
+                [{{pid}}] = TRUE,
+            {%endfor%}
         }
+        {%endif%}
     },
 
     {%endfor%}

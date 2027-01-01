@@ -609,12 +609,12 @@ headers of the profile:
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
-| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_destroy()`, `sem_open()`, `sem_close()`, `sem_unlink()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_clockwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT` and `O_EXCL` |
+| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_destroy()`, `sem_open()`, `sem_close()`, `sem_unlink()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_clockwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT`, `O_EXCL`, `O_TRUNC`, `O_RDONLY` and `O_RDWR` |
 | `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`) |
@@ -624,7 +624,8 @@ headers of the profile:
 | `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `mode_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `getpid()` and `pause()` |
+| `<sys/mman.h>`, `<sys/stat.h>` | the shared memory objects of a POSIX partition: `shm_open()`, `mmap()` and `stat()`, and the permissions of an object (see "Memory blocks") |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `dev_t`, `gid_t`, `ino_t`, `mode_t`, `nlink_t`, `off_t`, `pid_t`, `pthread_attr_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `ftruncate()`, `getpid()` and `pause()` |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), `clock_settime()` for the partitions that may use it, the calendar time in UTC, `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
 
@@ -719,12 +720,24 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   one for each. It calls the function once for each expiration, one after the
   other, each time with the environment of a new thread. When the timer is
   deleted, the thread waits for the next timer that needs the same stack.
+- `mmap()` supports only shared mappings (`MAP_SHARED`) of shared memory objects
+  at an address that the kernel chooses, and no code; everything else gives
+  `ENOTSUP`. `ftruncate()` gives `EBUSY` if an object would become smaller while
+  a partition has it mapped: the standard would take the memory away from the
+  partitions. The memory of an object that becomes smaller and then larger again
+  has the same contents as before.
+- All partitions are the same user, 0, so of the permissions of an object only
+  those of the user count (`S_IRUSR`, `S_IWUSR`).
+- A partition can have 32 descriptors (`OPEN_MAX`), of which 0, 1 and 2 are the
+  standard streams. The FACE profile Security has no function that closes a
+  descriptor, ends a mapping or removes an object, and the library doesn't have
+  them yet.
 - `<unistd.h>` defines the options `_POSIX_THREAD_PRIORITY_SCHEDULING`, the
   scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
   priority ceiling, `_POSIX_SEMAPHORES`, `_POSIX_REALTIME_SIGNALS` and
   `_POSIX_TIMERS`, but no other one for threads (`_POSIX_THREADS`,
-  `_POSIX_TIMEOUTS`, ...), since the profile doesn't have all functions of these
-  options.
+  `_POSIX_TIMEOUTS`, ...), and not `_POSIX_SHARED_MEMORY_OBJECTS`, since the
+  profile doesn't have all functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
@@ -765,6 +778,26 @@ access. The code in a block can't be executed. `Type` is one of ARINC 653:
   block is in the RAM. It doesn't know the devices: the configuration must not
   give a partition a device that the kernel uses itself, such as the interrupt
   controller and the serial ports of arm64.
+
+In a POSIX partition, each block of the type `DATA`, also without the attribute
+`Type`, can be a shared memory object. Its name is that of the block with a
+slash before it, and capital and small letters are different:
+
+    int fd = shm_open("/Shared_RAM", O_CREAT | O_RDWR, S_IRUSR | S_IWUSR);
+
+    ftruncate(fd, 5000);
+    p = mmap(NULL, 5000, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+
+The first `shm_open()` with `O_CREAT` creates the object, with the size 0 and
+with zeros in its memory. It exists until the module stops, also if a partition
+starts again. Only a partition with `READ_WRITE` access can create it, set its
+size, up to that of the block, and open it with `O_RDWR`; for the others, that
+gives `EACCES`. All partitions see the same size (`stat()`). The memory is
+mapped from the start of the module, and the page tables never change: `mmap()`
+only tells the address. For `PROT_WRITE` it is that of the block. For
+`PROT_READ`, a partition that may write to the block gets another one, 8 GiB
+behind it, where it can only read. An ARINC 653 partition doesn't see the
+object, but the whole block (`tests/sharedmem`).
 
 `jetos/examples/syspart-graphic` draws into the memory of a graphics card with
 two such blocks. It needs `-vga std` instead of `-vga none` (see its `README`).
@@ -1306,13 +1339,14 @@ between partitions (`tests/ports`), a partition with as many processes as
 possible (`tests/processes`) or with as many buffers, events, ... as possible
 (`tests/objects`), the two environments of a partition (`tests/threads`), the
 mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
-and its timers (`tests/timers`), the calendar time (`tests/calendar`), the
-memory blocks (`tests/memblocks`), the isolation of the partitions
-(`tests/isolation`), the start of the slots (`tests/timing`), the output of the
-console in short slots (`tests/console`), the wait queues of critical sections
-(`tests/msections`), the C library (`tests/libc`) and the mathematical library
-(`tests/libm`). They are built like the examples and run in QEMU on the host, so
-`qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
+and its timers (`tests/timers`), the calendar time (`tests/calendar`), its
+shared memory (`tests/sharedmem`), the memory blocks (`tests/memblocks`), the
+isolation of the partitions (`tests/isolation`), the start of the slots
+(`tests/timing`), the output of the console in short slots (`tests/console`),
+the wait queues of critical sections (`tests/msections`), the C library
+(`tests/libc`) and the mathematical library (`tests/libm`). They are built like
+the examples and run in QEMU on the host, so `qemu-system-x86_64` /
+`qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

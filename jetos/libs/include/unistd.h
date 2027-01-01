@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -34,6 +34,9 @@
  * _POSIX_SEMAPHORES, _POSIX_THREAD_PRIO_PROTECT,
  * _POSIX_THREAD_PRIORITY_SCHEDULING, getpid() and pause(). alarm().
  * _POSIX_TIMERS.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: ftruncate(), and the descriptors
+ * of the standard streams.
  */
 
 /*
@@ -123,10 +126,43 @@
  */
 #define _POSIX_TIMERS 202405L
 
+/**
+ * @name Descriptors of the standard streams
+ * They are open from the start. All of them are the console.
+ * @{
+ */
+
+/**
+ * @macroname STDIN_FILENO
+ *
+ * @description
+ * The descriptor of the standard input.
+ */
+#define STDIN_FILENO 0
+
+/**
+ * @macroname STDOUT_FILENO
+ *
+ * @description
+ * The descriptor of the standard output.
+ */
+#define STDOUT_FILENO 1
+
+/**
+ * @macroname STDERR_FILENO
+ *
+ * @description
+ * The descriptor of the standard error output.
+ */
+#define STDERR_FILENO 2
+
+/** @} */
+
 /** @prototypes */
 unsigned int alarm(unsigned int seconds);
 pid_t getpid(void);
 int pause(void);
+int ftruncate(int fildes, off_t length);
 /** @endprototypes */
 
 #endif /* _LIBJET_UNISTD_H */

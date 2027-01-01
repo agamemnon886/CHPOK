@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -48,6 +48,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: POK_SYSCALL_THREAD_SET_SCHEDPARAM,
  * POK_SYSCALL_THREAD_SET_SCHEDPRIO, POK_SYSCALL_MSECTION_WAIT_UNTIL and
  * POK_SYSCALL_SIGNAL_RETURN. POK_SYSCALL_CLOCK_SETTIME.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: POK_SYSCALL_SHM_OPEN,
+ * POK_SYSCALL_SHM_TRUNCATE, POK_SYSCALL_SHM_MAP and POK_SYSCALL_SHM_GET_STATUS.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
@@ -321,6 +324,23 @@ typedef enum
       * pok_memory_block_get_status().
       */
      POK_SYSCALL_MEMORY_BLOCK_GET_STATUS = 704,
+
+     /**
+      * jet_shm_open().
+      */
+     POK_SYSCALL_SHM_OPEN = 705,
+     /**
+      * jet_shm_truncate().
+      */
+     POK_SYSCALL_SHM_TRUNCATE = 706,
+     /**
+      * jet_shm_map().
+      */
+     POK_SYSCALL_SHM_MAP = 707,
+     /**
+      * jet_shm_get_status().
+      */
+     POK_SYSCALL_SHM_GET_STATUS = 708,
 } pok_syscall_id_e;
 
 #endif /* LIBJET_SYSCALL_TYPES_H */

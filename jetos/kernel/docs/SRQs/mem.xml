@@ -415,7 +415,12 @@
         HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03
         HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_07
         HLRQ_THREAD_WAIT_IN_MSECTION_04
-        HLRQ_TIME_JET_CLOCK_SETTIME_02</para>
+        HLRQ_TIME_JET_CLOCK_SETTIME_02
+        HLRQ_SHM_COPY_NAME_01
+        HLRQ_SHM_COPY_NAME_02
+        HLRQ_SHM_JET_SHM_OPEN_03
+        HLRQ_SHM_JET_SHM_MAP_02
+        HLRQ_SHM_JET_SHM_GET_STATUS_02</para>
     </formalpara>
   </section>
 
@@ -508,7 +513,12 @@
         HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_03
         HLRQ_THREAD_JET_MSECTION_WAIT_UNTIL_07
         HLRQ_THREAD_WAIT_IN_MSECTION_04
-        HLRQ_TIME_JET_CLOCK_SETTIME_02</para>
+        HLRQ_TIME_JET_CLOCK_SETTIME_02
+        HLRQ_SHM_COPY_NAME_01
+        HLRQ_SHM_COPY_NAME_02
+        HLRQ_SHM_JET_SHM_OPEN_03
+        HLRQ_SHM_JET_SHM_MAP_02
+        HLRQ_SHM_JET_SHM_GET_STATUS_02</para>
     </formalpara>
   </section>
 
@@ -528,7 +538,10 @@
       <title>Traces To:</title>
       <para>HLRQ_CONS_JET_CONSOLE_WRITE_USER_02
         HLRQ_TIME_POK_CLOCK_GETTIME_03
-        HLRQ_TIME_JET_TIME_02</para>
+        HLRQ_TIME_JET_TIME_02
+        HLRQ_SHM_JET_SHM_OPEN_03
+        HLRQ_SHM_JET_SHM_MAP_02
+        HLRQ_SHM_JET_SHM_GET_STATUS_02</para>
     </formalpara>
   </section>
 
@@ -746,6 +759,223 @@
       <title>Traces To:</title>
       <para>HLRQ_SPACE_POK_VIRT_TO_PHYS_01
         HLRQ_SPACE_POK_PHYS_TO_VIRT_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_027" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_027</phrase></title>
+    <para>JetOS shall create a shared memory object with the size 0 and the
+      permissions that a partition asks for, on the memory block of the type
+      DATA that has its name, if a POSIX partition with read-write access to
+      this block asks for it and the object doesn't exist.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The FACE Technical Standard requires the shared memory objects of
+        POSIX. The configuration already says which memory the partitions share,
+        so an object is one of these memory blocks. It has only zeros at first,
+        since JetOS clears the blocks when the module starts, and it stays until
+        the module stops, also if a partition starts again. A partition that may
+        only read the block must not change anything for the others.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SHM_RIGHTS_OF_01
+        HLRQ_SHM_RIGHTS_OF_02
+        HLRQ_SHM_JET_SHM_OPEN_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_028" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_028</phrase></title>
+    <para>JetOS shall let a POSIX partition open a shared memory object that
+      exists for reading, or for reading and writing, with the size 0 if it asks
+      for that, if the configuration gives it this access to the memory block
+      and the permissions of the object allow it to the user.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>All partitions are the same user, so the permissions for the group
+        and for the others don't count.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SHM_RIGHTS_OF_01
+        HLRQ_SHM_RIGHTS_OF_02
+        HLRQ_SHM_FIND_NAME_01
+        HLRQ_SHM_FIND_NAME_02
+        HLRQ_SHM_OPEN_OBJECT_01
+        HLRQ_SHM_TELL_STATUS_01
+        HLRQ_SHM_JET_SHM_OPEN_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_034" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_034</phrase></title>
+    <para>JetOS shall refuse to open a shared memory object with the error that
+      POSIX has for the reason: that there is none with the name, that the
+      partition may not have the access or may not create it, or that a new one
+      is wanted and it exists.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application tells by the error what it can do. The names of the
+        memory blocks of other partitions stay unknown to it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SHM_OPEN_OBJECT_02
+        HLRQ_SHM_OPEN_OBJECT_03
+        HLRQ_SHM_JET_SHM_OPEN_04
+        HLRQ_SHM_JET_SHM_OPEN_05
+        HLRQ_SHM_JET_SHM_OPEN_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_029" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_029</phrase></title>
+    <para>JetOS shall set the size of a shared memory object for all partitions
+      to the one that a POSIX partition with read-write access asks for, up to
+      the size of its memory block.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The memory of a module is given away when it is configured, so an
+        object can't be larger than its block. An ARINC 653 partition always
+        sees all of the block.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SHM_PARTITION_BIT_01
+        HLRQ_SHM_FIND_ID_01
+        HLRQ_SHM_FIND_ID_02
+        HLRQ_SHM_SET_SIZE_01
+        HLRQ_SHM_SET_SIZE_02
+        HLRQ_SHM_JET_SHM_TRUNCATE_01
+        HLRQ_SHM_JET_SHM_TRUNCATE_02
+        HLRQ_SHM_JET_SHM_TRUNCATE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_033" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_033</phrase></title>
+    <para>JetOS shall refuse to make a shared memory object smaller as long as a
+      running partition has it mapped.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>POSIX wants the pages behind the new end to go away in all
+        partitions then, so that each access to them is an error. The page
+        tables of JetOS don't change after the start of the module, which makes
+        it easier to show that the partitions are isolated. When a partition
+        starts again, its mappings are gone.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10
+        HLRQ_SHM_SET_SIZE_03
+        HLRQ_SHM_OPEN_OBJECT_04
+        HLRQ_SHM_JET_SHM_OPEN_06
+        HLRQ_SHM_JET_SHM_TRUNCATE_01
+        HLRQ_SHM_MAP_PART_01
+        HLRQ_SHM_JET_SHM_PARTITION_START_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_030" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_030</phrase></title>
+    <para>JetOS shall tell a POSIX partition the address at which it sees a part
+      of a shared memory object with the access that it asks for: reading and
+      writing, reading, or none, if the part is within the pages of the object
+      and the configuration gives it this access.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition sees its memory blocks from the start, so mapping an
+        object needs no change of the memory. An address where nothing is mapped
+        serves for the access none.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SHM_FIND_ID_01
+        HLRQ_SHM_FIND_ID_02
+        HLRQ_SHM_FIND_VIEW_01
+        HLRQ_SHM_FIND_VIEW_03
+        HLRQ_SHM_FIND_VIEW_04
+        HLRQ_SHM_FIND_VIEW_05
+        HLRQ_SHM_MAP_PART_01
+        HLRQ_SHM_MAP_PART_02
+        HLRQ_SHM_MAP_PART_03
+        HLRQ_SHM_JET_SHM_MAP_01
+        HLRQ_SHM_JET_SHM_MAP_03
+        HLRQ_SHM_JET_SHM_MAP_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_031" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_031</phrase></title>
+    <para>JetOS shall map each memory block of the type DATA to which a POSIX
+      partition has read-write access a second time into this partition, where
+      it can only read it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>POSIX requires that a mapping for reading can't be written, also if
+        the partition may write to the object.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SPACE_ARM64_MEMORY_BLOCKS_INIT_03
+        HLRQ_SPACE_X86_64_MEMORY_BLOCKS_INIT_03
+        HLRQ_SHM_FIND_VIEW_02
+        HLRQ_SHM_JET_SHM_MAP_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_JET_MEM_032" role="requirement">
+    <title><phrase role="srq">SRQ_JET_MEM_032</phrase></title>
+    <para>JetOS shall tell a POSIX partition the size and the permissions of a
+      shared memory object that exists on a memory block to which it has
+      access.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It is the only way to know the size that another partition has
+      set.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_SHM_FIND_NAME_01
+        HLRQ_SHM_FIND_NAME_02
+        HLRQ_SHM_FIND_ID_01
+        HLRQ_SHM_FIND_ID_02
+        HLRQ_SHM_TELL_STATUS_01
+        HLRQ_SHM_JET_SHM_GET_STATUS_01
+        HLRQ_SHM_JET_SHM_GET_STATUS_03</para>
     </formalpara>
   </section>
 </chapter>

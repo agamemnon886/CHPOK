@@ -13,7 +13,7 @@
  *
  * Created by julien on Wed Jan 21 23:07:15 2009
  *
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  * Modified by Kirill Brazhnikov, 2026-10-31: built-in integer types (int,
  * unsigned, short, long, ...) are replaced with the fixed-width types
  * from <stdint.h>.
@@ -35,6 +35,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: MAX_PID is 33 instead of 32: also
  * the 32nd partition can have access to a memory block. The name of a memory
  * block can have all 30 characters: there is room for the 0 behind them.
+ * Modified by Kirill Brazhnikov, 2027-01-01: a block of RAM can be a shared
+ * memory object of POSIX: jet_shm_object_t, pid_to_view, and the addresses of
+ * the views (JET_MEMORY_BLOCK_READ_VIEW, JET_MEMORY_BLOCK_NO_ACCESS).
  * The modifications are distributed under the POK licence
  * (BSD-2-Clause, see POK-LICENSE).
  */
@@ -68,6 +71,47 @@ typedef enum {
 } mb_config_rights_e;
 
 /**
+ * @name Views of a memory block
+ * How far behind the address of a block a POSIX partition sees it once more.
+ * The blocks end at 4 GiB; the memory of a partition, which begins at 4 GiB on
+ * arm64, ends at 5 GiB. So the views are at 8 GiB and 16 GiB.
+ * @{
+ */
+
+/**
+ * @macroname JET_MEMORY_BLOCK_READ_VIEW
+ *
+ * @description
+ * There, the partition can only read the block. Only one that can also write to
+ * the block has this view (@p pid_to_view of memory_block_t).
+ */
+#define JET_MEMORY_BLOCK_READ_VIEW 0x200000000ULL
+
+/**
+ * @macroname JET_MEMORY_BLOCK_NO_ACCESS
+ *
+ * @description
+ * There, nothing is mapped: each access is an error.
+ */
+#define JET_MEMORY_BLOCK_NO_ACCESS 0x400000000ULL
+
+/** @} */
+
+/**
+ * @typename jet_shm_object_t
+ *
+ * @description
+ * The shared memory object of POSIX on a memory block
+ * (jetos/kernel/core/shm.c).
+ */
+typedef struct {
+    pok_bool_t exists; /**< Whether a partition has created it. */
+    uint32_t mode; /**< Its permission bits. */
+    size_t size; /**< Its size, in bytes: at most that of the block. */
+    uint32_t mapped_by; /**< The partitions that have mapped it, a bit each. */
+} jet_shm_object_t;
+
+/**
  * @typename memory_block_t
  *
  * @description
@@ -88,7 +132,15 @@ typedef struct {
      * The access of each space: 0 is the kernel, 1 the first partition.
      */
     mb_config_rights_e pid_to_rights[MAX_PID];
+    /**
+     * Whether each space also has a view of the block that it can only read.
+     */
+    pok_bool_t pid_to_view[MAX_PID];
+    jet_shm_object_t object; /**< The shared memory object on it. */
 } memory_block_t;
+
+_Static_assert(SYSTEM_LIMIT_NUMBER_OF_PARTITIONS <= 32U,
+    "mapped_by of jet_shm_object_t has a bit for each partition");
 
 extern memory_block_t jet_memory_blocks[];
 extern size_t jet_memory_blocks_n;

@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -61,6 +61,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: jet_thread_set_schedparam(),
  * jet_thread_set_schedprio() and jet_msection_wait_until().
  * jet_clock_settime().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: jet_shm_open(),
+ * jet_shm_truncate(), jet_shm_map() and jet_shm_get_status().
  */
 
 /*
@@ -100,6 +103,7 @@
 #include <uapi/error_arinc_types.h>
 #include <uapi/memblock_types.h>
 #include <uapi/msection.h>
+#include <uapi/shm_types.h>
 
 #if defined (POK_NEEDS_CONSOLE) || defined (POK_NEEDS_DEBUG)
 /* POK_SYSCALL_CONSWRITE: jet_console_write_user() */
@@ -1077,6 +1081,87 @@ static inline int32_t pok_memory_block_get_status(const char* name,
     jet_memory_block_status_t* status)
 {
     return pok_syscall2(POK_SYSCALL_MEMORY_BLOCK_GET_STATUS,
+        (uintptr_t)name,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_SHM_OPEN: jet_shm_open() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SHM_OPEN(
+    const pok_syscall_args_t* args)
+{
+    return jet_shm_open(
+        (const char* JET_USER)args->arg1,
+        (uint32_t)args->arg2,
+        (uint32_t)args->arg3,
+        (jet_shm_status_t* JET_USER)args->arg4);
+}
+#else
+static inline int32_t jet_shm_open(const char* name, uint32_t flags,
+    uint32_t mode, jet_shm_status_t* status)
+{
+    return pok_syscall4(POK_SYSCALL_SHM_OPEN,
+        (uintptr_t)name,
+        (uintptr_t)flags,
+        (uintptr_t)mode,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_SHM_TRUNCATE: jet_shm_truncate() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SHM_TRUNCATE(
+    const pok_syscall_args_t* args)
+{
+    return jet_shm_truncate(
+        (uint32_t)args->arg1,
+        (size_t)args->arg2);
+}
+#else
+static inline int32_t jet_shm_truncate(uint32_t id, size_t size)
+{
+    return pok_syscall2(POK_SYSCALL_SHM_TRUNCATE,
+        (uintptr_t)id,
+        (uintptr_t)size);
+}
+#endif
+
+/* POK_SYSCALL_SHM_MAP: jet_shm_map() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SHM_MAP(
+    const pok_syscall_args_t* args)
+{
+    return jet_shm_map(
+        (uint32_t)args->arg1,
+        (const jet_shm_part_t* JET_USER)args->arg2,
+        (uintptr_t* JET_USER)args->arg3);
+}
+#else
+static inline int32_t jet_shm_map(uint32_t id, const jet_shm_part_t* part,
+    uintptr_t* address)
+{
+    return pok_syscall3(POK_SYSCALL_SHM_MAP,
+        (uintptr_t)id,
+        (uintptr_t)part,
+        (uintptr_t)address);
+}
+#endif
+
+/* POK_SYSCALL_SHM_GET_STATUS: jet_shm_get_status() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SHM_GET_STATUS(
+    const pok_syscall_args_t* args)
+{
+    return jet_shm_get_status(
+        (const char* JET_USER)args->arg1,
+        (jet_shm_status_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_shm_get_status(const char* name,
+    jet_shm_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_SHM_GET_STATUS,
         (uintptr_t)name,
         (uintptr_t)status);
 }

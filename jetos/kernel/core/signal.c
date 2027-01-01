@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block
+ * is memory of the partition, too.
  */
 
 /*
@@ -445,6 +448,7 @@ void jet_signal_check(interrupt_frame* frame)
  * @row{i, size_t, Its index}
  * @row{is_found, pok_bool_t, The answer}
  * @row{space_id, const jet_space_id, The address space of the partition}
+ * @row{view, const uint64_t, Where the partition can only read the block}
  * @endtable
  *
  * @hlr
@@ -453,10 +457,10 @@ void jet_signal_check(interrupt_frame* frame)
  *   @traced_from{SRQ_JET_SIG_008}
  *   @traces_to{LLRQ_SIGNAL_IS_IN_PARTITION_01}
  * - @hlrid{HLRQ_SIGNAL_IS_IN_PARTITION_02}: If @p address is in a memory block
- *   that the current partition may access, @p is_in_partition() shall return
- *   @p{TRUE}.
+ *   that the current partition may access, also at the place where it can only
+ *   read it, @p is_in_partition() shall return @p{TRUE}.
  *   @traced_from{SRQ_JET_SIG_008}
- *   @traces_to{LLRQ_SIGNAL_IS_IN_PARTITION_02}
+ *   @traces_to{LLRQ_SIGNAL_IS_IN_PARTITION_02, LLRQ_SIGNAL_IS_IN_PARTITION_04}
  * - @hlrid{HLRQ_SIGNAL_IS_IN_PARTITION_03}: If @p address is in neither of
  *   them, @p is_in_partition() shall return @p{FALSE}.
  *   @traced_from{SRQ_JET_SIG_008}
@@ -473,9 +477,15 @@ void jet_signal_check(interrupt_frame* frame)
  *   @p address is not less than its @p virt_addr and less than this plus its
  *   @p size, @p is_in_partition() shall return @p{TRUE}.
  *   @traced_from{HLRQ_SIGNAL_IS_IN_PARTITION_02}
+ * - @llrid{LLRQ_SIGNAL_IS_IN_PARTITION_04}: If one of the first
+ *   @p{jet_memory_blocks_n} elements of @p{jet_memory_blocks} has true in
+ *   @p pid_to_view for the address space of the partition, and @p address is
+ *   not less than its @p virt_addr plus @p{JET_MEMORY_BLOCK_READ_VIEW} and less
+ *   than this plus its @p{size}, @p is_in_partition() shall return @p{TRUE}.
+ *   @traced_from{HLRQ_SIGNAL_IS_IN_PARTITION_02}
  * - @llrid{LLRQ_SIGNAL_IS_IN_PARTITION_03}: If @p jet_user_to_kernel_ro()
- *   returns NULL and there is no such element, @p is_in_partition() shall
- *   return @p{FALSE}.
+ *   returns NULL and no element is as in one of the two requirements above,
+ *   @p is_in_partition() shall return @p{FALSE}.
  *   @traced_from{HLRQ_SIGNAL_IS_IN_PARTITION_03}
  *
  * @design
@@ -488,16 +498,24 @@ void jet_signal_check(interrupt_frame* frame)
  * 3. Set @p i to @p{0U}; then while @p i is less than @p{jet_memory_blocks_n},
  *    repeat (after each pass: increment @p i):
  *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_02},
- *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_03}
+ *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_03},
+ *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_04}
  *    1. Set @p block to the address of @p{jet_memory_blocks[i]}.
- *    2. If @p{block->pid_to_rights[space_id]} is not equal to
+ *    2. Set @p view to @p{block->virt_addr + JET_MEMORY_BLOCK_READ_VIEW}.
+ *       @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_04}
+ *    3. If @p{block->pid_to_rights[space_id]} is not equal to
  *       @p{MB_CONFIG_NO_ACCESS}, @p address is greater than or equal to
  *       @p{block->virt_addr} and @p{(address - block->virt_addr)} is less than
  *       @p{block->size}:
  *       1. Set @p is_found to @p{TRUE}. @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_02}
+ *    4. If @p{block->pid_to_view[space_id]} is true, @p address is greater than
+ *       or equal to @p view and @p{(address - view)} is less than
+ *       @p{block->size}:
+ *       1. Set @p is_found to @p{TRUE}. @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_04}
  * 4. Return @p is_found. @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_01},
  *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_02},
- *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_03}
+ *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_03},
+ *    @llrref{LLRQ_SIGNAL_IS_IN_PARTITION_04}
  *
  * @calls
  * - jet_user_to_kernel_ro()
@@ -512,9 +530,16 @@ static pok_bool_t is_in_partition(uint64_t address)
     {
         const memory_block_t* block = &jet_memory_blocks[i];
 
+        const uint64_t view =
+            block->virt_addr + JET_MEMORY_BLOCK_READ_VIEW;
+
         if((block->pid_to_rights[space_id] != MB_CONFIG_NO_ACCESS)
             && (address >= block->virt_addr)
             && ((address - block->virt_addr) < block->size)) {
+            is_found = TRUE;
+        }
+        if(block->pid_to_view[space_id] && (address >= view)
+            && ((address - view) < block->size)) {
             is_found = TRUE;
         }
     }

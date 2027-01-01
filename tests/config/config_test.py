@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -60,6 +60,8 @@
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the attributes TimeSlice and
 # SetCalendarTime; the elements IO_Ports, Named_Semaphores and Timers.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
 
 import contextlib
 import copy
@@ -1108,25 +1110,59 @@ def test_entry():
         check('the entry of a partition for ' + environment, '', result)
 
 
+# Checks which partitions get a second view of a memory block, where they can
+# only read it: POSIX partitions that may write to it, but not for the memory of
+# a device. P2, a partition of ARINC 653, may write to both blocks here.
+def test_views():
+    for environment, block, access, expected in (
+            ('POSIX', USE_OF_RAM, 'READ_WRITE', ['1']),
+            ('POSIX', USE_OF_RAM, 'READ_ONLY', []),
+            ('ARINC653', USE_OF_RAM, 'READ_WRITE', []),
+            ('POSIX', USE_OF_DEVICE, 'READ_WRITE', ['1'])):
+        project = Project()
+        if environment == 'ARINC653':
+            # Such a partition can't have what is only for POSIX.
+            project.remove(P1, 'Named_Semaphores')
+            project.remove(P1, 'Timers')
+            del project.find(P1, 'Threads')[0].attrib['TimeSlice']
+        project.set(P1, 'Definition', 'Environment', environment)
+        project.set(P1, block, 'UserAccess', access)
+        project.write()
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        with open('deployment.c', encoding='utf-8') as file:
+            views = re.findall(r'\.pid_to_view = \{([^}]*)\}', file.read())
+        # The numbers of the partitions with a view, of all blocks.
+        found = re.findall(r'\[(\d+)\] = TRUE', ' '.join(views))
+        if found != expected:
+            result = result + str(found)
+        check('SRQ_JET_MEM_031: the view of P1, %s, %s, %s'
+              % (environment, block, access), '', result)
+
+
 # Checks what the kernel takes from its own memory for the configuration.
 def test_kernel_memory():
     # The number of page tables for the pages of the partitions, which is in
     # deployment.c: one for each 2 MiB and one for each 1 GiB of addresses that
     # a partition uses. P1 has two for its own memory, and so has P2. The two
     # pages of the block RAM are in one of these areas or in two; the block
-    # Device is at 0xe1000000.
-    for address, number in (('0xe0000000', 7), ('0xe01ff000', 8),
-                            ('0xbffff000', 9), ('0x80000000', 8)):
+    # Device is at 0xe1000000. If P1 may write to the block, it sees it a second
+    # time, which needs as many tables again.
+    for address, access, number in (
+            ('0xe0000000', 'READ_ONLY', 7), ('0xe0000000', 'READ_WRITE', 9),
+            ('0xe01ff000', 'READ_ONLY', 8), ('0xe01ff000', 'READ_WRITE', 11),
+            ('0xbffff000', 'READ_ONLY', 9), ('0xbffff000', 'READ_WRITE', 13),
+            ('0x80000000', 'READ_ONLY', 8), ('0x80000000', 'READ_WRITE', 10)):
         project = Project()
         project.set(CONFIG, RAM, 'VirtualAddress', address)
+        project.set(P1, USE_OF_RAM, 'UserAccess', access)
         project.write()
         result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
         with open('deployment.c', encoding='utf-8') as file:
             found = re.search(r'JA_SPACES_MEMORY\(2U,\s*(\d+)U\)', file.read())
         if found.group(1) != str(number):
             result = result + found.group(0)
-        check('SRQ_JET_CFG_022: %d page tables with a block at %s'
-              % (number, address), '', result)
+        check('SRQ_JET_CFG_022: %d page tables with a block at %s, %s'
+              % (number, address, access), '', result)
 
     # The heap of the kernel begins with a new page. This is the last possible
     # one. If the kernel ends one byte behind its start, the heap begins with
@@ -1367,6 +1403,7 @@ def main(directory):
     test_timers()
     test_io_ports()
     test_entry()
+    test_views()
     test_kernel_memory()
     test_images()
     test_lists()

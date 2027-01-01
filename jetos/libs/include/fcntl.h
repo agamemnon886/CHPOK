@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,12 +23,15 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: O_RDONLY, O_RDWR, O_ACCMODE and
+ * O_TRUNC. The modes of files.
  */
 
 /*
-	The <fcntl.h> header of libc: the flags of sem_open()
-	(jetos/libs/libc/docs, chapter "Semaphores"). The profile has no
-	function that opens a file.
+	The <fcntl.h> header of libc: the flags of sem_open() and shm_open()
+	(jetos/libs/libc/docs, chapters "Semaphores" and "Files"). The profile
+	has no function that opens a file yet.
 
 	MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
 	the <fcntl.h> header of JetOS's own C library, so it defines the
@@ -38,11 +41,44 @@
 #ifndef _LIBJET_FCNTL_H
 #define _LIBJET_FCNTL_H
 
+#include <posix_modes.h>
 #include <sys/types.h>
 
 /**
- * @name Flags of sem_open()
- * What sem_open() does if the semaphore doesn't exist, or if it does.
+ * @name Access modes
+ * What a descriptor is for.
+ * @{
+ */
+
+/**
+ * @macroname O_RDONLY
+ *
+ * @description
+ * Only for reading.
+ */
+#define O_RDONLY 0x0
+
+/**
+ * @macroname O_RDWR
+ *
+ * @description
+ * For reading and writing.
+ */
+#define O_RDWR 0x2
+
+/**
+ * @macroname O_ACCMODE
+ *
+ * @description
+ * The bits of the flags that have the access mode.
+ */
+#define O_ACCMODE 0x3
+
+/** @} */
+
+/**
+ * @name Flags for opening an object
+ * What sem_open() and shm_open() do if the object doesn't exist, or if it does.
  * @{
  */
 
@@ -61,6 +97,14 @@
  * With O_CREAT: an object that exists is an error.
  */
 #define O_EXCL 0x80
+
+/**
+ * @macroname O_TRUNC
+ *
+ * @description
+ * An object that exists gets the size 0 (shm_open()).
+ */
+#define O_TRUNC 0x200
 
 /** @} */
 

@@ -85,9 +85,15 @@
     <title><phrase role="srq">SRQ_LIBC_UNISTD_003</phrase></title>
     <para><literal>&lt;sys/types.h&gt;</literal> shall define the types
       <literal>clock_t</literal>, <literal>clockid_t</literal>,
-      <literal>mode_t</literal>, a 32-bit unsigned integer for permissions,
-      <literal>pid_t</literal>, a 32-bit signed integer that names a process,
-      <literal>uid_t</literal>, a 32-bit unsigned integer that names a user,
+      <literal>dev_t</literal>, a 32-bit unsigned integer that names a device,
+      <literal>gid_t</literal>, a 32-bit unsigned integer that names a group of
+      users, <literal>ino_t</literal>, a 64-bit unsigned integer that names a
+      file, <literal>mode_t</literal>, a 32-bit unsigned integer for
+      permissions, <literal>nlink_t</literal>, a 32-bit unsigned integer that
+      counts names, <literal>off_t</literal>, a 64-bit signed integer for a size
+      or a place in a file, <literal>pid_t</literal>, a 32-bit signed integer
+      that names a process, <literal>uid_t</literal>, a 32-bit unsigned integer
+      that names a user,
       <literal>pthread_attr_t</literal>, <literal>pthread_mutex_t</literal>,
       <literal>pthread_mutexattr_t</literal>, <literal>pthread_once_t</literal>,
       <literal>pthread_t</literal>, <literal>size_t</literal>,
@@ -95,7 +101,8 @@
       reports an error, <literal>time_t</literal> and
       <literal>timer_t</literal>, and <literal>&lt;unistd.h&gt;</literal> the
       macro <literal>NULL</literal> and the types <literal>size_t</literal>,
-      <literal>ssize_t</literal> and <literal>intptr_t</literal>, neither of
+      <literal>ssize_t</literal>, <literal>off_t</literal> and
+      <literal>intptr_t</literal>, neither of
       them declaring a function that the profile doesn't provide.</para>
     <formalpara>
       <title>Rationale</title>
@@ -228,6 +235,27 @@
       <title>Rationale</title>
       <para>The library provides the clocks and the timers, with all their
         functions.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_010</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>STDIN_FILENO</literal> as 0, <literal>STDOUT_FILENO</literal> as
+      1 and <literal>STDERR_FILENO</literal> as 2.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>They are the descriptors of the standard streams.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

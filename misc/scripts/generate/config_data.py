@@ -2,7 +2,7 @@
 #
 # Institute for System Programming of the Russian Academy of Sciences
 # Copyright (C) 2016 ISPRAS
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -62,6 +62,9 @@
 # POSIX partition; the I/O ports and the named semaphores of a partition. the
 # timers of a POSIX partition, and the thread of libc for them. Whether a
 # partition may set the calendar time.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: A POSIX partition that may write to
+# a memory block has a second view of it.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -132,6 +135,11 @@ UPPER_TABLE = 1024 * 1024 * 1024
 # at 4 GiB, where the memory of the partition begins on arm64.
 BLOCKS_START = 0x80000000
 BLOCKS_END = 0x100000000
+
+# How far behind its address a POSIX partition sees a memory block once more, to
+# read it only: JET_MEMORY_BLOCK_READ_VIEW in
+# jetos/kernel/include/core/memblocks_config.h.
+READ_VIEW = 0x200000000
 
 # The most partitions: SYSTEM_LIMIT_NUMBER_OF_PARTITIONS in
 # jetos/kernel/include/system_limits.h.
@@ -657,6 +665,10 @@ class MemoryBlock:
         # access[n] is the access of the partition number n, counted from 1, for
         # example 'READ_WRITE'. A partition that doesn't use it has no entry.
         self.access = {}
+        # The numbers of the partitions that also have a view of it which they
+        # can only read: mmap() of POSIX needs it for PROT_READ. They are the
+        # POSIX partitions that can write to it.
+        self.views = []
 
     # The address of its first page: the kernel can only map whole pages.
     def first_page(self):
@@ -789,6 +801,9 @@ class Configuration:
             use = partition.find_block_use(block.name)
             if use is not None:
                 block.access[partition.part_index + 1] = use.access
+                if (partition.is_posix and not block.is_device
+                        and use.access == 'READ_WRITE'):
+                    block.views.append(partition.part_index + 1)
         self.memory_blocks.append(block)
 
     # For the template: how many bytes of RAM the partitions and the memory
@@ -815,6 +830,9 @@ class Configuration:
             for block in self.memory_blocks:
                 if block.is_seen_by(space.part.part_index + 1):
                     areas.append((block.first_page(), block.end_of_pages()))
+                if space.part.part_index + 1 in block.views:
+                    areas.append((READ_VIEW + block.first_page(),
+                                  READ_VIEW + block.end_of_pages()))
 
             for length in (LAST_TABLE, UPPER_TABLE):
                 # The numbers of the tables: two areas can be in the same one,

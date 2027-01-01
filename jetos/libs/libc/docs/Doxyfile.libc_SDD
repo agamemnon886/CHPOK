@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -53,6 +53,8 @@
 # Modified by Kirill Brazhnikov, 2026-12-30: the headers of the threads.
 #
 # Modified by Kirill Brazhnikov, 2026-12-31: the headers of the semaphores.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: the headers of files.
 
 @INCLUDE               = misc/configs/docs/Doxyfile.sdd
 
@@ -71,6 +73,7 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/limits.h \
                          jetos/libs/include/locale.h \
                          jetos/libs/include/posix_config.h \
+                         jetos/libs/include/posix_modes.h \
                          jetos/libs/include/pthread.h \
                          jetos/libs/include/sched.h \
                          jetos/libs/include/semaphore.h \
@@ -80,6 +83,8 @@ INPUT                  = jetos/libs/libc \
                          jetos/libs/include/stdlib.h \
                          jetos/libs/include/string.h \
                          jetos/libs/include/strings.h \
+                         jetos/libs/include/sys/mman.h \
+                         jetos/libs/include/sys/stat.h \
                          jetos/libs/include/time.h \
                          jetos/libs/include/unistd.h \
                          jetos/libs/include/x86_64/arch/setjmp.h \

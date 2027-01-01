@@ -906,11 +906,12 @@
             <entry>partly</entry>
             <entry>-</entry>
             <entry>
-              <para>The POSIX functions of the profile. Missing: shared memory
-              and sockets.</para>
+              <para>The POSIX functions of the profile. Missing:
+              sockets.</para>
               <para role="tests">tests/calendar tests/libc tests/libm
-              tests/signals tests/sync tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/security</literal>: 143 of 171
+              tests/sharedmem tests/signals tests/sync tests/threads
+              tests/timers</para>
+              <para role="suite"><literal>POSIX/security</literal>: 147 of 171
               tests pass</para>
             </entry>
           </row>
@@ -931,11 +932,19 @@
           </row>
           <row>
             <entry>F-214 <phrase role="page">36</phrase></entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
               <para><function>mmap()</function> with shared memory objects:
-              JetOS doesn't have it yet.</para>
+              each memory block of the configuration can be one.</para>
+              <para role="srqs">SRQ_JET_MEM_027 SRQ_JET_MEM_028
+              SRQ_JET_MEM_029 SRQ_JET_MEM_030 SRQ_JET_MEM_031
+              SRQ_JET_MEM_032 SRQ_JET_MEM_033 SRQ_JET_MEM_034
+              SRQ_LIBC_FILE_001 SRQ_LIBC_FILE_002 SRQ_LIBC_FILE_003
+              SRQ_LIBC_FILE_004 SRQ_LIBC_FILE_005 SRQ_LIBC_FILE_006</para>
+              <para
+              role="config"><literal>&lt;Memory_Blocks&gt;</literal></para>
+              <para role="tests">tests/sharedmem</para>
             </entry>
           </row>
           <row>
@@ -1017,7 +1026,7 @@
           <row>
             <entry>F-224 <phrase role="page">37</phrase></entry>
             <entry>-</entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>
               <para>As F-214.</para>
             </entry>
@@ -1048,8 +1057,9 @@
               queues, <function>select()</function>, files and
               directories.</para>
               <para role="tests">tests/calendar tests/libc tests/libm
-              tests/signals tests/sync tests/threads tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 159 of 255
+              tests/sharedmem tests/signals tests/sync tests/threads
+              tests/timers</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 163 of 255
               tests pass</para>
             </entry>
           </row>

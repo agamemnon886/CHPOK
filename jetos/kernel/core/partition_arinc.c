@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -104,6 +104,9 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: the event for the end of a time
  * slice is initialized at the start of a partition. Its library handles no
  * mistake of a process then. The calendar time at its start.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: a partition that starts has no
+ * shared memory object mapped.
  */
 
 /**
@@ -117,6 +120,7 @@
 #include <config.h>
 
 #include <core/partition_arinc.h>
+#include <core/shm.h>
 #include <core/sched_arinc.h>
 #include "thread_internal.h"
 #include <common.h>
@@ -398,6 +402,11 @@ static void thread_init(pok_thread_t* t)
  *   of now.
  *   @traced_from{SRQ_JET_TIME_014}
  *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_14}
+ * - @hlrid{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}:
+ *   @p partition_arinc_start() shall start the partition without a mapping of a
+ *   shared memory object.
+ *   @traced_from{SRQ_JET_MEM_033}
+ *   @traces_to{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}
  *
  * @llr
  * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_01}: If and only if
@@ -478,6 +487,9 @@ static void thread_init(pok_thread_t* t)
  *   @p partition_arinc_start() shall set @p calendar_start of the partition to
  *   the result of @p jet_calendar_start().
  *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_09}
+ * - @llrid{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}:
+ *   @p partition_arinc_start() shall call @p jet_shm_partition_start() once.
+ *   @traced_from{HLRQ_PARTITION_ARINC_PARTITION_ARINC_START_10}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -592,7 +604,9 @@ static void thread_init(pok_thread_t* t)
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_13}
  * 38. Set @p{part->calendar_start} to @p jet_calendar_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_14}
- * 39. Call @p sched_arinc_start().
+ * 39. Call @p jet_shm_partition_start().
+ *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_15}
+ * 40. Call @p sched_arinc_start().
  *     @llrref{LLRQ_PARTITION_ARINC_PARTITION_ARINC_START_11}
  *
  * @calls
@@ -612,6 +626,7 @@ static void thread_init(pok_thread_t* t)
  * - thread_create()
  * - pok_assertion_fail()
  * - jet_calendar_start()
+ * - jet_shm_partition_start()
  * - sched_arinc_start()
  */
 static void partition_arinc_start(void)
@@ -710,6 +725,7 @@ static void partition_arinc_start(void)
 	part->kshd->signal_entry = 0U;
 	part->kshd->signal_faults = 0U;
 	part->calendar_start = jet_calendar_start();
+	jet_shm_partition_start();
 
 	sched_arinc_start();
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -39,6 +39,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: pid_t, uid_t, mode_t, and the
  * types of mutexes: pthread_mutex_t and pthread_mutexattr_t. timer_t.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: the types of files: dev_t, gid_t,
+ * ino_t, nlink_t and off_t.
  */
 
 /*
@@ -132,6 +135,46 @@ typedef unsigned int uid_t;
  * The permissions of a POSIX object.
  */
 typedef unsigned int mode_t;
+
+/**
+ * @typename gid_t
+ *
+ * @description
+ * The ID of a group of users.
+ */
+typedef unsigned int gid_t;
+
+/**
+ * @typename dev_t
+ *
+ * @description
+ * The ID of a device that contains files.
+ */
+typedef unsigned int dev_t;
+
+/**
+ * @typename ino_t
+ *
+ * @description
+ * The number of a file on its device.
+ */
+typedef unsigned long long ino_t;
+
+/**
+ * @typename nlink_t
+ *
+ * @description
+ * A number of names of a file.
+ */
+typedef unsigned int nlink_t;
+
+/**
+ * @typename off_t
+ *
+ * @description
+ * A size of a file, or a place in it, in bytes.
+ */
+typedef long long off_t;
 
 /**
  * @typename timer_t
