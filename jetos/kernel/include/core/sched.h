@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -60,6 +60,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-31: pok_sched_timer_ends_slot()
  * replaces pok_sched_slot_is_over().
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: jet_module_name.
  */
 
 
@@ -149,6 +151,13 @@ typedef struct
 
     uint32_t id; /**< Its identifier. */
 } pok_sched_slot_t;
+
+/*
+ * The name of the module, which is empty if its configuration gives none.
+ *
+ * Set in deployment.c.
+ */
+extern const char jet_module_name[MAX_NAME_LENGTH + 1];
 
 /*
  * Array of schedule slots.

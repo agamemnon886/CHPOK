@@ -62,7 +62,8 @@
 # SetCalendarTime; the elements IO_Ports, Named_Semaphores and Timers.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the second view of a memory block.
-# Its type IO. The hosts. The element Sockets.
+# Its type IO. The hosts. The element Sockets. Who handles an error by default.
+# The name of the module.
 
 import contextlib
 import copy
@@ -134,6 +135,8 @@ SEMAPHORE = 'Named_Semaphores/Semaphore'
 RECEIVE = 'Sockets/Receive'
 JOIN = 'Sockets/Join'
 SEND = 'Sockets/Send'
+# The outermost element itself.
+MODULE = '.'
 # The host that is P1, and the multicast group.
 HOST = 'Hosts/Host[1]'
 GROUP = 'Hosts/Host[2]'
@@ -144,6 +147,7 @@ XS = '{http://www.w3.org/2001/XMLSchema}'
 
 # The attributes that need not be there: the element and the attribute.
 OPTIONAL = [
+    ('chpok-configuration', 'Name'),
     ('Definition', 'Identifier'),
     ('Definition', 'System'),
     ('Definition', 'Environment'),
@@ -269,6 +273,10 @@ TEXTS = [
      ['NO_ACCESS', 'READ_ONLY', 'READ_WRITE'], ['WRITE'], NOT_A),
 
     # The names.
+    ('SRQ_JET_CFG_020', CONFIG, MODULE, 'Name', ['n' * 30, 'A 1/b'], [],
+     NOT_A),
+    ('SRQ_JET_CFG_020', CONFIG, MODULE, 'Name', [], [''], TOO_SHORT),
+    ('SRQ_JET_CFG_020', CONFIG, MODULE, 'Name', [], ['n' * 31], TOO_LONG),
     ('SRQ_JET_CFG_020', P1, 'Definition', 'Name', [], [''], TOO_SHORT),
     ('SRQ_JET_CFG_020', P1, 'Definition', 'Name', [], ['a"', 'a\\'], NOT_A),
     ('SRQ_JET_CFG_020', P1, 'Definition', 'Name', [], ['n' * 31], TOO_LONG),
@@ -1012,6 +1020,25 @@ def test_calendar_time():
         check('SRQ_JET_CFG_030: SetCalendarTime %s' % text, '', result)
 
 
+# Checks the name of the module: the kernel gets it, or an empty one.
+def test_module_name():
+    for name in ('Module 1', None):
+        project = Project()
+        expected = ''
+        if name is None:
+            del project.find(CONFIG, MODULE)[0].attrib['Name']
+        else:
+            expected = name
+        project.write()
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        line = ('const char jet_module_name[MAX_NAME_LENGTH + 1] = "%s";'
+                % expected)
+        with open('deployment.c', encoding='utf-8') as file:
+            if line not in file.read():
+                result = result + 'deployment.c has not ' + line
+        check('SRQ_JET_CFG_034: the name of the module: %s' % name, '', result)
+
+
 # Checks who handles the errors: the kernel gets a number for each of them, in
 # which a bit stands for each state of the system. The bit is 1 if the partition
 # handles the error, and 0 if it is one of the module.
@@ -1660,6 +1687,7 @@ def main(directory):
     test_ram()
     test_environment_and_stacks()
     test_calendar_time()
+    test_module_name()
     test_error_levels()
     test_time_slice()
     test_named_semaphores()

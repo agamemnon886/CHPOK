@@ -59,7 +59,8 @@
 # <Timers>. The attribute SetCalendarTime.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
-# block has the name IO. The element <Hosts>. The element <Sockets>.
+# block has the name IO. The element <Hosts>. The element <Sockets>. The name of
+# a module.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -635,6 +636,8 @@ def read_error_actions(table, element):
 #   returns    the configuration
 def read_project(root):
     conf = config_data.Configuration()
+    if root.get('Name') is not None:
+        conf.name = root.get('Name')
     elements = root.find('Partitions').findall('Partition')
     identifiers = read_identifiers(elements)
     for i in range(len(elements)):

@@ -251,22 +251,29 @@
           <row>
             <entry>F-47 <phrase role="page">25</phrase></entry>
             <entry>-</entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>
-              <para>The data types that ARINC 653 defines for a configuration,
-              as an XML schema. The <filename>config.xml</filename> of JetOS has
-              the same contents (partitions, memory, schedule, ports, channels,
-              health monitoring), but a schema of its own,
-              <filename>misc/scripts/generate/config.xsd</filename>. See
-              <xref linkend="face-questions"/>.</para>
+              <para>As F-48.</para>
             </entry>
           </row>
           <row>
             <entry>F-48 <phrase role="page">25</phrase></entry>
-            <entry>open</entry>
+            <entry>met</entry>
             <entry>-</entry>
             <entry>
-              <para>As F-47.</para>
+              <para>The configuration data that ARINC 653 defines. The
+              implementation guide lists them (volume 2, section 2.2.6), and
+              says that the standard has no schema for them. JetOS has each of
+              them, in the format of <filename>config.xml</filename>: the
+              section <quote>The Makefiles</quote> of
+              <filename>README.md</filename> has a table. See also
+              <xref linkend="face-question-schema"/>.</para>
+              <para role="srqs">SRQ_JET_CFG_001 SRQ_JET_CFG_002 SRQ_JET_CFG_005
+              SRQ_JET_CFG_006 SRQ_JET_CFG_034</para>
+              <para role="config">a whole <filename>config.xml</filename>, by
+              the schema
+              <filename>misc/scripts/generate/config.xsd</filename></para>
+              <para role="tests">tests/config tests/levels</para>
             </entry>
           </row>
           <row>

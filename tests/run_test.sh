@@ -61,8 +61,9 @@
 # only built for one board (tests/isolation). The last line of a partition
 # counts once, also if the partition starts again and prints it again.
 #
-# Modified by Kirill Brazhnikov, 2027-01-01: a test can end with a message of the
-# kernel, last_message: it shuts down the module.
+# Modified by Kirill Brazhnikov, 2027-01-01: a test can end with a message of
+# the kernel, last_message: it shuts down the module. The kernel has to write
+# the name of a module that has one.
 
 set -u
 
@@ -119,6 +120,19 @@ last_message=
 if [ -f "$dir/last_message" ] && [ "$coverage" != 1 ]; then
     last_message=$(grep -v '^#' "$dir/last_message")
 fi
+
+# The name of the module, if its configuration gives it one: then the kernel
+# writes it when it starts, and otherwise it writes none.
+module=$(sed -n 's/^<chpok-configuration Name="\([^"]*\)".*/\1/p' \
+    "$dir/config.xml" 2> /dev/null)
+
+has_right_name() {
+    if [ -z "$module" ]; then
+        ! grep -aq '^\[KERNEL\] Module name:' "$log"
+    else
+        tr -d '\r' < "$log" | grep -aqx "\[KERNEL\] Module name: $module"
+    fi
+}
 
 # Whether nothing follows the last message, if the test has one.
 has_ended() {
@@ -202,7 +216,7 @@ done_ok=$(count_done 'DONE: 0 failure(s)')
 result="tests/$name on $bsp"
 
 if [ "$failed" -eq 0 ] && [ "$done_ok" -ge "$expected" ] && has_counters \
-    && [ "$ended" -eq 0 ]; then
+    && [ "$ended" -eq 0 ] && has_right_name; then
     echo "PASS $result: $passed checks"
     exit 0
 fi
@@ -214,5 +228,6 @@ if [ "$done_all" -lt "$expected" ]; then
 fi
 has_counters || echo "    the kernel hasn't printed the counters (COVERAGE=1)"
 [ "$ended" -eq 0 ] || echo "    the last line isn't \"$last_message\""
+has_right_name || echo "    the name of the module isn't \"$module\""
 echo "    full output: $log"
 exit 1

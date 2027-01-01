@@ -349,7 +349,8 @@ levels  Two partitions, and errors that the processor doesn't find: an error
         and shuts down after the wrong request (last_message); the table and
         the error handler of P1 must not get them. P2 reports an error as the
         libraries do if one of their checks fails: no table names it, so it
-        stops only P2.
+        stops only P2. The module has a name, which the kernel has to write
+        when it starts (run_test.sh looks for it).
 
 processes
         One partition with 128 processes, as many as a partition may have

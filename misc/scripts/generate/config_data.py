@@ -66,7 +66,7 @@
 # Modified by Kirill Brazhnikov, 2027-01-01: A POSIX partition that may write to
 # a memory block has a second view of it. The element <Sockets>. An error that
 # the libraries of a partition report is one of the partition, if config.xml
-# doesn't say something else.
+# doesn't say something else. A module can have a name.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -853,6 +853,9 @@ class Configuration:
         # For the template, which can't use the constants of this file.
         self.system_states_all = SYSTEM_STATES
         self.error_ids_all = ERROR_IDS
+
+        # The name of the module. It is empty if config.xml doesn't give it one.
+        self.name = ''
 
         # The partitions, and the memory of each one, in the same order.
         self.partitions = []

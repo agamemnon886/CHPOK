@@ -371,12 +371,28 @@ has the name of the file and the number of the line. What a schema can't check
 is checked next: a port, for example, has to be the end of exactly one
 `<Channel>`, and a partition can only name memory blocks that the project has.
 `make config-test` checks all this with wrong configurations (`tests/config`).
+
+`config.xml` has the configuration data that ARINC 653 asks for, in a format of
+its own:
+
+| Data of ARINC 653 | In `config.xml` |
+|---|---|
+| The name of the module | `Name` of `<chpok-configuration>`. The kernel writes it on the console when it starts |
+| The partitions of the module | `<Partitions>`, with a `config.xml` for each partition |
+| The schedule, and the time windows of the partitions | `<Schedule>` and `<Slot>`, with `Duration` and `PeriodicProcessingStart`. A window begins where the one before it ends |
+| The tables of the health monitor | `<System_HM_Table>` and `<Module_HM_Table>` for the module, `<HM_Table>` for a partition |
+| The name and the identifier of a partition | `Name` and `Identifier` of `<Definition>` |
+| Its memory | `<Memory>` and `<Memory_Blocks>` |
+| Its period and its duration | the length of the whole schedule, and the sum of its windows (`GET_PARTITION_STATUS()`) |
+| Its ports, and the channels between them | `<ARINC653_Ports>`, `<Connection_Table>` |
+| Its processor cores | always one |
+
 There are these limits:
 
 | In `config.xml` | At most |
 |---|---|
 | Partitions | 32 |
-| The name of a partition, a port or a memory block | 30 characters |
+| The name of the module, a partition, a port or a memory block | 30 characters |
 | `Identifier` of a partition | 255 |
 | `<Slot>` | 255, each of at least 1 ms, and 365 days together |
 | `<Channel>` | 255 between queuing ports and 255 between sampling ports |

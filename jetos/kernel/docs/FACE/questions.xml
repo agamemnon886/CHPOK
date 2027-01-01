@@ -27,22 +27,24 @@
 -->
 <!--
   FACE Conformance of JetOS, chapter "Open questions": where the standard leaves
-  room, and the Verification Authority or the owner of JetOS has to decide.
+  room, and the Verification Authority has to decide.
 -->
 <chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
          xml:id="face-questions">
   <title>Open questions</title>
-  <para>For these rows, it isn't clear yet what is enough. The first one is a
-  decision about JetOS, the others are questions for the Verification
-  Authority.</para>
+  <para>For these rows, it isn't clear yet what is enough. They are questions
+  for the Verification Authority.</para>
 
   <section xml:id="face-question-schema">
     <title>The data types of the configuration (F-47, F-48)</title>
-    <para>ARINC 653 defines data types for the configuration of a module, as an
-    XML schema. The <filename>config.xml</filename> of JetOS describes the same
-    things with elements of its own. JetOS could read a second kind of file, one
-    that follows the schema of ARINC 653, or <filename>config.xml</filename>
-    itself could follow it.</para>
+    <para>The rows ask for the data types that ARINC 653 defines for a
+    configuration, and name an XML schema. The implementation guide (volume 2,
+    section 2.2.6) lists these data, allows a system to add others and to derive
+    some of them, and says that the standard defines no schema. But it is a
+    guide, and for Edition 3.0, which has the same sentence. The
+    <filename>config.xml</filename> of JetOS has all of the data, with elements
+    of its own. The matrix therefore says <quote>met</quote>. Is that enough, or
+    do the elements have to have the names of the standard?</para>
   </section>
 
   <section xml:id="face-question-window">

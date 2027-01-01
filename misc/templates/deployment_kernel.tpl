@@ -60,7 +60,7 @@
  * set the calendar time.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: which partitions have a second
- * view of a memory block. The ports of the sockets.
+ * view of a memory block. The ports of the sockets. The name of the module.
  */
 
 #include <config.h>
@@ -80,6 +80,9 @@
 
 {# C has no arrays of size 0: an empty array has one unused element, and
    no initializer (the code reads only the first <count> elements). #}
+
+/********************** The name of the module ************************/
+const char jet_module_name[MAX_NAME_LENGTH + 1] = "{{conf.name}}";
 
 /*********************** HM module tables *****************************/
 /*

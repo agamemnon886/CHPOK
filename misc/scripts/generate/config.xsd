@@ -47,7 +47,7 @@
 
   Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
   block has the name IO. The elements <Hosts> and <Sockets>. Who handles an
-  error that the libraries of a partition report.
+  error that the libraries of a partition report. The name of a module.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -55,7 +55,7 @@
   <!-- The values of attributes                                           -->
   <!-- ================================================================== -->
 
-  <!-- The name of a partition, a port or a memory block: 1 to 30
+  <!-- The name of a module, a partition, a port or a memory block: 1 to 30
        characters, as ARINC 653 has it (MAX_NAME_LENGTH). The pattern allows
        all characters of ASCII from the space to ~, but not " and \, which
        have a meaning of their own in the C text that is made of the name.
@@ -679,6 +679,9 @@
           </xs:unique>
         </xs:element>
       </xs:all>
+      <!-- The name of the module. The kernel writes it on the console when it
+           starts. -->
+      <xs:attribute name="Name" type="Name"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>

@@ -250,6 +250,24 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_JET_CFG_034" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_034</phrase></title>
+    <para>JetOS shall write the name that the configuration gives the module on
+      the console when the module starts.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The name of the module is one of the configuration data of ARINC
+        653. Whoever reads the console sees which module runs.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_BOOT_JET_BOOT_04</para>
+    </formalpara>
+  </section>
   <section xml:id="SRQ_JET_CFG_006" role="requirement">
     <title><phrase role="srq">SRQ_JET_CFG_006</phrase></title>
     <para>The configuration shall give the module a health monitoring
@@ -472,7 +490,7 @@
   <section xml:id="SRQ_JET_CFG_020" role="requirement">
     <title><phrase role="srq">SRQ_JET_CFG_020</phrase></title>
     <para>JetOS shall be built only from a configuration in which the
-    names of partitions, ports and memory blocks have from 1 to 30
+    names of the module, partitions, ports and memory blocks have from 1 to 30
     characters.</para>
     <formalpara>
       <title>Rationale</title>

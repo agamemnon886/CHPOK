@@ -100,7 +100,12 @@
       </listitem>
       <listitem>
         <para>FACE Conformance Certification Guide 2.0 (G223):
-        <link xlink:href="https://publications.opengroup.org/g223"/>.</para>
+        <link xlink:href="https://publications.opengroup.org/g223"/>;</para>
+      </listitem>
+      <listitem>
+        <para>Reference Implementation Guide, version 2, for Edition 3.0 of the
+        standard (G240). The other chapters call it the implementation guide:
+        <link xlink:href="https://publications.opengroup.org/g240"/>.</para>
       </listitem>
     </itemizedlist>
     <para>They are free, but The Open Group gives them only to a reader with an
