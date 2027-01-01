@@ -46,7 +46,8 @@
   attribute SetCalendarTime.
 
   Modified by Kirill Brazhnikov, 2027-01-01: the type INPUT_OUTPUT of a memory
-  block has the name IO. The elements <Hosts> and <Sockets>.
+  block has the name IO. The elements <Hosts> and <Sockets>. Who handles an
+  error that the libraries of a partition report.
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
@@ -592,7 +593,8 @@
              (MODULE) or the partition. PARTITION and PROCESS mean the same
              here: the HM_Table of the partition chooses between the two.
              Without an entry, it is the partition in the states USER and
-             ERROR_HANDLER, and the system in all others. -->
+             ERROR_HANDLER, and for an APPLICATION_ERROR in the state OS_PART,
+             which its libraries report. It is the system for all others. -->
         <xs:element name="System_HM_Table" minOccurs="0">
           <xs:complexType>
             <xs:sequence>

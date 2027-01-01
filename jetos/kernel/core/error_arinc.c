@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -105,6 +105,10 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-30: the stack of the error handler
  * comes from the memory for the stacks of the partition (user_stack_addr).
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-01: an error that the partition itself
+ * reports, a missed deadline and a wrong request to a service can be errors of
+ * the module, too: process_error_partition() asks for it.
  */
 
 /**
@@ -916,10 +920,12 @@ static void take_partition_action(pok_system_state_t system_state,
  * @funcname process_error_partition
  *
  * @description
- * Handles an error at the partition level: a process-level error in user code
- * (NORMAL mode, with an error handler) is left to the error handler; otherwise
- * the partition HM table's action is taken (and repeated while unrecoverable
- * threads remain).
+ * Handles an error that arises in the partition. If the configuration makes it
+ * an error of the module, the module handles it. A process-level error in user
+ * code (NORMAL mode, with an error handler) is left to the error handler;
+ * otherwise the partition HM table's action is taken (and repeated while
+ * unrecoverable threads remain). For an exception, pok_raise_error() has asked
+ * for the level of the module before: the answer is the same here.
  *
  * @params
  * @table
@@ -936,35 +942,36 @@ static void take_partition_action(pok_system_state_t system_state,
  *
  * @locals
  * @table
+ * @row{is_module_error, pok_bool_t, Whether the module has handled the error}
  * @row{part, pok_partition_arinc_t *, The current partition}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If an error arises in
- *   a user process, the partition selector selects the process level for it,
- *   and the partition is in @p{NORMAL} mode and has an error handler,
- *   @p process_error_partition() shall leave the error to the error handler and
- *   return @p{FALSE}.
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If an error that is
+ *   not an error of the module arises in a user process, the partition selector
+ *   selects the process level for it, and the partition is in @p{NORMAL} mode
+ *   and has an error handler, @p process_error_partition() shall leave the
+ *   error to the error handler and return @p{FALSE}.
  *   @traced_from{SRQ_JET_HM_005}
  *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
- * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}: If an error arises in
- *   the error handler or in the operating system of the partition, or in a user
- *   process while the partition selector selects the partition level for it,
- *   the partition is not in @p{NORMAL} mode or it has no error handler,
- *   @p process_error_partition() shall take the action of the table of the
- *   partition for the error.
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}: If an error that is
+ *   not an error of the module arises in the error handler or in the operating
+ *   system of the partition, or in a user process while the partition selector
+ *   selects the partition level for it, the partition is not in @p{NORMAL} mode
+ *   or it has no error handler, @p process_error_partition() shall take the
+ *   action of the table of the partition for the error.
  *   @traced_from{SRQ_JET_HM_004, SRQ_JET_HM_012}
  *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
- * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If, after that action,
- *   no process of the partition has an unrecoverable error,
- *   @p process_error_partition() shall return @p{TRUE}.
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If, after the action
+ *   of the partition or of the module, no process of the partition has an
+ *   unrecoverable error, @p process_error_partition() shall return @p{TRUE}.
  *   @traced_from{SRQ_JET_HM_004}
  *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
- * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}: If, after that action,
- *   processes of the partition have unrecoverable errors,
- *   @p process_error_partition() shall take the action of the table of the
- *   partition for @p{POK_ERROR_ID_UNHANDLED_INT} again and again, without
- *   returning.
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}: If, after the action
+ *   of the partition or of the module, processes of the partition have
+ *   unrecoverable errors, @p process_error_partition() shall take the action of
+ *   the table of the partition for @p{POK_ERROR_ID_UNHANDLED_INT} again and
+ *   again, without returning.
  *   @traced_from{SRQ_JET_HM_009}
  *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
  * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}: If the system state of
@@ -973,15 +980,22 @@ static void take_partition_action(pok_system_state_t system_state,
  *   shall stop the module with a fatal error.
  *   @traced_from{SRQ_JET_HM_004}
  *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
+ * - @hlrid{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_06}: If the configuration
+ *   makes an error in the system state in which it arises an error of the
+ *   module, @p process_error_partition() shall leave it to the module, without
+ *   the action of the table of the partition for it.
+ *   @traced_from{SRQ_JET_HM_002, SRQ_JET_HM_003}
+ *   @traces_to{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_06}
  *
  * @llr
- * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If @p system_state is
- *   @p{POK_SYSTEM_STATE_USER} and, with @p{POK_NEEDS_ERROR_HANDLING},
- *   @p pok_error_level_select() returns true for @p partition_hm_selector of
- *   the partition, @p system_state and @p error_id, @p mode is
- *   @p{POK_PARTITION_MODE_NORMAL} and @p thread_error is not NULL,
- *   @p process_error_partition() shall return @p{FALSE} without calling
- *   @p take_partition_action().
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}: If
+ *   @p pok_raise_error_by_partition() returns false for @p system_state and
+ *   @p error_id, @p system_state is @p{POK_SYSTEM_STATE_USER} and, with
+ *   @p{POK_NEEDS_ERROR_HANDLING}, @p pok_error_level_select() returns true for
+ *   @p partition_hm_selector of the partition, @p system_state and
+ *   @p error_id, @p mode is @p{POK_PARTITION_MODE_NORMAL} and @p thread_error
+ *   is not NULL, @p process_error_partition() shall return @p{FALSE} without
+ *   calling @p take_partition_action().
  *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01}
  * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}: If @p system_state is
  *   none of @p{POK_SYSTEM_STATE_USER}, @p{POK_SYSTEM_STATE_ERROR_HANDLER} (with
@@ -989,10 +1003,12 @@ static void take_partition_action(pok_system_state_t system_state,
  *   @p process_error_partition() shall call @p pok_fatal() with
  *   @p{"Unexpected partition state while error"}.
  *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
- * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If @p system_state is
- *   @p{POK_SYSTEM_STATE_USER} and @p pok_error_level_select() returns false, or
- *   @p mode is not @p{POK_PARTITION_MODE_NORMAL}, or @p thread_error is NULL,
- *   or if @p system_state is @p{POK_SYSTEM_STATE_ERROR_HANDLER} or
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}: If
+ *   @p pok_raise_error_by_partition() returns false for @p system_state and
+ *   @p error_id, and @p system_state is @p{POK_SYSTEM_STATE_USER} and
+ *   @p pok_error_level_select() returns false, or @p mode is not
+ *   @p{POK_PARTITION_MODE_NORMAL}, or @p thread_error is NULL, or
+ *   @p system_state is @p{POK_SYSTEM_STATE_ERROR_HANDLER} or
  *   @p{POK_SYSTEM_STATE_OS_PART}, @p process_error_partition() shall call
  *   @p take_partition_action() once with @p system_state and @p error_id.
  *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02}
@@ -1006,6 +1022,11 @@ static void take_partition_action(pok_system_state_t system_state,
  *   @p nthreads_unrecoverable of the partition is then 0,
  *   @p process_error_partition() shall return @p{TRUE}.
  *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ * - @llrid{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_06}: If
+ *   @p pok_raise_error_by_partition() returns true for @p system_state and
+ *   @p error_id, @p process_error_partition() shall not call
+ *   @p take_partition_action() with them.
+ *   @traced_from{HLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_06}
  *
  * @design
  * 1. Set @p part to @p{current_partition_arinc}.
@@ -1013,14 +1034,21 @@ static void take_partition_action(pok_system_state_t system_state,
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03},
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04},
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
- * 2. Depending on @p{system_state}:
+ * 2. Call @p pok_raise_error_by_partition() with the arguments
+ *    @p system_state and @p error_id, and store the result in
+ *    @p is_module_error.
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_06}
+ * 3. Depending on @p{system_state}:
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_02},
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
  *    1. Case @p{POK_SYSTEM_STATE_USER}:
  *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_01},
  *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
- *       1. If @p{pok_error_level_select(part->partition_hm_selector,
+ *       1. If @p{!is_module_error &&}
+ *          @p{pok_error_level_select(part->partition_hm_selector,
  *          system_state,}
  *          @p{error_id) && (part->mode == POK_PARTITION_MODE_NORMAL) &&}
  *          @p{(part->thread_error != NULL)} holds:
@@ -1038,9 +1066,12 @@ static void take_partition_action(pok_system_state_t system_state,
  *       1. Call @p pok_fatal() with the argument
  *          @p{"Unexpected partition state while error"}.
  *       2. Leave the switch.
- * 3. Call @p take_partition_action() with the arguments @p system_state and
- *    @p error_id. @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
- * 4. If @p{part->nthreads_unrecoverable} is not equal to @p{0U}:
+ * 4. If @p is_module_error is false:
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03},
+ *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_06}
+ *    1. Call @p take_partition_action() with the arguments @p system_state and
+ *       @p error_id. @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_03}
+ * 5. If @p{part->nthreads_unrecoverable} is not equal to @p{0U}:
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04},
  *    @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
  *    1. Set @p{part->nthreads_unrecoverable} to @p 0.
@@ -1049,9 +1080,10 @@ static void take_partition_action(pok_system_state_t system_state,
  *       @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_04}
  *       1. Call @p take_partition_action() with the arguments
  *          @p{POK_SYSTEM_STATE_OS_PART} and @p{POK_ERROR_ID_UNHANDLED_INT}.
- * 5. Return @p{TRUE}. @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
+ * 6. Return @p{TRUE}. @llrref{LLRQ_ERROR_ARINC_PROCESS_ERROR_PARTITION_05}
  *
  * @calls
+ * - pok_raise_error_by_partition()
  * - pok_error_level_select()
  * - pok_fatal()
  * - take_partition_action()
@@ -1060,13 +1092,16 @@ static pok_bool_t process_error_partition(pok_system_state_t system_state,
     pok_error_id_t error_id)
 {
     pok_partition_arinc_t* part = current_partition_arinc;
+    pok_bool_t is_module_error = pok_raise_error_by_partition(system_state,
+        error_id);
 
     switch(system_state)
     {
     case POK_SYSTEM_STATE_USER:
 #ifdef POK_NEEDS_ERROR_HANDLING
-        if(pok_error_level_select(part->partition_hm_selector,
-            system_state, error_id)
+        if(!is_module_error
+            && pok_error_level_select(part->partition_hm_selector,
+                system_state, error_id)
             && (part->mode == POK_PARTITION_MODE_NORMAL)
             && (part->thread_error != NULL)) {
             return FALSE;
@@ -1084,7 +1119,9 @@ static pok_bool_t process_error_partition(pok_system_state_t system_state,
         break;
     }
 
-    take_partition_action(system_state, error_id);
+    if(!is_module_error) {
+        take_partition_action(system_state, error_id);
+    }
 
     if(part->nthreads_unrecoverable != 0U)
     {
@@ -1452,8 +1489,8 @@ void pok_partition_arinc_process_error(
  * @funcname pok_thread_emit_deadline_missed
  *
  * @description
- * Reports a missed deadline of a thread: handled at the partition level, or by
- * the error handler.
+ * Reports a missed deadline of a thread: handled at the level of the module or
+ * of the partition, or by the error handler.
  *
  * @params
  * @table
@@ -1469,7 +1506,8 @@ void pok_partition_arinc_process_error(
  * @hlr
  * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01}:
  *   @p pok_thread_emit_deadline_missed() shall report that a process missed its
- *   deadline, at the partition level or to the error handler.
+ *   deadline, at the level of the module or of the partition or to the error
+ *   handler.
  *   @traced_from{SRQ_JET_THR_012, SRQ_JET_HM_005, SRQ_JET_HM_012}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_01,
  *     LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_MISSED_02}
@@ -1520,7 +1558,8 @@ void pok_thread_emit_deadline_missed(pok_thread_t* thread)
  *
  * @description
  * Reports a deadline out of range of a thread (an unrecoverable illegal
- * request): handled at the partition level, or by the error handler.
+ * request): handled at the level of the module or of the partition, or by the
+ * error handler.
  *
  * @params
  * @table
@@ -1536,8 +1575,8 @@ void pok_thread_emit_deadline_missed(pok_thread_t* thread)
  * @hlr
  * - @hlrid{HLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01}:
  *   @p pok_thread_emit_deadline_oor() shall report a deadline of a process out
- *   of range as an unrecoverable illegal request, at the partition level or to
- *   the error handler.
+ *   of range as an unrecoverable illegal request, at the level of the module or
+ *   of the partition or to the error handler.
  *   @traced_from{SRQ_JET_HM_005, SRQ_JET_HM_012, SRQ_JET_HM_009}
  *   @traces_to{LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_01,
  *     LLRQ_ERROR_ARINC_POK_THREAD_EMIT_DEADLINE_OOR_02,
@@ -1599,8 +1638,9 @@ void pok_thread_emit_deadline_oor(pok_thread_t* thread)
  * @description
  * Reports data that the partition gave the kernel and that a check of the
  * kernel refuses (the shared data of a thread, a critical section, a wait
- * queue): an illegal request of a thread, handled at the partition level, or
- * by the error handler. Called with or without local preemption disabled.
+ * queue): an illegal request of a thread, handled at the level of the module or
+ * of the partition, or by the error handler. Called with or without local
+ * preemption disabled.
  *
  * @params
  * @table
@@ -1742,7 +1782,8 @@ void pok_thread_emit_os_error(pok_thread_t* thread)
  *
  * @description
  * Raises an application error with a message (RAISE_APPLICATION_ERROR): handled
- * at the partition level, or by the error handler, which gets the message.
+ * at the level of the module or of the partition, or by the error handler, which
+ * gets the message.
  *
  * @params
  * @table
@@ -2110,8 +2151,9 @@ int32_t pok_error_report_application_message (const char* JET_USER msg,
  *
  * @description
  * Raises an error found by the partition's OS code: writes its message to the
- * console and handles an application error at the partition level (an unhandled
- * error if that doesn't end it).
+ * console and handles an application error at the level of the partition, or of
+ * the module if the configuration says so (an unhandled error if that doesn't
+ * end it).
  *
  * @params
  * @table

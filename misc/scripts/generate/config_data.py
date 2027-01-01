@@ -64,7 +64,9 @@
 # partition may set the calendar time.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: A POSIX partition that may write to
-# a memory block has a second view of it. The element <Sockets>.
+# a memory block has a second view of it. The element <Sockets>. An error that
+# the libraries of a partition report is one of the partition, if config.xml
+# doesn't say something else.
 #
 #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #
@@ -867,11 +869,14 @@ class Configuration:
 
         # What the system does after an error that config.xml doesn't name: it
         # stops. But the errors in a process and in an error handler are left to
-        # the partition (level 1), unless config.xml says something else.
+        # the partition (level 1), unless config.xml says something else. So is
+        # the error that the libraries of a partition report when one of their
+        # checks fails: otherwise, a partition could stop the system with it.
         self.module_hm_table = ErrorTable('SHUTDOWN')
         for state in ('ERROR_HANDLER', 'USER'):
             for error in ERROR_IDS:
                 self.module_hm_table.levels[state][error] = 1
+        self.module_hm_table.levels['OS_PART']['APPLICATION_ERROR'] = 1
 
     # Returns the partition with a name, or None if there is none.
     def find_partition(self, name):

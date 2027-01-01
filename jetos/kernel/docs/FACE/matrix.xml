@@ -660,7 +660,7 @@
               <para role="srqs">SRQ_JET_CFG_012 SRQ_JET_HM_003</para>
               <para role="config"><literal>Action="SHUTDOWN"</literal> in
               <literal>&lt;Module_HM_Table&gt;</literal></para>
-              <para role="tests">tests/health</para>
+              <para role="tests">tests/health tests/levels</para>
             </entry>
           </row>
           <row>
@@ -673,7 +673,7 @@
               <para role="srqs">SRQ_JET_HM_003 SRQ_JET_SCHED_008</para>
               <para role="config"><literal>Action="RESET"</literal> in
               <literal>&lt;Module_HM_Table&gt;</literal></para>
-              <para role="tests">tests/apex</para>
+              <para role="tests">tests/apex tests/levels</para>
             </entry>
           </row>
           <row>
@@ -772,7 +772,7 @@
               <para role="config"><literal>&lt;System_HM_Table&gt;</literal>,
               <literal>&lt;Module_HM_Table&gt;</literal>,
               <literal>&lt;HM_Table&gt;</literal></para>
-              <para role="tests">tests/apex tests/health
+              <para role="tests">tests/apex tests/health tests/levels
               tests/memblocks</para>
             </entry>
           </row>

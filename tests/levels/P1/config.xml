@@ -1,0 +1,50 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the level of an error, partition P1: errors of the module.
+-->
+<Partition>
+    <Definition Identifier="1" Name="P1" />
+    <Memory Bytes="240K" />
+    <Threads Count="3" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="NOTES" UserAccess="READ_WRITE"/>
+    </Memory_Blocks>
+
+    <!-- The partition would stop, or its error handler would get the error, if
+         it were one of the partition. -->
+    <HM_Table>
+        <Error ErrorCode="DEADLINE_MISSED"
+               Code="POK_ERROR_KIND_DEADLINE_MISSED"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="APPLICATION_ERROR"
+               Code="POK_ERROR_KIND_APPLICATION_ERROR"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="NUMERIC_ERROR"
+               Code="POK_ERROR_KIND_NUMERIC_ERROR"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="ILLEGAL_REQUEST"
+               Code="POK_ERROR_KIND_ILLEGAL_REQUEST"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="STACK_OVERFLOW"
+               Code="POK_ERROR_KIND_STACK_OVERFLOW"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="MEMORY_VIOLATION"
+               Code="POK_ERROR_KIND_MEMORY_VIOLATION"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="HARDWARE_FAULT"
+               Code="POK_ERROR_KIND_HARDWARE_FAULT"
+               Level="PROCESS" Action="IDLE" />
+        <Error ErrorCode="POWER_FAIL"
+               Code="POK_ERROR_KIND_POWER_FAIL"
+               Level="PROCESS" Action="IDLE" />
+    </HM_Table>
+</Partition>

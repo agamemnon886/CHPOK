@@ -290,6 +290,28 @@
     </formalpara>
   </section>
 
+  <section xml:id="SRQ_JET_CFG_033" role="requirement">
+    <title><phrase role="srq">SRQ_JET_CFG_033</phrase></title>
+    <para>An error whose level the configuration doesn't give shall be an error
+      of the partition if it arises in a user process or in the error handler,
+      or if the libraries of the partition report it, and one of the module
+      otherwise.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A partition mustn't be able to stop the module with an error of its
+        own, unless the configuration says so.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: the configuration tool writes the levels into the
+      tables of the kernel when the module is built; no function of the kernel
+      implements it.</para>
+    </formalpara>
+  </section>
   <section xml:id="SRQ_JET_CFG_013" role="requirement">
     <title><phrase role="srq">SRQ_JET_CFG_013</phrase></title>
     <para>JetOS shall be built only from a configuration in which the

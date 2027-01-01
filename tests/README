@@ -341,6 +341,16 @@ health  Three partitions. P1, a POSIX partition, checks the functions of FACE
         stopped, and then shuts down the module by another one
         (last_message).
 
+levels  Two partitions, and errors that the processor doesn't find: an error
+        that the application or its error handler raises, a missed deadline,
+        and a wrong request to a service of the kernel. <System_HM_Table>
+        makes those of P1 errors of the module, which ignores the first ones,
+        also before the mode NORMAL, starts again after the missed deadline,
+        and shuts down after the wrong request (last_message); the table and
+        the error handler of P1 must not get them. P2 reports an error as the
+        libraries do if one of their checks fails: no table names it, so it
+        stops only P2.
+
 processes
         One partition with 128 processes, as many as a partition may have
         (SYSTEM_LIMIT_NUMBER_OF_PROCESSES), and an error handler. It checks

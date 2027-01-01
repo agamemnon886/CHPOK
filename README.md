@@ -896,9 +896,12 @@ The functions of `<sys/socket.h>` follow the standard and FACE. What is special:
 
 The health monitor of the kernel finds errors (memory violations, wrong
 instructions and system calls, arithmetic errors, missed deadlines, ...), and an
-application can raise one. The configuration says who handles an error and how:
-`<System_HM_Table>` and `<Module_HM_Table>` in the `config.xml` of the project
-for the errors of the module, and `<HM_Table>` in that of a partition:
+application can raise one. The configuration says who handles an error and how.
+In the `config.xml` of the project, `<System_HM_Table>` makes an error one of
+the module, and `<Module_HM_Table>` says what happens then: `IGNORE`, `RESET`
+(all partitions start again) or `SHUTDOWN` (`tests/levels`). Without an entry, an
+error of a partition is left to the partition, and `<HM_Table>` in its own
+`config.xml` counts:
 
     <HM_Table>
         <Error ErrorCode="MEMORY_VIOLATION"
@@ -1496,9 +1499,9 @@ shared memory (`tests/sharedmem`), its sockets with their addresses and names
 (`tests/sockets`), the memory blocks (`tests/memblocks`), the isolation of the
 partitions (`tests/isolation`), the start of the slots (`tests/timing`), the
 output of the console in short slots (`tests/console`), the wait queues of
-critical sections (`tests/msections`), the health monitoring (`tests/health`),
-the C library (`tests/libc`) and the mathematical library (`tests/libm`). They
-are built like the examples and run in QEMU on the host, so
+critical sections (`tests/msections`), the health monitoring (`tests/health`,
+`tests/levels`), the C library (`tests/libc`) and the mathematical library
+(`tests/libm`). They are built like the examples and run in QEMU on the host, so
 `qemu-system-x86_64` / `qemu-system-aarch64` must be installed:
 
     make run                     # build and run all tests for x86_64

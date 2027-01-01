@@ -1012,6 +1012,40 @@ def test_calendar_time():
         check('SRQ_JET_CFG_030: SetCalendarTime %s' % text, '', result)
 
 
+# Checks who handles the errors: the kernel gets a number for each of them, in
+# which a bit stands for each state of the system. The bit is 1 if the partition
+# handles the error, and 0 if it is one of the module.
+def test_error_levels():
+    for name, state, error, error_state_bits in (
+            # Nothing in config.xml: the states ERROR_HANDLER and USER, and for
+            # an APPLICATION_ERROR also OS_PART.
+            ('by default', None, None, 0x70),
+            ('APPLICATION_ERROR of the libraries', 'OS_PART',
+             'APPLICATION_ERROR', 0x60),
+            ('APPLICATION_ERROR of a process', 'USER', 'APPLICATION_ERROR',
+             0x30)):
+        project = Project()
+        if state is None:
+            project.remove(CONFIG, 'System_HM_Table')
+        else:
+            project.set(CONFIG, 'System_HM_Table/*', 'SystemState', state)
+            project.set(CONFIG, ERROR_LEVEL, 'ErrorIdentifier', error)
+        project.write()
+        result = run_deployment(['kernel', CONFIG, 'deployment.c', 'P1', 'P2'])
+        with open('deployment.c', encoding='utf-8') as file:
+            # The table begins with its name and ends with the next "};".
+            table = file.read().split('pok_hm_module_selector = {')[1]
+        table = table.split('};')[0]
+        for identifier in config_data.ERROR_IDS:
+            expected = 0x60
+            if identifier == 'APPLICATION_ERROR':
+                expected = error_state_bits
+            line = '%d, /* POK_ERROR_ID_%s */' % (expected, identifier)
+            if line not in table:
+                result = result + 'deployment.c has not ' + line + ' '
+        check('SRQ_JET_CFG_033: %s' % name, '', result)
+
+
 # Checks the length of the time slices that the kernel gets for P1.
 def test_time_slice():
     for environment, time_slice, expected in (
@@ -1626,6 +1660,7 @@ def main(directory):
     test_ram()
     test_environment_and_stacks()
     test_calendar_time()
+    test_error_levels()
     test_time_slice()
     test_named_semaphores()
     test_timers()

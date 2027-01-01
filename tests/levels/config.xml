@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the level of an error. These errors are found by the partition or
+    for it, not by the processor. P1 makes them, and the tables below give them
+    to the module. P2 makes one that stays in the partition. See tests/README
+    and the comments in the files main.c.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <!-- What the partitions tell each other (levels.h). -->
+    <Memory_Blocks>
+        <Memory_Block Name="NOTES" VirtualAddress="0xe0000000"
+                      PhysicalAddress="0" Size="0x1000" />
+    </Memory_Blocks>
+
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="10ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="10ms"
+              PeriodicProcessingStart="true" />
+    </Schedule>
+
+    <!-- The table doesn't name the state OS_PART: P2 makes an error there. -->
+    <System_HM_Table>
+        <System_State_Entry SystemState="USER">
+            <Error_ID_Level ErrorIdentifier="APPLICATION_ERROR"
+                            ErrorLevel="MODULE" />
+            <Error_ID_Level ErrorIdentifier="DEADLINE_MISSED"
+                            ErrorLevel="MODULE" />
+            <Error_ID_Level ErrorIdentifier="ILLEGAL_REQUEST"
+                            ErrorLevel="MODULE" />
+        </System_State_Entry>
+        <System_State_Entry SystemState="ERROR_HANDLER">
+            <Error_ID_Level ErrorIdentifier="APPLICATION_ERROR"
+                            ErrorLevel="MODULE" />
+        </System_State_Entry>
+    </System_HM_Table>
+    <Module_HM_Table>
+        <System_State_Entry SystemState="USER">
+            <Error_ID_Action ErrorIdentifier="APPLICATION_ERROR"
+                             Action="IGNORE" />
+            <Error_ID_Action ErrorIdentifier="DEADLINE_MISSED"
+                             Action="RESET" />
+            <Error_ID_Action ErrorIdentifier="ILLEGAL_REQUEST"
+                             Action="SHUTDOWN" />
+        </System_State_Entry>
+        <System_State_Entry SystemState="ERROR_HANDLER">
+            <Error_ID_Action ErrorIdentifier="APPLICATION_ERROR"
+                             Action="IGNORE" />
+        </System_State_Entry>
+    </Module_HM_Table>
+</chpok-configuration>
