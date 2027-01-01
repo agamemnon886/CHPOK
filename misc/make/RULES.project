@@ -56,7 +56,8 @@
 # them: deployment.py also gets the configuration for the archive.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: RULES.partition gets the
-# configuration, CONFIG.
+# configuration, CONFIG. Every file is compiled again if the list of the
+# forbidden builtins changes (COMPILER).
 
 IMAGE := $(OBJ)/pok.elf
 CONFIG ?= config.xml
@@ -142,7 +143,7 @@ $(IMAGE): $(OBJECTS) $(KERNEL) $(LDSCRIPT) $(OBJ)/link $(CHECKS)
 # As in RULES: what is compiled again, and what is linked again. The name of the
 # configuration is there because another file may be older than the last build.
 $(OBJ)/options: FORCE
-	$(call keep,$(LLVM_VERSION) $(CONFIG) $(PARTITIONS): $(KERNEL_CFLAGS))
+	$(call keep,$(COMPILER) $(CONFIG) $(PARTITIONS): $(KERNEL_CFLAGS))
 $(OBJ)/link: FORCE
 	$(call keep,$(LDFLAGS) $(OBJECTS) $(KERNEL))
 

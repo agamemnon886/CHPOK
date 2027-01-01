@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -40,6 +40,9 @@
 # tools of LLVM are called here, with the options of the top-level Makefile; the
 # hypervisor is four libraries now. Each configuration has a Makefile, whose
 # directory this file is for; it builds the projects of its VMs itself.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: every file is compiled again if the
+# list of the forbidden builtins changes (COMPILER).
 
 IMAGE := $(OBJ)/hv.elf
 HV_SCRIPTS := $(ROOT)/hypervisor/scripts
@@ -102,6 +105,6 @@ $(IMAGE): $(OBJECTS) $(LIBRARIES) $(LDSCRIPT) $(OBJ)/link $(CHECKS) \
 # As in RULES: what is compiled again, and what is linked again. The name of the
 # configuration is there because another file may be older than the last build.
 $(OBJ)/options: FORCE
-	$(call keep,$(LLVM_VERSION) $(HV_CONFIG): $(CFLAGS) $(ASFLAGS))
+	$(call keep,$(COMPILER) $(HV_CONFIG): $(CFLAGS) $(ASFLAGS))
 $(OBJ)/link: FORCE
 	$(call keep,$(LDFLAGS) $(OBJECTS) $(LIBRARIES))

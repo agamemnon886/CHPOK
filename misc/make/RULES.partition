@@ -38,7 +38,8 @@
 # starts depends on its environment.
 #
 # Modified by Kirill Brazhnikov, 2027-01-01: deployment.py gets the
-# configuration of the project, for the hosts.
+# configuration of the project, for the hosts. Every file is compiled again if
+# the list of the forbidden builtins changes (COMPILER).
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -99,7 +100,7 @@ $(DIR)/part_stripped.elf: $(DIR)/part.elf
 # As in RULES: what is compiled again, and what is linked again. DIRS is there
 # because other directories may have older files with the same names.
 $(DIR)/options: FORCE
-	$(call keep,$(LLVM_VERSION) $(CONFIG) $(DIRS): $(CFLAGS))
+	$(call keep,$(COMPILER) $(CONFIG) $(DIRS): $(CFLAGS))
 $(DIR)/link: FORCE
 	$(call keep,$(LDFLAGS) $(OBJECTS) $(LIBRARIES))
 

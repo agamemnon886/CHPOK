@@ -194,15 +194,16 @@ The build stops if a Makefile sets an option in any other way or has no such
 line, and also with `make CFLAGS=...`. If an option changes, everything that has
 it is built again.
 
-All code is C17. A GNU extension is an error, except those with a reserved
-name (`__asm__`, `__attribute__`, `__typeof__`, `__builtin_...`) and one
-expression that is marked with `__extension__` (`read_sysreg()`). A warning
-stops the build too, and nothing is optimized. The options of the C files:
+All code is C17. A GNU extension is an error, except those with a reserved name
+(`__asm__`, `__attribute__`, `__typeof__`) and one expression that is marked
+with `__extension__` (`read_sysreg()`). A warning stops the build too, and
+nothing is optimized. The options of the C files:
 
 | What they fix | Options |
 |---|---|
 | The target: processor, ABI and code model by name, no instructions for the protection of branches | x86_64: `--target=x86_64-unknown-none-elf -march=x86-64 -mtune=generic -mcmodel=small -fcf-protection=none`; arm64: `--target=aarch64-unknown-none-elf -mcpu=cortex-a53 -mtune=cortex-a53 -mabi=aapcs -mcmodel=small -mno-outline-atomics -mbranch-protection=none` |
 | The language, without a header or a function of the compiler | `-std=c17 -pedantic-errors -Wall -Wextra -Werror -Wdate-time -Wvla -ffreestanding -fno-builtin -nostdinc` |
+| No builtin of the compiler (see below) | `--config=misc/configs/build/forbidden_builtins.cfg` |
 | The layout of data; a plain `char` is signed on both architectures | `-fsigned-char -fno-short-enums -fno-short-wchar -fsigned-bitfields` |
 | Code that follows the source: every call is a call, every function has a frame, a `switch` is made of comparisons | `-O0 -fno-inline -fno-optimize-sibling-calls -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -fno-jump-tables` |
 | What the compiler doesn't take for granted: aliasing, overflow, null pointers | `-fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks` |
@@ -213,6 +214,19 @@ stops the build too, and nothing is optimized. The options of the C files:
 | Only the kernel and the hypervisor: no floating-point registers; no red zone on x86_64, no unaligned accesses on arm64 | `-mgeneral-regs-only` and `-mno-red-zone` or `-mstrict-align` |
 | Only the partitions: the rounding direction and the exceptions of `<fenv.h>`, operations in the format of their type | `-ffp-model=strict -ffp-eval-method=source` |
 | No effect on the code: the names of the headers of each file, for `make` (a `.d` file next to the object) | `-MMD -MP` |
+
+No code uses a builtin of the compiler (`__builtin_bswap32()`, ...): what it
+does isn't in any source that could be reviewed and tested. clang has no option
+that forbids them (`-fno-builtin` is only about functions with the names of the
+standard library), so the file `misc/configs/build/forbidden_builtins.cfg` has
+an option `-D__builtin_<name>=ERROR_<name>_forbidden` for each one, and a use
+stops the build: "call to undeclared function 'ERROR_bswap32_forbidden'". Five
+are allowed, as `<stdarg.h>` and `<stddef.h>` can't be written without them:
+`va_start`, `va_arg`, `va_end`, `va_copy` and `offsetof`. Those of
+`BUILTINS_IN_USE` in the top-level `Makefile` are forbidden only in the kernel
+and in the hypervisor, because older code of the partitions still uses them
+(`<math.h>`, `<float.h>`, `libm` and `tests/libm`). The list is for the version
+of LLVM that the build asks for: another one may have other builtins.
 
 `SANITIZE=1` adds `-fsanitize=undefined -fsanitize=signed-integer-overflow
 -fsanitize-trap=undefined` and leaves out `-fno-delete-null-pointer-checks`,

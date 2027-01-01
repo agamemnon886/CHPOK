@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -42,6 +42,8 @@
 # Docker. The options and the directories of headers are in the top-level
 # Makefile; csps/common and the parts of the hypervisor are libraries of their
 # own. The directories of the libraries are named by the Makefiles above them.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: FORBIDDEN_BUILTINS and COMPILER.
 
 # The top-level directory: this file is in misc/make.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../..)
@@ -98,6 +100,12 @@ CHECKS := $(SCRIPTS)/check_source/constructs.py \
 	$(wildcard $(SCRIPTS)/check_image/*.py $(SCRIPTS)/common/*.py)
 # Python keeps its compiled scripts here, not next to the scripts.
 export PYTHONPYCACHEPREFIX := $(ROOT)/build/pycache
+
+# The options that forbid the builtins of the compiler. COMPILER stands for the
+# compiler among the options that $(call keep) writes down: its version, and the
+# checksum of this file, so that every file is compiled again if it changes.
+FORBIDDEN_BUILTINS := $(ROOT)/misc/configs/build/forbidden_builtins.cfg
+COMPILER = $(LLVM_VERSION) $(shell cksum < $(FORBIDDEN_BUILTINS))
 
 # V=1 shows the commands. Without it, there is a short line for each file:
 # $(call say,CC,file).

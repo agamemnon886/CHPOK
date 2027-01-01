@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -60,6 +60,9 @@
 # Everything is built in Docker. The files of a library have different names, so
 # no object gets that of its package in front any more. SUBDIRS and LAST replace
 # projects.mk; HV_CONFIG is new.
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: every file is compiled again if the
+# list of the forbidden builtins changes (COMPILER).
 
 include $(dir $(lastword $(MAKEFILE_LIST)))config.mk
 
@@ -157,7 +160,7 @@ $(ARCHIVE): $(OBJECTS) $(OBJ)/objects $(SCRIPTS)/check_source/constructs.py
 # Other options, or another version of the compiler: every file is compiled
 # again. A file that is added or removed: the library is made again.
 $(OBJ)/options: FORCE
-	$(call keep,$(LLVM_VERSION) $(CFLAGS) $(ASFLAGS))
+	$(call keep,$(COMPILER) $(CFLAGS) $(ASFLAGS))
 $(OBJ)/objects: FORCE
 	$(call keep,$(OBJECTS))
 

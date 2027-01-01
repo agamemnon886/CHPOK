@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+# Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -216,6 +216,9 @@
 # Makefile (misc/make/projects.mk is removed). make config-test checks that a
 # wrong config.xml stops the build. LIBPOK_FEATURES is renamed LIBS_FEATURES.
 # COVERAGE=1 wraps jet_console_write_partition() instead of jet_console_write().
+#
+# Modified by Kirill Brazhnikov, 2027-01-01: no code may use the builtins of the
+# compiler (FORBIDDEN_BUILTINS, BUILTINS_IN_USE).
 
 include misc/make/config.mk
 
@@ -264,6 +267,10 @@ COMMON_CFLAGS := $(TARGET_$(ARCH))
 # no function is taken for the one of the standard library that has its name.
 COMMON_CFLAGS += -std=c17 -pedantic-errors -Wall -Wextra -Werror \
 	-Wdate-time -Wvla -ffreestanding -fno-builtin -nostdinc
+
+# No code uses a builtin of the compiler (__builtin_bswap32(), ...): a file has
+# an option -D__builtin_<name>=ERROR_<name>_forbidden for each of them.
+COMMON_CFLAGS += --config=$(FORBIDDEN_BUILTINS)
 
 # The layout of the data that the C standard leaves to the implementation. A
 # plain char is signed on both architectures (the default of arm64 is unsigned).
@@ -331,6 +338,16 @@ endif
 PRIVILEGED_x86_64 := -mgeneral-regs-only -mno-red-zone
 PRIVILEGED_arm64 := -mgeneral-regs-only -mstrict-align
 PRIVILEGED := $(PRIVILEGED_$(ARCH)) -Wframe-larger-than=$(KERNEL_FRAME)
+
+# The builtins that are not in FORBIDDEN_BUILTINS, because older code of the
+# partitions still uses them: <math.h>, <float.h>, jetos/libs/libm and
+# tests/libm. The kernel and the hypervisor don't, and may not. A name whose
+# last use is replaced goes from here into that file.
+BUILTINS_IN_USE := clz clzll ctzll expect flt_rounds fma huge_val huge_valf \
+	huge_vall inf inff infl isgreater isgreaterequal isless islessequal \
+	islessgreater isunordered nan nanf nanl nans nansf nansl
+PRIVILEGED += $(foreach name,$(BUILTINS_IN_USE), \
+	-D__builtin_$(name)=ERROR_$(name)_forbidden)
 
 # The kernel, with its CPU and board support packages. __JETOS_KERNEL__ tells
 # the shared headers that they are compiled for the kernel (<errno.h> then has
