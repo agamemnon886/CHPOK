@@ -1,5 +1,5 @@
 /*
-	Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+	Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
 
 	Redistribution and use in source and binary forms, with or without
 	modification, are permitted provided that the following conditions
@@ -33,6 +33,9 @@
 	that have the options and the rules of the build now. The output of the
 	partitions is that of jet_console_write_partition(), and the counters go
 	past the output buffer of the console.
+
+	Modified by Kirill Brazhnikov, 2027-01-02: a long text of a partition is
+	searched for "DONE:" in parts, which delays no slot.
 */
 
 /*
@@ -663,33 +666,46 @@ void __wrap_jet_loader_elf_load(uint8_t elf_id, jet_space_id space_id,
 
 	A line may come in several pieces, so matched and partitions_done keep
 	their values from one call to the next.
+
+	A long text is searched in parts, so that the interrupts are never
+	disabled for more characters than the kernel itself prints at once. If
+	it were searched as a whole, the next slot could begin late.
 */
 void __wrap_jet_console_write_partition(const char *s, size_t length)
 {
     static const char done[] = "DONE:";
     static size_t matched = 0U; // the characters of done that were written
     static uint32_t partitions_done = 0U;
+    size_t start = 0U; // the first character of the next part
 
     __real_jet_console_write_partition(s, length);
-    // Another partition could print while this one is searched.
-    ja_preempt_disable();
-    for (size_t i = 0U; i < length; i++) {
-        if (s[i] == done[matched]) {
-            matched++;
-        } else if (s[i] == done[0]) {
-            matched = 1U;
-        } else {
-            matched = 0U;
+    while (start < length) {
+        size_t end = length;
+
+        if ((length - start) > CONS_WRITE_SIZE) {
+            end = start + CONS_WRITE_SIZE;
         }
-        if (done[matched] == '\0') {
-            matched = 0U;
-            partitions_done++;
-            if (partitions_done == pok_partitions_arinc_n) {
-                output_time = jet_system_time() + COVERAGE_DELAY;
+        // Another partition could print while this part is searched.
+        ja_preempt_disable();
+        for (size_t i = start; i < end; i++) {
+            if (s[i] == done[matched]) {
+                matched++;
+            } else if (s[i] == done[0]) {
+                matched = 1U;
+            } else {
+                matched = 0U;
+            }
+            if (done[matched] == '\0') {
+                matched = 0U;
+                partitions_done++;
+                if (partitions_done == pok_partitions_arinc_n) {
+                    output_time = jet_system_time() + COVERAGE_DELAY;
+                }
             }
         }
+        ja_preempt_enable();
+        start = end;
     }
-    ja_preempt_enable();
 }
 
 /*
