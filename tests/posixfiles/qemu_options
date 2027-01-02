@@ -1,0 +1,5 @@
+# The options that QEMU gets for this test (tests/run_test.sh).
+#
+# The time of the system follows its instructions, 4 ns for each, as in
+# tests/sync, so that the computer has no influence on how long a thread waits.
+-icount shift=2,sleep=off

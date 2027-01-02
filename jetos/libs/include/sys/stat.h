@@ -23,12 +23,14 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: fstat(), mkdir() and umask().
  */
 
 /*
-	The <sys/stat.h> header of libc: what stat() tells about a shared memory
-	object, and the permissions of one (jetos/libs/libc/docs, chapter
-	"Files"). The profile has no other files yet.
+	The <sys/stat.h> header of libc: what stat() and fstat() tell about a
+	file, the permissions of files, mkdir() and umask()
+	(jetos/libs/libc/docs, chapter "Files").
 
 	MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
 	the <sys/stat.h> header of JetOS's own C library, so it defines the
@@ -210,23 +212,27 @@
  * @typename struct stat
  *
  * @description
- * What stat() tells about a file.
+ * What stat() and fstat() tell about a file.
  */
 struct stat {
-    dev_t st_dev; /**< The device: 0. */
+    dev_t st_dev; /**< The device: each volume is one. */
     ino_t st_ino; /**< The number of the file on the device. */
     mode_t st_mode; /**< Its type and its permissions. */
-    nlink_t st_nlink; /**< The number of its names: 1. */
+    nlink_t st_nlink; /**< The number of its names. */
     uid_t st_uid; /**< Its user: 0. */
     gid_t st_gid; /**< Its group: 0. */
     off_t st_size; /**< Its size, in bytes. */
-    struct timespec st_atim; /**< When it was read last: 0, not known. */
-    struct timespec st_mtim; /**< When it was changed last: 0, not known. */
-    struct timespec st_ctim; /**< When its status changed last: 0, not known. */
+    struct timespec st_atim; /**< When it was read last, 0 if not known. */
+    struct timespec st_mtim; /**< When it was changed last, 0 if not known. */
+    /** When its status was changed last, 0 if not known. */
+    struct timespec st_ctim;
 };
 
 /** @prototypes */
+int fstat(int fildes, struct stat *buf);
+int mkdir(const char *path, mode_t mode);
 int stat(const char *path, struct stat *buf);
+mode_t umask(mode_t cmask);
 /** @endprototypes */
 
 #endif /* _LIBJET_SYS_STAT_H */

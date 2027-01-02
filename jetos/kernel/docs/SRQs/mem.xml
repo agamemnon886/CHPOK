@@ -432,7 +432,8 @@
         HLRQ_VOLUME_JET_FILE_WRITE_02
         HLRQ_VOLUME_JET_FILE_GET_STATUS_02
         HLRQ_VOLUME_JET_FILE_READ_DIRECTORY_02
-        HLRQ_VOLUME_JET_FILE_FIND_02</para>
+        HLRQ_VOLUME_JET_FILE_FIND_02
+        HLRQ_SHM_JET_SHM_LOOK_02</para>
     </formalpara>
   </section>
 
@@ -541,7 +542,8 @@
         HLRQ_VOLUME_JET_FILE_WRITE_02
         HLRQ_VOLUME_JET_FILE_GET_STATUS_02
         HLRQ_VOLUME_JET_FILE_READ_DIRECTORY_02
-        HLRQ_VOLUME_JET_FILE_FIND_02</para>
+        HLRQ_VOLUME_JET_FILE_FIND_02
+        HLRQ_SHM_JET_SHM_LOOK_02</para>
     </formalpara>
   </section>
 
@@ -982,11 +984,12 @@
     <title><phrase role="srq">SRQ_JET_MEM_032</phrase></title>
     <para>JetOS shall tell a POSIX partition the size and the permissions of a
       shared memory object that exists on a memory block to which it has
-      access.</para>
+      access, and whether the partition may write to this block.</para>
     <formalpara>
       <title>Rationale</title>
       <para>It is the only way to know the size that another partition has
-      set.</para>
+        set. The partition names the object, or gives the number of one that it
+        has opened.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -1000,7 +1003,9 @@
         HLRQ_SHM_FIND_ID_02
         HLRQ_SHM_TELL_STATUS_01
         HLRQ_SHM_JET_SHM_GET_STATUS_01
-        HLRQ_SHM_JET_SHM_GET_STATUS_03</para>
+        HLRQ_SHM_JET_SHM_GET_STATUS_03
+        HLRQ_SHM_JET_SHM_LOOK_01
+        HLRQ_SHM_JET_SHM_LOOK_03</para>
     </formalpara>
   </section>
 </chapter>

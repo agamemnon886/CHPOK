@@ -107,6 +107,9 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: the system calls for shared memory
  * objects. The system calls for the sockets. Those for volumes and files.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: dispatches the
+ * POK_SYSCALL_SHM_LOOK syscall.
  */
 
 #include <config.h>
@@ -312,7 +315,8 @@ static int32_t unprotected_syscall(
  *   @p{POK_SYSCALL_MIDDLEWARE_QUEUEING_CLEAR},
  *   @p{POK_SYSCALL_MEMORY_BLOCK_GET_STATUS}, @p{POK_SYSCALL_SHM_OPEN},
  *   @p{POK_SYSCALL_SHM_TRUNCATE}, @p{POK_SYSCALL_SHM_MAP},
- *   @p{POK_SYSCALL_SHM_GET_STATUS}, @p{POK_SYSCALL_SOCKET_OPEN},
+ *   @p{POK_SYSCALL_SHM_GET_STATUS}, @p{POK_SYSCALL_SHM_LOOK},
+ *   @p{POK_SYSCALL_SOCKET_OPEN},
  *   @p{POK_SYSCALL_SOCKET_CLOSE}, @p{POK_SYSCALL_SOCKET_JOIN},
  *   @p{POK_SYSCALL_SOCKET_SEND}, @p{POK_SYSCALL_SOCKET_RECEIVE},
  *   @p{POK_SYSCALL_SOCKET_WAIT}, @p{POK_SYSCALL_SOCKET_SET_BUFFER},
@@ -629,112 +633,117 @@ static int32_t unprotected_syscall(
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SHM_GET_STATUS}.
  *        2. Leave the switch.
- *    57. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_OPEN)}:
+ *    57. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SHM_LOOK)}:
+ *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
+ *        1. Use the macro @p SYSCALL_ENTRY() with the argument
+ *           @p{POK_SYSCALL_SHM_LOOK}.
+ *        2. Leave the switch.
+ *    58. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_OPEN)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_OPEN}.
  *        2. Leave the switch.
- *    58. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_CLOSE)}:
+ *    59. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_CLOSE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_CLOSE}.
  *        2. Leave the switch.
- *    59. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_JOIN)}:
+ *    60. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_JOIN)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_JOIN}.
  *        2. Leave the switch.
- *    60. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SEND)}:
+ *    61. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SEND)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_SEND}.
  *        2. Leave the switch.
- *    61. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_RECEIVE)}:
+ *    62. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_RECEIVE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_RECEIVE}.
  *        2. Leave the switch.
- *    62. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_WAIT)}:
+ *    63. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_WAIT)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_WAIT}.
  *        2. Leave the switch.
- *    63. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SET_BUFFER)}:
+ *    64. Case @p{SYSCALL_ENTRY(POK_SYSCALL_SOCKET_SET_BUFFER)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_SOCKET_SET_BUFFER}.
  *        2. Leave the switch.
- *    64. Case @p{SYSCALL_ENTRY(POK_SYSCALL_VOLUME_GET_STATUS)}:
+ *    65. Case @p{SYSCALL_ENTRY(POK_SYSCALL_VOLUME_GET_STATUS)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_VOLUME_GET_STATUS}.
  *        2. Leave the switch.
- *    65. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_OPEN)}:
+ *    66. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_OPEN)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_OPEN}.
  *        2. Leave the switch.
- *    66. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_CLOSE)}:
+ *    67. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_CLOSE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_CLOSE}.
  *        2. Leave the switch.
- *    67. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_READ)}:
+ *    68. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_READ)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_READ}.
  *        2. Leave the switch.
- *    68. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_WRITE)}:
+ *    69. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_WRITE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_WRITE}.
  *        2. Leave the switch.
- *    69. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_RESIZE)}:
+ *    70. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_RESIZE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_RESIZE}.
  *        2. Leave the switch.
- *    70. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_SYNC)}:
+ *    71. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_SYNC)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_SYNC}.
  *        2. Leave the switch.
- *    71. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_GET_STATUS)}:
+ *    72. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_GET_STATUS)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_GET_STATUS}.
  *        2. Leave the switch.
- *    72. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_READ_DIRECTORY)}:
+ *    73. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_READ_DIRECTORY)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_READ_DIRECTORY}.
  *        2. Leave the switch.
- *    73. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_FIND)}:
+ *    74. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_FIND)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_FIND}.
  *        2. Leave the switch.
- *    74. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_MAKE_DIRECTORY)}:
+ *    75. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_MAKE_DIRECTORY)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_MAKE_DIRECTORY}.
  *        2. Leave the switch.
- *    75. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_LINK)}:
+ *    76. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_LINK)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_LINK}.
  *        2. Leave the switch.
- *    76. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_REMOVE)}:
+ *    77. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_REMOVE)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_REMOVE}.
  *        2. Leave the switch.
- *    77. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_RENAME)}:
+ *    78. Case @p{SYSCALL_ENTRY(POK_SYSCALL_FILE_RENAME)}:
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_04}
  *        1. Use the macro @p SYSCALL_ENTRY() with the argument
  *           @p{POK_SYSCALL_FILE_RENAME}.
  *        2. Leave the switch.
- *    78. Otherwise (default):
+ *    79. Otherwise (default):
  *        @llrref{LLRQ_SYSCALL_POK_CORE_SYSCALL_INTERNAL_06}
  *        1. Call @p printf() with the arguments
  *           @p{"Tried to use syscall %%d\n"} and @p syscall_id.
@@ -897,6 +906,7 @@ static inline int32_t pok_core_syscall_internal (
      SYSCALL_ENTRY(POK_SYSCALL_SHM_TRUNCATE)
      SYSCALL_ENTRY(POK_SYSCALL_SHM_MAP)
      SYSCALL_ENTRY(POK_SYSCALL_SHM_GET_STATUS)
+     SYSCALL_ENTRY(POK_SYSCALL_SHM_LOOK)
 
      SYSCALL_ENTRY(POK_SYSCALL_SOCKET_OPEN)
      SYSCALL_ENTRY(POK_SYSCALL_SOCKET_CLOSE)

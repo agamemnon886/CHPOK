@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: a descriptor for which a file is
+ * just being opened is not open.
  */
 
 // The descriptors of a partition.
@@ -181,8 +184,8 @@ void __libc_descriptor_set(int fildes, __libc_descriptor_t descriptor)
  * @row{fildes, int, [in] Its number, which may be any number.}
  * @endtable
  *
- * @return What it refers to: DESCRIPTOR_FREE as its type if it is not open, or
- *         if there is no such descriptor.
+ * @return What it refers to: DESCRIPTOR_FREE as its type if it is not open yet
+ *         or any more, or if there is no such descriptor.
  *
  * @globals
  * @table
@@ -205,28 +208,41 @@ void __libc_descriptor_set(int fildes, __libc_descriptor_t descriptor)
  *   is not open.
  *   @traced_from{SRQ_LIBC_FILE_005, SRQ_LIBC_NET_012}
  *   @traces_to{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
+ * - @hlrid{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_03}: If a thread is just
+ *   opening a file for the descriptor @p{fildes}, @p{__libc_descriptor_look()}
+ *   shall return a descriptor that is not open.
+ *   @traced_from{SRQ_LIBC_FILE_031}
+ *   @traces_to{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_03}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}: If @p fildes is not
- *   negative and less than @p{OPEN_MAX}, @p{__libc_descriptor_look()} shall
- *   return a copy of the element @p fildes of @p{descriptors}.
+ *   negative and less than @p{OPEN_MAX}, and the @p type of the element
+ *   @p fildes of @p descriptors is not @p{DESCRIPTOR_RESERVED},
+ *   @p{__libc_descriptor_look()} shall return a copy of the element.
  *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}
  * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}: If @p fildes is
  *   negative or not less than @p{OPEN_MAX}, @p{__libc_descriptor_look()} shall
  *   return a descriptor with the @p type @p{DESCRIPTOR_FREE}, false in
  *   @p may_write and 0 in @p object.
  *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
+ * - @llrid{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_03}: If the @p type of
+ *   the element is @p{DESCRIPTOR_RESERVED}, @p{__libc_descriptor_look()} shall
+ *   return the same descriptor as for a number without an element.
+ *   @traced_from{HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_03}
  *
  * @design
  * 1. Set @p descriptor to a descriptor with the @p type @p{DESCRIPTOR_FREE},
  *    @p may_write @p{false} and @p object @p{0U}.
- *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
- * 2. If @p fildes is greater than or equal to @p{0} and less than @p{OPEN_MAX}:
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02},
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_03}
+ * 2. If @p fildes is greater than or equal to @p{0} and less than @p{OPEN_MAX},
+ *    and @p{descriptors[fildes].type} is not equal to @p{DESCRIPTOR_RESERVED}:
  *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01}
  *    1. Set @p descriptor to @p{descriptors[fildes]}.
  * 3. Return @p descriptor.
  *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01},
- *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02}
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02},
+ *    @llrref{LLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_03}
  *
  * @calls
  * None.
@@ -239,7 +255,8 @@ __libc_descriptor_t __libc_descriptor_look(int fildes)
         .object = 0U
     };
 
-    if ((fildes >= 0) && (fildes < OPEN_MAX)) {
+    if ((fildes >= 0) && (fildes < OPEN_MAX) &&
+        (descriptors[fildes].type != DESCRIPTOR_RESERVED)) {
         descriptor = descriptors[fildes];
     }
 

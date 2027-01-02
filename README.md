@@ -672,32 +672,35 @@ headers of the profile:
 | `<sys/select.h>`, `<sys/time.h>` | in a POSIX partition: `select()`, a wait until one of several sockets is ready, with `FD_ZERO()`, `FD_SET()`, `FD_CLR()` and `FD_ISSET()` for its sets of descriptors (see "Hosts and sockets") |
 | `<assert.h>` | `assert()`, which writes its message to `stderr` and calls `abort()`, and `static_assert` |
 | `<ctype.h>` | the classes and the case mappings of the characters of the C locale |
+| `<dirent.h>` | the names in the directories of a POSIX partition: `opendir()`, `readdir()`, `readdir_r()`, `rewinddir()` and `closedir()` (see "Volumes and files") |
 | `<errno.h>` | `errno`, one for each process, and the error numbers (`jetos/libs/include/posix`, shared with the kernel) |
-| `<fcntl.h>`, `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_destroy()`, `sem_open()`, `sem_close()`, `sem_unlink()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_clockwait()`, `sem_post()`, `sem_getvalue()`, and the flags `O_CREAT`, `O_EXCL`, `O_TRUNC`, `O_NONBLOCK`, `O_RDONLY`, `O_WRONLY` and `O_RDWR` |
+| `<fcntl.h>` | in a POSIX partition: `open()` and `creat()` for files (see "Volumes and files"), and their flags, of which some are also for `sem_open()`, `shm_open()` and `mq_open()` |
 | `<fenv.h>` | the floating-point environment: the exception flags and the rounding direction |
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `MQ_PRIO_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `MQ_PRIO_MAX`, `NAME_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PATH_MAX`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<mqueue.h>` | the message queues of a POSIX partition: `mq_open()`, `mq_send()`, `mq_timedsend()`, `mq_receive()`, `mq_timedreceive()`, `mq_getattr()`, `mq_setattr()`, `mq_notify()`, `mq_close()` and `mq_unlink()` |
 | `<pthread.h>`, `<sched.h>` | the threads of a POSIX partition: `pthread_create()`, `pthread_self()`, `pthread_equal()`, `pthread_once()`, `pthread_getcpuclockid()`, their attributes (`pthread_attr_...()`), and their scheduling (`pthread_getschedparam()`, `pthread_setschedparam()`, `pthread_setschedprio()`, `sched_yield()`, ...), with the policies `SCHED_FIFO`, `SCHED_RR`, and `SCHED_OTHER`, which works as `SCHED_FIFO`; their mutexes (`pthread_mutex_init()`, `pthread_mutex_lock()`, `pthread_mutex_trylock()`, `pthread_mutex_timedlock()`, `pthread_mutex_unlock()`) with attributes (`pthread_mutexattr_...()`), also with a priority ceiling (`pthread_mutex_getprioceiling()`, `pthread_mutex_setprioceiling()`); their condition variables (`pthread_cond_init()`, `pthread_cond_wait()`, `pthread_cond_timedwait()`, `pthread_cond_signal()`, `pthread_cond_broadcast()`, `pthread_cond_destroy()`) with attributes (`pthread_condattr_...()`); and the values that each thread has for itself (`pthread_key_create()`, `pthread_setspecific()`, `pthread_getspecific()`) |
+| `<semaphore.h>` | the semaphores of a POSIX partition: `sem_init()`, `sem_destroy()`, `sem_open()`, `sem_close()`, `sem_unlink()`, `sem_wait()`, `sem_trywait()`, `sem_timedwait()`, `sem_clockwait()`, `sem_post()` and `sem_getvalue()` |
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<signal.h>` | the signals of a POSIX partition: `sigqueue()`, `sigaction()` for functions that handle them, the functions that wait for one (`sigsuspend()`, `sigwait()`, `sigwaitinfo()`, `sigtimedwait()`), `pthread_sigmask()`, `sigpending()`, and sets of signals (`sigemptyset()`, `sigaddset()`, ...) |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
-| `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input |
+| `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input; in a POSIX partition `remove()` and `rename()` for files |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
-| `<sys/mman.h>`, `<sys/stat.h>` | the shared memory objects of a POSIX partition: `shm_open()`, `mmap()` and `stat()`, and the permissions of an object (see "Memory blocks") |
-| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `dev_t`, `gid_t`, `ino_t`, `mode_t`, `nlink_t`, `off_t`, `pid_t`, `pthread_attr_t`, `pthread_cond_t`, `pthread_condattr_t`, `pthread_key_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `ftruncate()`, `gethostname()`, `getpid()` and `pause()` |
+| `<sys/mman.h>` | the shared memory objects of a POSIX partition: `shm_open()` and `mmap()` (see "Memory blocks") |
+| `<sys/stat.h>` | in a POSIX partition: `stat()` and `fstat()`, which tell about a file or a shared memory object, `mkdir()` and `umask()`, and the types and permissions of files |
+| `<sys/types.h>`, `<unistd.h>` | the types `clock_t`, `clockid_t`, `dev_t`, `gid_t`, `ino_t`, `mode_t`, `nlink_t`, `off_t`, `pid_t`, `pthread_attr_t`, `pthread_cond_t`, `pthread_condattr_t`, `pthread_key_t`, `pthread_mutex_t`, `pthread_mutexattr_t`, `pthread_once_t`, `pthread_t`, `size_t`, `ssize_t`, `time_t`, `timer_t`, `uid_t` (`jetos/libs/include/posix`, shared with the kernel), the macros of the profile, `alarm()`, `gethostname()`, `getpid()` and `pause()`, and in a POSIX partition the functions for files: `access()`, `chdir()`, `close()`, `fsync()`, `ftruncate()`, `getcwd()`, `link()`, `lseek()`, `read()`, `rmdir()`, `unlink()` and `write()` (see "Volumes and files") |
 | `<tgmath.h>` | the type-generic macros of the real functions, which choose their function by the sizes of their arguments |
 | `<time.h>` | the clocks `CLOCK_REALTIME` and `CLOCK_MONOTONIC`, the clocks of the processor time of the partition (`CLOCK_PROCESS_CPUTIME_ID`, `clock()`) and of each thread (`pthread_getcpuclockid()`), `clock_settime()` for the partitions that may use it, the calendar time in UTC (with `asctime_r()` and `ctime_r()`, see below), `strftime()`, and in a POSIX partition `nanosleep()`, `clock_nanosleep()` and the timers: `timer_create()`, `timer_delete()`, `timer_settime()`, `timer_gettime()` and `timer_getoverrun()` |
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The
-profile has no files, processes, wide characters, complex numbers or
-environment, and of the threads and signals only what the table says. The
+profile has no streams for files, processes, wide characters, complex numbers
+or environment, and of the threads and signals only what the table says. The
 code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
 `__STDC_NO_THREADS__` (no `<threads.h>`) defined (`LIBS_CFLAGS` and
 `PARTITION_CFLAGS` in the top-level `Makefile`).
@@ -821,11 +824,15 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
 - All partitions are the same user, 0, so of the permissions of an object only
   those of the user count (`S_IRUSR`, `S_IWUSR`).
 - A partition can have 32 descriptors (`OPEN_MAX`), of which 0, 1 and 2 are the
-  standard streams; the others are for shared memory objects, sockets and
-  message queues, so `MQ_OPEN_MAX` isn't defined. `mq_close()` closes that of a
-  message queue, and `posix_devctl()` that of a socket. The FACE profile
-  Security has no function that closes that of a shared memory object, ends a
-  mapping or removes such an object, and the library doesn't have them yet.
+  standard streams; the others are for files, directories, shared memory
+  objects, sockets and message queues, so `MQ_OPEN_MAX` isn't defined.
+  `mq_close()` closes that of a message queue, and `close()` all others, also
+  `posix_devctl()` that of a socket. The library has no function that ends a
+  mapping or removes a shared memory object: the two FACE profiles don't require
+  one.
+- `stat()` and `access()` also find a shared memory object, as a file in the
+  root directory; the other functions for files don't. The standard leaves that
+  open.
 - The addresses for sockets are those of IPv4 (`AF_INET`): the FACE Technical
   Standard leaves the choice between IPv4 and IPv6 to the operating system.
 - `getaddrinfo()` knows the hosts of the configuration, and sends nothing to
@@ -837,10 +844,11 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   scheduling of threads, `_POSIX_THREAD_PRIO_PROTECT`, the mutexes with a
   priority ceiling, `_POSIX_THREAD_ATTR_STACKADDR` and
   `_POSIX_THREAD_ATTR_STACKSIZE`, the stacks of threads, `_POSIX_SEMAPHORES`,
-  `_POSIX_REALTIME_SIGNALS`, `_POSIX_TIMERS`, `_POSIX_CLOCK_SELECTION` and
-  `_POSIX_MESSAGE_PASSING`, but no other one for threads (`_POSIX_THREADS`,
-  `_POSIX_TIMEOUTS`, ...), and not `_POSIX_SHARED_MEMORY_OBJECTS`, since the
-  profile doesn't have all functions of these options.
+  `_POSIX_REALTIME_SIGNALS`, `_POSIX_TIMERS`, `_POSIX_CLOCK_SELECTION`,
+  `_POSIX_MESSAGE_PASSING` and `_POSIX_FSYNC`, but no other one for threads
+  (`_POSIX_THREADS`, `_POSIX_TIMEOUTS`, ...), and neither
+  `_POSIX_SHARED_MEMORY_OBJECTS` nor `_POSIX_SYNCHRONIZED_IO`, since the profile
+  doesn't have all functions of these options.
 - A function reports an error in `errno`; the mathematical functions
   raise the floating-point exceptions (`math_errhandling` is
   `MATH_ERREXCEPT`). The accuracy of each mathematical function, which
@@ -972,8 +980,9 @@ The functions of `<sys/socket.h>` follow the standard and FACE. What is special:
   `sendto()` does. None has an exceptional condition. If another thread closes a
   socket or gives it another peer, `select()` looks again. After a signal whose
   action has the flag `SA_RESTART`, it goes on waiting until the same time.
-- The standard streams and shared memory objects are always ready for
-  `select()`, as no function waits for them. A message queue gives `EBADF`.
+- The standard streams, files and shared memory objects are always ready for
+  `select()`, as no function waits for them. A file also has an exceptional
+  condition then: the standard wants it. A message queue gives `EBADF`.
 
 ## Volumes and files
 
@@ -1004,8 +1013,14 @@ one partition has to have `READ_WRITE`. The build stops if there is none or more
 than one, if nobody uses a volume, and if a partition has a volume and a memory
 block with the same name.
 
-libc has no functions for files yet: a partition uses the system calls of the
-kernel (`jet_file_open()` and the others in `<uapi/syscall_map_arinc.h>`).
+The partition uses the files with the functions of POSIX
+(`tests/posixfiles`). Its root directory has a directory for each of its
+volumes, so this is the file "north" on the volume "maps":
+
+    int fd = open("/maps/north", O_RDONLY);
+
+    n = read(fd, buffer, sizeof(buffer));
+    close(fd);
 
 - A volume is empty when the module starts. It keeps its files when a partition
   starts again. The files that the partition had open are closed then.
@@ -1020,13 +1035,39 @@ kernel (`jet_file_open()` and the others in `<uapi/syscall_map_arinc.h>`).
   writes only the first bytes and tells how many, as if the volume were full.
 - A partition that reads never waits for the one that writes. If a file changes
   while it is read, the kernel reads all of the part again.
-- A removed file, or one that another file replaces (`jet_file_rename()`), can
-  still be read by those that have it open. Then its blocks are free.
-- A partition can have 32 files open at the same time.
+- A removed file, or one that another file replaces (`rename()`), can still be
+  read by those that have it open. Then its blocks are free.
 - Of the permissions of a file, those of its owner count, as all partitions are
   the same user.
-- If two threads of a partition change the contents of files of the same volume
-  at the same time, the first one gets `EBUSY` and has changed nothing.
+- If two threads of a partition change files at the same time, one waits for the
+  other. A thread that reads waits only for one that uses the same descriptor.
+- Nobody can create a file or a directory in the root directory: it has only the
+  volumes (`EROFS`).
+- At the start, the working directory is the root directory, and `umask()` takes
+  no permissions away.
+- The working directory is kept as a path. The partition can neither remove nor
+  rename it, nor a directory in which it is (`EBUSY`). If the partition that may
+  write to the volume does that, the path leads nowhere for the others.
+- Two dots lead back only from a directory that is there and in which the
+  partition may search, as the standard wants it: `open("nothing/../file", ...)`
+  is an error.
+- What `write()` has written is where it stays: `fsync()` has nothing to do, and
+  neither have the flags `O_SYNC`, `O_DSYNC` and `O_RSYNC`. When the module
+  starts again, the volumes are empty.
+- `O_SEARCH` and `O_EXEC` are the same. `O_CLOEXEC`, `O_CLOFORK`, `O_NOCTTY`,
+  `O_NOFOLLOW`, `O_NONBLOCK` and `O_TTY_INIT` do nothing for a file. A flag that
+  the library doesn't know is an error (`EINVAL`).
+- A directory has no entries for one dot and two dots, so `st_nlink`, the number
+  of its names, is 1.
+- A file has no holes: `lseek()` with `SEEK_HOLE` gives its end.
+- `read()` from a file directly into the memory of a shared memory object, and
+  `write()` from there, give `EFAULT`: the kernel takes only addresses in the
+  memory of the partition itself.
+
+The library calls the kernel (`jet_file_open()` and the others in
+`<uapi/syscall_map_arinc.h>`), whose paths have neither dots nor a working
+directory. If two threads call it themselves to change files of the same volume
+at the same time, the first one gets `EBUSY` and has changed nothing.
 
 The kernel has no other file system than this one in RAM, `ramfs.c`, but there
 is a place for more. `volume.c` has the system calls: it checks the addresses,
@@ -1655,14 +1696,15 @@ mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
 and its timers (`tests/timers`), its message queues (`tests/mqueue`), the
 calendar time (`tests/calendar`), its shared memory (`tests/sharedmem`), its
 sockets with their addresses and names (`tests/sockets`) and the wait for
-several of them (`tests/select`), the files on volumes (`tests/files`), the
-memory blocks (`tests/memblocks`), the isolation of the partitions
-(`tests/isolation`), the start of the slots (`tests/timing`), the output of the
-console in short slots (`tests/console`), the wait queues of critical sections
-(`tests/msections`), the health monitoring (`tests/health`, `tests/levels`), the
-C library (`tests/libc`) and the mathematical library (`tests/libm`). They are
-built like the examples and run in QEMU on the host, so `qemu-system-x86_64` /
-`qemu-system-aarch64` must be installed:
+several of them (`tests/select`), the files on volumes (`tests/files`) and the
+functions of POSIX for them (`tests/posixfiles`), the memory blocks
+(`tests/memblocks`), the isolation of the partitions (`tests/isolation`), the
+start of the slots (`tests/timing`), the output of the console in short slots
+(`tests/console`), the wait queues of critical sections (`tests/msections`), the
+health monitoring (`tests/health`, `tests/levels`), the C library (`tests/libc`)
+and the mathematical library (`tests/libm`). They are built like the examples
+and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`
+must be installed:
 
     make run                     # build and run all tests for x86_64
     make BSP=arm64-qemu run      # the same for arm64

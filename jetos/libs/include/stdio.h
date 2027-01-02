@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -43,6 +43,8 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: remove() and rename().
  */
 
 /*
@@ -189,6 +191,8 @@ void setbuf(FILE *stream, char *buf);
 int ferror(FILE *stream);
 int feof(FILE *stream);
 void clearerr(FILE *stream);
+int remove(const char *path);
+int rename(const char *old, const char *new);
 /** @endprototypes */
 
 #endif /* _LIBJET_STDIO_H */

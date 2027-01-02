@@ -319,4 +319,46 @@
         function.</para>
     </formalpara>
   </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_013</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_FSYNC</literal> as <literal>202405L</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The library provides the option for
+        <literal>fsync()</literal>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_UNISTD_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_UNISTD_014</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall define
+      <literal>_POSIX_NO_TRUNC</literal> as 1.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A name with more than <literal>NAME_MAX</literal> bytes is an error,
+        it is not made shorter.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
 </chapter>

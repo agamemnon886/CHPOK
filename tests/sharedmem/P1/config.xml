@@ -7,7 +7,7 @@
 -->
 <Partition>
     <Definition Identifier="1" Name="P1" Environment="POSIX" />
-    <Memory Bytes="300K" MainStack="16K" />
+    <Memory Bytes="400K" MainStack="16K" />
     <Threads Count="1" />
     <ARINC653_Buffers Data_Size="0" Count="0" />
     <ARINC653_Blackboards Data_Size="0" Count="0" />

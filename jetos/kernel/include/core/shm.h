@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: jet_shm_look().
  */
 
 /*
@@ -52,6 +54,9 @@ int32_t jet_shm_map(uint32_t id, const jet_shm_part_t* JET_USER part,
 // Tells what the object with a name is like.
 int32_t jet_shm_get_status(const char* JET_USER name,
     jet_shm_status_t* JET_USER status);
+
+// Tells what an object that the partition has opened is like.
+int32_t jet_shm_look(uint32_t id, jet_shm_status_t* JET_USER status);
 
 // Forgets what the current partition has mapped, when it starts.
 void jet_shm_partition_start(void);

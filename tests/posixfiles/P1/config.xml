@@ -1,0 +1,43 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the functions for files, partition P1: may write to two volumes.
+-->
+<Partition>
+    <Definition Identifier="1" Name="P1" Environment="POSIX" />
+    <!-- Stacks: 8 KiB on which the partition starts, 16 KiB for main(), 8 KiB
+         for the error handler, and 16 KiB for each of the 3 threads. -->
+    <Memory Bytes="1M" MainStack="16K" Stacks="80K" />
+    <Threads Count="3" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <!-- For a signal in the middle of a write. -->
+    <Timers Count="1" />
+    <ARINC653_Ports />
+
+    <Volumes>
+        <Volume NameRef="work" UserAccess="READ_WRITE" />
+        <Volume NameRef="small" UserAccess="READ_WRITE" />
+        <Volume NameRef="report" UserAccess="READ_ONLY" />
+    </Volumes>
+
+    <Message_Queues>
+        <Message_Queue Name="/queue" MaxMessageSize="8" MaxNbMessage="1" />
+    </Message_Queues>
+
+    <Memory_Blocks>
+        <Memory_Block NameRef="object" UserAccess="READ_WRITE" />
+    </Memory_Blocks>
+
+    <Sockets>
+        <Receive Port="5000" MaxMessageSize="16" MaxNbMessage="4" />
+        <Send HostNameRef="one" Port="5000" />
+    </Sockets>
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

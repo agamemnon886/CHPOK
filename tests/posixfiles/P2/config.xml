@@ -1,0 +1,26 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the functions for files, partition P2: may only read the volume of
+    P1, which has another name here.
+-->
+<Partition>
+    <Definition Identifier="2" Name="P2" Environment="POSIX" />
+    <Memory Bytes="700K" MainStack="16K" Stacks="32K" />
+    <Threads Count="0" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <Volumes>
+        <Volume NameRef="report" UserAccess="READ_WRITE" />
+        <Volume NameRef="work" Alias="from_one" UserAccess="READ_ONLY" />
+    </Volumes>
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

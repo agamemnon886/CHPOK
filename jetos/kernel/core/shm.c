@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: jet_shm_look(). The status of an
+ * object tells whether the partition may write to it. The member purpose of a
+ * jet_shm_part_t was named access.
  */
 
 /*
@@ -640,39 +644,54 @@ static int32_t open_object(memory_block_t* block, uint32_t flags)
  *
  * @locals
  * @table
- * @row{object, const jet_shm_object_t *, The object}
+ * @row{block, const memory_block_t *, The memory block}
  * @endtable
  *
  * @hlr
  * - @hlrid{HLRQ_SHM_TELL_STATUS_01}: @p tell_status() shall store at @p status
  *   the number @p{id}, the permission bits and the size of the object on this
- *   memory block.
+ *   memory block, and 1 if the current partition may write to the block, or 0
+ *   if it may not.
  *   @traced_from{SRQ_JET_MEM_028, SRQ_JET_MEM_032}
- *   @traces_to{LLRQ_SHM_TELL_STATUS_01}
+ *   @traces_to{LLRQ_SHM_TELL_STATUS_01, LLRQ_SHM_TELL_STATUS_02}
  *
  * @llr
  * - @llrid{LLRQ_SHM_TELL_STATUS_01}: @p tell_status() shall set @p id of
  *   @p status to @p{id}, and its @p mode and @p size to those of the @p object
  *   of the element @p id of @p{jet_memory_blocks}.
  *   @traced_from{HLRQ_SHM_TELL_STATUS_01}
+ * - @llrid{LLRQ_SHM_TELL_STATUS_02}: @p tell_status() shall set @p may_write of
+ *   @p status to 1 if @p rights_of() returns @p{MB_CONFIG_READ_WRITE} for this
+ *   element, and to 0 if it does not.
+ *   @traced_from{HLRQ_SHM_TELL_STATUS_01}
  *
  * @design
- * 1. Set @p object to the address of @p{jet_memory_blocks[id].object}.
- *    @llrref{LLRQ_SHM_TELL_STATUS_01}
+ * 1. Set @p block to the address of @p{jet_memory_blocks[id]}.
+ *    @llrref{LLRQ_SHM_TELL_STATUS_01}, @llrref{LLRQ_SHM_TELL_STATUS_02}
  * 2. Set @p{status->id} to @p id. @llrref{LLRQ_SHM_TELL_STATUS_01}
- * 3. Set @p{status->mode} to @p{object->mode}. @llrref{LLRQ_SHM_TELL_STATUS_01}
- * 4. Set @p{status->size} to @p{object->size}. @llrref{LLRQ_SHM_TELL_STATUS_01}
+ * 3. Set @p{status->mode} to @p{block->object.mode}.
+ *    @llrref{LLRQ_SHM_TELL_STATUS_01}
+ * 4. Set @p{status->size} to @p{block->object.size}.
+ *    @llrref{LLRQ_SHM_TELL_STATUS_01}
+ * 5. Set @p{status->may_write} to @p{0U}. @llrref{LLRQ_SHM_TELL_STATUS_02}
+ * 6. If @p{rights_of(block)} is equal to @p{MB_CONFIG_READ_WRITE}:
+ *    @llrref{LLRQ_SHM_TELL_STATUS_02}
+ *    1. Set @p{status->may_write} to @p{1U}.
  *
  * @calls
- * None.
+ * - rights_of()
  */
 static void tell_status(uint32_t id, jet_shm_status_t* status)
 {
-    const jet_shm_object_t* object = &jet_memory_blocks[id].object;
+    const memory_block_t* block = &jet_memory_blocks[id];
 
     status->id = id;
-    status->mode = object->mode;
-    status->size = object->size;
+    status->mode = block->object.mode;
+    status->size = block->object.size;
+    status->may_write = 0U;
+    if (rights_of(block) == MB_CONFIG_READ_WRITE) {
+        status->may_write = 1U;
+    }
 }
 
 /**
@@ -1285,7 +1304,7 @@ static int32_t map_part(jet_shm_object_t* object, const jet_shm_part_t* part)
  *   @traced_from{HLRQ_SHM_JET_SHM_MAP_03}
  * - @llrid{LLRQ_SHM_JET_SHM_MAP_03}: If these checks pass, @p jet_shm_map()
  *   shall copy the part, call @p find_view() once with the block and the
- *   @p access of the copy, and return its result without storing an address if
+ *   @p purpose of the copy, and return its result without storing an address if
  *   this is not @p{EOK}.
  *   @traced_from{HLRQ_SHM_JET_SHM_MAP_01, HLRQ_SHM_JET_SHM_MAP_04}
  * - @llrid{LLRQ_SHM_JET_SHM_MAP_04}: If @p find_view() returns @p{EOK},
@@ -1308,7 +1327,7 @@ static int32_t map_part(jet_shm_object_t* object, const jet_shm_part_t* part)
  * 5. If @p block is NULL: @llrref{LLRQ_SHM_JET_SHM_MAP_02}
  *    1. Return @p{ENOENT}.
  * 6. Set @p copy to @p{*k_part}. @llrref{LLRQ_SHM_JET_SHM_MAP_03}
- * 7. Call @p find_view() with the arguments @p block, @p copy.access and the
+ * 7. Call @p find_view() with the arguments @p block, @p copy.purpose and the
  *    address of @p view, and store the result in @p ret.
  *    @llrref{LLRQ_SHM_JET_SHM_MAP_03}
  * 8. If @p ret is equal to @p{EOK}: @llrref{LLRQ_SHM_JET_SHM_MAP_04}
@@ -1349,7 +1368,7 @@ int32_t jet_shm_map(uint32_t id, const jet_shm_part_t* JET_USER part,
 
     // The partition may change it meanwhile.
     copy = *k_part;
-    ret = find_view(block, copy.access, &view);
+    ret = find_view(block, copy.purpose, &view);
     if (ret == EOK) {
         pok_preemption_disable();
         ret = map_part(&block->object, &copy);
@@ -1394,8 +1413,8 @@ int32_t jet_shm_map(uint32_t id, const jet_shm_part_t* JET_USER part,
  * @hlr
  * - @hlrid{HLRQ_SHM_JET_SHM_GET_STATUS_01}: If the object @p name exists and
  *   the partition has access to its memory block, @p jet_shm_get_status() shall
- *   store its number, its permission bits and its size at @p status and return
- *   @p{EOK}.
+ *   store its number, its permission bits, its size and whether the partition
+ *   may write to it at @p status and return @p{EOK}.
  *   @traced_from{SRQ_JET_MEM_032}
  *   @traces_to{LLRQ_SHM_JET_SHM_GET_STATUS_03}
  * - @hlrid{HLRQ_SHM_JET_SHM_GET_STATUS_02}: If the partition may not read 30
@@ -1464,6 +1483,100 @@ int32_t jet_shm_get_status(const char* JET_USER name,
     }
 
     id = find_name(k_name);
+    if (find_id(id) == NULL) {
+        return ENOENT;
+    }
+
+    pok_preemption_disable();
+    tell_status(id, k_status);
+    __pok_preemption_enable();
+
+    return EOK;
+}
+
+/**
+ * @funcname jet_shm_look
+ *
+ * @description
+ * Tells the current partition what a shared memory object that it has opened is
+ * like (a syscall). For fstat() of libc, which knows only its number.
+ *
+ * @params
+ * @table
+ * @row{id, uint32_t, [in] The number of the object, from jet_shm_open(); it may
+ *   be any number.}
+ * @row{status, jet_shm_status_t * JET_USER, [out] Partition address of the
+ *   result.}
+ * @endtable
+ *
+ * @return EOK; EFAULT if status is not a partition address; ENOENT if there is
+ *         no such object.
+ *
+ * @globals
+ * None.
+ *
+ * @locals
+ * @table
+ * @row{k_status, jet_shm_status_t *, Kernel address of the result, or NULL}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_SHM_JET_SHM_LOOK_01}: If @p id is the number of an object that
+ *   exists, and the partition has access to its memory block, @p jet_shm_look()
+ *   shall store its number, its permission bits, its size and whether the
+ *   partition may write to it at @p status and return @p{EOK}.
+ *   @traced_from{SRQ_JET_MEM_032}
+ *   @traces_to{LLRQ_SHM_JET_SHM_LOOK_03}
+ * - @hlrid{HLRQ_SHM_JET_SHM_LOOK_02}: If the partition may not write at
+ *   @p{status}, @p jet_shm_look() shall return @p{EFAULT}.
+ *   @traced_from{SRQ_JET_MEM_006, SRQ_JET_MEM_016}
+ *   @traces_to{LLRQ_SHM_JET_SHM_LOOK_01}
+ * - @hlrid{HLRQ_SHM_JET_SHM_LOOK_03}: If there is no such object, or the
+ *   partition has no access to its memory block, @p jet_shm_look() shall return
+ *   @p{ENOENT}.
+ *   @traced_from{SRQ_JET_MEM_032}
+ *   @traces_to{LLRQ_SHM_JET_SHM_LOOK_02}
+ *
+ * @llr
+ * - @llrid{LLRQ_SHM_JET_SHM_LOOK_01}: If @p jet_user_to_kernel_typed() returns
+ *   NULL for @p{status}, @p jet_shm_look() shall return @p{EFAULT}.
+ *   @traced_from{HLRQ_SHM_JET_SHM_LOOK_02}
+ * - @llrid{LLRQ_SHM_JET_SHM_LOOK_02}: If @p find_id() returns NULL for @p{id},
+ *   @p jet_shm_look() shall return @p{ENOENT}.
+ *   @traced_from{HLRQ_SHM_JET_SHM_LOOK_03}
+ * - @llrid{LLRQ_SHM_JET_SHM_LOOK_03}: If @p find_id() returns a block,
+ *   @p jet_shm_look() shall call @p tell_status() once with @p id and the
+ *   kernel address of @p{status}, between @p pok_preemption_disable() and
+ *   @p{__pok_preemption_enable()}, and return @p{EOK}.
+ *   @traced_from{HLRQ_SHM_JET_SHM_LOOK_01}
+ *
+ * @design
+ * 1. Set @p k_status to @p{jet_user_to_kernel_typed(status)}.
+ *    @llrref{LLRQ_SHM_JET_SHM_LOOK_01}
+ * 2. If @p k_status is NULL: @llrref{LLRQ_SHM_JET_SHM_LOOK_01}
+ *    1. Return @p{EFAULT}.
+ * 3. If @p{find_id(id)} is NULL: @llrref{LLRQ_SHM_JET_SHM_LOOK_02}
+ *    1. Return @p{ENOENT}.
+ * 4. Call @p pok_preemption_disable(). @llrref{LLRQ_SHM_JET_SHM_LOOK_03}
+ * 5. Call @p tell_status() with the arguments @p id and @p k_status.
+ *    @llrref{LLRQ_SHM_JET_SHM_LOOK_03}
+ * 6. Call @p{__pok_preemption_enable()}. @llrref{LLRQ_SHM_JET_SHM_LOOK_03}
+ * 7. Return @p{EOK}. @llrref{LLRQ_SHM_JET_SHM_LOOK_03}
+ *
+ * @calls
+ * - jet_user_to_kernel()
+ * - find_id()
+ * - pok_preemption_disable()
+ * - tell_status()
+ * - `__pok_preemption_enable()`
+ */
+int32_t jet_shm_look(uint32_t id, jet_shm_status_t* JET_USER status)
+{
+    jet_shm_status_t* JET_KUSER k_status = jet_user_to_kernel_typed(status);
+
+    if (k_status == NULL) {
+        return EFAULT;
+    }
     if (find_id(id) == NULL) {
         return ENOENT;
     }

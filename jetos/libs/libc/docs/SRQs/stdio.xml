@@ -895,7 +895,8 @@
   <section xml:id="SRQ_LIBC_STDIO_027" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_STDIO_027</phrase></title>
     <para><literal>&lt;stdio.h&gt;</literal> shall declare the functions of
-      this chapter and define the type <literal>FILE</literal>, which holds
+      this chapter, <literal>remove()</literal> and <literal>rename()</literal>,
+      and define the type <literal>FILE</literal>, which holds
       the state of a stream, the type <literal>fpos_t</literal>, which holds a
       position in a file, the type <literal>size_t</literal>, the unsigned
       integer type of sizes, the type <literal>va_list</literal>, a list of
@@ -910,7 +911,8 @@
       <literal>FILE</literal> that give the three streams.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications include this header for the functions.</para>
+      <para>Applications include this header for the functions. The last two are
+        in the chapter <quote>Files</quote>.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

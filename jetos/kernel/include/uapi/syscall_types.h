@@ -54,6 +54,8 @@
  * POK_SYSCALL_SOCKET_OPEN to POK_SYSCALL_SOCKET_SET_BUFFER.
  * POK_SYSCALL_VOLUME_GET_STATUS and POK_SYSCALL_FILE_OPEN to
  * POK_SYSCALL_FILE_RENAME.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: POK_SYSCALL_SHM_LOOK.
  */
 
 #ifndef LIBJET_SYSCALL_TYPES_H
@@ -344,6 +346,10 @@ typedef enum
       * jet_shm_get_status().
       */
      POK_SYSCALL_SHM_GET_STATUS = 708,
+     /**
+      * jet_shm_look().
+      */
+     POK_SYSCALL_SHM_LOOK = 709,
 
      /**
       * jet_socket_open().

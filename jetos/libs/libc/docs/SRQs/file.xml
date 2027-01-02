@@ -26,22 +26,40 @@
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <!--
-  libc System Requirements, chapter "Files: <sys/mman.h>, <sys/stat.h>".
+  libc System Requirements, chapter "Files: <dirent.h>, <fcntl.h>, <sys/mman.h>,
+  <sys/stat.h>, <unistd.h>".
 -->
 <chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
          xml:id="libc-file">
-  <title>Files: <literal>&lt;sys/mman.h&gt;</literal>,
-    <literal>&lt;sys/stat.h&gt;</literal></title>
+  <title>Files: <literal>&lt;dirent.h&gt;</literal>,
+    <literal>&lt;fcntl.h&gt;</literal>, <literal>&lt;sys/mman.h&gt;</literal>,
+    <literal>&lt;sys/stat.h&gt;</literal>,
+    <literal>&lt;unistd.h&gt;</literal></title>
   <para>The requirements of this chapter follow XBD
-    <literal>&lt;fcntl.h&gt;</literal>, XBD
-    <literal>&lt;sys/mman.h&gt;</literal>, XBD
-    <literal>&lt;sys/stat.h&gt;</literal>, and XSH
-    <literal>ftruncate()</literal>, <literal>mmap()</literal>,
-    <literal>shm_open()</literal> and <literal>stat()</literal>.</para>
-  <para>The only files that a partition has yet are the shared memory objects.
-    Each one is a memory block of the configuration of the type
-    <literal>DATA</literal>: its name is that of the block with a slash before
-    it.</para>
+    <literal>&lt;dirent.h&gt;</literal>, XBD <literal>&lt;fcntl.h&gt;</literal>,
+    XBD <literal>&lt;sys/mman.h&gt;</literal>, XBD
+    <literal>&lt;sys/stat.h&gt;</literal>, XBD
+    <literal>&lt;unistd.h&gt;</literal>, XBD 4.16 (Pathname Resolution), XSH
+    2.9.7 (Thread Interactions with File Operations), and XSH
+    <literal>access()</literal>, <literal>chdir()</literal>,
+    <literal>close()</literal>, <literal>closedir()</literal>,
+    <literal>creat()</literal>, <literal>fstat()</literal>,
+    <literal>fsync()</literal>, <literal>ftruncate()</literal>,
+    <literal>getcwd()</literal>, <literal>link()</literal>,
+    <literal>lseek()</literal>, <literal>mkdir()</literal>,
+    <literal>mmap()</literal>, <literal>open()</literal>,
+    <literal>opendir()</literal>, <literal>read()</literal>,
+    <literal>readdir()</literal>, <literal>remove()</literal>,
+    <literal>rename()</literal>, <literal>rewinddir()</literal>,
+    <literal>rmdir()</literal>, <literal>shm_open()</literal>,
+    <literal>stat()</literal>, <literal>umask()</literal>,
+    <literal>unlink()</literal> and <literal>write()</literal>.</para>
+  <para>A partition has files on the volumes that the configuration gives it,
+    which are in RAM (the chapter <quote>Files</quote> of the book
+    <citetitle>JetOS System Requirements</citetitle>). The shared memory objects
+    are not on a volume: each one is a memory block of the configuration of the
+    type <literal>DATA</literal>, and its name is that of the block with a slash
+    before it.</para>
   <para>They apply to a POSIX partition, as those of the chapter
     <quote>Threads</quote>: an image of an ARINC 653 partition that uses these
     functions can't be linked.</para>
@@ -65,28 +83,31 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_01
-        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_02
-        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_03
-        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_04
-        HLRQ_LIBC_SHM_OPEN_FLAGS_OF_01
+      <para>HLRQ_LIBC_SHM_OPEN_FLAGS_OF_01
         HLRQ_LIBC_SHM_OPEN_SHM_OPEN_01
         HLRQ_LIBC_SHM_OPEN_SHM_OPEN_02
         HLRQ_LIBC_SHM_OPEN_SHM_OPEN_03
-        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_05</para>
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_05
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_06
+        HLRQ_LIBC_SHM_OPEN_MAKE_BLOCK_NAME_01
+        HLRQ_LIBC_SHM_OPEN_MAKE_BLOCK_NAME_02
+        HLRQ_LIBC_SHM_OPEN_MAKE_BLOCK_NAME_03
+        HLRQ_LIBC_SHM_OPEN_MAKE_BLOCK_NAME_04</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_FILE_002" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_FILE_002</phrase></title>
-    <para><literal>ftruncate()</literal> shall set the size of the shared memory
-      object of its first argument <literal>fildes</literal>, a descriptor, to
-      its second argument <literal>length</literal>, a 64-bit signed integer,
-      unless a partition that has it mapped would lose memory.</para>
+    <para><literal>ftruncate()</literal> shall set the size of the file or of
+      the shared memory object of its first argument <literal>fildes</literal>,
+      a descriptor, to its second argument <literal>length</literal>, a 64-bit
+      signed integer, unless a partition that has the object mapped would lose
+      memory.</para>
     <formalpara>
       <title>Rationale</title>
       <para>A new object has the size 0. The memory of an object that has become
-        smaller can't be taken away from the partitions.</para>
+        smaller can't be taken away from the partitions. A file that becomes
+        longer has zeros in its new part.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -98,7 +119,13 @@
         HLRQ_LIBC_FTRUNCATE_FTRUNCATE_02
         HLRQ_LIBC_FTRUNCATE_FTRUNCATE_03
         HLRQ_LIBC_FTRUNCATE_FTRUNCATE_04
-        HLRQ_LIBC_FTRUNCATE_FTRUNCATE_05</para>
+        HLRQ_LIBC_FTRUNCATE_FTRUNCATE_05
+        HLRQ_LIBC_FTRUNCATE_FTRUNCATE_06
+        HLRQ_LIBC_FILE___LIBC_FILE_REFUSE_01
+        HLRQ_LIBC_FILE___LIBC_FILE_REFUSE_02
+        HLRQ_LIBC_FTRUNCATE_RESIZE_FILE_01
+        HLRQ_LIBC_FTRUNCATE_RESIZE_FILE_02
+        HLRQ_LIBC_FTRUNCATE_RESIZE_FILE_03</para>
     </formalpara>
   </section>
 
@@ -144,15 +171,17 @@
 
   <section xml:id="SRQ_LIBC_FILE_004" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_FILE_004</phrase></title>
-    <para><literal>stat()</literal> shall store what is known about the shared
-      memory object that its first argument <literal>path</literal>, a string,
-      names, at its second argument <literal>buf</literal>, a pointer to a
-      <literal>struct stat</literal>: its size and its permissions.</para>
+    <para><literal>stat()</literal> shall store what is known about the file,
+      the directory or the shared memory object that its first argument
+      <literal>path</literal>, a string, names, at its second argument
+      <literal>buf</literal>, a pointer to a <literal>struct
+      stat</literal>.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The standard leaves it open whether such an object is a file for
-        this function. Without that, the function would have no use in a
-        partition without files.</para>
+      <para>The standard leaves it open whether a shared memory object is a file
+        for this function. In a partition without volumes, it would have no use
+        without that. Of an object, its size, its permissions and its number are
+        known.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -160,16 +189,15 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_01
-        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_02
-        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_03
-        HLRQ_LIBC_SHM_OPEN___LIBC_SHM_NAME_04
-        HLRQ_LIBC_STAT_MISSING_01
-        HLRQ_LIBC_STAT_MISSING_02
-        HLRQ_LIBC_STAT_STAT_01
+      <para>HLRQ_LIBC_STAT_STAT_01
         HLRQ_LIBC_STAT_STAT_02
-        HLRQ_LIBC_STAT_STAT_03
-        HLRQ_LIBC_STAT_STAT_04</para>
+        HLRQ_LIBC_STAT_TELL_FILE_01
+        HLRQ_LIBC_STAT_TELL_ROOT_01
+        HLRQ_LIBC_STAT_TELL_OBJECT_01
+        HLRQ_LIBC_STAT_FIND_OBJECT_01
+        HLRQ_LIBC_STAT_FIND_OBJECT_02
+        HLRQ_LIBC_STAT_FIND_OBJECT_03
+        HLRQ_LIBC_STAT___LIBC_PATH_FIND_01</para>
     </formalpara>
   </section>
 
@@ -177,12 +205,12 @@
     <title><phrase role="srq">SRQ_LIBC_FILE_005</phrase></title>
     <para>The library shall give each object that a function opens the lowest
       descriptor that is free, from 0 to 31, of which 0, 1 and 2 belong to the
-      standard streams.</para>
+      standard streams at first.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The standard wants the lowest one. A partition has a table with a
-        fixed size for them, so that it needs no more memory while it runs. The
-        Security profile has no function that closes a descriptor.</para>
+        fixed size for them, so that it needs no more memory while it
+        runs.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -198,7 +226,13 @@
         HLRQ_LIBC_SHM_OPEN_SHM_OPEN_01
         HLRQ_LIBC_SHM_OPEN_SHM_OPEN_04
         HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_01
-        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02</para>
+        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_02
+        HLRQ_LIBC_FILE___LIBC_FILE_RESERVE_01
+        HLRQ_LIBC_FILE___LIBC_FILE_RESERVE_02
+        HLRQ_LIBC_FILE___LIBC_FILE_SET_01
+        HLRQ_LIBC_OPEN_OPEN_PLACE_01
+        HLRQ_LIBC_OPEN_OPEN_PLACE_02
+        HLRQ_LIBC_OPEN_OPEN_PLACE_03</para>
     </formalpara>
   </section>
 
@@ -236,8 +270,9 @@
   <section xml:id="SRQ_LIBC_FILE_007" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_FILE_007</phrase></title>
     <para><literal>&lt;sys/stat.h&gt;</literal> shall declare
-      <literal>stat()</literal>, make the names of
-      <literal>&lt;time.h&gt;</literal> visible, and define the
+      <literal>fstat()</literal>, <literal>mkdir()</literal>,
+      <literal>stat()</literal> and <literal>umask()</literal>, make the names
+      of <literal>&lt;time.h&gt;</literal> visible, and define the
       <literal>struct stat</literal> with the members of the standard, the
       macros of the types of files (<literal>S_IFMT</literal>,
       <literal>S_IFREG</literal>, ...) and of the permissions
@@ -248,7 +283,7 @@
       <literal>st_mtime</literal>.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>An application takes the permissions of an object from here, and
+      <para>An application takes the permissions of a file from here, and
         understands with these names what <literal>stat()</literal>
         tells.</para>
     </formalpara>
@@ -260,6 +295,856 @@
       <title>Traces To:</title>
       <para>Not applicable: met by the declarations of
         <literal>&lt;sys/stat.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_008" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_008</phrase></title>
+    <para><literal>open()</literal> shall open the file or the directory that
+      its first argument <literal>path</literal>, a string, names, as its second
+      argument <literal>oflag</literal>, a 32-bit signed integer with flags,
+      says, create it as a file before if the flags want that and it is not
+      there, with the permissions of its third argument <literal>mode</literal>,
+      a 32-bit unsigned integer, and return a descriptor for it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The configuration decides which volumes a partition has, and whether
+        it may write to them. The permissions of a file can only restrict that:
+        all partitions are the same user, to whom every file belongs.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FILE___LIBC_FILE_RESERVE_02
+        HLRQ_LIBC_FILE___LIBC_FILE_SET_01
+        HLRQ_LIBC_OPEN_KERNEL_FLAGS_01
+        HLRQ_LIBC_OPEN_OPEN_FILE_01
+        HLRQ_LIBC_OPEN_OPEN_FILE_02
+        HLRQ_LIBC_OPEN_OPEN_FILE_03
+        HLRQ_LIBC_OPEN_OPEN_FILE_04
+        HLRQ_LIBC_OPEN_OPEN_PLACE_01
+        HLRQ_LIBC_OPEN_OPEN_PLACE_02
+        HLRQ_LIBC_OPEN_OPEN_PLACE_03
+        HLRQ_LIBC_OPEN_OPEN_PLACE_04
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_01
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_02
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_03
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_04
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_05
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_06
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_07
+        HLRQ_LIBC_OPEN_OPEN_01
+        HLRQ_LIBC_OPEN_OPEN_02
+        HLRQ_LIBC_OPEN_OPEN_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_009" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_009</phrase></title>
+    <para><literal>creat()</literal> shall do the same as
+      <literal>open()</literal> with the flags <literal>O_WRONLY</literal>,
+      <literal>O_CREAT</literal> and <literal>O_TRUNC</literal>, for the file
+      that its first argument <literal>path</literal>, a string, names, and with
+      the permissions of its second argument <literal>mode</literal>, a 32-bit
+      unsigned integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard keeps it for older applications, and the FACE Technical
+        Standard requires it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_OPEN_CREAT_01
+        HLRQ_LIBC_OPEN_CREAT_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_010" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_010</phrase></title>
+    <para><literal>close()</literal> shall close what its argument
+      <literal>fildes</literal>, a descriptor, refers to, a file, a directory, a
+      socket, a shared memory object or a standard stream, and free the
+      descriptor.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The descriptor of a message queue is closed by
+        <literal>mq_close()</literal>. What <literal>mmap()</literal> has mapped
+        stays. The standard streams of <literal>&lt;stdio.h&gt;</literal> still
+        write to the console when their descriptors are closed.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CLOSE_CLOSE_01
+        HLRQ_LIBC_CLOSE_CLOSE_02
+        HLRQ_LIBC_CLOSE_CLOSE_03
+        HLRQ_LIBC_CLOSE_CLOSE_04
+        HLRQ_LIBC_FILE___LIBC_FILE_BEGIN_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_011</phrase></title>
+    <para><literal>read()</literal> shall read up to as many bytes as its third
+      argument <literal>nbyte</literal>, an object size, says, from the file of
+      its first argument <literal>fildes</literal>, a descriptor, into the array
+      of its second argument <literal>buf</literal>, a pointer to void, from the
+      offset of the file on, set the offset behind them, and return how many
+      they are.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>At the end of a file, it returns 0. From a socket, it receives a
+        message as <literal>recv()</literal> does. A partition has no input
+        device: the standard input is always at its end.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_READ_READ_FILE_01
+        HLRQ_LIBC_READ_READ_FILE_02
+        HLRQ_LIBC_READ_READ_FILE_03
+        HLRQ_LIBC_READ_READ_01
+        HLRQ_LIBC_READ_READ_02
+        HLRQ_LIBC_READ_READ_03
+        HLRQ_LIBC_READ_READ_04
+        HLRQ_LIBC_READ_READ_05</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_012</phrase></title>
+    <para><literal>write()</literal> shall write up to as many bytes as its
+      third argument <literal>nbyte</literal>, an object size, says, from the
+      array of its second argument <literal>buf</literal>, a pointer to void, to
+      the file of its first argument <literal>fildes</literal>, a descriptor,
+      from the offset of the file on, or at its end if it was opened with
+      <literal>O_APPEND</literal>, set the offset behind them, and return how
+      many they are.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>They are fewer if the volume has no room for more. To a socket, it
+        sends a message as <literal>send()</literal> does, and to the standard
+        output and the standard error output, it writes to the console.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_WRITE_WRITE_FILE_01
+        HLRQ_LIBC_WRITE_WRITE_FILE_02
+        HLRQ_LIBC_WRITE_WRITE_FILE_03
+        HLRQ_LIBC_WRITE_WRITE_01
+        HLRQ_LIBC_WRITE_WRITE_02
+        HLRQ_LIBC_WRITE_WRITE_03
+        HLRQ_LIBC_WRITE_WRITE_04
+        HLRQ_LIBC_WRITE_WRITE_05
+        HLRQ_LIBC_WRITE_WRITE_06</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_013</phrase></title>
+    <para><literal>lseek()</literal> shall set the offset of the file of its
+      first argument <literal>fildes</literal>, a descriptor, to its second
+      argument <literal>offset</literal>, a 64-bit signed integer, which counts
+      from where its third argument <literal>whence</literal>, a 32-bit signed
+      integer, says, and return the offset.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>With <literal>SEEK_DATA</literal> and <literal>SEEK_HOLE</literal>,
+        it finds data, or a part without data. A file on a volume has none but
+        the one behind its end, which each file has.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FILE___LIBC_FILE_REFUSE_01
+        HLRQ_LIBC_FILE___LIBC_FILE_REFUSE_02
+        HLRQ_LIBC_LSEEK_SIZE_OF_01
+        HLRQ_LIBC_LSEEK_SIZE_OF_02
+        HLRQ_LIBC_LSEEK_FIND_HOLE_01
+        HLRQ_LIBC_LSEEK_FIND_HOLE_02
+        HLRQ_LIBC_LSEEK_FIND_HOLE_03
+        HLRQ_LIBC_LSEEK_ADD_OFFSET_01
+        HLRQ_LIBC_LSEEK_ADD_OFFSET_02
+        HLRQ_LIBC_LSEEK_ADD_OFFSET_03
+        HLRQ_LIBC_LSEEK_MOVE_01
+        HLRQ_LIBC_LSEEK_MOVE_02
+        HLRQ_LIBC_LSEEK_MOVE_03
+        HLRQ_LIBC_LSEEK_MOVE_04
+        HLRQ_LIBC_LSEEK_LSEEK_01
+        HLRQ_LIBC_LSEEK_LSEEK_02
+        HLRQ_LIBC_LSEEK_LSEEK_03
+        HLRQ_LIBC_LSEEK_LSEEK_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_014" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_014</phrase></title>
+    <para><literal>fsync()</literal> shall return after all that was written to
+      the file of its argument <literal>fildes</literal>, a descriptor, is where
+      it stays.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application that calls it works with each file system. For one in
+        RAM, that is always so.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FILE___LIBC_FILE_REFUSE_01
+        HLRQ_LIBC_FILE___LIBC_FILE_REFUSE_02
+        HLRQ_LIBC_FSYNC_FSYNC_01
+        HLRQ_LIBC_FSYNC_FSYNC_02
+        HLRQ_LIBC_FSYNC_FSYNC_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_015</phrase></title>
+    <para><literal>fstat()</literal> shall store what is known about what its
+      first argument <literal>fildes</literal>, a descriptor, refers to, at its
+      second argument <literal>buf</literal>, a pointer to a <literal>struct
+      stat</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It tells about the console and a socket, too: what they are.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_STAT_TELL_FILE_01
+        HLRQ_LIBC_STAT_TELL_ROOT_01
+        HLRQ_LIBC_STAT_TELL_OBJECT_01
+        HLRQ_LIBC_STAT_TELL_DEVICE_01
+        HLRQ_LIBC_STAT_TELL_OTHER_01
+        HLRQ_LIBC_STAT_TELL_OTHER_02
+        HLRQ_LIBC_STAT_TELL_OTHER_03
+        HLRQ_LIBC_STAT_TELL_OTHER_04
+        HLRQ_LIBC_STAT_FSTAT_01
+        HLRQ_LIBC_STAT_FSTAT_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_016" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_016</phrase></title>
+    <para><literal>access()</literal> shall tell whether the file that its first
+      argument <literal>path</literal>, a string, names is there, and whether
+      the partition may read it, write to it or execute it, as its second
+      argument <literal>amode</literal>, a 32-bit signed integer with flags,
+      asks.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Both the permissions of the file and the configuration of the
+        partition count.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_ACCESS_PERMISSIONS_FOR_01
+        HLRQ_LIBC_ACCESS_ACCESS_01
+        HLRQ_LIBC_ACCESS_ACCESS_02
+        HLRQ_LIBC_ACCESS_ACCESS_03
+        HLRQ_LIBC_ACCESS_ACCESS_04
+        HLRQ_LIBC_ACCESS_ACCESS_05
+        HLRQ_LIBC_STAT_FIND_OBJECT_01
+        HLRQ_LIBC_STAT_FIND_OBJECT_02
+        HLRQ_LIBC_STAT___LIBC_PATH_FIND_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_017" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_017</phrase></title>
+    <para><literal>mkdir()</literal> shall create an empty directory with the
+      path of its first argument <literal>path</literal>, a string, and the
+      permissions of its second argument <literal>mode</literal>, a 32-bit
+      unsigned integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Nobody can create one in the root directory: it has only the volumes
+        of the configuration.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MKDIR_MKDIR_01
+        HLRQ_LIBC_MKDIR_MKDIR_02
+        HLRQ_LIBC_MKDIR_MKDIR_03
+        HLRQ_LIBC_MKDIR_MKDIR_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_018" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_018</phrase></title>
+    <para><literal>rmdir()</literal> shall remove the directory that its
+      argument <literal>path</literal>, a string, names, if it is empty and not
+      in use.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The working directory is in use, and so are a volume and the root
+        directory. A directory that is only open isn't in use in this
+        sense.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CHDIR___LIBC_DIRECTORY_IS_IN_01
+        HLRQ_LIBC_CHDIR___LIBC_DIRECTORY_IS_IN_02
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_01
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_02
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_03
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_04
+        HLRQ_LIBC_UNLINK_RMDIR_01
+        HLRQ_LIBC_UNLINK_RMDIR_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_019" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_019</phrase></title>
+    <para><literal>unlink()</literal> shall remove the name of a file that its
+      argument <literal>path</literal>, a string, gives.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A file without a name is there until the last partition that has it
+        open closes it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_UNLINK_REMOVE_FILE_01
+        HLRQ_LIBC_UNLINK_REMOVE_FILE_02
+        HLRQ_LIBC_UNLINK_REMOVE_FILE_03
+        HLRQ_LIBC_UNLINK_REMOVE_FILE_04
+        HLRQ_LIBC_UNLINK_UNLINK_01
+        HLRQ_LIBC_UNLINK_UNLINK_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_020" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_020</phrase></title>
+    <para><literal>remove()</literal> shall remove the file or the directory
+      that its argument <literal>path</literal>, a string, names, as
+      <literal>unlink()</literal> or <literal>rmdir()</literal> does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>C17 has this function for files, and POSIX also for
+        directories.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_UNLINK_REMOVE_FILE_01
+        HLRQ_LIBC_UNLINK_REMOVE_FILE_02
+        HLRQ_LIBC_UNLINK_REMOVE_FILE_03
+        HLRQ_LIBC_UNLINK_REMOVE_FILE_04
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_01
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_02
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_03
+        HLRQ_LIBC_UNLINK_REMOVE_DIRECTORY_04
+        HLRQ_LIBC_UNLINK_REMOVE_01
+        HLRQ_LIBC_UNLINK_REMOVE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_021" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_021</phrase></title>
+    <para><literal>link()</literal> shall give the file that its first argument
+      <literal>path1</literal>, a string, names, the name of its second argument
+      <literal>path2</literal>, a string, too.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Both names are equal then. A directory has only one name, so that
+        the directories are a tree, and a file can't have names on two
+        volumes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_LINK_LINK_TO_01
+        HLRQ_LIBC_LINK_LINK_TO_02
+        HLRQ_LIBC_LINK_LINK_TO_03
+        HLRQ_LIBC_LINK_LINK_TO_04
+        HLRQ_LIBC_LINK_LINK_TO_05
+        HLRQ_LIBC_LINK_LINK_TO_06
+        HLRQ_LIBC_LINK_LINK_01
+        HLRQ_LIBC_LINK_LINK_02
+        HLRQ_LIBC_LINK_LINK_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_022" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_022</phrase></title>
+    <para><literal>rename()</literal> shall give the file or the directory that
+      its first argument <literal>old</literal>, a string, names, the name of
+      its second argument <literal>new</literal>, a string, in its place.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>If there is a file with the new name, it is replaced in one step:
+        another partition always finds one of them. The working directory keeps
+        its path, so it can't be renamed.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CHDIR___LIBC_DIRECTORY_IS_IN_01
+        HLRQ_LIBC_CHDIR___LIBC_DIRECTORY_IS_IN_02
+        HLRQ_LIBC_RENAME_TAKE_PATH_01
+        HLRQ_LIBC_RENAME_TAKE_PATH_02
+        HLRQ_LIBC_RENAME_TAKE_PATH_03
+        HLRQ_LIBC_RENAME_TAKE_PATH_04
+        HLRQ_LIBC_RENAME_TAKE_PATH_05
+        HLRQ_LIBC_RENAME_TAKE_PATH_06
+        HLRQ_LIBC_RENAME_IS_SAME_FILE_01
+        HLRQ_LIBC_RENAME_IS_SAME_FILE_02
+        HLRQ_LIBC_RENAME_RENAME_FILE_01
+        HLRQ_LIBC_RENAME_RENAME_FILE_02
+        HLRQ_LIBC_RENAME_RENAME_FILE_03
+        HLRQ_LIBC_RENAME_RENAME_TO_01
+        HLRQ_LIBC_RENAME_RENAME_TO_02
+        HLRQ_LIBC_RENAME_RENAME_TO_03
+        HLRQ_LIBC_RENAME_RENAME_TO_04
+        HLRQ_LIBC_RENAME_RENAME_TO_05
+        HLRQ_LIBC_RENAME_RENAME_01
+        HLRQ_LIBC_RENAME_RENAME_02
+        HLRQ_LIBC_RENAME_RENAME_03
+        HLRQ_LIBC_RENAME_RENAME_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_023" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_023</phrase></title>
+    <para><literal>chdir()</literal> shall make the directory that its argument
+      <literal>path</literal>, a string, names, the working directory of the
+      partition, which is the root directory at first.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>All threads have the same one. The library keeps it as a path:
+        another partition that may write to the volume can rename it or remove
+        it. Then the path leads nowhere.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CHDIR___LIBC_DIRECTORY_COPY_01
+        HLRQ_LIBC_CHDIR_CHDIR_01
+        HLRQ_LIBC_CHDIR_CHDIR_02
+        HLRQ_LIBC_CHDIR_CHDIR_03
+        HLRQ_LIBC_CHDIR_CHDIR_04
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_01
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_02
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_03
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_04
+        HLRQ_LIBC_PATH___LIBC_PATH_RESOLVE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_024" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_024</phrase></title>
+    <para><literal>getcwd()</literal> shall store the absolute path of the
+      working directory in the array of its first argument
+      <literal>buf</literal>, a pointer to char, which has as many bytes as its
+      second argument <literal>size</literal>, an object size, says, and return
+      its address.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The path has no dots and no needless slashes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CHDIR_GETCWD_01
+        HLRQ_LIBC_CHDIR_GETCWD_02
+        HLRQ_LIBC_CHDIR_GETCWD_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_025" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_025</phrase></title>
+    <para><literal>umask()</literal> shall keep the permissions of its argument
+      <literal>cmask</literal>, a 32-bit unsigned integer, from all files,
+      directories, shared memory objects and message queues that the partition
+      creates from then on, and return those that it has kept from them
+      before.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>At first, these are none. A semaphore has no permissions that count,
+        as only its partition can use it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_MKDIR_MKDIR_01
+        HLRQ_LIBC_OPEN_OPEN_02
+        HLRQ_LIBC_SHM_OPEN_SHM_OPEN_06
+        HLRQ_LIBC_UMASK___LIBC_FILE_MODE_01
+        HLRQ_LIBC_UMASK_UMASK_01
+        HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01
+        HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_026" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_026</phrase></title>
+    <para><literal>opendir()</literal> shall open the directory that its
+      argument <literal>dirname</literal>, a string, names, so that its names
+      can be read, and return it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>It needs a descriptor, but no memory: so it can be used at any
+        time.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DIRECTORY_OPENDIR_01
+        HLRQ_LIBC_DIRECTORY_OPENDIR_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_027" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_027</phrase></title>
+    <para><literal>readdir()</literal> and <literal>readdir_r()</literal> shall
+      give the next name in the directory of their first argument
+      <literal>dirp</literal>, a directory of <literal>opendir()</literal>, and
+      the number of its file.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The names come in no special order, and those of one dot and two
+        dots don't exist. <literal>readdir()</literal> returns an object of the
+        library, <literal>readdir_r()</literal> uses one of the caller: then
+        several threads can read one directory.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DIRECTORY_READ_ROOT_01
+        HLRQ_LIBC_DIRECTORY_READ_ROOT_02
+        HLRQ_LIBC_DIRECTORY_READ_NAMES_01
+        HLRQ_LIBC_DIRECTORY_READ_NAMES_02
+        HLRQ_LIBC_DIRECTORY_READ_ENTRY_01
+        HLRQ_LIBC_DIRECTORY_READ_ENTRY_02
+        HLRQ_LIBC_DIRECTORY_READ_ENTRY_03
+        HLRQ_LIBC_DIRECTORY_READDIR_01
+        HLRQ_LIBC_DIRECTORY_READDIR_02
+        HLRQ_LIBC_DIRECTORY_READDIR_03
+        HLRQ_LIBC_DIRECTORY_READDIR_R_01
+        HLRQ_LIBC_DIRECTORY_READDIR_R_02
+        HLRQ_LIBC_DIRECTORY_READDIR_R_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_028" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_028</phrase></title>
+    <para><literal>rewinddir()</literal> shall let the first name of the
+      directory of its argument <literal>dirp</literal>, a directory of
+      <literal>opendir()</literal>, be read next.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The directory is read as it is then.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DIRECTORY_REWINDDIR_01
+        HLRQ_LIBC_DIRECTORY_REWINDDIR_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_029" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_029</phrase></title>
+    <para><literal>closedir()</literal> shall close the directory of its
+      argument <literal>dirp</literal>, a directory of
+      <literal>opendir()</literal>, and free its descriptor.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Each directory that is open needs a descriptor, of which a partition
+        has 32.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_DIRECTORY_CLOSEDIR_01
+        HLRQ_LIBC_DIRECTORY_CLOSEDIR_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_030" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_030</phrase></title>
+    <para>The library shall follow the names of each path that an application
+      gives it, one after the other, from the root directory, whose names are
+      those of the partition's volumes, or from the working directory if the
+      path does not begin with a slash.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A name has up to 63 bytes, and a path up to 1023. One dot is the
+        directory itself, two dots are the one in which it is, and a slash at
+        the end needs a directory. All directories on the way have to be there,
+        also in front of two dots, and the partition has to have the permission
+        to search in them. The functions <literal>stat()</literal> and
+        <literal>access()</literal> also find the shared memory objects in the
+        root directory.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_ACCESS_ACCESS_05
+        HLRQ_LIBC_CHDIR___LIBC_DIRECTORY_COPY_01
+        HLRQ_LIBC_CHDIR_CHDIR_04
+        HLRQ_LIBC_DIRECTORY_OPENDIR_02
+        HLRQ_LIBC_DIRECTORY_READ_ROOT_01
+        HLRQ_LIBC_FILE___LIBC_FILE_ERROR_01
+        HLRQ_LIBC_FILE___LIBC_FILE_ERROR_02
+        HLRQ_LIBC_LINK_LINK_TO_05
+        HLRQ_LIBC_LINK_LINK_03
+        HLRQ_LIBC_MKDIR_MKDIR_04
+        HLRQ_LIBC_OPEN_OPEN_PLACE_01
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_01
+        HLRQ_LIBC_OPEN___LIBC_FILE_OPEN_04
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_01
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_02
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_03
+        HLRQ_LIBC_PATH___LIBC_PATH_ENTER_04
+        HLRQ_LIBC_PATH_ADD_NAME_01
+        HLRQ_LIBC_PATH_ADD_NAME_02
+        HLRQ_LIBC_PATH_REMOVE_NAME_01
+        HLRQ_LIBC_PATH_REMOVE_NAME_02
+        HLRQ_LIBC_PATH_TAKE_STEP_01
+        HLRQ_LIBC_PATH_TAKE_STEP_02
+        HLRQ_LIBC_PATH_TAKE_STEP_03
+        HLRQ_LIBC_PATH_TAKE_STEP_04
+        HLRQ_LIBC_PATH_TAKE_STEP_05
+        HLRQ_LIBC_PATH_TAKE_STEP_06
+        HLRQ_LIBC_PATH_TAKE_STEP_07
+        HLRQ_LIBC_PATH___LIBC_PATH_RESOLVE_01
+        HLRQ_LIBC_PATH___LIBC_PATH_RESOLVE_02
+        HLRQ_LIBC_PATH___LIBC_PATH_RESOLVE_03
+        HLRQ_LIBC_PATH___LIBC_PATH_RESOLVE_04
+        HLRQ_LIBC_PATH___LIBC_PATH_RESOLVE_05
+        HLRQ_LIBC_PATH___LIBC_PATH_REFUSE_01
+        HLRQ_LIBC_PATH___LIBC_PATH_REFUSE_02
+        HLRQ_LIBC_PATH___LIBC_PATH_REFUSE_03
+        HLRQ_LIBC_PATH___LIBC_PATH_ERROR_01
+        HLRQ_LIBC_PATH___LIBC_PATH_ERROR_02
+        HLRQ_LIBC_PATH___LIBC_PATH_ERROR_03
+        HLRQ_LIBC_PATH___LIBC_PATH_LOCATE_01
+        HLRQ_LIBC_PATH___LIBC_PATH_LOCATE_02
+        HLRQ_LIBC_PATH___LIBC_PATH_TAKE_01
+        HLRQ_LIBC_PATH___LIBC_PATH_TAKE_02
+        HLRQ_LIBC_PATH___LIBC_PATH_TAKE_03
+        HLRQ_LIBC_PATH___LIBC_PATH_TAKE_04
+        HLRQ_LIBC_PATH___LIBC_PATH_TAKE_05
+        HLRQ_LIBC_RENAME_TAKE_PATH_02
+        HLRQ_LIBC_RENAME_TAKE_PATH_03
+        HLRQ_LIBC_RENAME_TAKE_PATH_06
+        HLRQ_LIBC_RENAME_RENAME_TO_04
+        HLRQ_LIBC_RENAME_RENAME_04
+        HLRQ_LIBC_STAT_TELL_ROOT_01
+        HLRQ_LIBC_STAT_FIND_OBJECT_03
+        HLRQ_LIBC_STAT___LIBC_PATH_FIND_01
+        HLRQ_LIBC_STAT___LIBC_PATH_FIND_02
+        HLRQ_LIBC_STAT___LIBC_PATH_FIND_03
+        HLRQ_LIBC_STAT_STAT_02
+        HLRQ_LIBC_UNLINK_REMOVE_FILE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_031" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_031</phrase></title>
+    <para>If several threads use files at the same time, the library shall give
+      each of them the result that it would have got if their calls had come one
+      after the other.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants it. A thread that reads from a file doesn't wait
+        for one that uses another file. A function that handles a signal may use
+        files, too: it runs when the thread that it interrupts is done with its
+        call.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CLOSE_CLOSE_01
+        HLRQ_LIBC_DESCRIPTOR___LIBC_DESCRIPTOR_LOOK_03
+        HLRQ_LIBC_DIRECTORY_READ_ENTRY_01
+        HLRQ_LIBC_DIRECTORY_READDIR_R_01
+        HLRQ_LIBC_FILE___LIBC_FILE_RESERVE_01
+        HLRQ_LIBC_FILE_IS_FILE_01
+        HLRQ_LIBC_FILE_IS_FILE_02
+        HLRQ_LIBC_FILE___LIBC_FILE_BEGIN_01
+        HLRQ_LIBC_FILE___LIBC_FILE_BEGIN_02
+        HLRQ_LIBC_FILE___LIBC_FILE_BEGIN_03
+        HLRQ_LIBC_FILE___LIBC_FILE_END_01
+        HLRQ_LIBC_FILE___LIBC_FILE_ERROR_01
+        HLRQ_LIBC_FTRUNCATE_RESIZE_FILE_01
+        HLRQ_LIBC_READ_READ_FILE_01
+        HLRQ_LIBC_WRITE_WRITE_FILE_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_032" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_032</phrase></title>
+    <para><literal>&lt;fcntl.h&gt;</literal> shall declare
+      <literal>creat()</literal> and <literal>open()</literal>, and define the
+      types <literal>off_t</literal> and <literal>pid_t</literal>, the access
+      modes <literal>O_SEARCH</literal> and <literal>O_EXEC</literal>, which are
+      the same, the flags <literal>O_APPEND</literal>,
+      <literal>O_CLOEXEC</literal>, <literal>O_CLOFORK</literal>,
+      <literal>O_DIRECTORY</literal>, <literal>O_DSYNC</literal>,
+      <literal>O_NOCTTY</literal>, <literal>O_NOFOLLOW</literal>,
+      <literal>O_RSYNC</literal> and <literal>O_SYNC</literal>, which are
+      different bits, <literal>O_TTY_INIT</literal> with the value 0, and
+      <literal>SEEK_SET</literal>, <literal>SEEK_CUR</literal> and
+      <literal>SEEK_END</literal>.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Of these flags, only <literal>O_APPEND</literal> and
+        <literal>O_DIRECTORY</literal> do something: a partition has no other
+        programs, no child processes and no terminals, a volume has no symbolic
+        links, and what is written is always where it stays. An application that
+        uses them can be compiled. The other names of the header that the
+        functions use are in the chapter <quote>Semaphores</quote>.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;fcntl.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_033" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_033</phrase></title>
+    <para><literal>&lt;dirent.h&gt;</literal> shall declare
+      <literal>closedir()</literal>, <literal>opendir()</literal>,
+      <literal>readdir()</literal>, <literal>readdir_r()</literal> and
+      <literal>rewinddir()</literal>, and define the types
+      <literal>DIR</literal>, for an open directory, <literal>ino_t</literal>,
+      <literal>size_t</literal> and <literal>ssize_t</literal>, and the
+      <literal>struct dirent</literal> with the members
+      <literal>d_ino</literal>, the number of a file, and
+      <literal>d_name</literal>, an array of 64 characters for its name.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application reads directories with these names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;dirent.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_FILE_034" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_FILE_034</phrase></title>
+    <para><literal>&lt;unistd.h&gt;</literal> shall declare
+      <literal>access()</literal>, <literal>chdir()</literal>,
+      <literal>close()</literal>, <literal>fsync()</literal>,
+      <literal>ftruncate()</literal>, <literal>getcwd()</literal>,
+      <literal>link()</literal>, <literal>lseek()</literal>,
+      <literal>read()</literal>, <literal>rmdir()</literal>,
+      <literal>unlink()</literal> and <literal>write()</literal>, and define
+      <literal>STDIN_FILENO</literal>, <literal>STDOUT_FILENO</literal> and
+      <literal>STDERR_FILENO</literal> as 0, 1 and 2, the flags
+      <literal>F_OK</literal>, <literal>R_OK</literal>, <literal>W_OK</literal>
+      and <literal>X_OK</literal> of <literal>access()</literal>, and the
+      numbers <literal>SEEK_SET</literal>, <literal>SEEK_CUR</literal>,
+      <literal>SEEK_END</literal>, <literal>SEEK_DATA</literal> and
+      <literal>SEEK_HOLE</literal> of <literal>lseek()</literal>, which are all
+      different.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>An application uses files with these names.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;unistd.h&gt;</literal>, not implemented by a
         function.</para>
     </formalpara>
   </section>

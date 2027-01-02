@@ -55,11 +55,11 @@
     time, the C locale), its thread-safe variants, the string extensions of
     POSIX, non-local jumps, and the output to the standard streams. For a POSIX
     partition, it also provides threads with mutexes, semaphores, condition
-    variables and message queues, signals, timers, shared memory and sockets for
-    messages between partitions. It is a subprofile of POSIX.1-2024 (XBD
-    2.1.5.1): it doesn't provide the other interfaces of the standard (files,
-    processes, other means to synchronize threads, wide characters, complex
-    numbers, the environment), and its header
+    variables and message queues, signals, timers, shared memory, sockets for
+    messages between partitions, and files and directories. It is a subprofile
+    of POSIX.1-2024 (XBD 2.1.5.1): it doesn't provide the other interfaces of
+    the standard (streams for files, processes, other means to synchronize
+    threads, wide characters, complex numbers, the environment), and its header
     <literal>&lt;unistd.h&gt;</literal> says so with the macro
     <literal>_POSIX_SUBPROFILE</literal>. The floating-point environment
     (<literal>&lt;fenv.h&gt;</literal>) and the mathematical functions are
@@ -76,8 +76,9 @@
     or a service of ARINC 653 has created it: what the standard says of
     the threads of a process applies to the processes of a
     partition. The standard output and standard error streams write to
-    the console of the partition; there is no input device, no file
-    system and no environment.</para>
+    the console of the partition; there is no input device and no environment.
+    The file system is the volumes in RAM that the configuration gives the
+    partition.</para>
     <para>The other libraries (the ARINC 653 APEX interface libarinc653, the
     core libcore and the mathematical library libm) are not in the scope of this
     document. Their names, and the configuration header

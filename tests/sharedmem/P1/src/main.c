@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: jet_shm_look(). A path for stat()
+ * may be relative. The member purpose of a jet_shm_part_t was named access.
  */
 
 /*
@@ -203,8 +206,9 @@ static void check_status(void)
           ENOENT);
     check("  behind a long one",
           stat_error("/name_that_no_memory_block_can_have/a"), ENOENT);
-    check("  a name without a slash", stat_error("Shared_RAM"), ENOENT);
     check("  no name", stat_error(""), ENOENT);
+    check("SRQ_LIBC_FILE_030: a relative path, from the root directory",
+          stat_error("Shared_RAM"), 0);
 }
 
 static void test_size(int fildes, int reader)
@@ -301,7 +305,7 @@ static void test_access(int fildes, int reader)
     volatile uint32_t *all = map(SOME_BYTES, ALL_ACCESS, fildes, 0);
     volatile uint32_t *only = map(2U * PAGE_LENGTH, PROT_READ, fildes, 0);
     volatile uint32_t *second = map(1U, PROT_WRITE, fildes, PAGE_BYTES);
-    volatile uint32_t *read = map(1U, PROT_READ, reader, PAGE_BYTES);
+    volatile uint32_t *other = map(1U, PROT_READ, reader, PAGE_BYTES);
     volatile uint32_t *none = map(1U, PROT_NONE, fildes, 0);
 
     check("SRQ_JET_MEM_030: at the address of the block",
@@ -314,13 +318,13 @@ static void test_access(int fildes, int reader)
     second[0] = SECOND_NUMBER;
     check("  a mapping of the second page", all[NUMBERS_PER_PAGE],
           SECOND_NUMBER);
-    check("  with a descriptor for reading", read[0], SECOND_NUMBER);
+    check("  with a descriptor for reading", other[0], SECOND_NUMBER);
 
     check("SRQ_JET_MEM_031: a mapping for reading can't be written",
           access_code(only, true), SEGV_ACCERR);
     check("  nor its last number",
           access_code(&only[(2 * NUMBERS_PER_PAGE) - 1], true), SEGV_ACCERR);
-    check("  nor with a descriptor for reading", access_code(read, true),
+    check("  nor with a descriptor for reading", access_code(other, true),
           SEGV_ACCERR);
     check("  the number is as before", all[0], FIRST_NUMBER);
     check("SRQ_JET_MEM_030: PROT_NONE can't be written",
@@ -374,6 +378,7 @@ static void test_kernel(void)
     const char *no_name = (const char *) NOWHERE;
     jet_shm_part_t part = { .offset = 0U, .length = 1U };
     jet_shm_status_t status;
+    jet_shm_status_t same;
     uintptr_t address;
 
     check("SRQ_JET_MEM_006: no memory at the address of the name",
@@ -384,11 +389,22 @@ static void test_kernel(void)
     check("  of the status",
           jet_shm_get_status(block, (jet_shm_status_t *) NOWHERE), EFAULT);
     (void) jet_shm_get_status(block, &status);
+    check("  the same, for its number",
+          jet_shm_look(status.id, (jet_shm_status_t *) NOWHERE), EFAULT);
     check("  of the part",
           jet_shm_map(status.id, (const jet_shm_part_t *) NOWHERE, &address),
           EFAULT);
     check("  of the address",
           jet_shm_map(status.id, &part, (uintptr_t *) NOWHERE), EFAULT);
+    check("SRQ_JET_MEM_032: the status by the number of the object",
+          jet_shm_look(status.id, &same), 0);
+    check("  the number", same.id, status.id);
+    check("  the size", (int64_t) same.size, (int64_t) status.size);
+    check("  the permissions", same.mode, status.mode);
+    check("  that P1 may write to it", same.may_write, 1);
+    check("  no object", jet_shm_look(WRONG_ID, &same), ENOENT);
+    check("  a block of another partition", jet_shm_look(FOREIGN_ID, &same),
+          ENOENT);
     check("SRQ_JET_MEM_030: no object",
           jet_shm_map(WRONG_ID, &part, &address), ENOENT);
     check("SRQ_JET_MEM_029: no object", jet_shm_truncate(WRONG_ID, 0U),
@@ -402,7 +418,7 @@ static void test_kernel(void)
     part.length = 0U;
     check("  no byte", jet_shm_map(status.id, &part, &address), EINVAL);
     part.length = 1U;
-    part.access = JET_SHM_MAP_WRITE + 1U;
+    part.purpose = JET_SHM_MAP_WRITE + 1U;
     check("  no access", jet_shm_map(status.id, &part, &address), EINVAL);
 }
 

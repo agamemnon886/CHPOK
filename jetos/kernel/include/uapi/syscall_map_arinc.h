@@ -65,6 +65,8 @@
  * Modified by Kirill Brazhnikov, 2027-01-01: jet_shm_open(),
  * jet_shm_truncate(), jet_shm_map() and jet_shm_get_status(). The system calls
  * for the sockets. Those for volumes and files.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: jet_shm_look().
  */
 
 /*
@@ -1166,6 +1168,24 @@ static inline int32_t jet_shm_get_status(const char* name,
 {
     return pok_syscall2(POK_SYSCALL_SHM_GET_STATUS,
         (uintptr_t)name,
+        (uintptr_t)status);
+}
+#endif
+
+/* POK_SYSCALL_SHM_LOOK: jet_shm_look() */
+#if defined(__JETOS_KERNEL__)
+static inline int32_t pok_syscall_wrapper_POK_SYSCALL_SHM_LOOK(
+    const pok_syscall_args_t* args)
+{
+    return jet_shm_look(
+        (uint32_t)args->arg1,
+        (jet_shm_status_t* JET_USER)args->arg2);
+}
+#else
+static inline int32_t jet_shm_look(uint32_t id, jet_shm_status_t* status)
+{
+    return pok_syscall2(POK_SYSCALL_SHM_LOOK,
+        (uintptr_t)id,
         (uintptr_t)status);
 }
 #endif

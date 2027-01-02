@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the member purpose of a
+ * jet_shm_part_t was named access.
  */
 
 /*
@@ -55,7 +58,7 @@ static void test_mapping(int fildes)
     jet_shm_part_t part = {
         .offset = 0U,
         .length = 1U,
-        .access = JET_SHM_MAP_WRITE
+        .purpose = JET_SHM_MAP_WRITE
     };
     jet_shm_status_t status;
     uintptr_t address;
@@ -66,8 +69,13 @@ static void test_mapping(int fildes)
     check("  the error", errno, EACCES);
     check("SRQ_LIBC_FILE_002: nor change its size",
           error_of(ftruncate(fildes, 0)), EINVAL);
+    check("SRQ_LIBC_FILE_016: it can be read", error_of(access(NAME, R_OK)),
+          0);
+    check("  but not written", error_of(access(NAME, W_OK)), EROFS);
     // The library lets neither come to the kernel.
     (void) jet_shm_get_status(block, &status);
+    check("SRQ_JET_MEM_032: the kernel tells that P2 can only read it",
+          status.may_write, 0);
     check("SRQ_JET_MEM_030: the kernel refuses it, too",
           jet_shm_map(status.id, &part, &address), EACCES);
     check("SRQ_JET_MEM_029: and the size",

@@ -83,9 +83,8 @@
       <title>Rationale</title>
       <para>The second and the third argument of <literal>sem_open()</literal>,
         <literal>shm_open()</literal> and <literal>mq_open()</literal> take
-        them. The profile doesn't provide
-        the functions for files, for which the standard has the other names of
-        this header.</para>
+        them. The other names of this header are in the chapter
+        <quote>Files</quote>.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

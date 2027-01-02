@@ -598,6 +598,24 @@ files   Three partitions and the files on volumes, with the system calls of the
         the volumes in RAM, keeps its bytes. P3, a partition of ARINC 653, has
         no volume. The time follows the instructions of the system
         (tests/files/qemu_options).
+posixfiles Two partitions and the functions of libc for files and directories.
+        P1 may write to two volumes and read a third one, P2 the other way
+        round. Each function is called with everything that the standard says
+        about it, and with each error: paths with dots, slashes and the longest
+        names and paths, the working directory, all flags of open(), the
+        permissions with umask(), all descriptors in use, a volume that is
+        full, names in the root directory, on another volume and on one that
+        can only be read. The same functions get the descriptors of the
+        console, of a socket, of a shared memory object and of a message queue.
+        A thread with a higher priority comes in the middle of a read() of 64
+        KiB: it uses another file without waiting, and lseek() and close() for
+        the same descriptor after it. Two threads write to one volume at the
+        same time, write and read records through one descriptor, and open
+        files while the directories of the path are removed. One of them makes
+        a directory the working directory while the other one renames or
+        removes it. A function that handles a signal writes to a file in the
+        middle of another write(). The time follows the instructions of the
+        system (tests/posixfiles/qemu_options).
 
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096

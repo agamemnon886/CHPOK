@@ -41,16 +41,17 @@
       <literal>INT_MAX</literal>, <literal>LONG_MAX</literal>, ...) and of the
       limits that the interfaces of the profile use, among them
       <literal>HOST_NAME_MAX</literal>, <literal>MQ_PRIO_MAX</literal>,
-      <literal>NL_ARGMAX</literal>, <literal>OPEN_MAX</literal>,
-      <literal>PAGESIZE</literal>,
+      <literal>NAME_MAX</literal>, <literal>NL_ARGMAX</literal>,
+      <literal>OPEN_MAX</literal>, <literal>PAGESIZE</literal>,
+      <literal>PATH_MAX</literal>,
       <literal>PTHREAD_DESTRUCTOR_ITERATIONS</literal>,
       <literal>PTHREAD_STACK_MIN</literal>,
       <literal>SEM_VALUE_MAX</literal>, <literal>SSIZE_MAX</literal> and
       <literal>TZNAME_MAX</literal>, and the least values that the standard
       allows for these limits (<literal>_POSIX_CLOCKRES_MIN</literal>,
       <literal>_POSIX_HOST_NAME_MAX</literal>,
-      <literal>_POSIX_MQ_OPEN_MAX</literal>,
-      <literal>_POSIX_MQ_PRIO_MAX</literal>,
+      <literal>_POSIX_LINK_MAX</literal>, <literal>_POSIX_MQ_OPEN_MAX</literal>,
+      <literal>_POSIX_MQ_PRIO_MAX</literal>, <literal>_POSIX_NAME_MAX</literal>,
       <literal>_POSIX_OPEN_MAX</literal>, <literal>_POSIX_PATH_MAX</literal>,
       <literal>_POSIX_SEM_NSEMS_MAX</literal>,
       <literal>_POSIX_SEM_VALUE_MAX</literal>,
@@ -63,12 +64,14 @@
     <formalpara>
       <title>Rationale</title>
       <para>Applications size their objects by these limits.
-        <literal>MQ_OPEN_MAX</literal>, <literal>PTHREAD_KEYS_MAX</literal>,
+        <literal>LINK_MAX</literal>, <literal>MQ_OPEN_MAX</literal>,
+        <literal>PTHREAD_KEYS_MAX</literal>,
         <literal>PTHREAD_THREADS_MAX</literal> and
         <literal>SEM_NSEMS_MAX</literal> are not defined: the configuration of a
-        partition decides how many keys and threads it can create, its memory
-        how many semaphores it can have, and its other descriptors how many
-        message queues it can open. The standard has a limit left out that is
+        partition decides how many keys and threads it can create, and that of a
+        volume how many names a file can have, its memory how many semaphores it
+        can have, and its other descriptors how many message queues it can
+        open. The standard has a limit left out that is
         not known when an application is compiled.</para>
     </formalpara>
     <formalpara>
@@ -270,6 +273,48 @@
     <formalpara>
       <title>Verification</title>
       <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_011" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_011</phrase></title>
+    <para><literal>NAME_MAX</literal>, the greatest number of bytes of the name
+      of a file, shall be 63.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>ARINC 653 allows names of this length, and the standard requires at
+        least 14.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_012" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_012</phrase></title>
+    <para><literal>PATH_MAX</literal>, the greatest number of bytes of a path
+      with the 0 at its end, shall be 1024.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard requires at least 256, and 1024 from systems with its
+        XSI option.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
     </formalpara>
     <formalpara>
       <title>Traces To:</title>

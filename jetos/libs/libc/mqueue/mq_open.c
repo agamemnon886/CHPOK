@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: mq_close() and mq_unlink(). A
  * queue that has been removed can be created again.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: umask() counts for the permissions
+ * of a new queue.
  */
 
 /*
@@ -233,7 +236,7 @@ static __libc_queue_t *find_name(const char *name)
  * @params
  * @table
  * @row{mode, mode_t, [in] The permissions.}
- * @row{access, unsigned int, [in] The access mode: O_RDONLY, O_WRONLY or
+ * @row{access_mode, unsigned int, [in] The access mode: O_RDONLY, O_WRONLY or
  *   O_RDWR.}
  * @endtable
  *
@@ -249,30 +252,30 @@ static __libc_queue_t *find_name(const char *name)
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01}: If @p mode allows the owner
- *   everything that @p access asks for (to read, which means to receive, and to
- *   write, which means to send), @p is_permitted() shall return true.
+ *   everything that @p access_mode asks for (to read, which means to receive,
+ *   and to write, which means to send), @p is_permitted() shall return true.
  *   @traced_from{SRQ_LIBC_MQ_006}
  *   @traces_to{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01,
  *     LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02, LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_03}
  * - @hlrid{HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02}: If @p mode does not allow the
- *   owner everything that @p access asks for, @p is_permitted() shall return
- *   false.
+ *   owner everything that @p access_mode asks for, @p is_permitted() shall
+ *   return false.
  *   @traced_from{SRQ_LIBC_MQ_006}
  *   @traces_to{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01,
  *     LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02, LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_03}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01}: If @p access is @p{O_RDONLY},
- *   @p is_permitted() shall return true if @p{S_IRUSR} is set in @p mode, and
- *   false if it is not.
+ * - @llrid{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01}: If @p access_mode is
+ *   @p{O_RDONLY}, @p is_permitted() shall return true if @p{S_IRUSR} is set in
+ *   @p mode, and false if it is not.
  *   @traced_from{HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01,
  *     HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02}
- * - @llrid{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02}: If @p access is @p{O_WRONLY},
- *   @p is_permitted() shall return true if @p{S_IWUSR} is set in @p mode, and
- *   false if it is not.
+ * - @llrid{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02}: If @p access_mode is
+ *   @p{O_WRONLY}, @p is_permitted() shall return true if @p{S_IWUSR} is set in
+ *   @p mode, and false if it is not.
  *   @traced_from{HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01,
  *     HLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02}
- * - @llrid{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_03}: If @p access is neither
+ * - @llrid{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_03}: If @p access_mode is neither
  *   @p{O_RDONLY} nor @p{O_WRONLY}, @p is_permitted() shall return true if
  *   @p{S_IRUSR} and @p{S_IWUSR} are set in @p mode, and false if one of them is
  *   not.
@@ -282,10 +285,10 @@ static __libc_queue_t *find_name(const char *name)
  * @design
  * 1. Set @p needed to @p{S_IRUSR | S_IWUSR}.
  *    @llrref{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_03}
- * 2. If @p access is equal to @p{O_RDONLY}:
+ * 2. If @p access_mode is equal to @p{O_RDONLY}:
  *    @llrref{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_01}
  *    1. Set @p needed to @p{S_IRUSR}.
- * 3. Otherwise, if @p access is equal to @p{O_WRONLY}:
+ * 3. Otherwise, if @p access_mode is equal to @p{O_WRONLY}:
  *    @llrref{LLRQ_LIBC_MQ_OPEN_IS_PERMITTED_02}
  *    1. Set @p needed to @p{S_IWUSR}.
  * 4. Return whether @p{mode & needed} is equal to @p needed.
@@ -296,13 +299,13 @@ static __libc_queue_t *find_name(const char *name)
  * @calls
  * None.
  */
-static bool is_permitted(mode_t mode, unsigned int access)
+static bool is_permitted(mode_t mode, unsigned int access_mode)
 {
     mode_t needed = S_IRUSR | S_IWUSR;
 
-    if (access == (unsigned int) O_RDONLY) {
+    if (access_mode == (unsigned int) O_RDONLY) {
         needed = S_IRUSR;
-    } else if (access == (unsigned int) O_WRONLY) {
+    } else if (access_mode == (unsigned int) O_WRONLY) {
         needed = S_IWUSR;
     } else {
         // It is for both.
@@ -322,7 +325,8 @@ static bool is_permitted(mode_t mode, unsigned int access)
  * @table
  * @row{queue, __libc_queue_t *, [in,out] The message queue, which doesn't
  *   exist. If it was removed, it can still have descriptors.}
- * @row{mode, mode_t, [in] Its permissions.}
+ * @row{mode, mode_t, [in] Its permissions, before those of umask() are taken
+ *   away.}
  * @row{attr, const struct mq_attr *, [in] How many messages of which length it
  *   can hold, both greater than 0, or NULL: as many and as long ones as the
  *   configuration says.}
@@ -346,16 +350,17 @@ static bool is_permitted(mode_t mode, unsigned int access)
  * - @hlrid{HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01}: If @p attr is NULL,
  *   @p create_queue() shall create the message queue, without messages, for the
  *   number and the length of messages that the configuration of the partition
- *   gives, with the permissions @p mode, and return 0.
- *   @traced_from{SRQ_LIBC_MQ_005, SRQ_LIBC_MQ_006}
+ *   gives, with the permissions of @p mode but those that @p umask() has taken
+ *   away, and return 0.
+ *   @traced_from{SRQ_LIBC_MQ_005, SRQ_LIBC_MQ_006, SRQ_LIBC_FILE_025}
  *   @traces_to{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01,
  *     LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02, LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_05}
  * - @hlrid{HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02}: If @p attr is not NULL and its
  *   @p mq_maxmsg and @p mq_msgsize are not greater than the numbers of the
  *   configuration, @p create_queue() shall create the message queue, without
- *   messages, for as many messages of this length, with the permissions
- *   @p mode, and return 0.
- *   @traced_from{SRQ_LIBC_MQ_005, SRQ_LIBC_MQ_006}
+ *   messages, for as many messages of this length, with the permissions of
+ *   @p mode but those that @p umask() has taken away, and return 0.
+ *   @traced_from{SRQ_LIBC_MQ_005, SRQ_LIBC_MQ_006, SRQ_LIBC_FILE_025}
  *   @traces_to{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01,
  *     LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_03, LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_05}
  * - @hlrid{HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_03}: If @p attr is not NULL, and its
@@ -375,7 +380,8 @@ static bool is_permitted(mode_t mode, unsigned int access)
  *   0, and @p attr is NULL, or its @p mq_msgsize is not greater than
  *   @p size_limit of @p queue and its @p mq_maxmsg not greater than
  *   @p{count_limit}, @p create_queue() shall set @p is_created of @p queue to
- *   true and its @p mode to @p mode, and return 0.
+ *   true and its @p mode to the result of @p{__libc_file_mode()} for @p{mode},
+ *   and return 0.
  *   @traced_from{HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01,
  *     HLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02}
  * - @llrid{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02}: If @p descriptors is 0 and
@@ -424,7 +430,7 @@ static bool is_permitted(mode_t mode, unsigned int access)
  *       @llrref{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_05}
  *    3. Set @p{queue->is_created} to true.
  *       @llrref{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01}
- *    4. Set @p{queue->mode} to @p mode.
+ *    4. Set @p{queue->mode} to @p{__libc_file_mode(mode)}.
  *       @llrref{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_01}
  *    5. Set @p{queue->max_size} to @p max_size.
  *       @llrref{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_02},
@@ -436,7 +442,7 @@ static bool is_permitted(mode_t mode, unsigned int access)
  *    @llrref{LLRQ_LIBC_MQ_OPEN_CREATE_QUEUE_04}
  *
  * @calls
- * None.
+ * - `__libc_file_mode()`
  */
 static int create_queue(__libc_queue_t *queue, mode_t mode,
                         const struct mq_attr *attr)
@@ -459,7 +465,7 @@ static int create_queue(__libc_queue_t *queue, mode_t mode,
         }
         queue->count = 0U;
         queue->is_created = true;
-        queue->mode = mode;
+        queue->mode = __libc_file_mode(mode);
         queue->max_size = max_size;
         queue->max_count = (uint32_t) max_count;
     }
@@ -678,7 +684,7 @@ static int open_queue(__libc_queue_t *queue, unsigned int flags, mode_t mode,
  *
  * @locals
  * @table
- * @row{access, const unsigned int, The access mode}
+ * @row{access_mode, const unsigned int, The access mode}
  * @row{args, va_list, The variable arguments}
  * @row{attr, const struct mq_attr *, The attributes}
  * @row{descriptor, const __libc_descriptor_t, What the descriptor refers to}
@@ -813,7 +819,7 @@ static int open_queue(__libc_queue_t *queue, unsigned int flags, mode_t mode,
  *    @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_01},
  *    @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_02},
  *    @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_04}
- * 2. Set @p access to @p{flags & (unsigned int) O_ACCMODE}.
+ * 2. Set @p access_mode to @p{flags & (unsigned int) O_ACCMODE}.
  *    @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_02},
  *    @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_05}
  * 3. Set @p attr to NULL. @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_01}
@@ -828,7 +834,7 @@ static int open_queue(__libc_queue_t *queue, unsigned int flags, mode_t mode,
  *    3. Set @p attr to the next argument, a @p{struct mq_attr *}, with
  *       @p{va_arg}.
  *    4. End @p args with @p{va_end}.
- * 8. If @p access is equal to @p{O_ACCMODE}:
+ * 8. If @p access_mode is equal to @p{O_ACCMODE}:
  *    @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_02}
  *    1. Set @p error to @p{EINVAL}.
  * 9. Otherwise, if @p attr is not NULL, and @p{attr->mq_maxmsg} or
@@ -855,9 +861,9 @@ static int open_queue(__libc_queue_t *queue, unsigned int flags, mode_t mode,
  *           @p mode and @p attr, and store the result in @p error.
  *     6. If @p error is equal to @p{0}: @llrref{LLRQ_LIBC_MQ_OPEN_MQ_OPEN_05}
  *        1. Set @p{use.queue} to @p queue.
- *        2. Set @p{use.may_receive} to whether @p access is not equal to
+ *        2. Set @p{use.may_receive} to whether @p access_mode is not equal to
  *           @p{O_WRONLY}.
- *        3. Set @p{use.may_send} to whether @p access is not equal to
+ *        3. Set @p{use.may_send} to whether @p access_mode is not equal to
  *           @p{O_RDONLY}.
  *        4. Set @p{use.is_nonblocking} to
  *           @p{(flags & (unsigned int) O_NONBLOCK) != 0U}.
@@ -893,7 +899,7 @@ static int open_queue(__libc_queue_t *queue, unsigned int flags, mode_t mode,
 mqd_t mq_open(const char *name, int oflag, ...)
 {
     const unsigned int flags = (unsigned int) oflag;
-    const unsigned int access = flags & (unsigned int) O_ACCMODE;
+    const unsigned int access_mode = flags & (unsigned int) O_ACCMODE;
     const struct mq_attr *attr = NULL;
     mode_t mode = 0U;
     mqd_t mqdes = -1;
@@ -907,7 +913,7 @@ mqd_t mq_open(const char *name, int oflag, ...)
         attr = va_arg(args, struct mq_attr *);
         va_end(args);
     }
-    if (access == (unsigned int) O_ACCMODE) {
+    if (access_mode == (unsigned int) O_ACCMODE) {
         error = EINVAL;
     } else if ((attr != NULL) &&
                ((attr->mq_maxmsg <= 0) || (attr->mq_msgsize <= 0))) {
@@ -925,8 +931,8 @@ mqd_t mq_open(const char *name, int oflag, ...)
         if (error == 0) {
             const __libc_queue_use_t use = {
                 .queue = queue,
-                .may_receive = access != (unsigned int) O_WRONLY,
-                .may_send = access != (unsigned int) O_RDONLY,
+                .may_receive = access_mode != (unsigned int) O_WRONLY,
+                .may_send = access_mode != (unsigned int) O_RDONLY,
                 .is_nonblocking = (flags & (unsigned int) O_NONBLOCK) != 0U
             };
             const __libc_descriptor_t descriptor = {

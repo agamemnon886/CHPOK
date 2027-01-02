@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: jet_shm_look().
  */
 
 /*
@@ -46,6 +48,8 @@
 #include <core/syscall.h>
 #include "../../sharedmem.h"
 
+// The place of the block Shared_RAM in config.xml.
+#define SHARED_ID 0U
 #define STACK_BYTES 8192
 #define PRIORITY 50
 
@@ -72,6 +76,7 @@ static void run_checks(void)
     check("SRQ_JET_MEM_034: but no shared memory object",
           jet_shm_open(block, 0U, 0U, &object), ENOENT);
     check("  nor its status", jet_shm_get_status(block, &object), ENOENT);
+    check("  nor that by its number", jet_shm_look(SHARED_ID, &object), ENOENT);
     check("SRQ_JET_MEM_034: it can't create one",
           jet_shm_open(block, JET_SHM_CREATE, JET_SHM_MODE_ALL, &object),
           EACCES);

@@ -23,6 +23,8 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: files.
  */
 
 /*
@@ -387,34 +389,34 @@ static bool find_limit(const struct timeval *timeout, pok_time_t *limit)
  *     LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_06}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_01}: If @p read of @p wanted has
+ * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_01}: If @p reading of @p wanted has
  *   @p{bit}, and @p has_port of the socket is false or @p{__libc_socket_look()}
  *   returns another number than @p{EAGAIN} for it, @p look_at_socket() shall
- *   set @p bit in @p read of @p{ready}.
+ *   set @p bit in @p reading of @p{ready}.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_01}
- * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_02}: If @p read of @p wanted has
+ * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_02}: If @p reading of @p wanted has
  *   @p{bit}, @p has_port is true and @p{__libc_socket_look()} returns
  *   @p{EAGAIN}, @p look_at_socket() shall set the bit with the number @p id of
  *   the socket in @p ports of @p{what}.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_02}
- * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_03}: If @p write of @p wanted has
+ * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_03}: If @p writing of @p wanted has
  *   @p{bit}, and @p is_connected of the socket is false or @p jet_socket_send()
  *   returns another number than @p{ENOBUFS} for one byte, @p peer_address and
  *   @p peer_port of the socket and the flag @p{JET_SOCKET_PROBE},
- *   @p look_at_socket() shall set @p bit in @p write of @p{ready}.
+ *   @p look_at_socket() shall set @p bit in @p writing of @p{ready}.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_03}
- * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04}: If @p write of @p wanted has
+ * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04}: If @p writing of @p wanted has
  *   @p{bit}, @p is_connected is true and @p jet_socket_send() returns
  *   @p{ENOBUFS}, @p look_at_socket() shall store this route with the size 1 in
  *   the element @p nrooms of @p rooms of @p what and increment @p{nrooms}.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04}
- * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_05}: If @p read of @p wanted has
- *   not @p{bit}, @p look_at_socket() shall leave @p read of @p ready and
+ * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_05}: If @p reading of @p wanted has
+ *   not @p{bit}, @p look_at_socket() shall leave @p reading of @p ready and
  *   @p ports of @p what as they are, without calling
  *   @p{__libc_socket_look()}.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_05}
- * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_06}: If @p write of @p wanted has
- *   not @p{bit}, @p look_at_socket() shall leave @p write of @p ready and
+ * - @llrid{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_06}: If @p writing of @p wanted has
+ *   not @p{bit}, @p look_at_socket() shall leave @p writing of @p ready and
  *   @p rooms of @p what as they are, without calling @p{jet_socket_send()}.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_AT_SOCKET_05}
  *
@@ -424,25 +426,25 @@ static bool find_limit(const struct timeval *timeout, pok_time_t *limit)
  *    @p{0U}, @p{room.route.flags} to @p{JET_SOCKET_PROBE} and @p{room.size} to
  *    @p{1U}. @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_03},
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04}
- * 2. If @p{(wanted->read & bit)} is not equal to @p{0U}:
+ * 2. If @p{(wanted->reading & bit)} is not equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_01},
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_02},
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_05}
  *    1. If @p{sock->has_port} is false or
  *       @p{__libc_socket_look(sock, &message)} is not equal to @p{EAGAIN}:
  *       @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_01}
- *       1. Set @p{ready->read} to @p{ready->read | bit}.
+ *       1. Set @p{ready->reading} to @p{ready->reading | bit}.
  *    2. Otherwise: @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_02}
  *       1. Set @p{what->ports} to
  *          @p{what->ports | ((uint32_t) 1U << sock->id)}.
- * 3. If @p{(wanted->write & bit)} is not equal to @p{0U}:
+ * 3. If @p{(wanted->writing & bit)} is not equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_03},
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04},
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_06}
  *    1. If @p{sock->is_connected} is false or
  *       @p{jet_socket_send("", room.size, &room.route)} is not equal to
  *       @p{ENOBUFS}: @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_03}
- *       1. Set @p{ready->write} to @p{ready->write | bit}.
+ *       1. Set @p{ready->writing} to @p{ready->writing | bit}.
  *    2. Otherwise: @llrref{LLRQ_LIBC_SELECT_LOOK_AT_SOCKET_04}
  *       1. Set @p{what->rooms[what->nrooms]} to @p room.
  *       2. Increment @p{what->nrooms}.
@@ -466,19 +468,19 @@ static void look_at_socket(const __libc_socket_t *sock, uint32_t bit,
         .size = 1U
     };
 
-    if ((wanted->read & bit) != 0U) {
+    if ((wanted->reading & bit) != 0U) {
         // Without a port, recv() fails at once.
         if (!sock->has_port || (__libc_socket_look(sock, &message) != EAGAIN)) {
-            ready->read |= bit;
+            ready->reading |= bit;
         } else {
             what->ports |= (uint32_t) 1U << sock->id;
         }
     }
-    if ((wanted->write & bit) != 0U) {
+    if ((wanted->writing & bit) != 0U) {
         // Without a peer, send() fails at once.
         if (!sock->is_connected ||
             (jet_socket_send("", room.size, &room.route) != ENOBUFS)) {
-            ready->write |= bit;
+            ready->writing |= bit;
         } else {
             what->rooms[what->nrooms] = room;
             what->nrooms++;
@@ -493,8 +495,9 @@ static void look_at_socket(const __libc_socket_t *sock, uint32_t bit,
  * Looks at all descriptors of select() once, and finds out which are ready, or
  * what will make one so. Called in the critical section of the threads.
  *
- * No function of the library waits for a stream or a shared memory object, so
- * these are always ready. A message queue isn't a file: its descriptor is
+ * No function of the library waits for a file, a stream or a shared memory
+ * object, so these are always ready. For a file, the standard counts an
+ * exceptional condition, too. A message queue isn't a file: its descriptor is
  * wrong, as one that isn't open.
  *
  * @params
@@ -513,6 +516,7 @@ static void look_at_socket(const __libc_socket_t *sock, uint32_t bit,
  * @locals
  * @table
  * @row{bit, const uint32_t, The bit of this descriptor}
+ * @row{descriptor, const __libc_descriptor_t, What this descriptor refers to}
  * @row{error, int, The result}
  * @row{i, int, A descriptor}
  * @row{kind, int, Why it is no socket}
@@ -541,28 +545,33 @@ static void look_at_socket(const __libc_socket_t *sock, uint32_t bit,
  *   @traced_from{SRQ_LIBC_SELECT_013}
  *   @traces_to{LLRQ_LIBC_SELECT_LOOK_04}
  * - @hlrid{HLRQ_LIBC_SELECT_LOOK_05}: @p look() shall report no exceptional
- *   condition.
+ *   condition for a socket, a stream or a shared memory object.
  *   @traced_from{SRQ_LIBC_SELECT_011}
  *   @traces_to{LLRQ_LIBC_SELECT_LOOK_01}
+ * - @hlrid{HLRQ_LIBC_SELECT_LOOK_06}: @p look() shall count a descriptor of a
+ *   file or a directory as ready for all that @p wanted asks of it, and report
+ *   an exceptional condition for it if @p wanted asks for one.
+ *   @traced_from{SRQ_LIBC_SELECT_015}
+ *   @traces_to{LLRQ_LIBC_SELECT_LOOK_03, LLRQ_LIBC_SELECT_LOOK_06}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_SELECT_LOOK_01}: Before it looks at a descriptor,
- *   @p look() shall set @p{read}, @p write and @p error of @p{ready}, and
+ *   @p look() shall set @p{reading}, @p writing and @p error of @p{ready}, and
  *   @p ports and @p nrooms of @p{what}, to 0.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_01, HLRQ_LIBC_SELECT_LOOK_02,
  *     HLRQ_LIBC_SELECT_LOOK_05}
  * - @llrid{LLRQ_LIBC_SELECT_LOOK_02}: For each descriptor from 0 to
- *   @p FD_SETSIZE minus 1 whose bit is set in @p{read}, @p write or @p error of
- *   @p{wanted}, and for which @p{__libc_socket_find()} returns a socket,
- *   @p look() shall call @p look_at_socket() once with the socket, the bit,
- *   @p{wanted}, @p ready and @p{what}.
+ *   @p FD_SETSIZE minus 1 whose bit is set in @p{reading}, @p writing or
+ *   @p error of @p{wanted}, and for which @p{__libc_socket_find()} returns a
+ *   socket, @p look() shall call @p look_at_socket() once with the socket, the
+ *   bit, @p{wanted}, @p ready and @p{what}.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_01, HLRQ_LIBC_SELECT_LOOK_02}
  * - @llrid{LLRQ_LIBC_SELECT_LOOK_03}: If @p{__libc_socket_find()} returns NULL
  *   and another error than @p{EBADF} for such a descriptor, and
  *   @p{__libc_descriptor_look()} gives another type than @p{DESCRIPTOR_QUEUE},
- *   @p look() shall set the bit in @p read and @p write of @p ready if it is
- *   set there in @p{wanted}.
- *   @traced_from{HLRQ_LIBC_SELECT_LOOK_03}
+ *   @p look() shall set the bit in @p reading and @p writing of @p ready if it
+ *   is set there in @p{wanted}.
+ *   @traced_from{HLRQ_LIBC_SELECT_LOOK_03, HLRQ_LIBC_SELECT_LOOK_06}
  * - @llrid{LLRQ_LIBC_SELECT_LOOK_04}: If @p{__libc_socket_find()} returns NULL
  *   and the error @p{EBADF} for such a descriptor, or
  *   @p{__libc_descriptor_look()} gives the type @p{DESCRIPTOR_QUEUE}, @p look()
@@ -573,9 +582,14 @@ static void look_at_socket(const __libc_socket_t *sock, uint32_t bit,
  *   another type than @p{DESCRIPTOR_QUEUE}, for each such descriptor,
  *   @p look() shall return 0.
  *   @traced_from{HLRQ_LIBC_SELECT_LOOK_01}
+ * - @llrid{LLRQ_LIBC_SELECT_LOOK_06}: If and only if
+ *   @p{__libc_descriptor_look()} gives the type @p{DESCRIPTOR_FILE} or
+ *   @p{DESCRIPTOR_ROOT} for such a descriptor, @p look() shall set the bit in
+ *   @p error of @p ready if it is set there in @p{wanted}.
+ *   @traced_from{HLRQ_LIBC_SELECT_LOOK_06}
  *
  * @design
- * 1. Set @p nothing to @p{{ .read = 0U, .write = 0U, .error = 0U }}.
+ * 1. Set @p nothing to @p{{ .reading = 0U, .writing = 0U, .error = 0U }}.
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_01}
  * 2. Set @p error to @p{0}. @llrref{LLRQ_LIBC_SELECT_LOOK_05}
  * 3. Set @p{*ready} to @p nothing. @llrref{LLRQ_LIBC_SELECT_LOOK_01}
@@ -583,34 +597,48 @@ static void look_at_socket(const __libc_socket_t *sock, uint32_t bit,
  * 5. Set @p{what->nrooms} to @p{0U}. @llrref{LLRQ_LIBC_SELECT_LOOK_01}
  * 6. Set @p i to @p{0}; then while @p i is less than @p{FD_SETSIZE}, repeat
  *    (after each pass: increment @p i): @llrref{LLRQ_LIBC_SELECT_LOOK_02},
- *    @llrref{LLRQ_LIBC_SELECT_LOOK_03}, @llrref{LLRQ_LIBC_SELECT_LOOK_04}
+ *    @llrref{LLRQ_LIBC_SELECT_LOOK_03}, @llrref{LLRQ_LIBC_SELECT_LOOK_04},
+ *    @llrref{LLRQ_LIBC_SELECT_LOOK_06}
  *    1. Set @p bit to @p{(uint32_t) 1U << (unsigned int) i}.
- *    2. If @p{((wanted->read | wanted->write | wanted->error) & bit)} is not
- *       equal to @p{0U}:
- *       1. Set @p sock to @p{__libc_socket_find(i, &kind)}.
- *       2. If @p sock is not NULL: @llrref{LLRQ_LIBC_SELECT_LOOK_02}
+ *    2. If @p{((wanted->reading | wanted->writing | wanted->error) & bit)} is
+ *       not equal to @p{0U}:
+ *       1. Set @p descriptor to @p{__libc_descriptor_look(i)}.
+ *          @llrref{LLRQ_LIBC_SELECT_LOOK_03},
+ *          @llrref{LLRQ_LIBC_SELECT_LOOK_04}, @llrref{LLRQ_LIBC_SELECT_LOOK_06}
+ *       2. Set @p sock to @p{__libc_socket_find(i, &kind)}.
+ *       3. If @p sock is not NULL: @llrref{LLRQ_LIBC_SELECT_LOOK_02}
  *          1. Call @p look_at_socket() with the arguments @p{sock}, @p{bit},
  *             @p{wanted}, @p ready and @p what.
- *       3. Otherwise, if @p kind is equal to @p{EBADF} or
- *          @p{__libc_descriptor_look(i).type} is equal to
- *          @p{DESCRIPTOR_QUEUE}: @llrref{LLRQ_LIBC_SELECT_LOOK_04}
+ *       4. Otherwise, if @p kind is equal to @p{EBADF} or
+ *          @p{descriptor.type} is equal to @p{DESCRIPTOR_QUEUE}:
+ *          @llrref{LLRQ_LIBC_SELECT_LOOK_04}
  *          1. Set @p error to @p{EBADF}.
- *       4. Otherwise: @llrref{LLRQ_LIBC_SELECT_LOOK_03}
- *          1. Set @p{ready->read} to @p{ready->read | (wanted->read & bit)}.
- *          2. Set @p{ready->write} to
- *             @p{ready->write | (wanted->write & bit)}.
+ *       5. Otherwise: @llrref{LLRQ_LIBC_SELECT_LOOK_03},
+ *          @llrref{LLRQ_LIBC_SELECT_LOOK_06}
+ *          1. Set @p{ready->reading} to
+ *             @p{ready->reading | (wanted->reading & bit)}.
+ *             @llrref{LLRQ_LIBC_SELECT_LOOK_03}
+ *          2. Set @p{ready->writing} to
+ *             @p{ready->writing | (wanted->writing & bit)}.
+ *             @llrref{LLRQ_LIBC_SELECT_LOOK_03}
+ *          3. If @p{descriptor.type} is equal to @p{DESCRIPTOR_FILE} or equal
+ *             to @p{DESCRIPTOR_ROOT}: @llrref{LLRQ_LIBC_SELECT_LOOK_06}
+ *             1. Set @p{ready->error} to
+ *                @p{ready->error | (wanted->error & bit)}.
  * 7. Return @p error. @llrref{LLRQ_LIBC_SELECT_LOOK_04},
  *    @llrref{LLRQ_LIBC_SELECT_LOOK_05}
  *
  * @calls
+ * - `__libc_descriptor_look()`
  * - `__libc_socket_find()`
  * - look_at_socket()
- * - `__libc_descriptor_look()`
  */
 static int look(const __libc_ready_t *wanted, __libc_ready_t *ready,
                 __libc_select_wait_t *what)
 {
-    const __libc_ready_t nothing = { .read = 0U, .write = 0U, .error = 0U };
+    const __libc_ready_t nothing = {
+        .reading = 0U, .writing = 0U, .error = 0U
+    };
     int error = 0;
 
     *ready = nothing;
@@ -619,19 +647,25 @@ static int look(const __libc_ready_t *wanted, __libc_ready_t *ready,
     for (int i = 0; i < FD_SETSIZE; i++) {
         const uint32_t bit = (uint32_t) 1U << (unsigned int) i;
 
-        if (((wanted->read | wanted->write | wanted->error) & bit) != 0U) {
+        if (((wanted->reading | wanted->writing | wanted->error) & bit) != 0U) {
+            const __libc_descriptor_t descriptor = __libc_descriptor_look(i);
             int kind;
             const __libc_socket_t *sock = __libc_socket_find(i, &kind);
 
             if (sock != NULL) {
                 look_at_socket(sock, bit, wanted, ready, what);
-            } else if ((kind == EBADF) || (__libc_descriptor_look(i).type ==
-                                           DESCRIPTOR_QUEUE)) {
+            } else if ((kind == EBADF) ||
+                       (descriptor.type == DESCRIPTOR_QUEUE)) {
                 error = EBADF;
             } else {
-                // A stream or a shared memory object: no function waits.
-                ready->read |= wanted->read & bit;
-                ready->write |= wanted->write & bit;
+                // No function waits for it.
+                ready->reading |= wanted->reading & bit;
+                ready->writing |= wanted->writing & bit;
+                if ((descriptor.type == DESCRIPTOR_FILE) ||
+                    (descriptor.type == DESCRIPTOR_ROOT)) {
+                    // The standard wants this for a file.
+                    ready->error |= wanted->error & bit;
+                }
             }
         }
     }
@@ -812,15 +846,16 @@ static int wait_for(const __libc_select_wait_t *what, pok_time_t limit,
  * @llr
  * - @llrid{LLRQ_LIBC_SELECT_TRY_SELECT_01}: @p try_select() shall call
  *   @p look() first, and if this returns another number than 0, or 0 and one of
- *   @p read and @p write of @p ready is not 0, return the result of @p{look()}.
+ *   @p{reading}, @p writing and @p error of @p ready is not 0, return the
+ *   result of @p{look()}.
  *   @traced_from{HLRQ_LIBC_SELECT_TRY_SELECT_01,
  *     HLRQ_LIBC_SELECT_TRY_SELECT_04}
  * - @llrid{LLRQ_LIBC_SELECT_TRY_SELECT_02}: While @p look() returns 0,
- *   @p read and @p write of @p ready are 0, @p limit is not @p{SELECT_AT_ONCE}
- *   and @p interruptions of the thread is equal to @p{before}, @p try_select()
- *   shall call @p wait_for() once with what @p look() has given, @p limit and
- *   @p{place}, call @p look() again if this returns 0, and return the result if
- *   it is neither 0 nor @p{ETIMEDOUT}.
+ *   @p{reading}, @p writing and @p error of @p ready are 0, @p limit is not
+ *   @p{SELECT_AT_ONCE} and @p interruptions of the thread is equal to
+ *   @p{before}, @p try_select() shall call @p wait_for() once with what
+ *   @p look() has given, @p limit and @p{place}, call @p look() again if this
+ *   returns 0, and return the result if it is neither 0 nor @p{ETIMEDOUT}.
  *   @traced_from{HLRQ_LIBC_SELECT_TRY_SELECT_02,
  *     HLRQ_LIBC_SELECT_TRY_SELECT_04, HLRQ_LIBC_SELECT_TRY_SELECT_05,
  *     HLRQ_LIBC_SELECT_TRY_SELECT_06}
@@ -849,7 +884,7 @@ static int wait_for(const __libc_select_wait_t *what, pok_time_t limit,
  * 4. Set @p error to @p{look(wanted, ready, &what)}.
  *    @llrref{LLRQ_LIBC_SELECT_TRY_SELECT_01}
  * 5. While @p error is equal to @p{0}, @p may_wait is true and
- *    @p{(ready->read | ready->write)} is equal to @p{0U}:
+ *    @p{(ready->reading | ready->writing | ready->error)} is equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_SELECT_TRY_SELECT_01},
  *    @llrref{LLRQ_LIBC_SELECT_TRY_SELECT_02},
  *    @llrref{LLRQ_LIBC_SELECT_TRY_SELECT_03},
@@ -893,7 +928,8 @@ static int try_select(const __libc_ready_t *wanted, __libc_ready_t *ready,
 
     msection_enter(&__libc_thread_section);
     error = look(wanted, ready, &what);
-    while ((error == 0) && may_wait && ((ready->read | ready->write) == 0U)) {
+    while ((error == 0) && may_wait &&
+           ((ready->reading | ready->writing | ready->error) == 0U)) {
         if (self->interruptions != before) {
             error = EINTR;
         } else {
@@ -962,13 +998,14 @@ static void store_set(fd_set *set, uint32_t bits)
  *
  * @description
  * Waits until one of several descriptors is ready, and tells which ones are
- * (POSIX.1-2024). It is for sockets; streams and shared memory objects are
- * always ready, and message queues have no place here.
+ * (POSIX.1-2024). It is for sockets; files, streams and shared memory objects
+ * are always ready, and message queues have no place here.
  *
  * A socket is ready for reading if recv() would not wait for it, and ready for
  * writing if send() would not wait with a message of one byte. So a socket
  * without a peer always is, whatever sendto() does. None has an exceptional
- * condition: there are no errors that come later, and no urgent data. All this
+ * condition: there are no errors that come later, and no urgent data. Only a
+ * file has one, always, because the standard says so. All this
  * is as it was when select() looked: another thread, or another partition, can
  * change it at once.
  *
@@ -1023,7 +1060,7 @@ static void store_set(fd_set *set, uint32_t bits)
  *   the sets are ready, @p select() shall leave only these ones in the sets and
  *   return how many they are in all sets together.
  *   @traced_from{SRQ_LIBC_SELECT_007, SRQ_LIBC_SELECT_009,
- *     SRQ_LIBC_SELECT_010, SRQ_LIBC_SELECT_012}
+ *     SRQ_LIBC_SELECT_010, SRQ_LIBC_SELECT_012, SRQ_LIBC_SELECT_015}
  *   @traces_to{LLRQ_LIBC_SELECT_SELECT_01, LLRQ_LIBC_SELECT_SELECT_02}
  * - @hlrid{HLRQ_LIBC_SELECT_SELECT_02}: If none of them is ready, @p select()
  *   shall wait until one is, at most as long as @p timeout says, or without a
@@ -1034,8 +1071,9 @@ static void store_set(fd_set *set, uint32_t bits)
  *   @p select() shall make all sets empty and return 0.
  *   @traced_from{SRQ_LIBC_SELECT_008}
  *   @traces_to{LLRQ_LIBC_SELECT_SELECT_01, LLRQ_LIBC_SELECT_SELECT_02}
- * - @hlrid{HLRQ_LIBC_SELECT_SELECT_04}: @p select() shall make the set at
- *   @p errorfds empty if it returns 0 or more.
+ * - @hlrid{HLRQ_LIBC_SELECT_SELECT_04}: @p select() shall leave only the
+ *   descriptors of files and directories in the set at @p errorfds if it
+ *   returns 0 or more.
  *   @traced_from{SRQ_LIBC_SELECT_011}
  *   @traces_to{LLRQ_LIBC_SELECT_SELECT_02}
  * - @hlrid{HLRQ_LIBC_SELECT_SELECT_05}: If @p nfds is less than 0 or greater
@@ -1084,8 +1122,8 @@ static void store_set(fd_set *set, uint32_t bits)
  *     HLRQ_LIBC_SELECT_SELECT_03}
  * - @llrid{LLRQ_LIBC_SELECT_SELECT_02}: If @p try_select() returns 0,
  *   @p select() shall call @p store_set() once for each of the three sets with
- *   @p{read}, @p write and @p error of what is ready, and return the sum of the
- *   results of @p count_bits() for @p read and @p{write}.
+ *   @p{reading}, @p writing and @p error of what is ready, and return the sum
+ *   of the results of @p count_bits() for these three.
  *   @traced_from{HLRQ_LIBC_SELECT_SELECT_01, HLRQ_LIBC_SELECT_SELECT_03,
  *     HLRQ_LIBC_SELECT_SELECT_04}
  * - @llrid{LLRQ_LIBC_SELECT_SELECT_03}: If @p nfds is less than 0 or greater
@@ -1121,9 +1159,9 @@ static void store_set(fd_set *set, uint32_t bits)
  * 7. If @p nfds is not less than @p{0} and not greater than @p{FD_SETSIZE}, and
  *    @p{find_limit(timeout, &limit)} is true:
  *    @llrref{LLRQ_LIBC_SELECT_SELECT_01}, @llrref{LLRQ_LIBC_SELECT_SELECT_03}
- *    1. Set @p{wanted.read} to @p{bits_of(readfds, nfds)}, @p{wanted.write} to
- *       @p{bits_of(writefds, nfds)} and @p{wanted.error} to
- *       @p{bits_of(errorfds, nfds)}. @llrref{LLRQ_LIBC_SELECT_SELECT_01}
+ *    1. Set @p{wanted.reading} to @p{bits_of(readfds, nfds)},
+ *       @p{wanted.writing} to @p{bits_of(writefds, nfds)} and @p{wanted.error}
+ *       to @p{bits_of(errorfds, nfds)}. @llrref{LLRQ_LIBC_SELECT_SELECT_01}
  *    2. Repeat the following while @p error is equal to @p{EINTR} and
  *       @p{self->interruptions} is equal to @p before (at least once):
  *       @llrref{LLRQ_LIBC_SELECT_SELECT_01},
@@ -1136,12 +1174,14 @@ static void store_set(fd_set *set, uint32_t bits)
  *    @llrref{LLRQ_LIBC_SELECT_SELECT_04}
  *    1. Set @p errno to @p error.
  * 9. Otherwise: @llrref{LLRQ_LIBC_SELECT_SELECT_02}
- *    1. Call @p store_set() with the arguments @p readfds and @p{ready.read}.
+ *    1. Call @p store_set() with the arguments @p readfds and
+ *       @p{ready.reading}.
  *    2. Call @p store_set() with the arguments @p writefds and
- *       @p{ready.write}.
+ *       @p{ready.writing}.
  *    3. Call @p store_set() with the arguments @p errorfds and
  *       @p{ready.error}.
- *    4. Set @p result to @p{count_bits(ready.read) + count_bits(ready.write)}.
+ *    4. Set @p result to @p{count_bits(ready.reading) +}
+ *       @p{count_bits(ready.writing) + count_bits(ready.error)}.
  * 10. Return @p result. @llrref{LLRQ_LIBC_SELECT_SELECT_02},
  *     @llrref{LLRQ_LIBC_SELECT_SELECT_03}, @llrref{LLRQ_LIBC_SELECT_SELECT_04}
  *
@@ -1171,8 +1211,8 @@ int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *errorfds,
 
     if ((nfds >= 0) && (nfds <= FD_SETSIZE) && find_limit(timeout, &limit)) {
         const __libc_ready_t wanted = {
-            .read = bits_of(readfds, nfds),
-            .write = bits_of(writefds, nfds),
+            .reading = bits_of(readfds, nfds),
+            .writing = bits_of(writefds, nfds),
             .error = bits_of(errorfds, nfds)
         };
 
@@ -1184,10 +1224,11 @@ int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *errorfds,
     if (error != 0) {
         errno = error;
     } else {
-        store_set(readfds, ready.read);
-        store_set(writefds, ready.write);
+        store_set(readfds, ready.reading);
+        store_set(writefds, ready.writing);
         store_set(errorfds, ready.error);
-        result = count_bits(ready.read) + count_bits(ready.write);
+        result = count_bits(ready.reading) + count_bits(ready.writing) +
+                 count_bits(ready.error);
     }
 
     return result;

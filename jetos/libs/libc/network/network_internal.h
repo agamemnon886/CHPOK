@@ -25,6 +25,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: what select() needs.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the members of __libc_ready_t are
+ * not named as functions.
  */
 
 /*
@@ -279,8 +282,8 @@ typedef struct {
  * For what select() is to look at descriptors, or what it has found.
  */
 typedef struct {
-    uint32_t read; /**< A bit for each one that is ready for reading. */
-    uint32_t write; /**< A bit for each one that is ready for writing. */
+    uint32_t reading; /**< A bit for each one that is ready for reading. */
+    uint32_t writing; /**< A bit for each one that is ready for writing. */
     uint32_t error; /**< A bit for each one with an exceptional condition. */
 } __libc_ready_t;
 

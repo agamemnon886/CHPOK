@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the member may_write of
+ * jet_shm_status_t. The member purpose of jet_shm_part_t was named access, as a
+ * function of libc is now.
  */
 
 /*
@@ -149,9 +153,10 @@
  * A shared memory object, as a partition sees it.
  */
 typedef struct {
-    uint32_t id; /**< Its number, for jet_shm_truncate() and jet_shm_map(). */
+    uint32_t id; /**< Its number, for the other system calls. */
     uint32_t mode; /**< Its permission bits. */
     size_t size; /**< Its size, in bytes. */
+    uint32_t may_write; /**< 1 if the partition may write to it, 0 if not. */
 } jet_shm_status_t;
 
 /**
@@ -163,7 +168,7 @@ typedef struct {
 typedef struct {
     size_t offset; /**< Where it begins: a multiple of the page size. */
     size_t length; /**< Its length, in bytes. */
-    uint32_t access; /**< What for: JET_SHM_MAP_READ, for example. */
+    uint32_t purpose; /**< What for: JET_SHM_MAP_READ, for example. */
 } jet_shm_part_t;
 
 #endif /* JET_UAPI_SHM_TYPES_H */

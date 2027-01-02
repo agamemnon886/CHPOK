@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the member purpose of a
+ * jet_shm_part_t was named access.
  */
 
 // mmap() of libc.
@@ -339,7 +342,7 @@ static int check_descriptor(const __libc_descriptor_t *descriptor,
  *     HLRQ_LIBC_MMAP_MMAP_06}
  * - @llrid{LLRQ_LIBC_MMAP_MMAP_04}: If these checks pass, @p mmap() shall call
  *   @p jet_shm_map() once with the @p object of the descriptor, a part with the
- *   @p offset @p{off}, the @p length @p len and, as its @p{access},
+ *   @p offset @p{off}, the @p length @p len and, as its @p{purpose},
  *   @p{JET_SHM_MAP_WRITE} if @p prot has @p{PROT_WRITE}, @p{JET_SHM_MAP_READ}
  *   if @p prot is @p{PROT_READ} and @p{JET_SHM_MAP_NONE} if @p prot is
  *   @p{PROT_NONE}, and the address of a variable.
@@ -371,11 +374,11 @@ static int check_descriptor(const __libc_descriptor_t *descriptor,
  *    1. Set @p error to @p{check_descriptor(&descriptor, wanted)}.
  * 8. If @p error is equal to @p 0: @llrref{LLRQ_LIBC_MMAP_MMAP_04}
  *    1. Set @p part to a part with the @p offset @p{(size_t) off}, the
- *       @p length @p len and the @p access @p{JET_SHM_MAP_NONE}.
+ *       @p length @p len and the @p purpose @p{JET_SHM_MAP_NONE}.
  *    2. If @p{(wanted & (unsigned int) PROT_WRITE)} is not equal to @p{0U}:
- *       1. Set @p part.access to @p{JET_SHM_MAP_WRITE}.
+ *       1. Set @p part.purpose to @p{JET_SHM_MAP_WRITE}.
  *    3. Otherwise, if @p wanted is equal to @p{(unsigned int) PROT_READ}:
- *       1. Set @p part.access to @p{JET_SHM_MAP_READ}.
+ *       1. Set @p part.purpose to @p{JET_SHM_MAP_READ}.
  *    4. Call @p jet_shm_map() with the arguments @p descriptor.object, the
  *       address of @p part and the address of @p address, and store the result
  *       in @p error.
@@ -413,13 +416,13 @@ void *mmap(void *addr, size_t len, int prot, int flags, int fildes, off_t off)
         jet_shm_part_t part = {
             .offset = (size_t) off,
             .length = len,
-            .access = JET_SHM_MAP_NONE
+            .purpose = JET_SHM_MAP_NONE
         };
 
         if ((wanted & (unsigned int) PROT_WRITE) != 0U) {
-            part.access = JET_SHM_MAP_WRITE;
+            part.purpose = JET_SHM_MAP_WRITE;
         } else if (wanted == (unsigned int) PROT_READ) {
-            part.access = JET_SHM_MAP_READ;
+            part.purpose = JET_SHM_MAP_READ;
         } else {
             // PROT_NONE.
         }

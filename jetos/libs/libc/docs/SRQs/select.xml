@@ -308,7 +308,8 @@
 
   <section xml:id="SRQ_LIBC_SELECT_011" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_SELECT_011</phrase></title>
-    <para>No descriptor shall have an exceptional condition.</para>
+    <para>No descriptor of a socket, a standard stream or a shared memory object
+      shall have an exceptional condition.</para>
     <formalpara>
       <title>Rationale</title>
       <para>A socket for messages has no urgent data, and no error that comes
@@ -392,6 +393,26 @@
         HLRQ_LIBC_SOCKET_WAKE_ALL_01
         HLRQ_LIBC_SOCKET___LIBC_SELECT_WAKE_01
         HLRQ_LIBC_SOCKET___LIBC_SOCKET_CLOSE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_SELECT_015" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_SELECT_015</phrase></title>
+    <para>A descriptor of a file or a directory shall always be ready for
+      reading and for writing, and have an exceptional condition.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard wants it so for files, also the condition, although no
+        function waits for them.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_SELECT_LOOK_06
+        HLRQ_LIBC_SELECT_SELECT_01</para>
     </formalpara>
   </section>
 </chapter>

@@ -51,6 +51,9 @@
  * _POSIX_OPEN_MAX and _POSIX_PATH_MAX. HOST_NAME_MAX and _POSIX_HOST_NAME_MAX.
  * The limits of the values that each thread has for itself. MQ_PRIO_MAX,
  * _POSIX_MQ_OPEN_MAX and _POSIX_MQ_PRIO_MAX.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: NAME_MAX, PATH_MAX,
+ * _POSIX_LINK_MAX and _POSIX_NAME_MAX.
  */
 
 /*
@@ -267,6 +270,14 @@
 #define MQ_PRIO_MAX _POSIX_MQ_PRIO_MAX
 
 /**
+ * @macroname NAME_MAX
+ *
+ * @description
+ * The most bytes of the name of a file, without the 0 at its end: 63.
+ */
+#define NAME_MAX 63
+
+/**
  * @macroname NL_ARGMAX
  *
  * @description
@@ -301,6 +312,14 @@
  * multiple of it.
  */
 #define PAGESIZE 4096
+
+/**
+ * @macroname PATH_MAX
+ *
+ * @description
+ * The most bytes of a path, with the 0 at its end: 1024.
+ */
+#define PATH_MAX 1024
 
 /**
  * @macroname PTHREAD_DESTRUCTOR_ITERATIONS
@@ -398,13 +417,23 @@
 #define _POSIX_HOST_NAME_MAX 255
 
 /**
+ * @macroname _POSIX_LINK_MAX
+ *
+ * @description
+ * How many names of a file an application of the standard can rely on: 8. Here,
+ * a file can have as many as its volume has room for, so LINK_MAX, the number
+ * of the implementation, is not defined.
+ */
+#define _POSIX_LINK_MAX 8
+
+/**
  * @macroname _POSIX_MQ_OPEN_MAX
  *
  * @description
- * How many descriptors of message queues an application of the standard can rely
- * on: 8. Here, they are some of the @p{OPEN_MAX} descriptors of a partition, as
- * those of its sockets and shared memory objects, so MQ_OPEN_MAX, the number of
- * the implementation, is not defined.
+ * How many descriptors of message queues an application of the standard can
+ * rely on: 8. Here, they are some of the @p{OPEN_MAX} descriptors of a
+ * partition, as those of its sockets and shared memory objects, so MQ_OPEN_MAX,
+ * the number of the implementation, is not defined.
  */
 #define _POSIX_MQ_OPEN_MAX 8
 
@@ -415,6 +444,14 @@
  * The least value that the standard allows for @p{MQ_PRIO_MAX}: 32.
  */
 #define _POSIX_MQ_PRIO_MAX 32
+
+/**
+ * @macroname _POSIX_NAME_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{NAME_MAX}: 14.
+ */
+#define _POSIX_NAME_MAX 14
 
 /**
  * @macroname _POSIX_OPEN_MAX
@@ -428,8 +465,8 @@
  * @macroname _POSIX_PATH_MAX
  *
  * @description
- * The length of a name, with the 0 at its end, that every implementation takes:
- * 256.
+ * The least value that the standard allows for @p{PATH_MAX}, and for the length
+ * of the name of a shared memory object with the 0 at its end: 256.
  */
 #define _POSIX_PATH_MAX 256
 
