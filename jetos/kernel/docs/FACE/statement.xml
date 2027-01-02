@@ -148,10 +148,10 @@
           <row>
             <entry>File system</entry>
             <entry>F-73, F-74, F-75, F-80, F-81, F-82, F-87, F-88, F-97</entry>
-            <entry>Not yet complete: a partition uses the files and directories
-            on its volumes with the functions of POSIX, but not yet with the
-            streams of <literal>&lt;stdio.h&gt;</literal>. The volumes are in
-            RAM, and the configuration gives them to the partitions.</entry>
+            <entry>Yes, in RAM: a partition uses the files and directories on
+            its volumes with the functions of POSIX, and the configuration gives
+            the volumes to the partitions. F-97 is open: see
+            <xref linkend="face-question-storage"/>.</entry>
           </row>
           <row>
             <entry>Portable media</entry>

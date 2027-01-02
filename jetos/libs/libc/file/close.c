@@ -23,6 +23,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: what close() does with a file is
+ * in file_close.c, for the streams, too. A standard stream uses its descriptor
+ * when the console is closed.
  */
 
 // close() of libc.
@@ -32,14 +36,11 @@
  * close().
  */
 
-#include <errno.h>
-#include <stdbool.h>
-#include <stddef.h>
 #include <unistd.h>
-#include <core/syscall.h>
 #include <msection.h>
 #include "../network/network_internal.h"
 #include "../pthread/pthread_internal.h"
+#include "../stdio/stream.h"
 #include "file_internal.h"
 
 /**
@@ -49,8 +50,6 @@
  * Closes a descriptor (POSIX). If another thread just reads from the file or
  * writes to it, close() waits for it. A thread that waits at a socket gets an
  * error. A shared memory object stays, and so does what mmap() has mapped.
- * After the descriptor of a standard stream, the stream still writes to the
- * console.
  *
  * @params
  * @table
@@ -67,10 +66,7 @@
  *
  * @locals
  * @table
- * @row{nothing, const __libc_descriptor_t, What a free descriptor is}
  * @row{descriptor, __libc_descriptor_t, What the descriptor refers to}
- * @row{file, __libc_file_t *, What the library knows of the file, or NULL if it
- *   is none}
  * @row{error, int, The error number, or 0}
  * @endtable
  *
@@ -79,123 +75,97 @@
  *   directory, @p close() shall close it after all calls that use it, free the
  *   descriptor and return 0.
  *   @traced_from{SRQ_LIBC_FILE_010, SRQ_LIBC_FILE_031}
- *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_01, LLRQ_LIBC_CLOSE_CLOSE_02,
- *     LLRQ_LIBC_CLOSE_CLOSE_05}
+ *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_02, LLRQ_LIBC_CLOSE_CLOSE_04}
  * - @hlrid{HLRQ_LIBC_CLOSE_CLOSE_02}: If @p fildes refers to a socket,
  *   @p close() shall close it, free the descriptor and return 0.
  *   @traced_from{SRQ_LIBC_FILE_010}
- *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_03, LLRQ_LIBC_CLOSE_CLOSE_05}
- * - @hlrid{HLRQ_LIBC_CLOSE_CLOSE_03}: If @p fildes refers to the console or a
- *   shared memory object, @p close() shall free the descriptor and return 0.
+ *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_01, LLRQ_LIBC_CLOSE_CLOSE_04}
+ * - @hlrid{HLRQ_LIBC_CLOSE_CLOSE_03}: If @p fildes refers to a shared memory
+ *   object, @p close() shall free the descriptor and return 0.
  *   @traced_from{SRQ_LIBC_FILE_010}
- *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_02, LLRQ_LIBC_CLOSE_CLOSE_05}
+ *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_02, LLRQ_LIBC_CLOSE_CLOSE_04}
  * - @hlrid{HLRQ_LIBC_CLOSE_CLOSE_04}: If @p fildes is not open, or is that of a
  *   message queue, @p close() shall set @p errno to @p{EBADF} and return -1.
  *   @traced_from{SRQ_LIBC_FILE_010, SRQ_LIBC_ERRNO_003}
- *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_04}
+ *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_02, LLRQ_LIBC_CLOSE_CLOSE_04}
+ * - @hlrid{HLRQ_LIBC_CLOSE_CLOSE_05}: If @p fildes refers to the console,
+ *   @p close() shall free the descriptor and return 0: from then on, the
+ *   standard stream with this number uses the file that gets the descriptor
+ *   next, and until then none.
+ *   @traced_from{SRQ_LIBC_FILE_010, SRQ_LIBC_STDIO_042}
+ *   @traces_to{LLRQ_LIBC_CLOSE_CLOSE_02, LLRQ_LIBC_CLOSE_CLOSE_03,
+ *     LLRQ_LIBC_CLOSE_CLOSE_04}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_01}: @p close() shall first call
- *   @p{__libc_file_begin()} once with @p{fildes}, and if the result is not
- *   NULL, @p{__libc_file_end()} once with it at the end.
- *   @traced_from{HLRQ_LIBC_CLOSE_CLOSE_01}
- * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_02}: If the result of @p{__libc_file_begin()}
- *   is not NULL, or the @p type of the descriptor is @p{DESCRIPTOR_STREAM} or
- *   @p{DESCRIPTOR_SHM}, @p close() shall call @p jet_file_close() once with its
- *   @p object if the @p type is @p{DESCRIPTOR_FILE}, then
- *   @p{__libc_descriptor_set()} once with @p fildes and a descriptor of the
- *   @p type @p{DESCRIPTOR_FREE}, and return the result of @p{__libc_result()}
- *   for 0.
- *   @traced_from{HLRQ_LIBC_CLOSE_CLOSE_01, HLRQ_LIBC_CLOSE_CLOSE_03}
- * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_03}: If the @p type of the descriptor is
- *   @p{DESCRIPTOR_SOCKET}, @p close() shall call @p{__libc_socket_close()} once
- *   with @p fildes and its socket, and return the result of @p{__libc_result()}
- *   for 0.
+ * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_01}: If the @p type of the result of
+ *   @p{__libc_descriptor_look()} for @p fildes is @p{DESCRIPTOR_SOCKET},
+ *   @p close() shall call @p{__libc_socket_close()} once with @p fildes and its
+ *   socket, both in the critical section @p{__libc_thread_section}, and not
+ *   call @p{__libc_file_close()}.
  *   @traced_from{HLRQ_LIBC_CLOSE_CLOSE_02}
- * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_04}: If the result of @p{__libc_file_begin()}
- *   is NULL, and the @p type of the descriptor is none of
- *   @p{DESCRIPTOR_STREAM}, @p{DESCRIPTOR_SHM} and @p{DESCRIPTOR_SOCKET},
- *   @p close() shall return the result of @p{__libc_result()} for @p{EBADF}.
- *   @traced_from{HLRQ_LIBC_CLOSE_CLOSE_04}
- * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_05}: @p close() shall look at the descriptor
- *   with @p{__libc_descriptor_look()}, and close it, in the critical section
- *   @p{__libc_thread_section}.
+ * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_02}: If the @p type is not
+ *   @p{DESCRIPTOR_SOCKET}, @p close() shall call @p{__libc_file_close()} once
+ *   with @p fildes.
+ *   @traced_from{HLRQ_LIBC_CLOSE_CLOSE_01, HLRQ_LIBC_CLOSE_CLOSE_03,
+ *     HLRQ_LIBC_CLOSE_CLOSE_04, HLRQ_LIBC_CLOSE_CLOSE_05}
+ * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_03}: If and only if the @p type is
+ *   @p{DESCRIPTOR_STREAM}, @p close() shall call
+ *   @p{__libc_stream_leave_console()} once with @p fildes before.
+ *   @traced_from{HLRQ_LIBC_CLOSE_CLOSE_05}
+ * - @llrid{LLRQ_LIBC_CLOSE_CLOSE_04}: @p close() shall return the result of
+ *   @p{__libc_result()} for the result of @p{__libc_file_close()}, or for 0 if
+ *   it has not called it.
  *   @traced_from{HLRQ_LIBC_CLOSE_CLOSE_01, HLRQ_LIBC_CLOSE_CLOSE_02,
- *     HLRQ_LIBC_CLOSE_CLOSE_03}
+ *     HLRQ_LIBC_CLOSE_CLOSE_03, HLRQ_LIBC_CLOSE_CLOSE_04,
+ *     HLRQ_LIBC_CLOSE_CLOSE_05}
  *
  * @design
- * 1. Set @p nothing to a descriptor with the @p type @p{DESCRIPTOR_FREE},
- *    @p may_write @p{false} and @p object @p{0U}.
- *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_02}
- * 2. Call @p{__libc_file_begin()} with the arguments @p fildes and the address
- *    of @p descriptor, and store the result in @p file.
+ * 1. Set @p error to @p 0. @llrref{LLRQ_LIBC_CLOSE_CLOSE_04}
+ * 2. Call @p msection_enter() with the address of @p{__libc_thread_section}.
  *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_01}
- * 3. Set @p error to @p 0. @llrref{LLRQ_LIBC_CLOSE_CLOSE_02},
+ * 3. Set @p descriptor to @p{__libc_descriptor_look(fildes)}.
+ *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_01}, @llrref{LLRQ_LIBC_CLOSE_CLOSE_02},
  *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_03}
- * 4. Call @p msection_enter() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_05}
- * 5. Set @p descriptor to @p{__libc_descriptor_look(fildes)}.
- *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_05}
- * 6. If @p{descriptor.type} is equal to @p{DESCRIPTOR_SOCKET}:
- *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_03}
+ * 4. If @p{descriptor.type} is equal to @p{DESCRIPTOR_SOCKET}:
+ *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_01}
  *    1. Call @p{__libc_socket_close()} with the arguments @p fildes and
  *       @p{__libc_socket_find(fildes, &error)}.
- * 7. Otherwise, if @p file is not NULL or @p{descriptor.type} is equal to
- *    @p{DESCRIPTOR_STREAM} or equal to @p{DESCRIPTOR_SHM}:
- *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_02}
- *    1. If @p{descriptor.type} is equal to @p{DESCRIPTOR_FILE}:
- *       @llrref{LLRQ_LIBC_CLOSE_CLOSE_02}
- *       1. Call @p jet_file_close() with the argument @p{descriptor.object},
- *          and discard the result.
- *    2. Call @p{__libc_descriptor_set()} with the arguments @p fildes and
- *       @p{nothing}.
- * 8. Otherwise: @llrref{LLRQ_LIBC_CLOSE_CLOSE_04}
- *    1. Set @p error to @p{EBADF}.
- * 9. Call @p msection_leave() with the address of @p{__libc_thread_section}.
- *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_05}
- * 10. If @p file is not NULL: @llrref{LLRQ_LIBC_CLOSE_CLOSE_01}
- *     1. Call @p{__libc_file_end()} with the argument @p{file}.
- * 11. Return @p{__libc_result(error)}. @llrref{LLRQ_LIBC_CLOSE_CLOSE_02},
- *     @llrref{LLRQ_LIBC_CLOSE_CLOSE_03}, @llrref{LLRQ_LIBC_CLOSE_CLOSE_04}
+ * 5. Call @p msection_leave() with the address of @p{__libc_thread_section}.
+ *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_01}
+ * 6. If @p{descriptor.type} is equal to @p{DESCRIPTOR_STREAM}:
+ *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_03}
+ *    1. Call @p{__libc_stream_leave_console()} with the argument @p{fildes}.
+ * 7. If @p{descriptor.type} is not equal to @p{DESCRIPTOR_SOCKET}:
+ *    @llrref{LLRQ_LIBC_CLOSE_CLOSE_01}, @llrref{LLRQ_LIBC_CLOSE_CLOSE_02}
+ *    1. Set @p error to @p{__libc_file_close(fildes)}.
+ * 8. Return @p{__libc_result(error)}. @llrref{LLRQ_LIBC_CLOSE_CLOSE_04}
  *
  * @calls
- * - `__libc_file_begin()`
  * - msection_enter()
  * - `__libc_descriptor_look()`
  * - `__libc_socket_close()`
  * - `__libc_socket_find()`
- * - jet_file_close()
- * - `__libc_descriptor_set()`
  * - msection_leave()
- * - `__libc_file_end()`
+ * - `__libc_stream_leave_console()`
+ * - `__libc_file_close()`
  * - `__libc_result()`
  */
 int close(int fildes)
 {
-    const __libc_descriptor_t nothing = {
-        .type = DESCRIPTOR_FREE, .may_write = false, .object = 0U
-    };
     __libc_descriptor_t descriptor;
-    // Nobody uses the file any more then.
-    __libc_file_t *file = __libc_file_begin(fildes, &descriptor);
     int error = 0;
 
     msection_enter(&__libc_thread_section);
     descriptor = __libc_descriptor_look(fildes);
     if (descriptor.type == DESCRIPTOR_SOCKET) {
         __libc_socket_close(fildes, __libc_socket_find(fildes, &error));
-    } else if ((file != NULL) || (descriptor.type == DESCRIPTOR_STREAM) ||
-               (descriptor.type == DESCRIPTOR_SHM)) {
-        if (descriptor.type == DESCRIPTOR_FILE) {
-            (void) jet_file_close(descriptor.object);
-        }
-        __libc_descriptor_set(fildes, nothing);
-    } else {
-        error = EBADF;
     }
     msection_leave(&__libc_thread_section);
-    if (file != NULL) {
-        __libc_file_end(file);
+    if (descriptor.type == DESCRIPTOR_STREAM) {
+        __libc_stream_leave_console(fildes);
+    }
+    if (descriptor.type != DESCRIPTOR_SOCKET) {
+        error = __libc_file_close(fildes);
     }
 
     return __libc_result(error);

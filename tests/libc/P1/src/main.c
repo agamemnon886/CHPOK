@@ -98,6 +98,9 @@
  *
  * Modified by Kirill Brazhnikov, 2027-01-01: asctime_r() and ctime_r(), the
  * limits of the values of threads, and more options of <unistd.h>.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the functions that read and
+ * position a stream, with stdin and stdout; vprintf().
  */
 
 /*
@@ -2193,6 +2196,23 @@ static void test_scanf(void)
 }
 
 /*
+ * Writes to stdout with vprintf().
+ *
+ * MISRA C:2025 Rule 17.1 deviation: print_v() passes its arguments to
+ * vprintf(), as a list, to check it.
+ */
+static int print_v(const char *format, ...)
+{
+    va_list ap;
+    int ret;
+
+    va_start(ap, format);
+    ret = vprintf(format, ap);
+    va_end(ap);
+    return ret;
+}
+
+/*
  * The streams and the functions that write to them, named after their HLRs;
  * what they write to the console is on the lines that start with "stdio:".
  * stdout is made fully and line buffered with an array of the check, whose
@@ -2235,6 +2255,8 @@ static void test_stdio(void)
               fprintf(stdout, "stdio: fprintf %d\n", 42), 18);
     check_int("HLRQ_LIBC_PRINTF_FPRINTF_01: fprintf() to stderr",
               fprintf(stderr, "stdio: stderr %s\n", "ok"), 17);
+    check_int("HLRQ_LIBC_PRINTF_VPRINTF_01: vprintf()",
+              print_v("stdio: vprintf %d %s\n", 42, "ok"), 21);
     check_int("HLRQ_LIBC_FERROR_FERROR_02: ferror(stdout) is 0",
               ferror(stdout), 0);
     errno = 0;
@@ -2253,12 +2275,40 @@ static void test_stdio(void)
     check_int("HLRQ_LIBC_PRINTF_VFPRINTF_03: EBADF", errno, EBADF);
     check_int("HLRQ_LIBC_FPUTS_FPUTS_02: fputs() to stdin",
               fputs("x", stdin), EOF);
-    check_int("HLRQ_LIBC_FWRITE_FWRITE_03: fwrite() to stdin",
+    check_int("HLRQ_LIBC_FWRITE_FWRITE_04: fwrite() to stdin",
               (int64_t) fwrite(data, 1U, 3U, stdin), 0);
     clearerr(stdin);
+    check_int("HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_02: no byte to stdin",
+              fputs("", stdin), 0);
+    check_int("HLRQ_LIBC_FERROR_FERROR_02: that is no error", ferror(stdin), 0);
     check_int("HLRQ_LIBC_FFLUSH_FFLUSH_01: fflush(NULL)", fflush(NULL), 0);
-    check_int("HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02: fflush(stdin)",
+    check_int("HLRQ_LIBC_FFLUSH_FFLUSH_02: fflush(stdin)",
               fflush(stdin), 0);
+
+    /* This is an ARINC 653 partition: it has streams, but no descriptors. */
+    check_int("HLRQ_LIBC_FGETC_FGETC_02: stdin is at its end", fgetc(stdin),
+              EOF);
+    check_int("HLRQ_LIBC_FERROR_FEOF_02: feof(stdin)", feof(stdin), 1);
+    check_int("HLRQ_LIBC_FERROR_FERROR_02: that is no error", ferror(stdin), 0);
+    clearerr(stdin);
+    check_int("HLRQ_LIBC_FERROR_FEOF_01: feof(stdin)", feof(stdin), 0);
+    check_true("HLRQ_LIBC_FGETS_FGETS_02: fgets()",
+               fgets(buf, (int) sizeof(buf), stdin) == NULL);
+    check_int("HLRQ_LIBC_FREAD_FREAD_03: fread()",
+              (int64_t) fread(buf, 1U, sizeof(buf), stdin), 0);
+    clearerr(stdin);
+    errno = 0;
+    check_int("HLRQ_LIBC_FGETC_FGETC_03: fgetc(stdout)", fgetc(stdout), EOF);
+    check_int("HLRQ_LIBC_FGETC_FGETC_03: EBADF", errno, EBADF);
+    clearerr(stdout);
+    errno = 0;
+    check_int("HLRQ_LIBC_FSEEK_FSEEK_01: fseek(stdout)",
+              fseek(stdout, 0, SEEK_SET), -1);
+    check_int("HLRQ_LIBC_FSEEK_FSEEKO_03: ESPIPE", errno, ESPIPE);
+    errno = 0;
+    check_int("HLRQ_LIBC_FTELL_FTELL_01: ftell(stdout)",
+              (int64_t) ftell(stdout), -1);
+    check_int("HLRQ_LIBC_FTELL_FTELLO_03: ESPIPE", errno, ESPIPE);
 
     r1 = setvbuf(stdout, buf, _IOFBF, sizeof(buf));
     (void) fputs("stdio: full", stdout);

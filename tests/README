@@ -93,11 +93,12 @@ libc    Two partitions, each with an error handler. P1 checks libc: every
         vsscanf(): every conversion, length modifier, numbered arguments,
         scansets and their ranges, m, values out of range, invalid formats
         with EINVAL, and ENOMEM without a heap), the streams (fputc(),
-        putc(), fputs(), puts(), fwrite(), fprintf() to stdout and stderr,
-        fflush(), the buffering modes of setvbuf() and setbuf() with an
-        array of the test, ferror(), feof(), clearerr(), perror(), and
-        stdin refusing output with EBADF; their output is on the lines
-        "stdio: ..."), the ctype functions for every
+        putc(), fputs(), puts(), fwrite(), vprintf(), fprintf() to stdout
+        and stderr, fflush(), the buffering modes of setvbuf() and setbuf()
+        with an array of the test, ferror(), feof(), clearerr(), perror(), stdin
+        refusing output with EBADF and at its end for fgetc(), fgets() and
+        fread(), and fseek() and ftell() with the console; their output is on
+        the lines "stdio: ..."), the ctype functions for every
         argument from -1 to 255 and for arguments outside that range,
         the time functions: gmtime(), gmtime_r(), localtime(), localtime_r()
         and mktime() before 1970 and up to the limits of tm_year (EOVERFLOW
@@ -616,6 +617,21 @@ posixfiles Two partitions and the functions of libc for files and directories.
         removes it. A function that handles a signal writes to a file in the
         middle of another write(). The time follows the instructions of the
         system (tests/posixfiles/qemu_options).
+streams Two partitions and the streams of libc. P1 uses them for files: all
+        modes of fopen(), with their characters in any order, and modes that
+        don't exist; 16 open streams and all descriptors in use; what is in the
+        buffer and what is already in the file, in the three modes of buffering;
+        lines, objects and files that are longer than the buffer; places before,
+        in and behind a file; input directly behind output and the other way
+        round; a stream that loses its descriptor; fread() into a shared memory
+        object. On a volume that is full, each function tells its error,
+        fwrite() the number of the objects that are in the file, and ftell()
+        where the file ends. Two threads write lines to the same stream, and use
+        streams of their own. P2 changes its standard streams: stdin reads from
+        a file that has got the descriptor 0, stdout and stderr write to files,
+        and its main() returns with bytes in the buffer, which P1 finds in the
+        file. So the results of P2 come from stderr. The time follows the
+        instructions of the system (tests/streams/qemu_options).
 
 timing  Two partitions. P1 measures how late its slots start, while P2 does
         nothing, writes messages of 8192 bytes to a port, writes texts of 4096

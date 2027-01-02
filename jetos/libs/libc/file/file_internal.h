@@ -27,7 +27,8 @@
  * Modified by Kirill Brazhnikov, 2027-01-01: DESCRIPTOR_QUEUE.
  *
  * Modified by Kirill Brazhnikov, 2027-01-02: the files on the volumes: open
- * files, paths, the working directory and directories.
+ * files, paths, the working directory and directories. What read(), write() and
+ * close() do with a file is there for the streams, too.
  */
 
 /*
@@ -325,6 +326,16 @@ void __libc_file_end(__libc_file_t *file);
 */
 int __libc_file_open(const char *path, unsigned int oflag, mode_t mode,
                      int *fildes);
+
+/*
+	What read(), write() and close() do with every descriptor but that of a
+	socket, for which the error is EBADF here. The streams of <stdio.h> call
+	these functions: a thread must not wait at a socket while it is in a
+	critical section. The last one returns 0 or the error number.
+*/
+ssize_t __libc_file_read(int fildes, void *buf, size_t nbyte);
+ssize_t __libc_file_write(int fildes, const void *buf, size_t nbyte);
+int __libc_file_close(int fildes);
 
 /*
 	The error number of a function for files that can't do anything with a

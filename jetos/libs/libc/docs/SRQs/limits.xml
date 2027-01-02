@@ -46,7 +46,8 @@
       <literal>PATH_MAX</literal>,
       <literal>PTHREAD_DESTRUCTOR_ITERATIONS</literal>,
       <literal>PTHREAD_STACK_MIN</literal>,
-      <literal>SEM_VALUE_MAX</literal>, <literal>SSIZE_MAX</literal> and
+      <literal>SEM_VALUE_MAX</literal>, <literal>SSIZE_MAX</literal>,
+      <literal>STREAM_MAX</literal> and
       <literal>TZNAME_MAX</literal>, and the least values that the standard
       allows for these limits (<literal>_POSIX_CLOCKRES_MIN</literal>,
       <literal>_POSIX_HOST_NAME_MAX</literal>,
@@ -56,6 +57,7 @@
       <literal>_POSIX_SEM_NSEMS_MAX</literal>,
       <literal>_POSIX_SEM_VALUE_MAX</literal>,
       <literal>_POSIX_SSIZE_MAX</literal>,
+      <literal>_POSIX_STREAM_MAX</literal>,
       <literal>_POSIX_THREAD_DESTRUCTOR_ITERATIONS</literal>,
       <literal>_POSIX_THREAD_KEYS_MAX</literal>,
       <literal>_POSIX_THREAD_THREADS_MAX</literal> and
@@ -311,6 +313,30 @@
       <title>Rationale</title>
       <para>The standard requires at least 256, and 1024 from systems with its
         XSI option.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Review.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>Not applicable: met by the declarations of
+        <literal>&lt;limits.h&gt;</literal>, not implemented by a
+        function.</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_LIMITS_013" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_LIMITS_013</phrase></title>
+    <para><literal>STREAM_MAX</literal>, the greatest number of streams that a
+      partition can have open at the same time, with <literal>stdin</literal>,
+      <literal>stdout</literal> and <literal>stderr</literal>, shall be
+      16.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard requires at least 8, and the same value for
+        <literal>FOPEN_MAX</literal> of
+        <literal>&lt;stdio.h&gt;</literal>.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -27,17 +27,21 @@
  * Modified by Kirill Brazhnikov, 2026-12-31: the scheduling policy of the
  * thread that runs main(), and signals that interrupt it. It starts the thread
  * of the timers.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the comments say that the streams
+ * of a partition can have files.
  */
 
 /*
 	The start and the end of a POSIX partition.
 
 	The kernel starts each partition with its main process, before NORMAL
-	mode. There, the main process of an ARINC 653 partition runs main(), which
-	creates the other processes. The main() of a POSIX partition is a thread
-	like the others: it has a priority, can wait, and creates threads while
-	others run. So the main process only prepares the libraries, creates the
-	thread for main() and enters NORMAL mode. It never runs again.
+	mode. There, the main process of an ARINC 653 partition runs main(),
+	which creates the other processes. The main() of a POSIX partition is a
+	thread like the others: it has a priority, can wait, and creates threads
+	while others run. So the main process only prepares the libraries,
+	creates the thread for main() and enters NORMAL mode. It never runs
+	again.
 */
 
 /**
@@ -83,8 +87,8 @@
  *   @traced_from{SRQ_LIBC_PTHREAD_003}
  *   @traces_to{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_01}
  * - @hlrid{HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_02}: When @p main() returns,
- *   @p main_thread() shall write the buffered output of all output streams to
- *   the console.
+ *   @p main_thread() shall write the buffered output of all streams, as
+ *   @p fflush() does without a stream.
  *   @traced_from{SRQ_LIBC_PTHREAD_004}
  *   @traces_to{LLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_02}
  * - @hlrid{HLRQ_LIBC_PTHREAD_MAIN_MAIN_THREAD_03}: When @p main() has returned

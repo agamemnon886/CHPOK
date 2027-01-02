@@ -1,0 +1,25 @@
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the streams, partition P2: changes its standard streams, and writes
+    to a volume that P1 may only read.
+-->
+<Partition>
+    <Definition Identifier="2" Name="P2" Environment="POSIX" />
+    <Memory Bytes="700K" MainStack="16K" Stacks="32K" />
+    <Threads Count="0" />
+
+    <ARINC653_Buffers Data_Size="0" Count="0" />
+    <ARINC653_Blackboards Data_Size="0" Count="0" />
+    <ARINC653_Events Count="0" />
+    <ARINC653_Semaphores Count="0" />
+    <ARINC653_Ports />
+
+    <Volumes>
+        <Volume NameRef="report" UserAccess="READ_WRITE" />
+    </Volumes>
+
+    <!-- No error is expected. -->
+    <HM_Table />
+</Partition>

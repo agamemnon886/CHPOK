@@ -23,6 +23,9 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: what read() does with a file is in
+ * file_read.c, for the streams, too.
  */
 
 // read() of libc.
@@ -32,121 +35,18 @@
  * read().
  */
 
-#include <errno.h>
 #include <stddef.h>
-#include <stdint.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <core/syscall.h>
-#include "../pthread/pthread_internal.h"
 #include "file_internal.h"
-
-/**
- * @funcname read_file
- *
- * @description
- * Reads from an open file, from its offset on. The caller is in the critical
- * section of the file. Another thread or partition that writes to the file
- * meanwhile is seen with all of a write() or nothing of it.
- *
- * @params
- * @table
- * @row{file, __libc_file_t *, [in,out] What the library knows of the open
- *   file.}
- * @row{descriptor, const __libc_descriptor_t *, [in] What its descriptor refers
- *   to: a file or directory, or the root directory.}
- * @row{buf, void *, [out] The array for the bytes.}
- * @row{nbyte, size_t, [in] How many bytes it has.}
- * @row{result, ssize_t *, [out] How many bytes were read.}
- * @endtable
- *
- * @return 0; EISDIR for a directory; an error number of the kernel.
- *
- * @globals
- * None.
- *
- * @locals
- * @table
- * @row{part, jet_file_part_t, The part of the file}
- * @row{error, int, The error number, or 0}
- * @endtable
- *
- * @hlr
- * - @hlrid{HLRQ_LIBC_READ_READ_FILE_01}: If the file is open for reading,
- *   @p read_file() shall read up to @p nbyte bytes from its offset on, but none
- *   behind its end, into @p{buf}, move the offset behind them, store their
- *   number at @p result and return 0.
- *   @traced_from{SRQ_LIBC_FILE_011, SRQ_LIBC_FILE_031}
- *   @traces_to{LLRQ_LIBC_READ_READ_FILE_01}
- * - @hlrid{HLRQ_LIBC_READ_READ_FILE_02}: If it is a directory, @p read_file()
- *   shall return @p{EISDIR}, and the offset stays.
- *   @traced_from{SRQ_LIBC_FILE_011}
- *   @traces_to{LLRQ_LIBC_READ_READ_FILE_02, LLRQ_LIBC_READ_READ_FILE_03}
- * - @hlrid{HLRQ_LIBC_READ_READ_FILE_03}: If the file is not open for reading,
- *   or the partition may not write to the array, @p read_file() shall return
- *   the error number for it, and the offset stays.
- *   @traced_from{SRQ_LIBC_FILE_011}
- *   @traces_to{LLRQ_LIBC_READ_READ_FILE_02}
- *
- * @llr
- * - @llrid{LLRQ_LIBC_READ_READ_FILE_01}: If the @p type of @p descriptor is
- *   @p{DESCRIPTOR_FILE}, and @p jet_file_read() returns 0 for its @p{object},
- *   @p{buf}, and a part with the @p offset of @p file and the @p size
- *   @p{nbyte}, @p read_file() shall add the @p size that is in the part then to
- *   the @p offset of @p{file}, store it at @p result and return 0.
- *   @traced_from{HLRQ_LIBC_READ_READ_FILE_01}
- * - @llrid{LLRQ_LIBC_READ_READ_FILE_02}: If @p jet_file_read() does not return
- *   0, @p read_file() shall return its result without writing.
- *   @traced_from{HLRQ_LIBC_READ_READ_FILE_02, HLRQ_LIBC_READ_READ_FILE_03}
- * - @llrid{LLRQ_LIBC_READ_READ_FILE_03}: If the @p type is not
- *   @p{DESCRIPTOR_FILE}, @p read_file() shall return @p{EISDIR} without a
- *   system call.
- *   @traced_from{HLRQ_LIBC_READ_READ_FILE_02}
- *
- * @design
- * 1. Set @p part to a part with the @p offset @p{(uint64_t) file->offset} and
- *    the @p size @p{nbyte}. @llrref{LLRQ_LIBC_READ_READ_FILE_01}
- * 2. Set @p error to @p{EISDIR}. @llrref{LLRQ_LIBC_READ_READ_FILE_03}
- * 3. If @p{descriptor->type} is equal to @p{DESCRIPTOR_FILE}:
- *    @llrref{LLRQ_LIBC_READ_READ_FILE_01}, @llrref{LLRQ_LIBC_READ_READ_FILE_02}
- *    1. Call @p jet_file_read() with the arguments @p{descriptor->object},
- *       @p buf and the address of @p part, and store the result in @p error.
- * 4. If @p error is equal to @p 0: @llrref{LLRQ_LIBC_READ_READ_FILE_01}
- *    1. Add @p{(off_t) part.size} to @p{file->offset}.
- *    2. Set @p{*result} to @p{(ssize_t) part.size}.
- * 5. Return @p error. @llrref{LLRQ_LIBC_READ_READ_FILE_01},
- *    @llrref{LLRQ_LIBC_READ_READ_FILE_02}, @llrref{LLRQ_LIBC_READ_READ_FILE_03}
- *
- * @calls
- * - jet_file_read()
- */
-static int read_file(__libc_file_t *file, const __libc_descriptor_t *descriptor,
-                     void *buf, size_t nbyte, ssize_t *result)
-{
-    jet_file_part_t part = {
-        .offset = (uint64_t) file->offset, .size = nbyte
-    };
-    int error = EISDIR;
-
-    if (descriptor->type == DESCRIPTOR_FILE) {
-        error = jet_file_read(descriptor->object, buf, &part);
-    }
-    if (error == 0) {
-        file->offset += (off_t) part.size;
-        *result = (ssize_t) part.size;
-    }
-
-    return error;
-}
 
 /**
  * @funcname read
  *
  * @description
  * Reads from what a descriptor refers to (POSIX). From a socket, it receives a
- * message as recv() does. A partition has no input device: the standard input
- * is always at its end.
+ * message as recv() does.
  *
  * @params
  * @table
@@ -163,11 +63,7 @@ static int read_file(__libc_file_t *file, const __libc_descriptor_t *descriptor,
  *
  * @locals
  * @table
- * @row{descriptor, __libc_descriptor_t, What the descriptor refers to}
- * @row{file, __libc_file_t *, What the library knows of the file, or NULL if it
- *   is none}
  * @row{result, ssize_t, The number to return}
- * @row{error, int, The error number, or 0}
  * @endtable
  *
  * @hlr
@@ -180,16 +76,16 @@ static int read_file(__libc_file_t *file, const __libc_descriptor_t *descriptor,
  * - @hlrid{HLRQ_LIBC_READ_READ_02}: If @p fildes is that of the standard input,
  *   @p read() shall return 0.
  *   @traced_from{SRQ_LIBC_FILE_011}
- *   @traces_to{LLRQ_LIBC_READ_READ_02}
+ *   @traces_to{LLRQ_LIBC_READ_READ_01}
  * - @hlrid{HLRQ_LIBC_READ_READ_03}: If @p fildes is that of a socket, @p read()
  *   shall do and return the same as @p recv() without flags.
  *   @traced_from{SRQ_LIBC_FILE_011}
- *   @traces_to{LLRQ_LIBC_READ_READ_03}
+ *   @traces_to{LLRQ_LIBC_READ_READ_02}
  * - @hlrid{HLRQ_LIBC_READ_READ_04}: If @p fildes is not open, is open for
  *   writing only, or is that of a shared memory object or a message queue,
  *   @p read() shall set @p errno to @p{EBADF} and return -1.
  *   @traced_from{SRQ_LIBC_FILE_011, SRQ_LIBC_ERRNO_003}
- *   @traces_to{LLRQ_LIBC_READ_READ_01, LLRQ_LIBC_READ_READ_04}
+ *   @traces_to{LLRQ_LIBC_READ_READ_01}
  * - @hlrid{HLRQ_LIBC_READ_READ_05}: If a file cannot be read for another
  *   reason, @p read() shall set @p errno to the error number for this reason
  *   and return -1: @p{EISDIR} for a directory, and @p{EFAULT} if the partition
@@ -198,84 +94,41 @@ static int read_file(__libc_file_t *file, const __libc_descriptor_t *descriptor,
  *   @traces_to{LLRQ_LIBC_READ_READ_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_READ_READ_01}: If @p{__libc_file_begin()} does not return
- *   NULL for @p{fildes}, @p read() shall call @p read_file() once, then
- *   @p{__libc_file_end()} once, call @p{__libc_result()} once with the result
- *   of @p{read_file()}, and return the number that this one has stored, or -1
- *   if it has stored none.
- *   @traced_from{HLRQ_LIBC_READ_READ_01, HLRQ_LIBC_READ_READ_04,
- *     HLRQ_LIBC_READ_READ_05}
- * - @llrid{LLRQ_LIBC_READ_READ_02}: If @p{__libc_file_begin()} returns NULL,
- *   the @p type of the descriptor is @p{DESCRIPTOR_STREAM}, and its
- *   @p may_write is false, @p read() shall return 0.
- *   @traced_from{HLRQ_LIBC_READ_READ_02}
- * - @llrid{LLRQ_LIBC_READ_READ_03}: If the @p type of the descriptor is
- *   @p{DESCRIPTOR_SOCKET}, @p read() shall return the result of @p recv() for
- *   @p{fildes}, @p{buf}, @p nbyte and 0 without calling @p{__libc_result()}.
+ * - @llrid{LLRQ_LIBC_READ_READ_01}: If the @p type of the result of
+ *   @p{__libc_descriptor_get()} for @p fildes is not @p{DESCRIPTOR_SOCKET},
+ *   @p read() shall return the result of @p{__libc_file_read()} for @p{fildes},
+ *   @p buf and @p nbyte.
+ *   @traced_from{HLRQ_LIBC_READ_READ_01, HLRQ_LIBC_READ_READ_02,
+ *     HLRQ_LIBC_READ_READ_04, HLRQ_LIBC_READ_READ_05}
+ * - @llrid{LLRQ_LIBC_READ_READ_02}: If the @p type is @p{DESCRIPTOR_SOCKET},
+ *   @p read() shall return the result of @p recv() for @p{fildes}, @p{buf},
+ *   @p nbyte and 0.
  *   @traced_from{HLRQ_LIBC_READ_READ_03}
- * - @llrid{LLRQ_LIBC_READ_READ_04}: If @p{__libc_file_begin()} returns NULL,
- *   and the @p type is not @p{DESCRIPTOR_SOCKET}, and is not
- *   @p{DESCRIPTOR_STREAM} or @p may_write is true, @p read() shall call
- *   @p{__libc_result()} once with @p{EBADF} and return -1.
- *   @traced_from{HLRQ_LIBC_READ_READ_04}
  *
  * @design
- * 1. Call @p{__libc_file_begin()} with the arguments @p fildes and the address
- *    of @p descriptor, and store the result in @p file.
- *    @llrref{LLRQ_LIBC_READ_READ_01}
- * 2. Set @p result to @p{-1}. @llrref{LLRQ_LIBC_READ_READ_01},
- *    @llrref{LLRQ_LIBC_READ_READ_04}
- * 3. Set @p error to @p{EBADF}. @llrref{LLRQ_LIBC_READ_READ_04}
- * 4. If @p file is not NULL: @llrref{LLRQ_LIBC_READ_READ_01}
- *    1. Call @p read_file() with the arguments @p file, the address of
- *       @p descriptor, @p buf, @p nbyte and the address of @p result, and store
- *       the result in @p error.
- *    2. Call @p{__libc_file_end()} with the argument @p{file}.
- * 5. Otherwise, if @p{descriptor.type} is equal to @p{DESCRIPTOR_STREAM} and
- *    @p{descriptor.may_write} is false: @llrref{LLRQ_LIBC_READ_READ_02}
- *    1. Set @p result to @p 0.
- *    2. Set @p error to @p 0.
- * 6. If @p{descriptor.type} is equal to @p{DESCRIPTOR_SOCKET}:
- *    @llrref{LLRQ_LIBC_READ_READ_03}
+ * 1. If @p{__libc_descriptor_get(fildes).type} is equal to
+ *    @p{DESCRIPTOR_SOCKET}: @llrref{LLRQ_LIBC_READ_READ_01},
+ *    @llrref{LLRQ_LIBC_READ_READ_02}
  *    1. Set @p result to @p{recv(fildes, buf, nbyte, 0)}.
- * 7. Otherwise: @llrref{LLRQ_LIBC_READ_READ_01},
- *    @llrref{LLRQ_LIBC_READ_READ_02}, @llrref{LLRQ_LIBC_READ_READ_04}
- *    1. Call @p{__libc_result()} with the argument @p{error}, and discard the
- *       result.
- * 8. Return @p result. @llrref{LLRQ_LIBC_READ_READ_01},
- *    @llrref{LLRQ_LIBC_READ_READ_02}, @llrref{LLRQ_LIBC_READ_READ_03},
- *    @llrref{LLRQ_LIBC_READ_READ_04}
+ *       @llrref{LLRQ_LIBC_READ_READ_02}
+ * 2. Otherwise: @llrref{LLRQ_LIBC_READ_READ_01}
+ *    1. Set @p result to @p{__libc_file_read(fildes, buf, nbyte)}.
+ * 3. Return @p result. @llrref{LLRQ_LIBC_READ_READ_01},
+ *    @llrref{LLRQ_LIBC_READ_READ_02}
  *
  * @calls
- * - `__libc_file_begin()`
- * - read_file()
- * - `__libc_file_end()`
+ * - `__libc_descriptor_get()`
  * - recv()
- * - `__libc_result()`
+ * - `__libc_file_read()`
  */
 ssize_t read(int fildes, void *buf, size_t nbyte)
 {
-    __libc_descriptor_t descriptor;
-    __libc_file_t *file = __libc_file_begin(fildes, &descriptor);
-    ssize_t result = -1;
-    int error = EBADF;
+    ssize_t result;
 
-    if (file != NULL) {
-        error = read_file(file, &descriptor, buf, nbyte, &result);
-        __libc_file_end(file);
-    } else if ((descriptor.type == DESCRIPTOR_STREAM) &&
-               !descriptor.may_write) {
-        // The console gives no input: this is its end.
-        result = 0;
-        error = 0;
-    } else {
-        // It isn't open for reading, or it is a socket.
-    }
-    if (descriptor.type == DESCRIPTOR_SOCKET) {
-        // It stores its error number itself.
+    if (__libc_descriptor_get(fildes).type == DESCRIPTOR_SOCKET) {
         result = recv(fildes, buf, nbyte, 0);
     } else {
-        (void) __libc_result(error);
+        result = __libc_file_read(fildes, buf, nbyte);
     }
 
     return result;

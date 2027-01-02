@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -49,11 +49,15 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: streams for files: a stream has a
+ * descriptor, operations that reach its file or the console, and a buffer that
+ * it reads with, too.
  */
 
 /*
- * The streams of libc: the type FILE and the functions with
- * which the output functions write to a stream.
+ * The streams of libc: the type FILE and the functions with which the functions
+ * of <stdio.h> read and write a stream.
  */
 
 #ifndef LIBJET_STDIO_STREAM_H
@@ -70,28 +74,77 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <sys/types.h>
 #include <msection.h>
+
+/**
+ * @typename __libc_stream_read_fn_t
+ *
+ * @description
+ * Reads bytes for a stream. The parameters, the result and the error numbers
+ * are those of read().
+ */
+typedef ssize_t (*__libc_stream_read_fn_t)(int fildes, void *buf,
+                                           size_t nbyte);
+
+/**
+ * @typename __libc_stream_write_fn_t
+ *
+ * @description
+ * Writes bytes for a stream. The parameters, the result and the error numbers
+ * are those of write().
+ */
+typedef ssize_t (*__libc_stream_write_fn_t)(int fildes, const void *buf,
+                                            size_t nbyte);
+
+/**
+ * @typename __libc_stream_seek_fn_t
+ *
+ * @description
+ * Sets or tells for a stream where the next read or write begins. The
+ * parameters, the result and the error numbers are those of lseek().
+ */
+typedef off_t (*__libc_stream_seek_fn_t)(int fildes, off_t offset, int whence);
+
+/**
+ * @typename __libc_stream_operations_t
+ *
+ * @description
+ * How a stream reaches the console or its file.
+ */
+typedef struct {
+    __libc_stream_read_fn_t read_bytes; /**< Reads bytes. */
+    __libc_stream_write_fn_t write_bytes; /**< Writes bytes. */
+    __libc_stream_seek_fn_t seek; /**< Moves to another place. */
+} __libc_stream_operations_t;
 
 /**
  * @typename FILE
  *
  * @description
- * A stream of the C library (FILE): stdin, stdout or stderr. An output
- * stream (stdout, stderr) writes to the console of the partition: its bytes
- * are kept in its buffer until it is flushed, at once for an unbuffered
- * stream, at a newline for a line buffered one and when the buffer is full.
- * Each call of an output function holds the lock of the stream for the
- * whole call.
+ * A stream of the C library.
  */
 struct __libc_stream
 {
+    msection_t lock;       /**< Its critical section: one call at a time */
+    /** How it reaches the console or its file */
+    const __libc_stream_operations_t *operations;
+    int fildes;            /**< Its descriptor, or -1 if it is closed */
+    int32_t mode;          /**< @p{_IONBF}, @p{_IOLBF} or @p{_IOFBF} */
     char *buffer;          /**< The buffer in use: own, or the application's */
     size_t size;           /**< The size of the buffer in bytes */
-    size_t pos;            /**< The bytes in the buffer not yet written */
-    int32_t mode;          /**< @p{_IONBF}, @p{_IOLBF} or @p{_IOFBF} */
-    bool writable;         /**< Whether it is an output stream */
+    /** How many bytes at the start of the buffer are not written yet */
+    size_t unwritten;
+    size_t next;           /**< Where the next byte to read is in the buffer */
+    /** How many bytes from there on have been read ahead: if there are some,
+     * none is unwritten */
+    size_t unread;
+    bool is_used;          /**< Whether it is one that fopen() has given */
+    bool readable;         /**< Whether it is open for reading */
+    bool writable;         /**< Whether it is open for writing */
+    bool appends;          /**< Whether it writes only at the end of its file */
     bool error;            /**< Its error indicator */
-    msection_t lock;       /**< The lock of the stream */
+    bool at_end;           /**< Its end-of-file indicator */
     char own[BUFSIZ];      /**< The buffer of the library */
 };
 
@@ -117,12 +170,115 @@ typedef struct {
 #define STDIO_STREAM_LOCK_INIT \
     { .owner = JET_THREAD_ID_NONE, .msection_kernel_flags = 0U }
 
+/**
+ * @macroname STREAMS_STANDARD
+ *
+ * @description
+ * The number of the standard streams: stdin, stdout and stderr.
+ */
+#define STREAMS_STANDARD 3
+
+/**
+ * @macroname STREAMS_OPENED
+ *
+ * @description
+ * How many streams fopen() can open: @p{FOPEN_MAX} without the standard ones.
+ */
+#define STREAMS_OPENED (FOPEN_MAX - STREAMS_STANDARD)
+
+/**
+ * @macroname STREAM_MODIFIERS
+ *
+ * @description
+ * The characters that can follow the first one of a mode of fopen().
+ */
+#define STREAM_MODIFIERS "+bex"
+
+/**
+ * @macroname STREAM_PERMISSIONS
+ *
+ * @description
+ * The permissions of a file that fopen() creates: everybody may read and write
+ * it, unless umask() says something else.
+ */
+#define STREAM_PERMISSIONS \
+    (S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH)
+
+/*
+ * The streams of fopen(), STREAMS_OPENED of them: NULL before its first call,
+ * so that a partition that doesn't use it doesn't need their memory. In the
+ * critical section __libc_streams_section, as is_used of each of them.
+ */
+extern FILE *__libc_streams;
+extern msection_t __libc_streams_section;
+
+/* How a stream reads and writes through its descriptor. */
+extern const __libc_stream_operations_t __libc_file_operations;
+
 /** @prototypes */
-bool __libc_stream_flush(FILE *stream);
+
+/*
+ * The functions below are called in the critical section of the stream, unless
+ * they say something else.
+ */
+
+/*
+ * Writes what the stream has in its buffer. Returns how many bytes could not be
+ * written: they are lost.
+ */
+size_t __libc_stream_flush(FILE *stream);
+
+/*
+ * Lets the offset of the file be the place of the stream: writes what is
+ * unwritten, or goes back behind what has been read ahead.
+ */
+bool __libc_stream_sync(FILE *stream);
+
+/* Writes a byte, several, or a string, into the buffer or to the file. */
 bool __libc_stream_put(FILE *stream, char c);
+size_t __libc_stream_write(FILE *stream, const char *bytes, size_t size);
 bool __libc_stream_text(FILE *stream, const char *s);
-bool __libc_stream_end(FILE *stream);
+
+/*
+ * Ends a call that writes, and leaves the critical section. Returns how many
+ * bytes an unbuffered stream could not write.
+ */
+size_t __libc_stream_end(FILE *stream);
+
+/* The same as __libc_stream_put(), for __libc_format(). */
 void __libc_stream_emit(char c, void *data);
+
+/*
+ * Reads bytes from the buffer or from the file. Returns how many: fewer only at
+ * the end of the file or after an error.
+ */
+size_t __libc_stream_read(FILE *stream, char *bytes, size_t size);
+
+/* Makes the flags of open() of the mode of fopen(), or -1 for a wrong one. */
+int __libc_stream_flags(const char *mode);
+
+/* Opens a file for a closed stream. */
+bool __libc_stream_open(FILE *stream, const char *pathname, int flags);
+
+/*
+ * Writes what the stream has in its buffer, and closes it. Returns whether both
+ * succeeded: it is closed in any case.
+ */
+bool __libc_stream_close(FILE *stream);
+
+/*
+ * Takes a closed stream for fopen(), or NULL if all are used, and gives one
+ * back. In no critical section.
+ */
+FILE *__libc_stream_take(void);
+void __libc_stream_give_back(FILE *stream);
+
+/*
+ * Lets the standard stream with a descriptor write and read through it: close()
+ * is going to close it. In no critical section.
+ */
+void __libc_stream_leave_console(int fildes);
+
 /** @endprototypes */
 
 #endif /* LIBJET_STDIO_STREAM_H */

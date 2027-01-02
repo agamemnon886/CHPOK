@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: streams for files: the comments
+ * name the error numbers of write().
  */
 
 /*
@@ -39,6 +42,7 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <msection.h>
 #include "stream.h"
 
@@ -67,21 +71,24 @@
  * @locals
  * @table
  * @row{result, int, The result}
- * @row{written, bool, Whether the bytes are written}
- * @row{flushed, bool, Whether the end of the call succeeded}
+ * @row{written, bool, Whether the stream has taken the bytes}
+ * @row{lost, size_t, How many bytes the end of the call has lost}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_FPUTS_FPUTS_01}: If @p stream accepts the bytes,
- *   @p fputs() shall write the bytes of @p s before its null byte to @p stream,
- *   holding the lock of @p stream for the whole call, and return 0.
+ * - @hlrid{HLRQ_LIBC_FPUTS_FPUTS_01}: If @p stream is open for writing, and no
+ *   write fails, @p fputs() shall write the bytes of @p s before its null byte
+ *   to @p stream, holding the lock of @p stream for the whole call, and return
+ *   0.
  *   @traced_from{SRQ_LIBC_STDIO_014, SRQ_LIBC_STDIO_026}
  *   @traces_to{LLRQ_LIBC_FPUTS_FPUTS_01, LLRQ_LIBC_FPUTS_FPUTS_02}
- * - @hlrid{HLRQ_LIBC_FPUTS_FPUTS_02}: If @p stream refuses a byte, @p fputs()
- *   shall write no byte after it, set the error indicator of @p stream and
- *   @p errno to @p{EBADF} for a stream that is not an output stream
- *   (@p{stdin}), @p{EIO} if the console refuses the bytes, and return @p{EOF}.
- *   @traced_from{SRQ_LIBC_STDIO_014, SRQ_LIBC_STDIO_024, SRQ_LIBC_ERRNO_003}
+ * - @hlrid{HLRQ_LIBC_FPUTS_FPUTS_02}: If @p stream is not open for writing, or
+ *   its file or the console does not take all bytes that are to be written,
+ *   @p fputs() shall write no more bytes and return @p{EOF}: the error
+ *   indicator of @p stream is set, and @p errno has the error number, @p{EBADF}
+ *   in the first case.
+ *   @traced_from{SRQ_LIBC_STDIO_014, SRQ_LIBC_STDIO_020, SRQ_LIBC_STDIO_024,
+ *     SRQ_LIBC_STDIO_045, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_FPUTS_FPUTS_01, LLRQ_LIBC_FPUTS_FPUTS_03}
  *
  * @llr
@@ -89,11 +96,12 @@
  *   once with the lock of @p stream, @p{__libc_stream_text()} once with
  *   @p stream and @p s, and @p{__libc_stream_end()} once with @p stream.
  *   @traced_from{HLRQ_LIBC_FPUTS_FPUTS_01, HLRQ_LIBC_FPUTS_FPUTS_02}
- * - @llrid{LLRQ_LIBC_FPUTS_FPUTS_02}: If @p{__libc_stream_text()} and
- *   @p{__libc_stream_end()} both return @p true, @p fputs() shall return 0.
+ * - @llrid{LLRQ_LIBC_FPUTS_FPUTS_02}: If @p{__libc_stream_text()} returns
+ *   @p true and @p{__libc_stream_end()} 0, @p fputs() shall return 0.
  *   @traced_from{HLRQ_LIBC_FPUTS_FPUTS_01}
- * - @llrid{LLRQ_LIBC_FPUTS_FPUTS_03}: If @p{__libc_stream_text()} or
- *   @p{__libc_stream_end()} returns @p false, @p fputs() shall return @p{EOF}.
+ * - @llrid{LLRQ_LIBC_FPUTS_FPUTS_03}: If @p{__libc_stream_text()} returns
+ *   @p false or @p{__libc_stream_end()} more than 0, @p fputs() shall return
+ *   @p{EOF}.
  *   @traced_from{HLRQ_LIBC_FPUTS_FPUTS_02}
  *
  * @design
@@ -103,8 +111,8 @@
  * 3. Call @p{__libc_stream_text()} with the arguments @p stream and @p s, and
  *    store the result in @p written. @llrref{LLRQ_LIBC_FPUTS_FPUTS_01}
  * 4. Call @p{__libc_stream_end()} with the argument @p stream, and store the
- *    result in @p flushed. @llrref{LLRQ_LIBC_FPUTS_FPUTS_01}
- * 5. If @p written is @p true and @p flushed is @p true:
+ *    result in @p lost. @llrref{LLRQ_LIBC_FPUTS_FPUTS_01}
+ * 5. If @p written is @p true and @p lost is equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_FPUTS_FPUTS_02}
  *    1. Set @p result to @p 0.
  * 6. Return @p result. @llrref{LLRQ_LIBC_FPUTS_FPUTS_02},
@@ -119,12 +127,12 @@ int fputs(const char *s, FILE *stream)
 {
     int result = EOF;
     bool written;
-    bool flushed;
+    size_t lost;
 
     msection_enter(&stream->lock);
     written = __libc_stream_text(stream, s);
-    flushed = __libc_stream_end(stream);
-    if (written && flushed) {
+    lost = __libc_stream_end(stream);
+    if (written && (lost == 0U)) {
         result = 0;
     }
     return result;

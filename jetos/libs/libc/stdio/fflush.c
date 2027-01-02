@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,11 +26,13 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the streams of fopen(), and
+ * streams that have read ahead.
  */
 
 /*
- * fflush() of libc: the bytes buffered in a stream written to the
- * console.
+ * fflush() of libc: a stream and its file are brought to the same place.
  */
 
 /**
@@ -40,6 +42,7 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <msection.h>
 #include "stream.h"
 
@@ -51,16 +54,15 @@
  * @funcname flush_stream
  *
  * @description
- * Writes the bytes that the buffer of a stream holds, if it is an output
- * stream, holding its lock.
+ * Brings a stream and its file to the same place, as one call that other
+ * threads cannot interrupt.
  *
  * @params
  * @table
  * @row{stream, FILE *, [in,out] The stream.}
  * @endtable
  *
- * @return @p true if the bytes are written or the stream is not an output
- * stream, @p false if the console refused them.
+ * @return Whether that has succeeded.
  *
  * @globals
  * None.
@@ -71,55 +73,159 @@
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}: If @p stream is an output stream,
- *   @p flush_stream() shall flush its buffer as @p{__libc_stream_flush()} does,
- *   holding its lock, and return the result.
+ * - @hlrid{HLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}: If the bytes in the buffer of
+ *   @p stream can be written, or what it has read ahead be given back, or there
+ *   is nothing, @p flush_stream() shall do this and return true.
  *   @traced_from{SRQ_LIBC_STDIO_016, SRQ_LIBC_STDIO_026}
  *   @traces_to{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}
- * - @hlrid{HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02}: If @p stream is not an output
- *   stream (@p{stdin}), @p flush_stream() shall return @p true, leaving it as
- *   it is.
- *   @traced_from{SRQ_LIBC_STDIO_016, SRQ_LIBC_STDIO_024}
- *   @traces_to{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_02}
+ * - @hlrid{HLRQ_LIBC_FFLUSH_FLUSH_STREAM_03}: If this fails, @p flush_stream()
+ *   shall return false: the error indicator of @p stream is set, and the error
+ *   number is in @p errno.
+ *   @traced_from{SRQ_LIBC_STDIO_016, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}: If @p{stream->writable} is
- *   @p true, @p flush_stream() shall call @p msection_enter() once with the
- *   lock of @p stream, @p{__libc_stream_flush()} once with @p stream and
- *   @p{__libc_stream_end()} once with @p stream, ignoring its result, and
- *   return the result of @p{__libc_stream_flush()}.
- *   @traced_from{HLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}
- * - @llrid{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_02}: If @p{stream->writable} is
- *   @p false, @p flush_stream() shall return @p true without calling any
- *   function.
- *   @traced_from{HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02}
+ * - @llrid{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}: @p flush_stream() shall call
+ *   @p{__libc_stream_sync()} once with @p stream in its critical section
+ *   @p{lock}, and return its result.
+ *   @traced_from{HLRQ_LIBC_FFLUSH_FLUSH_STREAM_01,
+ *     HLRQ_LIBC_FFLUSH_FLUSH_STREAM_03}
  *
  * @design
- * 1. Set @p ok to @p true. @llrref{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_02}
- * 2. If @p{stream->writable} is @p true:
+ * 1. Call @p msection_enter() with the argument @p{&stream->lock}.
  *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}
- *    1. Call @p msection_enter() with the argument @p{&stream->lock}.
- *    2. Call @p{__libc_stream_flush()} with the argument @p stream, and store
- *       the result in @p ok.
- *    3. Call @p{__libc_stream_end()} with the argument @p stream, and discard
- *       the result.
- * 3. Return @p ok. @llrref{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01},
- *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_02}
+ * 2. Call @p{__libc_stream_sync()} with the argument @p{stream}, and store the
+ *    result in @p ok. @llrref{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}
+ * 3. Call @p msection_leave() with the argument @p{&stream->lock}.
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}
+ * 4. Return @p ok. @llrref{LLRQ_LIBC_FFLUSH_FLUSH_STREAM_01}
  *
  * @calls
  * - msection_enter()
- * - `__libc_stream_flush()`
- * - `__libc_stream_end()`
+ * - `__libc_stream_sync()`
+ * - msection_leave()
  */
 static bool flush_stream(FILE *stream)
 {
+    bool ok;
+
+    msection_enter(&stream->lock);
+    ok = __libc_stream_sync(stream);
+    msection_leave(&stream->lock);
+
+    return ok;
+}
+
+/**
+ * @funcname flush_all
+ *
+ * @description
+ * Does what fflush() does with every stream: the standard streams, and those of
+ * fopen() if it has been called. A closed stream has nothing in its buffer.
+ *
+ * @return Whether that has succeeded for each of them.
+ *
+ * @globals
+ * @table
+ * @row{__libc_stdin, FILE, The stream stdin}
+ * @row{__libc_stdout, FILE, The stream stdout}
+ * @row{__libc_stderr, FILE, The stream stderr}
+ * @row{__libc_streams_section, msection_t, The critical section of the streams
+ *   of fopen()}
+ * @row{__libc_streams, FILE *, The streams of fopen(), or NULL before its first
+ *   call}
+ * @endtable
+ *
+ * @locals
+ * @table
+ * @row{standard, FILE *const[3], The standard streams}
+ * @row{opened, FILE *, The streams of fopen(), or NULL}
+ * @row{ok, bool, The result}
+ * @row{i, int, The number of a stream}
+ * @endtable
+ *
+ * @hlr
+ * - @hlrid{HLRQ_LIBC_FFLUSH_FLUSH_ALL_01}: If @p flush_stream() succeeds for
+ *   @p{stdin}, @p{stdout}, @p{stderr} and every stream that @p fopen() has
+ *   opened, @p flush_all() shall have called it for all of them and return
+ *   true.
+ *   @traced_from{SRQ_LIBC_STDIO_016}
+ *   @traces_to{LLRQ_LIBC_FFLUSH_FLUSH_ALL_01, LLRQ_LIBC_FFLUSH_FLUSH_ALL_02,
+ *     LLRQ_LIBC_FFLUSH_FLUSH_ALL_03}
+ * - @hlrid{HLRQ_LIBC_FFLUSH_FLUSH_ALL_02}: If it fails for one of them,
+ *   @p flush_all() shall call it for the others all the same, and return false.
+ *   @traced_from{SRQ_LIBC_STDIO_016, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_FFLUSH_FLUSH_ALL_01, LLRQ_LIBC_FFLUSH_FLUSH_ALL_02,
+ *     LLRQ_LIBC_FFLUSH_FLUSH_ALL_04}
+ *
+ * @llr
+ * - @llrid{LLRQ_LIBC_FFLUSH_FLUSH_ALL_01}: @p flush_all() shall call
+ *   @p flush_stream() once each with @p{stdin}, @p{stdout} and @p{stderr}.
+ *   @traced_from{HLRQ_LIBC_FFLUSH_FLUSH_ALL_01, HLRQ_LIBC_FFLUSH_FLUSH_ALL_02}
+ * - @llrid{LLRQ_LIBC_FFLUSH_FLUSH_ALL_02}: If and only if @p{__libc_streams},
+ *   read in the critical section @p{__libc_streams_section}, is not NULL,
+ *   @p flush_all() shall call @p flush_stream() once with each of its
+ *   @p{STREAMS_OPENED} elements.
+ *   @traced_from{HLRQ_LIBC_FFLUSH_FLUSH_ALL_01, HLRQ_LIBC_FFLUSH_FLUSH_ALL_02}
+ * - @llrid{LLRQ_LIBC_FFLUSH_FLUSH_ALL_03}: If all calls return true,
+ *   @p flush_all() shall return true.
+ *   @traced_from{HLRQ_LIBC_FFLUSH_FLUSH_ALL_01}
+ * - @llrid{LLRQ_LIBC_FFLUSH_FLUSH_ALL_04}: If a call returns false,
+ *   @p flush_all() shall make the other ones, too, and return false.
+ *   @traced_from{HLRQ_LIBC_FFLUSH_FLUSH_ALL_02}
+ *
+ * @design
+ * 1. Set the elements of @p standard to @p{stdin}, @p{stdout} and @p{stderr}.
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_01}
+ * 2. Set @p ok to @p{true}. @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_03}
+ * 3. Set @p i to @p 0; then while @p i is less than @p{STREAMS_STANDARD},
+ *    repeat (after each pass: increment @p i):
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_01},
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_04}
+ *    1. If @p{flush_stream(standard[i])} is false:
+ *       1. Set @p ok to @p{false}.
+ * 4. Call @p msection_enter() with the argument @p{&__libc_streams_section}.
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_02}
+ * 5. Set @p opened to @p{__libc_streams}.
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_02}
+ * 6. Call @p msection_leave() with the argument @p{&__libc_streams_section}.
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_02}
+ * 7. If @p opened is not NULL: @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_02},
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_04}
+ *    1. Set @p i to @p 0; then while @p i is less than @p{STREAMS_OPENED},
+ *       repeat (after each pass: increment @p i):
+ *       1. If @p{flush_stream(&opened[i])} is false:
+ *          1. Set @p ok to @p{false}.
+ * 8. Return @p ok. @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_03},
+ *    @llrref{LLRQ_LIBC_FFLUSH_FLUSH_ALL_04}
+ *
+ * @calls
+ * - flush_stream()
+ * - msection_enter()
+ * - msection_leave()
+ */
+static bool flush_all(void)
+{
+    FILE *const standard[STREAMS_STANDARD] = { stdin, stdout, stderr };
+    FILE *opened;
     bool ok = true;
 
-    if (stream->writable) {
-        msection_enter(&stream->lock);
-        ok = __libc_stream_flush(stream);
-        (void) __libc_stream_end(stream);
+    for (int i = 0; i < STREAMS_STANDARD; i++) {
+        if (!flush_stream(standard[i])) {
+            ok = false;
+        }
     }
+    msection_enter(&__libc_streams_section);
+    opened = __libc_streams;
+    msection_leave(&__libc_streams_section);
+    if (opened != NULL) {
+        for (int i = 0; i < STREAMS_OPENED; i++) {
+            if (!flush_stream(&opened[i])) {
+                ok = false;
+            }
+        }
+    }
+
     return ok;
 }
 
@@ -127,78 +233,72 @@ static bool flush_stream(FILE *stream)
  * @funcname fflush
  *
  * @description
- * Writes the bytes that the buffer of an output stream holds, or those of every
- * output stream (C standard, POSIX.1-2024).
+ * Brings a stream and its file to the same place, or does this with every
+ * stream (C standard, POSIX): writes what the stream has in its buffer, or sets
+ * the offset of the descriptor back behind the last byte that somebody has
+ * read.
  *
  * @params
  * @table
- * @row{stream, FILE *, [in,out] The stream, or NULL for every output stream.}
+ * @row{stream, FILE *, [in,out] The stream, or NULL for every one.}
  * @endtable
  *
- * @return 0, or @p{EOF} if the console refused bytes.
+ * @return 0, or EOF with the error number in errno.
  *
  * @globals
- * @table
- * @row{__libc_stdout, FILE, The stream @p{stdout}}
- * @row{__libc_stderr, FILE, The stream @p{stderr}}
- * @endtable
+ * None.
  *
  * @locals
  * @table
- * @row{result, int, The result}
- * @row{ok, bool, Whether the flushes succeeded}
+ * @row{result, int, The number to return}
+ * @row{ok, bool, Whether nothing has failed}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_FFLUSH_FFLUSH_01}: If @p stream is @p NULL, @p fflush()
- *   shall flush @p{stdout} and @p{stderr} as @p flush_stream() does, and return
- *   0 if both flushes succeed.
+ * - @hlrid{HLRQ_LIBC_FFLUSH_FFLUSH_01}: If @p stream is @p{NULL}, and this
+ *   succeeds for all streams, @p fflush() shall write the bytes in the buffers
+ *   of all streams, give back what they have read ahead, and return 0.
  *   @traced_from{SRQ_LIBC_STDIO_016}
- *   @traces_to{LLRQ_LIBC_FFLUSH_FFLUSH_01, LLRQ_LIBC_FFLUSH_FFLUSH_03,
- *     LLRQ_LIBC_FFLUSH_FFLUSH_04}
- * - @hlrid{HLRQ_LIBC_FFLUSH_FFLUSH_02}: If @p stream is not @p NULL,
- *   @p fflush() shall flush @p stream as @p flush_stream() does, and return 0
- *   if the flush succeeds.
+ *   @traces_to{LLRQ_LIBC_FFLUSH_FFLUSH_01, LLRQ_LIBC_FFLUSH_FFLUSH_04}
+ * - @hlrid{HLRQ_LIBC_FFLUSH_FFLUSH_02}: If @p stream is not @p{NULL}, and this
+ *   succeeds, @p fflush() shall write the bytes in the buffer of @p{stream}, or
+ *   give back what it has read ahead, and return 0.
  *   @traced_from{SRQ_LIBC_STDIO_016}
  *   @traces_to{LLRQ_LIBC_FFLUSH_FFLUSH_02, LLRQ_LIBC_FFLUSH_FFLUSH_04}
- * - @hlrid{HLRQ_LIBC_FFLUSH_FFLUSH_03}: If a flush fails, @p fflush() shall
- *   return @p{EOF}, the error indicator of the stream and @p errno being set to
- *   @p{EIO}.
- *   @traced_from{SRQ_LIBC_STDIO_016, SRQ_LIBC_ERRNO_003}
+ * - @hlrid{HLRQ_LIBC_FFLUSH_FFLUSH_03}: If this fails for a stream, @p fflush()
+ *   shall return @p{EOF}: the error indicator of this stream is set, and the
+ *   error number is in @p errno.
+ *   @traced_from{SRQ_LIBC_STDIO_016, SRQ_LIBC_STDIO_045, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_FFLUSH_FFLUSH_01, LLRQ_LIBC_FFLUSH_FFLUSH_02,
  *     LLRQ_LIBC_FFLUSH_FFLUSH_03}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_01}: If @p stream is @p NULL, @p fflush()
- *   shall call @p flush_stream() once with @p{stdout} and once with @p{stderr}.
+ * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_01}: If @p stream is @p{NULL}, @p fflush()
+ *   shall call @p flush_all() once.
  *   @traced_from{HLRQ_LIBC_FFLUSH_FFLUSH_01, HLRQ_LIBC_FFLUSH_FFLUSH_03}
- * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_02}: If @p stream is not @p NULL,
+ * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_02}: If @p stream is not @p{NULL},
  *   @p fflush() shall call @p flush_stream() once with @p stream.
  *   @traced_from{HLRQ_LIBC_FFLUSH_FFLUSH_02, HLRQ_LIBC_FFLUSH_FFLUSH_03}
- * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_03}: If a call of @p flush_stream() returns
- *   @p false, @p fflush() shall return @p{EOF}.
- *   @traced_from{HLRQ_LIBC_FFLUSH_FFLUSH_01, HLRQ_LIBC_FFLUSH_FFLUSH_03}
- * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_04}: If every call of @p flush_stream()
- *   returns @p true, @p fflush() shall return 0.
+ * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_03}: If this call returns false, @p fflush()
+ *   shall return @p{EOF}.
+ *   @traced_from{HLRQ_LIBC_FFLUSH_FFLUSH_03}
+ * - @llrid{LLRQ_LIBC_FFLUSH_FFLUSH_04}: If this call returns true, @p fflush()
+ *   shall return 0.
  *   @traced_from{HLRQ_LIBC_FFLUSH_FFLUSH_01, HLRQ_LIBC_FFLUSH_FFLUSH_02}
  *
  * @design
  * 1. Set @p result to @p 0. @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_04}
- * 2. If @p stream is equal to @p NULL: @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_01}
- *    1. Call @p flush_stream() with the argument @p{stdout}, and store the
- *       result in @p ok.
- *    2. Call @p flush_stream() with the argument @p{stderr}; if the result is
- *       @p false:
- *       1. Set @p ok to @p false.
+ * 2. If @p stream is NULL: @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_01}
+ *    1. Set @p ok to @p{flush_all()}.
  * 3. Otherwise: @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_02}
- *    1. Call @p flush_stream() with the argument @p stream, and store the
- *       result in @p ok.
- * 4. If @p ok is @p false: @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_03}
+ *    1. Set @p ok to @p{flush_stream(stream)}.
+ * 4. If @p ok is false: @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_03}
  *    1. Set @p result to @p{EOF}.
  * 5. Return @p result. @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_03},
  *    @llrref{LLRQ_LIBC_FFLUSH_FFLUSH_04}
  *
  * @calls
+ * - flush_all()
  * - flush_stream()
  */
 int fflush(FILE *stream)
@@ -207,10 +307,7 @@ int fflush(FILE *stream)
     bool ok;
 
     if (stream == NULL) {
-        ok = flush_stream(stdout);
-        if (!flush_stream(stderr)) {
-            ok = false;
-        }
+        ok = flush_all();
     } else {
         ok = flush_stream(stream);
     }

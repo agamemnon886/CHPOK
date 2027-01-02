@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: what the stream has read ahead is
+ * given back.
  */
 
 /*
@@ -54,8 +57,8 @@
  * @description
  * Sets the buffering of a stream (C standard, POSIX.1-2024): unbuffered, line
  * buffered or fully buffered, with an array of the application or, if it gives
- * none, with the buffer of BUFSIZ bytes of the stream; the bytes that the
- * stream holds are written first.
+ * none, with the buffer of BUFSIZ bytes of the stream. What the old buffer
+ * holds is written first, or given back.
  *
  * @params
  * @table
@@ -66,8 +69,7 @@
  * @row{size, size_t, [in] The size of the array.}
  * @endtable
  *
- * @return 0, or -1 if @p type is invalid or the bytes held could not be
- * written.
+ * @return 0, or -1 if type is invalid or the old buffer could not be emptied.
  *
  * @globals
  * None.
@@ -83,19 +85,19 @@
  *   return -1, leaving @p stream as it is.
  *   @traced_from{SRQ_LIBC_STDIO_018, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SETVBUF_SETVBUF_01}
- * - @hlrid{HLRQ_LIBC_SETVBUF_SETVBUF_02}: If @p type is valid and the bytes
- *   that @p stream holds are written, @p setvbuf() shall set the mode of
- *   @p stream to @p type, its buffer to the @p size bytes at @p buf if @p type
- *   is not @p{_IONBF}, @p buf is not @p NULL and @p size is not 0, and to its
- *   own buffer of @p{BUFSIZ} bytes if not, and return 0.
+ * - @hlrid{HLRQ_LIBC_SETVBUF_SETVBUF_02}: If @p type is valid, and the bytes
+ *   that @p stream holds are written, or given back if it has read them ahead,
+ *   @p setvbuf() shall set the mode of @p stream to @p type, its buffer to the
+ *   @p size bytes at @p buf if @p type is not @p{_IONBF}, @p buf is not @p NULL
+ *   and @p size is not 0, and to its own buffer of @p{BUFSIZ} bytes if not, and
+ *   return 0.
  *   @traced_from{SRQ_LIBC_STDIO_018}
  *   @traces_to{LLRQ_LIBC_SETVBUF_SETVBUF_02, LLRQ_LIBC_SETVBUF_SETVBUF_04,
  *     LLRQ_LIBC_SETVBUF_SETVBUF_05, LLRQ_LIBC_SETVBUF_SETVBUF_06,
  *     LLRQ_LIBC_SETVBUF_SETVBUF_07}
- * - @hlrid{HLRQ_LIBC_SETVBUF_SETVBUF_03}: If @p type is valid and the console
- *   refuses the bytes that @p stream holds, @p setvbuf() shall return -1, the
- *   error indicator of @p stream and @p errno being set to @p{EIO}, leaving its
- *   buffering as it is.
+ * - @hlrid{HLRQ_LIBC_SETVBUF_SETVBUF_03}: If @p type is valid and this fails,
+ *   @p setvbuf() shall return -1, the error indicator of @p stream being set
+ *   and the error number in @p{errno}, and leave its buffering as it is.
  *   @traced_from{SRQ_LIBC_STDIO_018, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_SETVBUF_SETVBUF_02, LLRQ_LIBC_SETVBUF_SETVBUF_03,
  *     LLRQ_LIBC_SETVBUF_SETVBUF_07}
@@ -107,33 +109,31 @@
  *   @traced_from{HLRQ_LIBC_SETVBUF_SETVBUF_01}
  * - @llrid{LLRQ_LIBC_SETVBUF_SETVBUF_02}: If @p type is valid, @p setvbuf()
  *   shall call @p msection_enter() once with the lock of @p stream and
- *   @p{__libc_stream_flush()} once with @p stream.
+ *   @p{__libc_stream_sync()} once with @p stream.
  *   @traced_from{HLRQ_LIBC_SETVBUF_SETVBUF_02, HLRQ_LIBC_SETVBUF_SETVBUF_03}
  * - @llrid{LLRQ_LIBC_SETVBUF_SETVBUF_03}: If @p type is valid and
- *   @p{__libc_stream_flush()} returns @p false, @p setvbuf() shall return -1.
+ *   @p{__libc_stream_sync()} returns @p false, @p setvbuf() shall return -1.
  *   @traced_from{HLRQ_LIBC_SETVBUF_SETVBUF_03}
  * - @llrid{LLRQ_LIBC_SETVBUF_SETVBUF_04}: If @p type is valid and
- *   @p{__libc_stream_flush()} returns @p true, @p setvbuf() shall set
- *   @p{stream->mode} to @p type.
+ *   @p{__libc_stream_sync()} returns @p true, @p setvbuf() shall set
+ *   @p{stream->mode} to @p type and return 0.
  *   @traced_from{HLRQ_LIBC_SETVBUF_SETVBUF_02}
  * - @llrid{LLRQ_LIBC_SETVBUF_SETVBUF_05}: If @p type is valid,
- *   @p{__libc_stream_flush()} returns @p true, @p type is not @p{_IONBF},
- *   @p buf is not @p NULL and @p size is not 0, @p setvbuf() shall set
+ *   @p{__libc_stream_sync()} returns @p true, @p type is not @p{_IONBF}, @p buf
+ *   is not @p NULL and @p size is not 0, @p setvbuf() shall set
  *   @p{stream->buffer} to @p buf and @p{stream->size} to @p size.
  *   @traced_from{HLRQ_LIBC_SETVBUF_SETVBUF_02}
  * - @llrid{LLRQ_LIBC_SETVBUF_SETVBUF_06}: If @p type is valid,
- *   @p{__libc_stream_flush()} returns @p true, and @p type is @p{_IONBF},
- *   @p buf is @p NULL or @p size is 0, @p setvbuf() shall set
- *   @p{stream->buffer} to @p{stream->own} and @p{stream->size} to @p{BUFSIZ}.
+ *   @p{__libc_stream_sync()} returns @p true, and @p type is @p{_IONBF}, @p buf
+ *   is @p NULL or @p size is 0, @p setvbuf() shall set @p{stream->buffer} to
+ *   @p{stream->own} and @p{stream->size} to @p{BUFSIZ}.
  *   @traced_from{HLRQ_LIBC_SETVBUF_SETVBUF_02}
  * - @llrid{LLRQ_LIBC_SETVBUF_SETVBUF_07}: If @p type is valid, @p setvbuf()
- *   shall then call @p{__libc_stream_end()} once with @p stream, ignoring its
- *   result, and return -1 if @p{__libc_stream_flush()} returned @p false and 0
- *   if not.
+ *   shall then call @p msection_leave() once with the lock of @p stream.
  *   @traced_from{HLRQ_LIBC_SETVBUF_SETVBUF_02, HLRQ_LIBC_SETVBUF_SETVBUF_03}
  *
  * @design
- * 1. Set @p result to @p 0. @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_07}
+ * 1. Set @p result to @p 0. @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_04}
  * 2. If @p type is not equal to @p{_IOFBF} and @p type is not equal to
  *    @p{_IOLBF} and @p type is not equal to @p{_IONBF}:
  *    @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_01}
@@ -147,7 +147,7 @@
  *    @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_07}
  *    1. Call @p msection_enter() with the argument @p{&stream->lock}.
  *       @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_02}
- *    2. Call @p{__libc_stream_flush()} with the argument @p stream; if the
+ *    2. Call @p{__libc_stream_sync()} with the argument @p stream; if the
  *       result is @p false: @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_02},
  *       @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_03}
  *       1. Set @p result to @p{-1}.
@@ -164,17 +164,17 @@
  *       3. Otherwise: @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_06}
  *          1. Set @p{stream->buffer} to @p{stream->own}.
  *          2. Set @p{stream->size} to @p{BUFSIZ}.
- *    4. Call @p{__libc_stream_end()} with the argument @p stream, and discard
- *       the result. @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_07}
+ *    4. Call @p msection_leave() with the argument @p{&stream->lock}.
+ *       @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_07}
  * 4. Return @p result. @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_01},
  *    @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_03},
- *    @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_07}
+ *    @llrref{LLRQ_LIBC_SETVBUF_SETVBUF_04}
  *
  * @calls
  * - `__errno_location()`
  * - msection_enter()
- * - `__libc_stream_flush()`
- * - `__libc_stream_end()`
+ * - `__libc_stream_sync()`
+ * - msection_leave()
  */
 int setvbuf(FILE *stream, char *buf, int type, size_t size)
 {
@@ -185,7 +185,7 @@ int setvbuf(FILE *stream, char *buf, int type, size_t size)
         result = -1;
     } else {
         msection_enter(&stream->lock);
-        if (!__libc_stream_flush(stream)) {
+        if (!__libc_stream_sync(stream)) {
             result = -1;
         } else {
             stream->mode = type;
@@ -197,7 +197,7 @@ int setvbuf(FILE *stream, char *buf, int type, size_t size)
                 stream->size = BUFSIZ;
             }
         }
-        (void) __libc_stream_end(stream);
+        msection_leave(&stream->lock);
     }
     return result;
 }

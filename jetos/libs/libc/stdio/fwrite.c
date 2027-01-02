@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,10 +26,14 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the bytes go into the buffer in
+ * blocks. After an error, fwrite() tells how many objects are in the file. More
+ * bytes than a size_t can count are an error (EINVAL).
  */
 
 /*
- * fwrite() of libc: objects written to a stream, byte by byte.
+ * fwrite() of libc: objects written to a stream.
  */
 
 /**
@@ -37,9 +41,10 @@
  * fwrite() of libc.
  */
 
-#include <stdio.h>
-#include <stdbool.h>
+#include <errno.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <msection.h>
 #include "stream.h"
 
@@ -51,8 +56,8 @@
  * @funcname fwrite
  *
  * @description
- * Writes objects to a stream, byte by byte (C standard, POSIX.1-2024), as one
- * call that holds the lock of the stream.
+ * Writes objects to a stream (C standard, POSIX.1-2024), as one call that holds
+ * the lock of the stream.
  *
  * @params
  * @table
@@ -62,18 +67,16 @@
  * @row{stream, FILE *, [in,out] The stream.}
  * @endtable
  *
- * @return The number of objects written whole.
+ * @return The number of objects that are whole in the file or in the buffer.
  *
  * @globals
  * None.
  *
  * @locals
  * @table
- * @row{bytes, const uint8_t *, The bytes of the objects}
- * @row{count, size_t, The number of objects written whole}
- * @row{k, size_t, The index of the next byte}
- * @row{i, size_t, The index of a byte in its object}
- * @row{ok, bool, Whether the bytes are written}
+ * @row{count, size_t, The number of these objects}
+ * @row{done, size_t, How many bytes the stream has taken}
+ * @row{lost, size_t, How many of them the end of the call has lost}
  * @endtable
  *
  * @hlr
@@ -81,112 +84,112 @@
  *   @p fwrite() shall return 0, leaving @p stream as it is.
  *   @traced_from{SRQ_LIBC_STDIO_015}
  *   @traces_to{LLRQ_LIBC_FWRITE_FWRITE_01}
- * - @hlrid{HLRQ_LIBC_FWRITE_FWRITE_02}: If @p size and @p nitems are not 0 and
- *   @p stream accepts every byte, @p fwrite() shall write the @p size times
- *   @p nitems bytes at @p ptr to @p stream, in their order, holding the lock of
- *   @p stream for the whole call, and return @p nitems.
+ * - @hlrid{HLRQ_LIBC_FWRITE_FWRITE_02}: If @p stream is open for writing, and
+ *   no write fails, @p fwrite() shall write the @p size times @p nitems bytes
+ *   at @p ptr to @p stream, in their order, holding the lock of @p stream for
+ *   the whole call, and return @p nitems.
  *   @traced_from{SRQ_LIBC_STDIO_015, SRQ_LIBC_STDIO_026}
- *   @traces_to{LLRQ_LIBC_FWRITE_FWRITE_02, LLRQ_LIBC_FWRITE_FWRITE_03,
- *     LLRQ_LIBC_FWRITE_FWRITE_04, LLRQ_LIBC_FWRITE_FWRITE_05}
- * - @hlrid{HLRQ_LIBC_FWRITE_FWRITE_03}: If @p stream refuses a byte,
- *   @p fwrite() shall write no byte after it, set the error indicator of
- *   @p stream and @p errno to @p{EBADF} for a stream that is not an output
- *   stream (@p{stdin}), @p{EIO} if the console refuses the bytes, and return
- *   the number of objects written whole before it.
- *   @traced_from{SRQ_LIBC_STDIO_015, SRQ_LIBC_STDIO_024, SRQ_LIBC_ERRNO_003}
- *   @traces_to{LLRQ_LIBC_FWRITE_FWRITE_02, LLRQ_LIBC_FWRITE_FWRITE_03,
- *     LLRQ_LIBC_FWRITE_FWRITE_04, LLRQ_LIBC_FWRITE_FWRITE_05}
- * - @hlrid{HLRQ_LIBC_FWRITE_FWRITE_04}: If the flush of an unbuffered @p stream
- *   at the end of the call fails, @p fwrite() shall set the error indicator of
- *   @p stream and @p errno to @p{EIO}, and return the number of objects that it
- *   put in the buffer of @p stream.
- *   @traced_from{SRQ_LIBC_STDIO_015, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_FWRITE_FWRITE_02, LLRQ_LIBC_FWRITE_FWRITE_04,
+ *     LLRQ_LIBC_FWRITE_FWRITE_05}
+ * - @hlrid{HLRQ_LIBC_FWRITE_FWRITE_03}: If its file or the console does not
+ *   take all bytes that are to be written, @p fwrite() shall write no more
+ *   bytes and return how many of these objects are whole in the file: the error
+ *   indicator of @p stream is set, and the error number is in @p errno.
+ *   @traced_from{SRQ_LIBC_STDIO_015, SRQ_LIBC_STDIO_020, SRQ_LIBC_STDIO_045,
+ *     SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_FWRITE_FWRITE_02, LLRQ_LIBC_FWRITE_FWRITE_04,
+ *     LLRQ_LIBC_FWRITE_FWRITE_05}
+ * - @hlrid{HLRQ_LIBC_FWRITE_FWRITE_04}: If @p stream is not open for writing,
+ *   @p fwrite() shall set its error indicator, set @p errno to @p{EBADF} and
+ *   return 0.
+ *   @traced_from{SRQ_LIBC_STDIO_015, SRQ_LIBC_STDIO_020, SRQ_LIBC_STDIO_024,
+ *     SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_FWRITE_FWRITE_02, LLRQ_LIBC_FWRITE_FWRITE_04,
+ *     LLRQ_LIBC_FWRITE_FWRITE_05}
+ * - @hlrid{HLRQ_LIBC_FWRITE_FWRITE_05}: If @p size and @p nitems give more
+ *   bytes than a @p{size_t} can count, @p fwrite() shall set the error
+ *   indicator of @p{stream}, set @p errno to @p{EINVAL} and return 0 without
+ *   writing them.
+ *   @traced_from{SRQ_LIBC_STDIO_015, SRQ_LIBC_STDIO_020, SRQ_LIBC_ERRNO_003}
+ *   @traces_to{LLRQ_LIBC_FWRITE_FWRITE_03, LLRQ_LIBC_FWRITE_FWRITE_04,
  *     LLRQ_LIBC_FWRITE_FWRITE_05}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_01}: If @p size or @p nitems is 0,
  *   @p fwrite() shall return 0 without calling any function.
  *   @traced_from{HLRQ_LIBC_FWRITE_FWRITE_01}
- * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_02}: If @p size and @p nitems are not 0,
- *   @p fwrite() shall call @p msection_enter() once with the lock of @p stream,
- *   and @p{__libc_stream_put()} once with @p stream and each byte at @p ptr, in
- *   their order, while the calls return @p true and fewer than @p nitems
- *   objects are written.
+ * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_02}: If @p size and @p nitems are not 0, and
+ *   @p nitems is not greater than @p{SIZE_MAX} divided by @p{size}, @p fwrite()
+ *   shall call @p{__libc_stream_write()} once with @p{stream}, @p ptr and the
+ *   product of both.
  *   @traced_from{HLRQ_LIBC_FWRITE_FWRITE_02, HLRQ_LIBC_FWRITE_FWRITE_03,
  *     HLRQ_LIBC_FWRITE_FWRITE_04}
- * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_03}: @p fwrite() shall count an object as
- *   written when @p{__libc_stream_put()} returned @p true for its last byte.
- *   @traced_from{HLRQ_LIBC_FWRITE_FWRITE_02, HLRQ_LIBC_FWRITE_FWRITE_03}
- * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_04}: If @p size and @p nitems are not 0,
- *   @p fwrite() shall then call @p{__libc_stream_end()} once with @p stream,
- *   ignoring its result.
+ * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_03}: If they are not 0, and @p nitems is
+ *   greater than @p{SIZE_MAX} divided by @p{size}, @p fwrite() shall set
+ *   @p error of @p stream to @p true and @p errno to @p{EINVAL} without calling
+ *   @p{__libc_stream_write()}.
+ *   @traced_from{HLRQ_LIBC_FWRITE_FWRITE_05}
+ * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_04}: If they are not 0, @p fwrite() shall
+ *   call @p msection_enter() once with the lock of @p stream at first, and
+ *   @p{__libc_stream_end()} once with @p stream at last.
  *   @traced_from{HLRQ_LIBC_FWRITE_FWRITE_02, HLRQ_LIBC_FWRITE_FWRITE_03,
- *     HLRQ_LIBC_FWRITE_FWRITE_04}
- * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_05}: If @p size and @p nitems are not 0,
- *   @p fwrite() shall return the number of objects counted.
+ *     HLRQ_LIBC_FWRITE_FWRITE_04, HLRQ_LIBC_FWRITE_FWRITE_05}
+ * - @llrid{LLRQ_LIBC_FWRITE_FWRITE_05}: If they are not 0, @p fwrite() shall
+ *   return the result of @p{__libc_stream_write()}, or 0 if it has not called
+ *   it, less that of @p{__libc_stream_end()}, divided by @p size.
  *   @traced_from{HLRQ_LIBC_FWRITE_FWRITE_02, HLRQ_LIBC_FWRITE_FWRITE_03,
- *     HLRQ_LIBC_FWRITE_FWRITE_04}
+ *     HLRQ_LIBC_FWRITE_FWRITE_04, HLRQ_LIBC_FWRITE_FWRITE_05}
  *
  * @design
- * 1. Set @p bytes to @p ptr. @llrref{LLRQ_LIBC_FWRITE_FWRITE_02}
- * 2. Set @p count to @p{0U}. @llrref{LLRQ_LIBC_FWRITE_FWRITE_01},
- *    @llrref{LLRQ_LIBC_FWRITE_FWRITE_03}
- * 3. Set @p k to @p{0U}. @llrref{LLRQ_LIBC_FWRITE_FWRITE_02}
- * 4. Set @p ok to @p true. @llrref{LLRQ_LIBC_FWRITE_FWRITE_02}
- * 5. If @p size is greater than @p{0U} and @p nitems is greater than @p{0U}:
- *    @llrref{LLRQ_LIBC_FWRITE_FWRITE_02}, @llrref{LLRQ_LIBC_FWRITE_FWRITE_03},
- *    @llrref{LLRQ_LIBC_FWRITE_FWRITE_04}
+ * 1. Set @p count to @p{0U}. @llrref{LLRQ_LIBC_FWRITE_FWRITE_01}
+ * 2. Set @p done to @p{0U}. @llrref{LLRQ_LIBC_FWRITE_FWRITE_05}
+ * 3. If @p size is greater than @p{0U} and @p nitems is greater than @p{0U}:
+ *    @llrref{LLRQ_LIBC_FWRITE_FWRITE_01}, @llrref{LLRQ_LIBC_FWRITE_FWRITE_02},
+ *    @llrref{LLRQ_LIBC_FWRITE_FWRITE_03}, @llrref{LLRQ_LIBC_FWRITE_FWRITE_04},
+ *    @llrref{LLRQ_LIBC_FWRITE_FWRITE_05}
  *    1. Call @p msection_enter() with the argument @p{&stream->lock}.
- *       @llrref{LLRQ_LIBC_FWRITE_FWRITE_02}
- *    2. While @p ok is @p true and @p count is less than @p nitems:
- *       @llrref{LLRQ_LIBC_FWRITE_FWRITE_02},
+ *       @llrref{LLRQ_LIBC_FWRITE_FWRITE_04}
+ *    2. If @p nitems is greater than @p{(SIZE_MAX / size)}:
  *       @llrref{LLRQ_LIBC_FWRITE_FWRITE_03}
- *       1. Set @p i to @p{0U}.
- *       2. While @p ok is @p true and @p i is less than @p size:
- *          @llrref{LLRQ_LIBC_FWRITE_FWRITE_02}
- *          1. Call @p{__libc_stream_put()} with the arguments @p stream and
- *             @p{(char)bytes[k]}, and store the result in @p ok.
- *          2. Increment @p k.
- *          3. Increment @p i.
- *       3. If @p ok is @p true: @llrref{LLRQ_LIBC_FWRITE_FWRITE_03}
- *          1. Increment @p count.
- *    3. Call @p{__libc_stream_end()} with the argument @p stream, and discard
- *       the result. @llrref{LLRQ_LIBC_FWRITE_FWRITE_04}
- * 6. Return @p count. @llrref{LLRQ_LIBC_FWRITE_FWRITE_01},
+ *       1. Set @p{stream->error} to @p{true}.
+ *       2. Set @p errno to @p{EINVAL}.
+ *    3. Otherwise: @llrref{LLRQ_LIBC_FWRITE_FWRITE_02}
+ *       1. Set @p done to @p{__libc_stream_write(stream, ptr, size * nitems)}.
+ *    4. Call @p{__libc_stream_end()} with the argument @p{stream}, and store
+ *       the result in @p lost. @llrref{LLRQ_LIBC_FWRITE_FWRITE_04}
+ *    5. Set @p count to @p{(done - lost) / size}.
+ *       @llrref{LLRQ_LIBC_FWRITE_FWRITE_05}
+ * 4. Return @p count. @llrref{LLRQ_LIBC_FWRITE_FWRITE_01},
  *    @llrref{LLRQ_LIBC_FWRITE_FWRITE_05}
  *
  * @calls
  * - msection_enter()
- * - `__libc_stream_put()`
+ * - `__errno_location()`
+ * - `__libc_stream_write()`
  * - `__libc_stream_end()`
  */
 /*
- * MISRA C:2025 Rule 11.5 deviation: fwrite() writes the bytes of the
- * objects that its argument ptr, a pointer to void, points to, as uint8_t.
+ * MISRA C:2025 Rule 11.5 deviation: the objects that fwrite() writes are given
+ * as a pointer to void, and go into the buffer as chars.
  */
 size_t fwrite(const void *ptr, size_t size, size_t nitems, FILE *stream)
 {
-    const uint8_t *bytes = ptr;
     size_t count = 0U;
-    size_t k = 0U;
-    size_t i;
-    bool ok = true;
+    size_t done = 0U;
+    size_t lost;
 
     if ((size > 0U) && (nitems > 0U)) {
         msection_enter(&stream->lock);
-        while (ok && (count < nitems)) {
-            i = 0U;
-            while (ok && (i < size)) {
-                ok = __libc_stream_put(stream, (char) bytes[k]);
-                k++;
-                i++;
-            }
-            if (ok) {
-                count++;
-            }
+        if (nitems > (SIZE_MAX / size)) {
+            /* No array is so large. */
+            stream->error = true;
+            errno = EINVAL;
+        } else {
+            done = __libc_stream_write(stream, ptr, size * nitems);
         }
-        (void) __libc_stream_end(stream);
+        lost = __libc_stream_end(stream);
+        count = (done - lost) / size;
     }
+
     return count;
 }

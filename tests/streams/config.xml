@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2027 Kirill Brazhnikov <agamemnon886@gmail.com>
+    Distributed under the 2-clause BSD license (see the top-level Makefile).
+
+    Test of the streams of libc: P1 uses files with them, and P2 changes its
+    standard streams. See tests/README and the main.c of each one.
+-->
+<chpok-configuration xmlns:xi="http://www.w3.org/2001/XInclude">
+    <Partitions>
+        <xi:include href="P1/config.xml" parse="xml"/>
+        <xi:include href="P2/config.xml" parse="xml"/>
+    </Partitions>
+
+    <Schedule>
+        <Slot Type="Partition" PartitionNameRef="P1" Duration="10ms"
+              PeriodicProcessingStart="true" />
+        <Slot Type="Partition" PartitionNameRef="P2" Duration="5ms"
+              PeriodicProcessingStart="true" />
+    </Schedule>
+
+    <!-- small gets full. P2 may change only report. -->
+    <Volumes>
+        <Volume Name="work" Size="128K" MaxNbFile="40" />
+        <Volume Name="small" Size="4K" MaxNbFile="3" />
+        <Volume Name="report" Size="16K" MaxNbFile="8" />
+    </Volumes>
+
+    <!-- The kernel takes no address in it. -->
+    <Memory_Blocks>
+        <Memory_Block Name="object" VirtualAddress="0xe0000000"
+                      PhysicalAddress="0" Size="0x1000" />
+    </Memory_Blocks>
+</chpok-configuration>

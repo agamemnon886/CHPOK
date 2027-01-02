@@ -1,7 +1,7 @@
 /*
  * Institute for System Programming of the Russian Academy of Sciences
  * Copyright (C) 2016 ISPRAS
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -44,6 +44,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: streams for files: the comments
+ * name the error numbers of write().
  */
 
 /**
@@ -54,6 +57,7 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <msection.h>
 #include "format.h"
 #include "stream.h"
@@ -89,7 +93,7 @@
  * @table
  * @row{out, stream_out_t, The output}
  * @row{result, int, The result}
- * @row{flushed, bool, Whether the end of the call succeeded}
+ * @row{lost, size_t, How many bytes the end of the call has lost}
  * @endtable
  *
  * @hlr
@@ -106,13 +110,13 @@
  *   @p{ENOMEM}, as @p{__libc_format()} sets it, and return -1.
  *   @traced_from{SRQ_LIBC_STDIO_002, SRQ_LIBC_STDIO_006, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_PRINTF_VFPRINTF_01, LLRQ_LIBC_PRINTF_VFPRINTF_03}
- * - @hlrid{HLRQ_LIBC_PRINTF_VFPRINTF_03}: If @p stream refuses a byte of the
- *   output, @p vfprintf() shall write no byte after it, set the error indicator
- *   of @p stream and @p errno to @p{EBADF} for a stream that is not an output
- *   stream (@p{stdin}), @p{EIO} if the console refuses the bytes, and
- *   return -1.
+ * - @hlrid{HLRQ_LIBC_PRINTF_VFPRINTF_03}: If @p stream is not open for writing,
+ *   or its file or the console does not take all bytes that are to be written,
+ *   @p vfprintf() shall write no more bytes and return -1: the error indicator
+ *   of @p stream is set, and @p errno has the error number, @p{EBADF} in the
+ *   first case.
  *   @traced_from{SRQ_LIBC_STDIO_002, SRQ_LIBC_STDIO_006, SRQ_LIBC_STDIO_024,
- *     SRQ_LIBC_ERRNO_003}
+ *     SRQ_LIBC_STDIO_045, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_PRINTF_VFPRINTF_01, LLRQ_LIBC_PRINTF_VFPRINTF_02}
  *
  * @llr
@@ -123,11 +127,12 @@
  *   @traced_from{HLRQ_LIBC_PRINTF_VFPRINTF_01, HLRQ_LIBC_PRINTF_VFPRINTF_02,
  *     HLRQ_LIBC_PRINTF_VFPRINTF_03}
  * - @llrid{LLRQ_LIBC_PRINTF_VFPRINTF_02}: If the output failed or
- *   @p{__libc_stream_end()} returned @p false, @p vfprintf() shall return -1.
+ *   @p{__libc_stream_end()} returned more than 0, @p vfprintf() shall return
+ *   -1.
  *   @traced_from{HLRQ_LIBC_PRINTF_VFPRINTF_03}
  * - @llrid{LLRQ_LIBC_PRINTF_VFPRINTF_03}: If the output didn't fail and
- *   @p{__libc_stream_end()} returned @p true, @p vfprintf() shall return the
- *   result of @p{__libc_format()}.
+ *   @p{__libc_stream_end()} returned 0, @p vfprintf() shall return the result
+ *   of @p{__libc_format()}.
  *   @traced_from{HLRQ_LIBC_PRINTF_VFPRINTF_01, HLRQ_LIBC_PRINTF_VFPRINTF_02}
  *
  * @design
@@ -139,8 +144,8 @@
  *    @p{&out}, @p format and @p ap, and store the result in @p result.
  *    @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
  * 5. Call @p{__libc_stream_end()} with the argument @p stream, and store the
- *    result in @p flushed. @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
- * 6. If @p{out.failed} is @p true or @p flushed is @p false:
+ *    result in @p lost. @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_01}
+ * 6. If @p{out.failed} is @p true or @p lost is greater than @p{0U}:
  *    @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_02}
  *    1. Set @p result to @p{-1}.
  * 7. Return @p result. @llrref{LLRQ_LIBC_PRINTF_VFPRINTF_02},
@@ -155,14 +160,14 @@ int vfprintf(FILE * stream, const char * format, va_list ap)
 {
     stream_out_t out;
     int result;
-    bool flushed;
+    size_t lost;
 
     out.stream = stream;
     out.failed = false;
     msection_enter(&stream->lock);
     result = __libc_format(__libc_stream_emit, &out, format, ap);
-    flushed = __libc_stream_end(stream);
-    if (out.failed || !flushed) {
+    lost = __libc_stream_end(stream);
+    if (out.failed || (lost > 0U)) {
         result = -1;
     }
     return result;

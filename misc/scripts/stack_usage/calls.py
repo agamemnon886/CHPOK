@@ -73,6 +73,9 @@
 # destructors of the keys. call_function() is in signal/notifier.c: the message
 # queues use it, too. jetos/kernel/fs/volume.c calls the functions of a
 # file system.
+#
+# Modified by Kirill Brazhnikov, 2027-01-02: a stream of libc calls the
+# functions that reach the console or its file.
 
 import bisect
 import os
@@ -142,6 +145,9 @@ SCHEDULER_OPERATIONS = Held(
     False)
 # The functions of a file system (jet_file_system_t): those of the one in RAM.
 FILE_SYSTEMS = Held(r'jet_ramfs', False)
+# What a stream of libc calls to reach the console or its file
+# (__libc_stream_operations_t).
+STREAM_OPERATIONS = Held(r'__libc_(console|file)_operations', False)
 # The consoles of a board (jet_iostream_t).
 CONSOLES = Held(r'\w+_stream_\w+', False)
 
@@ -160,6 +166,19 @@ POINTERS = {
     },
     'jetos/libs/libc/stdio/format.c': {
         '__libc_format_put': Given(['__libc_format']),
+    },
+    'jetos/libs/libc/stdio/fseek.c': {
+        'fseeko': STREAM_OPERATIONS,
+    },
+    'jetos/libs/libc/stdio/ftell.c': {
+        'ftello': STREAM_OPERATIONS,
+    },
+    'jetos/libs/libc/stdio/stream.c': {
+        '__libc_stream_flush': STREAM_OPERATIONS,
+        'go_back': STREAM_OPERATIONS,
+    },
+    'jetos/libs/libc/stdio/stream_read.c': {
+        'fill': STREAM_OPERATIONS,
     },
     'jetos/libs/libc/pthread/pthread_create.c': {
         # The function of a thread.

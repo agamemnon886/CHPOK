@@ -188,7 +188,7 @@
           <row>
             <entry>F-39 <phrase role="page">25</phrase></entry>
             <entry>met</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>
               <para>The run-times of programming languages: JetOS has that of C,
               see <xref linkend="face-4-2-3"/>.</para>
@@ -510,14 +510,18 @@
           <row>
             <entry>F-74, F-75 <phrase role="page">26</phrase></entry>
             <entry>-</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>
-              <para><literal>write()</literal> stores data in a file, and
-              <literal>fsync()</literal> returns when they are there. The
-              streams of <literal>&lt;stdio.h&gt;</literal>, which have the
-              buffers, don't know files yet.</para>
-              <para role="srqs">SRQ_LIBC_FILE_012 SRQ_LIBC_FILE_014</para>
-              <para role="tests">tests/posixfiles</para>
+              <para>A stream of <literal>fopen()</literal> has a buffer:
+              <literal>fwrite()</literal> and the other functions store data in
+              the file when it is full, and <literal>fflush()</literal> and
+              <literal>fclose()</literal> at once. <literal>write()</literal>
+              stores them without a buffer, and <literal>fsync()</literal>
+              returns when they are there.</para>
+              <para role="srqs">SRQ_LIBC_STDIO_015 SRQ_LIBC_STDIO_016
+                SRQ_LIBC_STDIO_032 SRQ_LIBC_STDIO_034 SRQ_LIBC_STDIO_041
+                SRQ_LIBC_FILE_012 SRQ_LIBC_FILE_014</para>
+              <para role="tests">tests/posixfiles tests/streams</para>
             </entry>
           </row>
           <row>
@@ -1133,16 +1137,14 @@
           <row>
             <entry>F-229 <phrase role="page">37</phrase></entry>
             <entry>-</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>
-              <para>The POSIX functions of the sub-profile. Missing: eleven
-              functions of <literal>&lt;stdio.h&gt;</literal>, the streams for
-              files.</para>
+              <para>All POSIX functions of the sub-profile.</para>
               <para role="tests">tests/calendar tests/keys tests/libc tests/libm
               tests/mqueue tests/posixfiles tests/select tests/sharedmem
-              tests/signals tests/sockets tests/sync tests/threads
-              tests/timers</para>
-              <para role="suite"><literal>POSIX/safetyBase</literal>: 244 of 255
+              tests/signals tests/sockets tests/streams tests/sync
+              tests/threads tests/timers</para>
+              <para role="suite"><literal>POSIX/safetyBase</literal>: 255 of 255
               tests pass</para>
             </entry>
           </row>
@@ -1334,14 +1336,13 @@
           <row>
             <entry>F-302 <phrase role="page">42</phrase></entry>
             <entry>met</entry>
-            <entry>partly</entry>
+            <entry>met</entry>
             <entry>
-              <para>The C library of POSIX partitions. Missing for Safety Base:
-              eight functions of <literal>&lt;stdio.h&gt;</literal>, the streams
-              for files.</para>
-              <para role="tests">tests/libc tests/libm tests/threads</para>
+              <para>The C library of POSIX partitions.</para>
+              <para role="tests">tests/libc tests/libm tests/streams
+              tests/threads</para>
               <para role="suite"><literal>libc/security</literal>: 77 of 77
-              tests pass; <literal>libc/safetyBase</literal>: 95 of 103</para>
+              tests pass; <literal>libc/safetyBase</literal>: 103 of 103</para>
               <para role="documents"><filename>Libc_SRQs.pdf</filename>,
               <filename>Libm_SRQs.pdf</filename></para>
             </entry>

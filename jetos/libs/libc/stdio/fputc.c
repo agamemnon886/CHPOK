@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: streams for files: the comments
+ * name the error numbers of write().
  */
 
 /*
@@ -39,6 +42,7 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <msection.h>
 #include "stream.h"
@@ -62,7 +66,7 @@
  * @endtable
  *
  * @return The byte written, as unsigned char converted to int, or @p{EOF} if
- * there is an error.
+ *         there is an error.
  *
  * @globals
  * None.
@@ -70,21 +74,23 @@
  * @locals
  * @table
  * @row{result, int, The result}
- * @row{written, bool, Whether the byte is written}
- * @row{flushed, bool, Whether the end of the call succeeded}
+ * @row{written, bool, Whether the stream has taken the byte}
+ * @row{lost, size_t, How many bytes the end of the call has lost}
  * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_FPUTC_FPUTC_01}: If @p stream accepts the byte, @p fputc()
- *   shall write @p c converted to @p{unsigned char} to @p stream, holding the
- *   lock of @p stream for the whole call, and return it, converted to @p{int}.
+ * - @hlrid{HLRQ_LIBC_FPUTC_FPUTC_01}: If @p stream is open for writing, and no
+ *   write fails, @p fputc() shall write @p c converted to @p{unsigned char} to
+ *   @p stream, holding the lock of @p stream for the whole call, and return it,
+ *   converted to @p{int}.
  *   @traced_from{SRQ_LIBC_STDIO_010, SRQ_LIBC_STDIO_026}
  *   @traces_to{LLRQ_LIBC_FPUTC_FPUTC_01, LLRQ_LIBC_FPUTC_FPUTC_02}
- * - @hlrid{HLRQ_LIBC_FPUTC_FPUTC_02}: If @p stream refuses the byte, @p fputc()
- *   shall set the error indicator of @p stream and @p errno to @p{EBADF} for a
- *   stream that is not an output stream (@p{stdin}), @p{EIO} if the console
- *   refuses the bytes, and return @p{EOF}.
- *   @traced_from{SRQ_LIBC_STDIO_010, SRQ_LIBC_STDIO_024, SRQ_LIBC_ERRNO_003}
+ * - @hlrid{HLRQ_LIBC_FPUTC_FPUTC_02}: If @p stream is not open for writing, or
+ *   its file or the console does not take all bytes that are to be written,
+ *   @p fputc() shall return @p{EOF}: the error indicator of @p stream is set,
+ *   and @p errno has the error number, @p{EBADF} in the first case.
+ *   @traced_from{SRQ_LIBC_STDIO_010, SRQ_LIBC_STDIO_020, SRQ_LIBC_STDIO_024,
+ *     SRQ_LIBC_STDIO_045, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_FPUTC_FPUTC_01, LLRQ_LIBC_FPUTC_FPUTC_03}
  *
  * @llr
@@ -93,12 +99,13 @@
  *   @p stream and @p c converted to @p{uint8_t} and then to @p{char}, and
  *   @p{__libc_stream_end()} once with @p stream.
  *   @traced_from{HLRQ_LIBC_FPUTC_FPUTC_01, HLRQ_LIBC_FPUTC_FPUTC_02}
- * - @llrid{LLRQ_LIBC_FPUTC_FPUTC_02}: If @p{__libc_stream_put()} and
- *   @p{__libc_stream_end()} both return @p true, @p fputc() shall return @p c
+ * - @llrid{LLRQ_LIBC_FPUTC_FPUTC_02}: If @p{__libc_stream_put()} returns
+ *   @p true and @p{__libc_stream_end()} 0, @p fputc() shall return @p c
  *   converted to @p{uint8_t} and then to @p{int}.
  *   @traced_from{HLRQ_LIBC_FPUTC_FPUTC_01}
- * - @llrid{LLRQ_LIBC_FPUTC_FPUTC_03}: If @p{__libc_stream_put()} or
- *   @p{__libc_stream_end()} returns @p false, @p fputc() shall return @p{EOF}.
+ * - @llrid{LLRQ_LIBC_FPUTC_FPUTC_03}: If @p{__libc_stream_put()} returns
+ *   @p false or @p{__libc_stream_end()} more than 0, @p fputc() shall return
+ *   @p{EOF}.
  *   @traced_from{HLRQ_LIBC_FPUTC_FPUTC_02}
  *
  * @design
@@ -106,13 +113,13 @@
  * 2. Call @p msection_enter() with the argument @p{&stream->lock}.
  *    @llrref{LLRQ_LIBC_FPUTC_FPUTC_01}
  * 3. Call @p{__libc_stream_put()} with the arguments @p stream and
- *    @p{(char)(uint8_t)c}, and store the result in @p written.
+ *    @p{(char) (uint8_t) c}, and store the result in @p written.
  *    @llrref{LLRQ_LIBC_FPUTC_FPUTC_01}
  * 4. Call @p{__libc_stream_end()} with the argument @p stream, and store the
- *    result in @p flushed. @llrref{LLRQ_LIBC_FPUTC_FPUTC_01}
- * 5. If @p written is @p true and @p flushed is @p true:
+ *    result in @p lost. @llrref{LLRQ_LIBC_FPUTC_FPUTC_01}
+ * 5. If @p written is @p true and @p lost is equal to @p{0U}:
  *    @llrref{LLRQ_LIBC_FPUTC_FPUTC_02}
- *    1. Set @p result to @p{(int)(uint8_t)c}.
+ *    1. Set @p result to @p{(int) (uint8_t) c}.
  * 6. Return @p result. @llrref{LLRQ_LIBC_FPUTC_FPUTC_02},
  *    @llrref{LLRQ_LIBC_FPUTC_FPUTC_03}
  *
@@ -125,12 +132,12 @@ int fputc(int c, FILE *stream)
 {
     int result = EOF;
     bool written;
-    bool flushed;
+    size_t lost;
 
     msection_enter(&stream->lock);
     written = __libc_stream_put(stream, (char) (uint8_t) c);
-    flushed = __libc_stream_end(stream);
-    if (written && flushed) {
+    lost = __libc_stream_end(stream);
+    if (written && (lost == 0U)) {
         result = (int) (uint8_t) c;
     }
     return result;

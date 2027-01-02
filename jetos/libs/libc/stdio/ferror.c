@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: feof() and clearerr() use the
+ * end-of-file indicator, which the input functions set.
  */
 
 /*
@@ -122,43 +125,72 @@ int ferror(FILE *stream)
  * @funcname feof
  *
  * @description
- * Tests the end-of-file indicator of a stream (C standard, POSIX.1-2024): the
- * library has no input function, so the indicator of no stream is ever set.
+ * Tests the end-of-file indicator of a stream (C standard, POSIX.1-2024). An
+ * input function sets it when it finds the end of the file, not already when it
+ * has read the last byte.
  *
  * @params
  * @table
- * @row{stream, FILE *, [in] The stream, not used.}
+ * @row{stream, FILE *, [in] The stream; its lock is taken.}
  * @endtable
  *
- * @return 0.
+ * @return 1 if the indicator is set, 0 if not.
  *
  * @globals
  * None.
  *
  * @locals
- * None.
+ * @table
+ * @row{result, int, The result}
+ * @endtable
  *
  * @hlr
- * - @hlrid{HLRQ_LIBC_FERROR_FEOF_01}: @p feof() shall return 0 for every
- *   stream: the end-of-file indicator of a stream of the library is never set,
- *   as no function reads a stream.
- *   @traced_from{SRQ_LIBC_STDIO_021, SRQ_LIBC_STDIO_024}
- *   @traces_to{LLRQ_LIBC_FERROR_FEOF_01}
+ * - @hlrid{HLRQ_LIBC_FERROR_FEOF_01}: If the end-of-file indicator of @p stream
+ *   is clear, @p feof() shall return 0.
+ *   @traced_from{SRQ_LIBC_STDIO_021}
+ *   @traces_to{LLRQ_LIBC_FERROR_FEOF_01, LLRQ_LIBC_FERROR_FEOF_03}
+ * - @hlrid{HLRQ_LIBC_FERROR_FEOF_02}: If the end-of-file indicator of @p stream
+ *   is set, @p feof() shall return 1.
+ *   @traced_from{SRQ_LIBC_STDIO_021}
+ *   @traces_to{LLRQ_LIBC_FERROR_FEOF_01, LLRQ_LIBC_FERROR_FEOF_02}
  *
  * @llr
- * - @llrid{LLRQ_LIBC_FERROR_FEOF_01}: @p feof() shall return 0.
+ * - @llrid{LLRQ_LIBC_FERROR_FEOF_01}: @p feof() shall call @p msection_enter()
+ *   and @p msection_leave() once each with the lock of @p stream, reading
+ *   @p{stream->at_end} between them.
+ *   @traced_from{HLRQ_LIBC_FERROR_FEOF_01, HLRQ_LIBC_FERROR_FEOF_02}
+ * - @llrid{LLRQ_LIBC_FERROR_FEOF_02}: If @p{stream->at_end} is @p true,
+ *   @p feof() shall return 1.
+ *   @traced_from{HLRQ_LIBC_FERROR_FEOF_02}
+ * - @llrid{LLRQ_LIBC_FERROR_FEOF_03}: If @p{stream->at_end} is @p false,
+ *   @p feof() shall return 0.
  *   @traced_from{HLRQ_LIBC_FERROR_FEOF_01}
  *
  * @design
- * 1. Return @p 0. @llrref{LLRQ_LIBC_FERROR_FEOF_01}
+ * 1. Set @p result to @p 0. @llrref{LLRQ_LIBC_FERROR_FEOF_03}
+ * 2. Call @p msection_enter() with the argument @p{&stream->lock}.
+ *    @llrref{LLRQ_LIBC_FERROR_FEOF_01}
+ * 3. If @p{stream->at_end} is @p true: @llrref{LLRQ_LIBC_FERROR_FEOF_02}
+ *    1. Set @p result to @p 1.
+ * 4. Call @p msection_leave() with the argument @p{&stream->lock}.
+ *    @llrref{LLRQ_LIBC_FERROR_FEOF_01}
+ * 5. Return @p result. @llrref{LLRQ_LIBC_FERROR_FEOF_02},
+ *    @llrref{LLRQ_LIBC_FERROR_FEOF_03}
  *
  * @calls
- * None.
+ * - msection_enter()
+ * - msection_leave()
  */
 int feof(FILE *stream)
 {
-    (void) stream;
-    return 0;
+    int result = 0;
+
+    msection_enter(&stream->lock);
+    if (stream->at_end) {
+        result = 1;
+    }
+    msection_leave(&stream->lock);
+    return result;
 }
 
 /**
@@ -166,7 +198,7 @@ int feof(FILE *stream)
  *
  * @description
  * Clears the error and end-of-file indicators of a stream (C standard,
- * POSIX.1-2024); the latter is never set.
+ * POSIX.1-2024).
  *
  * @params
  * @table
@@ -181,22 +213,23 @@ int feof(FILE *stream)
  *
  * @hlr
  * - @hlrid{HLRQ_LIBC_FERROR_CLEARERR_01}: @p clearerr() shall clear the error
- *   indicator of @p stream, holding its lock; its end-of-file indicator is
- *   clear.
+ *   indicator and the end-of-file indicator of @p{stream}, holding its lock.
  *   @traced_from{SRQ_LIBC_STDIO_022}
  *   @traces_to{LLRQ_LIBC_FERROR_CLEARERR_01}
  *
  * @llr
  * - @llrid{LLRQ_LIBC_FERROR_CLEARERR_01}: @p clearerr() shall call
  *   @p msection_enter() once with the lock of @p stream, set @p{stream->error}
- *   to @p false, and call @p msection_leave() once with the lock.
+ *   and @p{stream->at_end} to @p false, and call @p msection_leave() once with
+ *   the lock.
  *   @traced_from{HLRQ_LIBC_FERROR_CLEARERR_01}
  *
  * @design
  * 1. Call @p msection_enter() with the argument @p{&stream->lock}.
  *    @llrref{LLRQ_LIBC_FERROR_CLEARERR_01}
  * 2. Set @p{stream->error} to @p false. @llrref{LLRQ_LIBC_FERROR_CLEARERR_01}
- * 3. Call @p msection_leave() with the argument @p{&stream->lock}.
+ * 3. Set @p{stream->at_end} to @p false. @llrref{LLRQ_LIBC_FERROR_CLEARERR_01}
+ * 4. Call @p msection_leave() with the argument @p{&stream->lock}.
  *    @llrref{LLRQ_LIBC_FERROR_CLEARERR_01}
  *
  * @calls
@@ -207,5 +240,6 @@ void clearerr(FILE *stream)
 {
     msection_enter(&stream->lock);
     stream->error = false;
+    stream->at_end = false;
     msection_leave(&stream->lock);
 }

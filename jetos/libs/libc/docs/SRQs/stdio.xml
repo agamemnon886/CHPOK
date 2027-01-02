@@ -26,18 +26,21 @@
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <!--
-  libc System Requirements, chapter "Output: <stdio.h>".
+  libc System Requirements, chapter "Streams: <stdio.h>".
 -->
 <chapter xmlns="http://docbook.org/ns/docbook" version="5.0"
          xml:id="libc-stdio">
-  <title>Output: <literal>&lt;stdio.h&gt;</literal></title>
+  <title>Streams: <literal>&lt;stdio.h&gt;</literal></title>
   <para>The requirements of this chapter follow XBD
     <literal>&lt;stdio.h&gt;</literal>, XSH 2.5 (Standard I/O Streams) and the
     pages of its functions in XSH.</para>
-  <para>The C library has three streams, <literal>stdin</literal>,
-    <literal>stdout</literal> and <literal>stderr</literal>, and no files: the
-    functions of <literal>&lt;stdio.h&gt;</literal> that open, read or
-    position files are not in the profile.</para>
+  <para>Each partition has three streams from the start,
+    <literal>stdin</literal>, <literal>stdout</literal> and
+    <literal>stderr</literal>, which are the console. A POSIX partition can open
+    more of them for files on its volumes: <literal>fopen()</literal>,
+    <literal>freopen()</literal>, <literal>fclose()</literal> and
+    <literal>fileno()</literal> need its descriptors, which an ARINC 653
+    partition doesn't have.</para>
 
   <section xml:id="SRQ_LIBC_STDIO_001" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_STDIO_001</phrase></title>
@@ -202,8 +205,6 @@
         HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_03
         HLRQ_LIBC_PRINTF_FPRINTF_01
         HLRQ_LIBC_PRINTF_FPRINTF_02
-        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_02
         HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_01
         HLRQ_LIBC_FORMAT___LIBC_FORMAT_LENGTH_02
         HLRQ_LIBC_DECIMAL___LIBC_DECIMAL_ROUND_04
@@ -229,9 +230,7 @@
         HLRQ_LIBC_PRINTF_VFPRINTF_02
         HLRQ_LIBC_PRINTF_VFPRINTF_03
         HLRQ_LIBC_PRINTF_FPRINTF_01
-        HLRQ_LIBC_PRINTF_FPRINTF_02
-        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_EMIT_02</para>
+        HLRQ_LIBC_PRINTF_FPRINTF_02</para>
     </formalpara>
   </section>
 
@@ -522,7 +521,11 @@
         HLRQ_LIBC_FPUTC_FPUTC_02
         HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_01
         HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02
-        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_03</para>
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_04
+        HLRQ_LIBC_STREAM_BEGIN_OUTPUT_01
+        HLRQ_LIBC_STREAM_BEGIN_OUTPUT_02
+        HLRQ_LIBC_STREAM_BEGIN_OUTPUT_03</para>
     </formalpara>
   </section>
 
@@ -584,7 +587,10 @@
       <para>HLRQ_LIBC_PUTS_PUTS_01
         HLRQ_LIBC_PUTS_PUTS_02
         HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02</para>
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_04</para>
     </formalpara>
   </section>
 
@@ -606,7 +612,11 @@
       <para>HLRQ_LIBC_FPUTS_FPUTS_01
         HLRQ_LIBC_FPUTS_FPUTS_02
         HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02</para>
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_04</para>
     </formalpara>
   </section>
 
@@ -631,19 +641,27 @@
       <para>HLRQ_LIBC_FWRITE_FWRITE_01
         HLRQ_LIBC_FWRITE_FWRITE_02
         HLRQ_LIBC_FWRITE_FWRITE_03
-        HLRQ_LIBC_FWRITE_FWRITE_04</para>
+        HLRQ_LIBC_FWRITE_FWRITE_04
+        HLRQ_LIBC_FWRITE_FWRITE_05
+        HLRQ_LIBC_STREAM_PART_OF_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_04</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_STDIO_016" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_STDIO_016</phrase></title>
-    <para><literal>fflush()</literal> shall write the bytes that are buffered
-      in its argument <literal>stream</literal>, a stream, or in every output
-      stream if <literal>stream</literal> is a null pointer, to the
-      console.</para>
+    <para><literal>fflush()</literal> shall bring its argument
+      <literal>stream</literal>, a stream, or every stream if
+      <literal>stream</literal> is a null pointer, and its file to the same
+      place: write the bytes that are buffered, or set the offset of the
+      descriptor back behind the last byte that a function has read from the
+      stream.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications make sure that their output has been written.</para>
+      <para>Applications make sure that their output has been written, or go on
+        with the descriptor where the stream is.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -652,15 +670,21 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_LIBC_FFLUSH_FLUSH_STREAM_01
-        HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02
+        HLRQ_LIBC_FFLUSH_FLUSH_STREAM_03
         HLRQ_LIBC_FFLUSH_FFLUSH_01
         HLRQ_LIBC_FFLUSH_FFLUSH_02
         HLRQ_LIBC_FFLUSH_FFLUSH_03
         HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_01
         HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_02
         HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_03
-        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02
-        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_03</para>
+        HLRQ_LIBC_FFLUSH_FLUSH_ALL_01
+        HLRQ_LIBC_FFLUSH_FLUSH_ALL_02
+        HLRQ_LIBC_FSEEK_FSEEKO_01
+        HLRQ_LIBC_STREAM_GO_BACK_01
+        HLRQ_LIBC_STREAM_GO_BACK_02
+        HLRQ_LIBC_STREAM_GO_BACK_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_SYNC_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_SYNC_02</para>
     </formalpara>
   </section>
 
@@ -684,7 +708,10 @@
       <para>HLRQ_LIBC_PERROR_PERROR_01
         HLRQ_LIBC_PERROR_PERROR_02
         HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02</para>
+        HLRQ_LIBC_STREAM___LIBC_STREAM_TEXT_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_04</para>
     </formalpara>
   </section>
 
@@ -701,7 +728,7 @@
       of the library if <literal>buf</literal> is a null pointer.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications choose how their output is buffered.</para>
+      <para>Applications choose how their input and output is buffered.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -713,7 +740,15 @@
         HLRQ_LIBC_SETVBUF_SETVBUF_02
         HLRQ_LIBC_SETVBUF_SETVBUF_03
         HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_02
-        HLRQ_LIBC_STREAM___LIBC_STREAM_END_02</para>
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_01
+        HLRQ_LIBC_STREAM___LIBC_STREAM_END_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_END_01
+        HLRQ_LIBC_STREAM_IS_DUE_01
+        HLRQ_LIBC_STREAM_IS_DUE_02
+        HLRQ_LIBC_STREAM_PART_OF_01
+        HLRQ_LIBC_STREAM_PART_OF_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_01
+        HLRQ_LIBC_STREAM_READ_FILL_01</para>
     </formalpara>
   </section>
 
@@ -745,7 +780,7 @@
       argument <literal>stream</literal>, a stream.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications check that their output succeeded.</para>
+      <para>Applications check that their input and output succeeded.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -754,7 +789,21 @@
     <formalpara>
       <title>Traces To:</title>
       <para>HLRQ_LIBC_FERROR_FERROR_01
-        HLRQ_LIBC_FERROR_FERROR_02</para>
+        HLRQ_LIBC_FERROR_FERROR_02
+        HLRQ_LIBC_FGETC_FGETC_03
+        HLRQ_LIBC_FGETS_READ_LINE_04
+        HLRQ_LIBC_FGETS_FGETS_03
+        HLRQ_LIBC_FPUTC_FPUTC_02
+        HLRQ_LIBC_FPUTS_FPUTS_02
+        HLRQ_LIBC_FREAD_FREAD_04
+        HLRQ_LIBC_FREAD_FREAD_05
+        HLRQ_LIBC_FWRITE_FWRITE_03
+        HLRQ_LIBC_FWRITE_FWRITE_04
+        HLRQ_LIBC_FWRITE_FWRITE_05
+        HLRQ_LIBC_PUTS_PUTS_02
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_04
+        HLRQ_LIBC_STREAM_READ_FILL_03
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_04</para>
     </formalpara>
   </section>
 
@@ -772,7 +821,16 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_FERROR_FEOF_01</para>
+      <para>HLRQ_LIBC_FERROR_FEOF_01
+        HLRQ_LIBC_FERROR_FEOF_02
+        HLRQ_LIBC_FGETC_FGETC_02
+        HLRQ_LIBC_FGETS_READ_LINE_03
+        HLRQ_LIBC_FGETS_FGETS_02
+        HLRQ_LIBC_FREAD_FREAD_03
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_02
+        HLRQ_LIBC_STREAM_READ_FILL_02
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_02
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_03</para>
     </formalpara>
   </section>
 
@@ -796,12 +854,14 @@
 
   <section xml:id="SRQ_LIBC_STDIO_023" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_STDIO_023</phrase></title>
-    <para>The streams <literal>stdout</literal> and <literal>stderr</literal>
-      shall write to the console of the partition.</para>
+    <para>When the partition starts, the streams <literal>stdout</literal> and
+      <literal>stderr</literal> shall write to the console of the
+      partition.</para>
     <formalpara>
       <title>Rationale</title>
       <para>The console is the only output device of a partition; the kernel
-        writes it to a serial line of the board.</para>
+        writes it to a serial line of the board. A POSIX partition can give them
+        a file.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -812,19 +872,18 @@
       <para>HLRQ_LIBC_STREAM_CONSOLE_WRITE_01
         HLRQ_LIBC_STREAM_CONSOLE_WRITE_02
         HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_03
         HLRQ_LIBC_STREAM___LIBC_STREAM_END_01</para>
     </formalpara>
   </section>
 
   <section xml:id="SRQ_LIBC_STDIO_024" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_STDIO_024</phrase></title>
-    <para>The stream <literal>stdin</literal> shall be open for reading only,
-      on no input device, so that no output function can write to it.</para>
+    <para>When the partition starts, the stream <literal>stdin</literal> shall
+      be open for reading only, and always at the end of its input.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>A partition has no input device, and stdin must exist all the
-        same; the profile has no function that reads a stream.</para>
+      <para>A partition has no input device, and <literal>stdin</literal> must
+        exist all the same.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -832,13 +891,17 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_FERROR_FEOF_01
-        HLRQ_LIBC_FFLUSH_FLUSH_STREAM_02
-        HLRQ_LIBC_FPUTC_FPUTC_02
+      <para>HLRQ_LIBC_FPUTC_FPUTC_02
         HLRQ_LIBC_FPUTS_FPUTS_02
-        HLRQ_LIBC_FWRITE_FWRITE_03
         HLRQ_LIBC_PRINTF_VFPRINTF_03
-        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_01</para>
+        HLRQ_LIBC_FILE_READ___LIBC_FILE_READ_02
+        HLRQ_LIBC_FGETC_FGETC_02
+        HLRQ_LIBC_FWRITE_FWRITE_04
+        HLRQ_LIBC_STREAM_CONSOLE_READ_01
+        HLRQ_LIBC_STREAM_BEGIN_OUTPUT_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_04
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_03
+        HLRQ_LIBC_STREAM_READ_FILL_02</para>
     </formalpara>
   </section>
 
@@ -863,12 +926,13 @@
 
   <section xml:id="SRQ_LIBC_STDIO_026" role="requirement">
     <title><phrase role="srq">SRQ_LIBC_STDIO_026</phrase></title>
-    <para>The bytes that one call of an output function writes to a stream
-      shall not be mixed with those of a call that another process of the
-      partition makes on the same stream.</para>
+    <para>The bytes that one call of a function writes to a stream or reads
+      from it shall not be mixed with those of a call that another process of
+      the partition makes on the same stream.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>The messages of the processes of a partition stay readable.</para>
+      <para>The messages of the processes of a partition stay readable, and each
+        process gets whole objects and lines.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -888,7 +952,14 @@
         HLRQ_LIBC_PUTCHAR_PUTCHAR_01
         HLRQ_LIBC_PUTS_PUTS_01
         HLRQ_LIBC_STREAM___LIBC_STREAM_END_01
-        HLRQ_LIBC_STREAM___LIBC_STREAM_END_02</para>
+        HLRQ_LIBC_STREAM___LIBC_STREAM_END_02
+        HLRQ_LIBC_FCLOSE_FCLOSE_01
+        HLRQ_LIBC_FGETC_FGETC_01
+        HLRQ_LIBC_FGETS_FGETS_01
+        HLRQ_LIBC_FREAD_FREAD_02
+        HLRQ_LIBC_FREOPEN_FREOPEN_01
+        HLRQ_LIBC_FSEEK_FSEEKO_01
+        HLRQ_LIBC_FTELL_FTELLO_01</para>
     </formalpara>
   </section>
 
@@ -899,20 +970,29 @@
       and define the type <literal>FILE</literal>, which holds
       the state of a stream, the type <literal>fpos_t</literal>, which holds a
       position in a file, the type <literal>size_t</literal>, the unsigned
-      integer type of sizes, the type <literal>va_list</literal>, a list of
+      integer type of sizes, the types <literal>off_t</literal> and
+      <literal>ssize_t</literal>, the signed integer types of a place in a file
+      and of a number of bytes, the type <literal>va_list</literal>, a list of
       arguments, the macros <literal>NULL</literal>, a null pointer constant,
       <literal>EOF</literal>, the negative integer constant -1 that tells the
       end of a file, <literal>BUFSIZ</literal>, the size of the buffer of
-      <literal>setbuf()</literal>, 256, <literal>_IOFBF</literal>,
+      <literal>setbuf()</literal>, 256, <literal>FILENAME_MAX</literal>, the
+      most bytes of a path with the 0 at its end, 1024,
+      <literal>FOPEN_MAX</literal>, the number of streams that can be open at
+      the same time, 16, <literal>_IOFBF</literal>,
       <literal>_IOLBF</literal> and <literal>_IONBF</literal>, distinct
-      integer constants that name the modes of buffering, and
+      integer constants that name the modes of buffering,
+      <literal>SEEK_SET</literal>, <literal>SEEK_CUR</literal> and
+      <literal>SEEK_END</literal>, distinct integer constants that name what a
+      position counts from, and
       <literal>stdin</literal>, <literal>stdout</literal> and
       <literal>stderr</literal>, expressions of type pointer to
       <literal>FILE</literal> that give the three streams.</para>
     <formalpara>
       <title>Rationale</title>
-      <para>Applications include this header for the functions. The last two are
-        in the chapter <quote>Files</quote>.</para>
+      <para>Applications include this header for the functions.
+        <literal>remove()</literal> and <literal>rename()</literal> are in the
+        chapter <quote>Files</quote>.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -1057,6 +1137,424 @@
       <title>Traces To:</title>
       <para>HLRQ_LIBC_SCAN_STORE_INTEGER_03
         HLRQ_LIBC_SCAN_SCAN_CONVERT_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_032" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_032</phrase></title>
+    <para><literal>fopen()</literal> shall open the file at the path that its
+      first argument <literal>pathname</literal>, a string, gives, in the mode
+      that its second argument <literal>mode</literal>, a string, gives
+      (<literal>r</literal> to read it, <literal>w</literal> to write it from
+      its start after it has been emptied, <literal>a</literal> to write at its
+      end, a <literal>+</literal> behind them to read and write), and give a
+      stream for it.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read and write their files with streams. With
+        <literal>w</literal> and <literal>a</literal>, a file that is not there
+        is created; with <literal>x</literal> behind them, it must not be there.
+        <literal>b</literal> and <literal>e</literal> are allowed and have no
+        effect.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FOPEN_FOPEN_01
+        HLRQ_LIBC_FOPEN_FOPEN_02
+        HLRQ_LIBC_FOPEN_FOPEN_03
+        HLRQ_LIBC_FOPEN_FOPEN_04
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_02
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_03
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_04
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_03
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_04
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_TAKE_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_TAKE_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_033" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_033</phrase></title>
+    <para><literal>freopen()</literal> shall close the file of its third
+      argument <literal>stream</literal>, a stream, and open for this stream the
+      file at the path that its first argument <literal>pathname</literal>, a
+      string, gives, in the mode that its second argument
+      <literal>mode</literal>, a string, gives, as <literal>fopen()</literal>
+      does.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications let a standard stream write to a file. The standard
+        leaves it to the implementation which modes a stream can change to if
+        <literal>pathname</literal> is a null pointer: here it is none.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FREOPEN_REPLACE_FILE_01
+        HLRQ_LIBC_FREOPEN_REPLACE_FILE_02
+        HLRQ_LIBC_FREOPEN_REPLACE_FILE_03
+        HLRQ_LIBC_FREOPEN_FREOPEN_01
+        HLRQ_LIBC_FREOPEN_FREOPEN_02
+        HLRQ_LIBC_FREOPEN_FREOPEN_03
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_02
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_03
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_FLAGS_04
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_04
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_CLOSE_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_CLOSE_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_034" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_034</phrase></title>
+    <para><literal>fclose()</literal> shall write the bytes that are buffered in
+      its argument <literal>stream</literal>, a stream, and close the stream and
+      its descriptor.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The bytes are in the file then, and the stream and the descriptor
+        can be used for another file.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FILE_CLOSE___LIBC_FILE_CLOSE_01
+        HLRQ_LIBC_FILE_CLOSE___LIBC_FILE_CLOSE_02
+        HLRQ_LIBC_FILE_CLOSE___LIBC_FILE_CLOSE_03
+        HLRQ_LIBC_FCLOSE_FCLOSE_01
+        HLRQ_LIBC_FCLOSE_FCLOSE_02
+        HLRQ_LIBC_FCLOSE_FCLOSE_03
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_CLOSE_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_CLOSE_02
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_CLOSE_03
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_GIVE_BACK_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_035" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_035</phrase></title>
+    <para><literal>fileno()</literal> shall give the descriptor of its argument
+      <literal>stream</literal>, a stream.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications call the functions for descriptors, such as
+        <literal>fsync()</literal>, for the file of a stream.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FILENO_FILENO_01
+        HLRQ_LIBC_FILENO_FILENO_02</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_036" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_036</phrase></title>
+    <para><literal>fgetc()</literal> shall read the next byte from its argument
+      <literal>stream</literal>, a stream, and give it as an <literal>unsigned
+      char</literal> converted to a 32-bit signed integer.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read files byte by byte.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FGETC_FGETC_01
+        HLRQ_LIBC_FGETC_FGETC_02
+        HLRQ_LIBC_FGETC_FGETC_03
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_01
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_02
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_03
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_04
+        HLRQ_LIBC_STREAM_READ_FILL_01
+        HLRQ_LIBC_STREAM_READ_FILL_02
+        HLRQ_LIBC_STREAM_READ_FILL_03
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_01
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_02
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_03
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_037" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_037</phrase></title>
+    <para><literal>fgets()</literal> shall read bytes from its third argument
+      <literal>stream</literal>, a stream, up to a newline, with it, but at most
+      one less than its second argument <literal>n</literal>, a 32-bit signed
+      integer, and store them with a null byte behind them in its first argument
+      <literal>s</literal>, an array of characters.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read files line by line.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FGETS_READ_LINE_01
+        HLRQ_LIBC_FGETS_READ_LINE_02
+        HLRQ_LIBC_FGETS_READ_LINE_03
+        HLRQ_LIBC_FGETS_READ_LINE_04
+        HLRQ_LIBC_FGETS_FGETS_01
+        HLRQ_LIBC_FGETS_FGETS_02
+        HLRQ_LIBC_FGETS_FGETS_03
+        HLRQ_LIBC_FGETS_FGETS_04
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_01
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_02
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_03
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_038" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_038</phrase></title>
+    <para><literal>fread()</literal> shall read, from its fourth argument
+      <literal>stream</literal>, a stream, into its first argument
+      <literal>ptr</literal>, an area of memory, at most as many objects as its
+      third argument <literal>nitems</literal>, a size, gives, each of as many
+      bytes as its second argument <literal>size</literal>, a size,
+      gives.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read blocks of bytes.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FREAD_FREAD_01
+        HLRQ_LIBC_FREAD_FREAD_02
+        HLRQ_LIBC_FREAD_FREAD_03
+        HLRQ_LIBC_FREAD_FREAD_04
+        HLRQ_LIBC_FREAD_FREAD_05
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_01
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_02
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_03
+        HLRQ_LIBC_STREAM_READ___LIBC_STREAM_READ_04</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_039" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_039</phrase></title>
+    <para><literal>fseek()</literal> and <literal>fseeko()</literal> shall set
+      the position of their first argument <literal>stream</literal>, a stream,
+      to their second argument <literal>offset</literal>, a 64-bit signed
+      integer, counted from the place that their third argument
+      <literal>whence</literal>, a 32-bit signed integer, names: the start of
+      the file (<literal>SEEK_SET</literal>), the present position
+      (<literal>SEEK_CUR</literal>) or the end of the file
+      (<literal>SEEK_END</literal>).</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications read and write a file at any place. The console has no
+        places.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FSEEK_FSEEKO_01
+        HLRQ_LIBC_FSEEK_FSEEKO_02
+        HLRQ_LIBC_FSEEK_FSEEKO_03
+        HLRQ_LIBC_FSEEK_FSEEKO_04
+        HLRQ_LIBC_FSEEK_FSEEK_01
+        HLRQ_LIBC_STREAM_CONSOLE_SEEK_01
+        HLRQ_LIBC_STREAM_GO_BACK_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_040" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_040</phrase></title>
+    <para><literal>ftell()</literal> and <literal>ftello()</literal> shall give
+      the position of their argument <literal>stream</literal>, a stream: the
+      number of bytes from the start of its file to the one that is read or
+      written next.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications note where they are in a file, to come back
+        later.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FTELL_FTELLO_01
+        HLRQ_LIBC_FTELL_FTELLO_02
+        HLRQ_LIBC_FTELL_FTELLO_03
+        HLRQ_LIBC_FTELL_FTELLO_04
+        HLRQ_LIBC_FTELL_FTELL_01
+        HLRQ_LIBC_STREAM_CONSOLE_SEEK_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_041" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_041</phrase></title>
+    <para>A stream that <literal>fopen()</literal> or
+      <literal>freopen()</literal> has opened shall be fully buffered.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>A file is no interactive device. <literal>setvbuf()</literal>
+        changes it.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FOPEN_FOPEN_01
+        HLRQ_LIBC_FREOPEN_REPLACE_FILE_01
+        HLRQ_LIBC_FREOPEN_FREOPEN_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_042" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_042</phrase></title>
+    <para>A stream shall read and write the file that its descriptor refers to,
+      from the offset of this descriptor on; the descriptors of
+      <literal>stdin</literal>, <literal>stdout</literal> and
+      <literal>stderr</literal> are 0, 1 and 2.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>Applications use a stream and its descriptor in turn, and give a
+        standard stream another file. A stream does not use a socket: a process
+        that waits for a message there would hold up the others that use the
+        stream.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_CLOSE_CLOSE_05
+        HLRQ_LIBC_FILE_READ___LIBC_FILE_READ_01
+        HLRQ_LIBC_FILE_READ___LIBC_FILE_READ_03
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_01
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_02
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_01
+        HLRQ_LIBC_STREAM_GO_BACK_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_SYNC_01
+        HLRQ_LIBC_STREAM_BEGIN_OUTPUT_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_01
+        HLRQ_LIBC_STREAM_OPERATIONS___LIBC_STREAM_LEAVE_CONSOLE_01
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_01
+        HLRQ_LIBC_STREAM_READ_FILL_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_043" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_043</phrase></title>
+    <para>A partition shall be able to have 16 streams open at the same time,
+      with the three standard streams.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard requires at least eight. Each stream needs memory for
+        its buffer.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FCLOSE_FCLOSE_03
+        HLRQ_LIBC_FOPEN_FOPEN_01
+        HLRQ_LIBC_FOPEN_FOPEN_03
+        HLRQ_LIBC_FREOPEN_FREOPEN_02
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_TAKE_01
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_TAKE_02
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_GIVE_BACK_01</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_044" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_044</phrase></title>
+    <para>A stream that has been opened in a mode with <literal>a</literal>
+      shall begin at the end of the file if it only writes, and at its start if
+      it also reads.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves it to the implementation. So
+        <literal>ftell()</literal> tells at once where the first byte goes to,
+        and a stream that also reads finds what is there.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FTELL_FTELLO_02
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_02
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_OPEN_03</para>
+    </formalpara>
+  </section>
+
+  <section xml:id="SRQ_LIBC_STDIO_045" role="requirement">
+    <title><phrase role="srq">SRQ_LIBC_STDIO_045</phrase></title>
+    <para>If a file or the console does not take all bytes that a stream has
+      buffered, the stream shall discard the other ones.</para>
+    <formalpara>
+      <title>Rationale</title>
+      <para>The standard leaves it to the implementation. The function that has
+        written them reports an error, the error indicator stays set until
+        <literal>clearerr()</literal>, and <literal>ftell()</literal> tells how
+        many bytes are in the file: so the application can write the others
+        again.</para>
+    </formalpara>
+    <formalpara>
+      <title>Verification</title>
+      <para>Test.</para>
+    </formalpara>
+    <formalpara>
+      <title>Traces To:</title>
+      <para>HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_05
+        HLRQ_LIBC_FCLOSE_FCLOSE_02
+        HLRQ_LIBC_FFLUSH_FFLUSH_03
+        HLRQ_LIBC_FPUTC_FPUTC_02
+        HLRQ_LIBC_FPUTS_FPUTS_02
+        HLRQ_LIBC_FSEEK_FSEEKO_04
+        HLRQ_LIBC_FWRITE_FWRITE_03
+        HLRQ_LIBC_PERROR_PERROR_02
+        HLRQ_LIBC_PRINTF_VFPRINTF_03
+        HLRQ_LIBC_PUTS_PUTS_02
+        HLRQ_LIBC_STREAM___LIBC_STREAM_FLUSH_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_PUT_03
+        HLRQ_LIBC_STREAM___LIBC_STREAM_WRITE_04
+        HLRQ_LIBC_STREAM_OPEN___LIBC_STREAM_CLOSE_02
+        HLRQ_LIBC_STREAM_READ_BEGIN_INPUT_03</para>
     </formalpara>
   </section>
 </chapter>

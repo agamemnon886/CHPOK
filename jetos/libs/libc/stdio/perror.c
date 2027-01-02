@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 Kirill Brazhnikov <agamemnon886@gmail.com>
+ * Copyright (C) 2026-2027 Kirill Brazhnikov <agamemnon886@gmail.com>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
  *
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
+ *
+ * Modified by Kirill Brazhnikov, 2027-01-02: the comments say that stderr can
+ * have a file.
  */
 
 /*
@@ -83,10 +86,11 @@
  *   @traces_to{LLRQ_LIBC_PERROR_PERROR_01, LLRQ_LIBC_PERROR_PERROR_02,
  *     LLRQ_LIBC_PERROR_PERROR_03, LLRQ_LIBC_PERROR_PERROR_04,
  *     LLRQ_LIBC_PERROR_PERROR_05}
- * - @hlrid{HLRQ_LIBC_PERROR_PERROR_02}: If @p{stderr} refuses a byte,
- *   @p perror() shall write no byte after it, the error indicator of @p{stderr}
- *   and @p errno being set to @p{EIO}.
- *   @traced_from{SRQ_LIBC_STDIO_017, SRQ_LIBC_ERRNO_003}
+ * - @hlrid{HLRQ_LIBC_PERROR_PERROR_02}: If @p{stderr} is not open for writing,
+ *   or its file or the console does not take all bytes, @p perror() shall write
+ *   no more bytes: the error indicator of @p{stderr} is set, and @p errno has
+ *   the error number, @p{EBADF} in the first case.
+ *   @traced_from{SRQ_LIBC_STDIO_017, SRQ_LIBC_STDIO_045, SRQ_LIBC_ERRNO_003}
  *   @traces_to{LLRQ_LIBC_PERROR_PERROR_01, LLRQ_LIBC_PERROR_PERROR_02,
  *     LLRQ_LIBC_PERROR_PERROR_04, LLRQ_LIBC_PERROR_PERROR_05}
  *

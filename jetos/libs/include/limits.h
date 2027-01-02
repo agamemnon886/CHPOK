@@ -53,7 +53,7 @@
  * _POSIX_MQ_OPEN_MAX and _POSIX_MQ_PRIO_MAX.
  *
  * Modified by Kirill Brazhnikov, 2027-01-02: NAME_MAX, PATH_MAX,
- * _POSIX_LINK_MAX and _POSIX_NAME_MAX.
+ * _POSIX_LINK_MAX and _POSIX_NAME_MAX. STREAM_MAX and _POSIX_STREAM_MAX.
  */
 
 /*
@@ -373,6 +373,15 @@
 #define SSIZE_MAX LLONG_MAX
 
 /**
+ * @macroname STREAM_MAX
+ *
+ * @description
+ * How many streams a partition can have open at the same time: 16, with stdin,
+ * stdout and stderr (@p{FOPEN_MAX} of @p{<stdio.h>}).
+ */
+#define STREAM_MAX 16
+
+/**
  * @macroname TZNAME_MAX
  *
  * @description
@@ -511,6 +520,14 @@
  * The least value that the standard allows for @p{SSIZE_MAX}: 32,767.
  */
 #define _POSIX_SSIZE_MAX 32767
+
+/**
+ * @macroname _POSIX_STREAM_MAX
+ *
+ * @description
+ * The least value that the standard allows for @p{STREAM_MAX}: 8.
+ */
+#define _POSIX_STREAM_MAX 8
 
 /**
  * @macroname _POSIX_THREAD_DESTRUCTOR_ITERATIONS

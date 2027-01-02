@@ -377,8 +377,9 @@
       <title>Rationale</title>
       <para>The descriptor of a message queue is closed by
         <literal>mq_close()</literal>. What <literal>mmap()</literal> has mapped
-        stays. The standard streams of <literal>&lt;stdio.h&gt;</literal> still
-        write to the console when their descriptors are closed.</para>
+        stays. A standard stream of <literal>&lt;stdio.h&gt;</literal> uses its
+        descriptor: it writes to the file that gets the number 1 or 2 after the
+        console has been closed.</para>
     </formalpara>
     <formalpara>
       <title>Verification</title>
@@ -390,7 +391,11 @@
         HLRQ_LIBC_CLOSE_CLOSE_02
         HLRQ_LIBC_CLOSE_CLOSE_03
         HLRQ_LIBC_CLOSE_CLOSE_04
-        HLRQ_LIBC_FILE___LIBC_FILE_BEGIN_03</para>
+        HLRQ_LIBC_CLOSE_CLOSE_05
+        HLRQ_LIBC_FILE___LIBC_FILE_BEGIN_03
+        HLRQ_LIBC_FILE_CLOSE___LIBC_FILE_CLOSE_01
+        HLRQ_LIBC_FILE_CLOSE___LIBC_FILE_CLOSE_02
+        HLRQ_LIBC_FILE_CLOSE___LIBC_FILE_CLOSE_03</para>
     </formalpara>
   </section>
 
@@ -414,14 +419,18 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_READ_READ_FILE_01
-        HLRQ_LIBC_READ_READ_FILE_02
-        HLRQ_LIBC_READ_READ_FILE_03
-        HLRQ_LIBC_READ_READ_01
+      <para>HLRQ_LIBC_READ_READ_01
         HLRQ_LIBC_READ_READ_02
         HLRQ_LIBC_READ_READ_03
         HLRQ_LIBC_READ_READ_04
-        HLRQ_LIBC_READ_READ_05</para>
+        HLRQ_LIBC_READ_READ_05
+        HLRQ_LIBC_FILE_READ_READ_FILE_01
+        HLRQ_LIBC_FILE_READ_READ_FILE_02
+        HLRQ_LIBC_FILE_READ_READ_FILE_03
+        HLRQ_LIBC_FILE_READ___LIBC_FILE_READ_01
+        HLRQ_LIBC_FILE_READ___LIBC_FILE_READ_02
+        HLRQ_LIBC_FILE_READ___LIBC_FILE_READ_03
+        HLRQ_LIBC_FILE_READ___LIBC_FILE_READ_04</para>
     </formalpara>
   </section>
 
@@ -446,15 +455,20 @@
     </formalpara>
     <formalpara>
       <title>Traces To:</title>
-      <para>HLRQ_LIBC_WRITE_WRITE_FILE_01
-        HLRQ_LIBC_WRITE_WRITE_FILE_02
-        HLRQ_LIBC_WRITE_WRITE_FILE_03
-        HLRQ_LIBC_WRITE_WRITE_01
+      <para>HLRQ_LIBC_WRITE_WRITE_01
         HLRQ_LIBC_WRITE_WRITE_02
         HLRQ_LIBC_WRITE_WRITE_03
         HLRQ_LIBC_WRITE_WRITE_04
         HLRQ_LIBC_WRITE_WRITE_05
-        HLRQ_LIBC_WRITE_WRITE_06</para>
+        HLRQ_LIBC_WRITE_WRITE_06
+        HLRQ_LIBC_FILE_WRITE_WRITE_FILE_01
+        HLRQ_LIBC_FILE_WRITE_WRITE_FILE_02
+        HLRQ_LIBC_FILE_WRITE_WRITE_FILE_03
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_01
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_02
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_03
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_04
+        HLRQ_LIBC_FILE_WRITE___LIBC_FILE_WRITE_05</para>
     </formalpara>
   </section>
 
@@ -1049,8 +1063,9 @@
         HLRQ_LIBC_FILE___LIBC_FILE_END_01
         HLRQ_LIBC_FILE___LIBC_FILE_ERROR_01
         HLRQ_LIBC_FTRUNCATE_RESIZE_FILE_01
-        HLRQ_LIBC_READ_READ_FILE_01
-        HLRQ_LIBC_WRITE_WRITE_FILE_01</para>
+        HLRQ_LIBC_FILE_CLOSE___LIBC_FILE_CLOSE_01
+        HLRQ_LIBC_FILE_READ_READ_FILE_01
+        HLRQ_LIBC_FILE_WRITE_WRITE_FILE_01</para>
     </formalpara>
   </section>
 

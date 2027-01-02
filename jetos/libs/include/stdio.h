@@ -44,18 +44,21 @@
  * Modified by Kirill Brazhnikov, 2026-12-27: the comments use the present names
  * of the libraries.
  *
- * Modified by Kirill Brazhnikov, 2027-01-02: remove() and rename().
+ * Modified by Kirill Brazhnikov, 2027-01-02: remove() and rename(). The streams
+ * for files: fopen(), freopen(), fclose(), fileno(), fgetc(), fgets(), fread(),
+ * fseek(), fseeko(), ftell(), ftello(), FILENAME_MAX and FOPEN_MAX; off_t,
+ * ssize_t and the SEEK_ macros.
  */
 
 /*
  * MISRA C:2025 Rule 5.10 and Rule 20.15 deviation (this header): this is
  * the <stdio.h> header of JetOS's own C library (partitions are built
  * freestanding, without the system one), so it declares the standard
- * names and defines BUFSIZ, EOF, the _IO*BF buffering modes, va_list and
- * stdin, stdout and stderr, whose streams and the tag of FILE have names
- * reserved for the implementation (__libc_). Its include guard is a name
- * reserved for the implementation, so that an application may use every
- * other name. __need_va_list is the name that <stdarg.h> takes to define
+ * names and defines BUFSIZ, EOF, FILENAME_MAX, FOPEN_MAX, the _IO*BF buffering
+ * modes, va_list and stdin, stdout and stderr, whose streams and the tag of
+ * FILE have names reserved for the implementation (__libc_). Its include guard
+ * is a name reserved for the implementation, so that an application may use
+ * every other name. __need_va_list is the name that <stdarg.h> takes to define
  * only va_list, so that this header doesn't define the macros of
  * <stdarg.h>, which the standard doesn't allow it to.
  *
@@ -69,6 +72,8 @@
 #include <stddef.h>
 #define __need_va_list
 #include <stdarg.h>
+#include <posix_seek.h>
+#include <sys/types.h>
 
 /**
  * @macroname BUFSIZ
@@ -78,6 +83,23 @@
  * that each stream of the library has: 256 bytes.
  */
 #define BUFSIZ 256U
+
+/**
+ * @macroname FILENAME_MAX
+ *
+ * @description
+ * The most bytes of a path that fopen() takes, with the 0 at its end: 1024.
+ */
+#define FILENAME_MAX 1024
+
+/**
+ * @macroname FOPEN_MAX
+ *
+ * @description
+ * How many streams can be open at the same time: 16, with stdin, stdout and
+ * stderr.
+ */
+#define FOPEN_MAX 16
 
 /**
  * @macroname _IOFBF
@@ -121,8 +143,8 @@ extern FILE __libc_stderr;
  * @macroname stdin
  *
  * @description
- * The standard input stream, a pointer to FILE: open for reading only, as a
- * partition has no input device.
+ * The standard input stream, a pointer to FILE: open for reading only, and at
+ * its end when the partition starts, which has no input device.
  */
 #define stdin (&__libc_stdin)
 
@@ -130,8 +152,8 @@ extern FILE __libc_stderr;
  * @macroname stdout
  *
  * @description
- * The standard output stream, a pointer to FILE: it writes to the console of
- * the partition, unbuffered when the partition starts.
+ * The standard output stream, a pointer to FILE: when the partition starts, it
+ * writes to its console, unbuffered.
  */
 #define stdout (&__libc_stdout)
 
@@ -139,8 +161,8 @@ extern FILE __libc_stderr;
  * @macroname stderr
  *
  * @description
- * The standard error stream, a pointer to FILE: it writes to the console of
- * the partition, unbuffered when the partition starts.
+ * The standard error stream, a pointer to FILE: when the partition starts, it
+ * writes to its console, unbuffered.
  */
 #define stderr (&__libc_stderr)
 
@@ -177,6 +199,19 @@ int sscanf(const char *s, const char *format, ...)
     __attribute__ ((format(scanf, 2, 3)));
 int vsscanf(const char *s, const char *format, va_list arg)
     __attribute__ ((format(scanf, 2, 0)));
+
+FILE *fopen(const char *pathname, const char *mode);
+FILE *freopen(const char *pathname, const char *mode, FILE *stream);
+int fclose(FILE *stream);
+int fileno(FILE *stream);
+
+int fgetc(FILE *stream);
+char *fgets(char *s, int n, FILE *stream);
+size_t fread(void *ptr, size_t size, size_t nitems, FILE *stream);
+int fseek(FILE *stream, long offset, int whence);
+int fseeko(FILE *stream, off_t offset, int whence);
+long ftell(FILE *stream);
+off_t ftello(FILE *stream);
 
 int fputc(int c, FILE *stream);
 int putc(int c, FILE *stream);

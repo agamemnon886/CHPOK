@@ -679,7 +679,7 @@ headers of the profile:
 | `<float.h>` | the characteristics of the floating-point types (`jetos/libs/include/posix`) |
 | `<inttypes.h>` | the `PRI*` and `SCN*` macros, `imaxabs()`, `imaxdiv()`, `strtoimax()`, `strtoumax()` |
 | `<iso646.h>`, `<stdalign.h>`, `<stdbool.h>`, `<stdnoreturn.h>` | names for operators, `alignas` and `alignof`, `bool`, `noreturn` (`jetos/libs/include/posix`) |
-| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `MQ_PRIO_MAX`, `NAME_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PATH_MAX`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `TZNAME_MAX`, ...) |
+| `<limits.h>` | the limits of the integer types and of the interfaces (`DELAYTIMER_MAX`, `HOST_NAME_MAX`, `MQ_PRIO_MAX`, `NAME_MAX`, `NL_ARGMAX`, `NSIG_MAX`, `OPEN_MAX`, `PAGESIZE`, `PATH_MAX`, `PTHREAD_DESTRUCTOR_ITERATIONS`, `PTHREAD_STACK_MIN`, `RTSIG_MAX`, `SEM_VALUE_MAX`, `SIGQUEUE_MAX`, `SSIZE_MAX`, `STREAM_MAX`, `TZNAME_MAX`, ...) |
 | `<locale.h>` | `setlocale()` and `localeconv()`: the C (POSIX) locale only |
 | `<math.h>` | every real function in `float`, `double` and `long double`, the classification and comparison macros, and the Bessel functions, `signgam` and the `M_*` constants of XSI |
 | `<mqueue.h>` | the message queues of a POSIX partition: `mq_open()`, `mq_send()`, `mq_timedsend()`, `mq_receive()`, `mq_timedreceive()`, `mq_getattr()`, `mq_setattr()`, `mq_notify()`, `mq_close()` and `mq_unlink()` |
@@ -688,7 +688,7 @@ headers of the profile:
 | `<setjmp.h>` | `setjmp()` and `longjmp()` |
 | `<signal.h>` | the signals of a POSIX partition: `sigqueue()`, `sigaction()` for functions that handle them, the functions that wait for one (`sigsuspend()`, `sigwait()`, `sigwaitinfo()`, `sigtimedwait()`), `pthread_sigmask()`, `sigpending()`, and sets of signals (`sigemptyset()`, `sigaddset()`, ...) |
 | `<stdarg.h>`, `<stddef.h>`, `<stdint.h>` | the arguments of variadic functions, the common types and macros, the integer types of given sizes, their limits and constants (`jetos/libs/include/posix`, shared with the kernel and the hypervisor) |
-| `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which write to the console of the partition, and `stdin`, which has no input; in a POSIX partition `remove()` and `rename()` for files |
+| `<stdio.h>` | formatted output to the streams and to strings, formatted input from strings, and the streams `stdout` and `stderr`, which are the console of the partition at the start, and `stdin`, which has no input; in a POSIX partition also the streams for files: `fopen()`, `freopen()`, `fclose()`, `fread()`, `fgetc()`, `fgets()`, `fseek()`, `fseeko()`, `ftell()`, `ftello()` and `fileno()`, and `remove()` and `rename()` (see "Volumes and files") |
 | `<stdlib.h>` | the numeric conversions, integer arithmetic, searching and sorting, pseudo-random numbers (with `rand_r()`, see below), the allocation of memory on the heap of the partition, `abort()` |
 | `<string.h>`, `<strings.h>` | the string and memory functions, with the extensions of POSIX (`strdup()`, `strtok_r()`, `strerror_r()`, `stpcpy()`, ...) |
 | `<sys/mman.h>` | the shared memory objects of a POSIX partition: `shm_open()` and `mmap()` (see "Memory blocks") |
@@ -699,11 +699,11 @@ headers of the profile:
 
 All code, that of the kernel and the hypervisor too, is built with
 `-nostdinc`: no header of the compiler or of the system is used. The
-profile has no streams for files, processes, wide characters, complex numbers
-or environment, and of the threads and signals only what the table says. The
-code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
-`__STDC_NO_THREADS__` (no `<threads.h>`) defined (`LIBS_CFLAGS` and
-`PARTITION_CFLAGS` in the top-level `Makefile`).
+profile has no processes, wide characters, complex numbers or environment, and
+of the threads, signals and streams only what the table says. The code of the
+partitions is compiled with `__STDC_NO_COMPLEX__` and `__STDC_NO_THREADS__` (no
+`<threads.h>`) defined (`LIBS_CFLAGS` and `PARTITION_CFLAGS` in the top-level
+`Makefile`).
 
 - `long double` is the 80-bit format of the x87 on x86_64 and binary128 on
   arm64, which has no instruction for it: `jetos/libs/libm/arm64/softfloat`
@@ -717,8 +717,8 @@ code of the partitions is compiled with `__STDC_NO_COMPLEX__` and
   at the same time, except `asctime()`, `ctime()`, `gmtime()`,
   `localtime()`, `localeconv()`, `rand()`, `srand()`, `setlocale()`,
   `strerror()` and `strtok()`, which keep static data (the `_r`
-  variants don't). The output functions hold the lock of their stream,
-  and the allocation functions that of the heap, for the whole call.
+  variants don't). The functions for a stream hold its lock, and the
+  allocation functions that of the heap, for the whole call.
 - With `_POSIX_C_SOURCE` defined as `202405L` before the first header, a
   header makes visible only its names in the standard and names
   reserved for the implementation (its include guard is one,
@@ -1022,6 +1022,13 @@ volumes, so this is the file "north" on the volume "maps":
     n = read(fd, buffer, sizeof(buffer));
     close(fd);
 
+And this is a file on another volume with a stream (`tests/streams`):
+
+    FILE *stream = fopen("/log/today", "a");
+
+    fprintf(stream, "%d degrees\n", degrees);
+    fclose(stream);
+
 - A volume is empty when the module starts. It keeps its files when a partition
   starts again. The files that the partition had open are closed then.
 - Directories can be in directories, to any depth. A name has up to 63 bytes,
@@ -1062,7 +1069,29 @@ volumes, so this is the file "north" on the volume "maps":
 - A file has no holes: `lseek()` with `SEEK_HOLE` gives its end.
 - `read()` from a file directly into the memory of a shared memory object, and
   `write()` from there, give `EFAULT`: the kernel takes only addresses in the
-  memory of the partition itself.
+  memory of the partition itself. `fread()` and `fwrite()` can do it, since the
+  bytes go through the buffer of the stream.
+- A partition can have 16 streams open, with `stdin`, `stdout` and `stderr`
+  (`FOPEN_MAX`). A stream of `fopen()` has a buffer of 256 bytes and writes it
+  when it is full, which is one call of the kernel. With a larger one from
+  `setvbuf()`, there are fewer calls.
+- A standard stream uses its descriptor. After `freopen("/log/today", "a",
+  stdout)`, or after `close(1)` and an `open()` that gets the number 1,
+  `printf()` writes to the file. Nothing gives the stream the console back.
+- If a volume gets full, a stream drops the bytes that have no room. The
+  function that has written them returns an error, and `ferror()` tells it until
+  `clearerr()`. `fwrite()` tells how many objects are in the file, and `ftell()`
+  where it ends.
+- A stream in the mode `a` begins at the end of the file, and one in the mode
+  `a+` at its start, but both always write at the end.
+- Input can follow output and output input without the `fflush()` or `fseek()`
+  that the standard wants between them.
+- `freopen()` without a path can't change the mode of a stream (`EBADF`).
+- A stream can't use the descriptor of a socket (`EBADF`): a thread would wait
+  there, and hold up the others that use the stream.
+- `printf()` and the other output functions don't bring the functions for files
+  into the image of a partition: its standard streams reach the console without
+  them, until it calls `freopen()`, `fclose()` or `close()`.
 
 The library calls the kernel (`jet_file_open()` and the others in
 `<uapi/syscall_map_arinc.h>`), whose paths have neither dots nor a working
@@ -1696,13 +1725,14 @@ mutexes and semaphores of POSIX (`tests/sync`), its signals (`tests/signals`)
 and its timers (`tests/timers`), its message queues (`tests/mqueue`), the
 calendar time (`tests/calendar`), its shared memory (`tests/sharedmem`), its
 sockets with their addresses and names (`tests/sockets`) and the wait for
-several of them (`tests/select`), the files on volumes (`tests/files`) and the
-functions of POSIX for them (`tests/posixfiles`), the memory blocks
-(`tests/memblocks`), the isolation of the partitions (`tests/isolation`), the
-start of the slots (`tests/timing`), the output of the console in short slots
-(`tests/console`), the wait queues of critical sections (`tests/msections`), the
-health monitoring (`tests/health`, `tests/levels`), the C library (`tests/libc`)
-and the mathematical library (`tests/libm`). They are built like the examples
+several of them (`tests/select`), the files on volumes (`tests/files`), the
+functions of POSIX for them (`tests/posixfiles`) and their streams
+(`tests/streams`), the memory blocks (`tests/memblocks`), the isolation of the
+partitions (`tests/isolation`), the start of the slots (`tests/timing`), the
+output of the console in short slots (`tests/console`), the wait queues of
+critical sections (`tests/msections`), the health monitoring (`tests/health`,
+`tests/levels`), the C library (`tests/libc`) and the mathematical library
+(`tests/libm`). They are built like the examples
 and run in QEMU on the host, so `qemu-system-x86_64` / `qemu-system-aarch64`
 must be installed:
 
